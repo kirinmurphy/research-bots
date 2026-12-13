@@ -1,0 +1,13 @@
+# Changelog
+
+Notable changes to this project, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project has no versioned releases yet, so everything sits under Unreleased; when a release is cut, its entries move under a dated version heading.
+
+Each entry says what changed for someone using or developing the project, in one line, and links the pull request or ADR when there is one.
+
+## [Unreleased]
+
+### Added
+
+- First public release of the engine, separated from its author's research ([ADR 0007](docs/adr/0007-separate-the-engine-from-the-research-workspace.md)). Earlier history and decision records 0001–0005 stay in [codethings-research](https://github.com/kirinmurphy/codethings-research).
+- `research init`, `research where`, `--workspace`, `RESEARCH_WORKSPACE`, and per-file workspace overrides of `runners.json` and `agents/`.
+- A GitHub Actions workflow that runs the tests on every pull request.

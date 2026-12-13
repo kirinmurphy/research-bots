@@ -1,0 +1,20 @@
+{
+  "default_runner": "claude",
+  "runners": {
+    "claude": {
+      "command": ["claude", "-p", "--safe-mode", "--tools", "", "--no-session-persistence", "--model", "{model}"],
+      "navigate": ["claude", "-p", "--safe-mode", "--append-system-prompt-file", "AGENTS.md", "--tools", "Read,Glob,Grep", "--no-session-persistence", "--model", "{model}"],
+      "add_dir_flag": "--add-dir",
+      "models": {
+        "default": "sonnet"
+      }
+    },
+    "codex": {
+      "command": ["codex", "exec", "--sandbox", "read-only", "--skip-git-repo-check", "--ephemeral", "--color", "never", "--model", "{model}", "--output-last-message", "{output_file}", "-"],
+      "navigate": ["codex", "exec", "--sandbox", "read-only", "--skip-git-repo-check", "--ephemeral", "--color", "never", "--model", "{model}", "--output-last-message", "{output_file}", "-"],
+      "models": {
+        "default": ""
+      }
+    }
+  }
+}

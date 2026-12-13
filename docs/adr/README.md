@@ -1,0 +1,47 @@
+# Architecture Decision Records
+
+An Architecture Decision Record (ADR) is a short note that captures one significant decision: the situation that forced it, what was chosen, and what follows from that choice. ADRs are numbered, never deleted, and read in order they tell how the architecture got to where it is.
+
+## When to write one
+
+Write an ADR when a decision is hard to reverse or shapes code that other work depends on. Typical triggers:
+
+- Choosing or replacing a framework, runtime, provider, storage engine, or major dependency
+- Drawing or moving a boundary between modules (what may import what)
+- Changing configuration contracts, such as environment variable names or file conventions
+- Picking one approach over real alternatives where a later reader would ask "why not X?"
+
+Skip it for choices that are easy to undo or have no real alternative: a helper's name, a test fixture's layout, a dependency patch bump.
+
+Plans keep their own decision logs for working choices made while the plan is open. When a plan entry meets the test above, it also gets an ADR, so the reason survives after the plan is closed.
+
+## How to write one
+
+```bash
+scripts/new-adr.sh "Use LibSQL for local trace storage"
+```
+
+The script copies [the template](template.md) to the next free number and prints the path. Fill in each section, set the status, and add a row to the index below in the same change.
+
+- Keep it to one page. Link to plans, PRs, or docs for detail.
+- Write the context as it was at the time, including the options that were rejected and why.
+- Never rewrite an accepted ADR's decision. To change course, write a new ADR and set the old one's status to `Superseded by [NNNN](NNNN-title.md)`.
+- Small corrections (typos, broken links) are fine at any time.
+
+## Statuses
+
+| Status | Meaning |
+| --- | --- |
+| Proposed | Under discussion; not yet acted on |
+| Accepted | In effect |
+| Deprecated | No longer applies, and nothing replaced it |
+| Superseded by NNNN | Replaced by a later ADR |
+
+## Index
+
+Records 0001–0005 predate this repository and stay in [codethings-research](https://github.com/kirinmurphy/codethings-research/tree/main/docs/adr), with the project's earlier history.
+
+| # | Decision | Status | Date |
+| --- | --- | --- | --- |
+| [0006](0006-run-agents-as-markdown-folders-through-existing-agent-clis.md) | Run agents as Markdown folders through existing agent CLIs | Accepted | 2026-12-10 |
+| [0007](0007-separate-the-engine-from-the-research-workspace.md) | Separate the engine from the research workspace | Accepted | 2026-12-11 |

@@ -1,0 +1,687 @@
+#!/usr/bin/env python3
+"""Run research agents over a workspace through any headless agent CLI.
+
+Agents are folders of Markdown (agents/<name>/AGENTS.md). This script owns
+everything else: it builds the prompt, runs the CLI named in runners.json,
+and writes results to plain files. Agents never touch the filesystem, so any
+CLI that reads a prompt on stdin and prints an answer can run them.
+
+The engine (this script's folder) holds the default procedures and runners;
+a workspace (a folder with research.json) holds one user's research and may
+override any of those files with its own copy at the same path.
+"""
+
+import argparse
+import contextlib
+import datetime
+import difflib
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import NamedTuple
+
+try:
+    import fcntl
+    msvcrt = None
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
+
+ENGINE = Path(__file__).resolve().parent.parent
+WORKSPACE_MARKER = "research.json"
+WORKSPACE_VERSION = 1
+WORKSPACE_ENV = "RESEARCH_WORKSPACE"
+NO_WORKSPACE = "no workspace found; run bin/research init <folder> or pass --workspace"
+TRANSCRIPT_CLI = os.environ.get("RESEARCH_TRANSCRIPT_CLI", "yt-transcript-cli")
+AGENT_TIMEOUT_SECONDS = 900
+TRANSCRIPT_TIMEOUT_SECONDS = 300
+LOCK_FILE = ".research.lock"
+PROPOSAL_BASE = re.compile(r"\A<!-- research rank: based on TOPICS\.md sha256 ([0-9a-f]{64}).*?-->\n")
+
+TOPIC_SPLIT = re.compile(r"\s+[—–]\s+|\s+--?\s+")
+QUOTE_LINE = re.compile(r'^\s*Quote:\s*["“](.+)["”]\s*$', re.MULTILINE)
+
+
+class ResearchError(Exception):
+    pass
+
+
+# Files --------------------------------------------------------------------
+
+
+def read(path):
+    return Path(path).read_text(encoding="utf-8")
+
+
+def write_atomic(path, text):
+    """Write to a temporary sibling, then replace the target, so a failed
+    write never leaves a partial file where a later run would trust it."""
+    path = Path(path)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(tmp)
+        raise
+
+
+@contextlib.contextmanager
+def topics_lock(workspace):
+    """Hold one lock across each read-merge-write of TOPICS.md, so two runs
+    cannot both start from the same old contents. Uses flock on Unix and
+    msvcrt byte locks on Windows."""
+    with open(workspace / LOCK_FILE, "a") as handle:
+        if fcntl:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        else:
+            handle.seek(0)
+            try:
+                msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)  # retries for about 10 seconds
+            except OSError:
+                raise ResearchError(f"Another bin/research run is updating TOPICS.md ({LOCK_FILE}); try again")
+        try:
+            yield
+        finally:
+            if fcntl:
+                fcntl.flock(handle, fcntl.LOCK_UN)
+            else:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def sha256(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+# Engine and workspace -----------------------------------------------------
+
+
+class Roots(NamedTuple):
+    """The engine folder (defaults) and the workspace folder (research data,
+    optional overrides). They are the same folder when the engine's own
+    checkout is used as a workspace."""
+
+    engine: Path
+    workspace: Path
+
+    def resolve(self, relative):
+        """Return (path, is_override) for an overridable file: the
+        workspace's copy if it has one, otherwise the engine's. Whole files
+        replace whole files; nothing is merged."""
+        own = self.workspace / relative
+        if self.workspace != self.engine and own.exists():
+            return own, True
+        return self.engine / relative, False
+
+
+def overridable_files(roots):
+    """Every file a workspace may override: runners.json, the shared rules,
+    and each agent's procedure found in either folder."""
+    agents = {path.parent.name for root in roots for path in (root / "agents").glob("*/AGENTS.md")}
+    return ["runners.json", "agents/RULES.md"] + [f"agents/{name}/AGENTS.md" for name in sorted(agents)]
+
+
+def check_marker(folder):
+    """Refuse a folder that is not a workspace, or one written for another
+    version of the workspace format."""
+    marker = folder / WORKSPACE_MARKER
+    if not marker.is_file():
+        raise ResearchError(f"{folder} is not a workspace (no {WORKSPACE_MARKER}); run bin/research init {folder}")
+    try:
+        data = json.loads(read(marker))
+    except json.JSONDecodeError as error:
+        raise ResearchError(f"{marker} is not valid JSON: {error}")
+    if not isinstance(data, dict) or data.get("version") != WORKSPACE_VERSION:
+        raise ResearchError(f"{marker} has an unsupported version; this engine reads version {WORKSPACE_VERSION}")
+    return folder
+
+
+def find_workspace(flag, env, cwd):
+    """The first match wins: --workspace, then RESEARCH_WORKSPACE, then the
+    nearest folder at or above cwd that holds research.json."""
+    for given in (flag, env):
+        if given:
+            return check_marker(Path(given).expanduser().resolve())
+    cwd = Path(cwd).resolve()
+    for folder in (cwd, *cwd.parents):
+        if (folder / WORKSPACE_MARKER).is_file():
+            return check_marker(folder)
+    raise ResearchError(NO_WORKSPACE)
+
+
+# Runners ------------------------------------------------------------------
+
+
+def load_config(roots):
+    path, _ = roots.resolve("runners.json")
+    try:
+        return json.loads(read(path))
+    except json.JSONDecodeError as error:
+        raise ResearchError(f"{path} is not valid JSON: {error}")
+
+
+def resolve_command(config, runner, agent, output_file, mode="command"):
+    """Fill one of a runner's command templates for one agent.
+
+    An empty model drops the model argument and the flag before it, so the
+    CLI falls back to its own default model.
+    """
+    runners = config["runners"]
+    if runner not in runners:
+        raise ResearchError(f"Unknown runner '{runner}'. Known: {', '.join(sorted(runners))}")
+    if mode not in runners[runner]:
+        raise ResearchError(f"Runner '{runner}' has no '{mode}' command in runners.json")
+    models = runners[runner].get("models", {})
+    model = models.get(agent, models.get("default", ""))
+    argv = []
+    for part in runners[runner][mode]:
+        if "{model}" in part and not model:
+            if argv and argv[-1].startswith("-"):
+                argv.pop()
+            continue
+        argv.append(part.replace("{model}", model).replace("{output_file}", str(output_file)))
+    return argv, model or "default"
+
+
+def place_add_dirs(argv, flag, folders):
+    """Put one `flag folder` pair per folder where the template has
+    "{add_dirs}", so a wrapper such as [python, wrapper.py, "{add_dirs}"]
+    keeps its script first. Without the marker they go right after the
+    executable."""
+    pairs = [arg for folder in folders for arg in (flag, str(folder))] if flag else []
+    if "{add_dirs}" in argv:
+        at = argv.index("{add_dirs}")
+        return argv[:at] + pairs + argv[at + 1:]
+    return argv[:1] + pairs + argv[1:]
+
+
+def compose_prompt(roots, agent, input_text):
+    rules_path, _ = roots.resolve("agents/RULES.md")
+    instructions_path, _ = roots.resolve(f"agents/{agent}/AGENTS.md")
+    if not instructions_path.exists():
+        raise ResearchError(f"No agent '{agent}': agents/{agent}/AGENTS.md is in neither the workspace nor the engine")
+    return f"{read(rules_path)}\n\n{read(instructions_path)}\n\n---\n\n# Input\n\n{input_text}\n"
+
+
+def strip_outer_fence(text):
+    """Remove a code fence wrapped around the whole answer, which some models add."""
+    match = re.fullmatch(r"```[a-z]*\n(.*)\n```", text.strip(), re.DOTALL)
+    return match.group(1) if match else text.strip()
+
+
+def execute(argv, prompt, cwd, output_file, label, runner):
+    try:
+        result = subprocess.run(
+            argv, input=prompt, encoding="utf-8", errors="replace", capture_output=True,
+            cwd=cwd, timeout=AGENT_TIMEOUT_SECONDS,
+        )
+    except FileNotFoundError:
+        raise ResearchError(f"Runner '{runner}' needs '{argv[0]}', which is not installed")
+    except subprocess.TimeoutExpired:
+        raise ResearchError(f"{label} under {runner} timed out after {AGENT_TIMEOUT_SECONDS} seconds")
+    if result.returncode != 0:
+        tail = (result.stderr or result.stdout).strip()[-1500:]
+        raise ResearchError(f"{label} failed under {runner} (exit {result.returncode}):\n{tail}")
+    answer = read(output_file) if output_file.exists() else result.stdout
+    answer = strip_outer_fence(answer)
+    if not answer:
+        raise ResearchError(f"{label} returned an empty answer under {runner}")
+    return answer
+
+
+def run_agent(roots, config, runner, agent, input_text):
+    """Scripted step: send the agent's instructions and input, with no tools.
+
+    "No tools" holds for runners that can turn them off; Codex runs with
+    --sandbox read-only instead (see README.md).
+
+    Returns (answer, model label). An empty working directory keeps the CLI
+    from loading the workspace's own instruction files on top of the agent's.
+    """
+    prompt = compose_prompt(roots, agent, input_text)
+    with tempfile.TemporaryDirectory() as work:
+        output_file = Path(work) / "last-message.md"
+        argv, model = resolve_command(config, runner, agent, output_file)
+        argv = place_add_dirs(argv, None, ())
+        return execute(argv, prompt, work, output_file, agent, runner), model
+
+
+def run_navigate(roots, config, runner, question, extra_dirs=()):
+    """Navigation: run the CLI inside the workspace with read-only tools.
+
+    The CLI starts from the workspace's AGENTS.md map and opens only what
+    the question needs. The map cannot name procedure paths, since each may
+    be an override or an engine default, so the prompt opens with the
+    resolved paths and the engine's agents/ folder is made readable when any
+    procedure comes from it. Returns (answer, model label).
+    """
+    procedures = [(name, *roots.resolve(name)) for name in overridable_files(roots) if name.startswith("agents/")]
+    folders = list(extra_dirs)
+    if any(not path.is_relative_to(roots.workspace) for _, path, _ in procedures):
+        folders.insert(0, roots.engine / "agents")
+    with tempfile.TemporaryDirectory() as work:
+        output_file = Path(work) / "last-message.md"
+        argv, model = resolve_command(config, runner, "ask", output_file, mode="navigate")
+        argv = place_add_dirs(argv, config["runners"][runner].get("add_dir_flag"), folders)
+        prompt = ("Procedure files for this workspace: "
+                  + "; ".join(f"{name} is {path}" for name, path, _ in procedures) + "\n\n" + question)
+        if folders:
+            prompt += "\n\nYou may also read these folders: " + ", ".join(str(d) for d in folders)
+        return execute(argv, prompt, roots.workspace, output_file, "ask", runner), model
+
+
+# Transcripts --------------------------------------------------------------
+
+
+def video_id(url_or_id):
+    patterns = [
+        r"(?:v=|youtu\.be/|shorts/|embed/|live/)([A-Za-z0-9_-]{11})",
+        r"^([A-Za-z0-9_-]{11})$",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, url_or_id.strip())
+        if match:
+            return match.group(1)
+    raise ResearchError(f"Not a YouTube video URL or ID: {url_or_id}")
+
+
+def fetch_transcript(workspace, url):
+    vid = video_id(url)
+    sources = workspace / "sources"
+    sources.mkdir(exist_ok=True)
+    path = sources / f"transcript_{vid}.txt"
+    if not path.exists():
+        download_transcript(vid, sources, path)
+    text = read(path)
+    if any(len(line) > 1000 for line in text.splitlines()):
+        text = one_sentence_per_line(text)
+        write_atomic(path, text)
+    return vid, path, text
+
+
+def download_transcript(vid, sources, path):
+    """Download into a temporary folder and move the transcript into the
+    cache only once the downloader has succeeded, so a failed download never
+    leaves a partial file that a retry would trust. The bare video ID is
+    passed because the downloader accepts it for every URL shape."""
+    with tempfile.TemporaryDirectory(dir=sources, prefix=".download-") as work:
+        try:
+            result = subprocess.run(
+                [TRANSCRIPT_CLI, "-q", "-o", work, vid],
+                encoding="utf-8", errors="replace", capture_output=True,
+                timeout=TRANSCRIPT_TIMEOUT_SECONDS,
+            )
+        except FileNotFoundError:
+            raise ResearchError(f"'{TRANSCRIPT_CLI}' is not installed; see README")
+        except subprocess.TimeoutExpired:
+            raise ResearchError(f"Transcript download for {vid} timed out after {TRANSCRIPT_TIMEOUT_SECONDS} seconds")
+        downloaded = Path(work) / path.name
+        if result.returncode != 0 or not downloaded.exists():
+            tail = (result.stderr or result.stdout).strip()[-800:]
+            raise ResearchError(f"No transcript for {vid}:\n{tail}")
+        shutil.move(str(downloaded), str(path))
+
+
+def one_sentence_per_line(text):
+    """Break a transcript into sentence lines, so an agent can search it and
+    read a quote in context. The quote check ignores line breaks."""
+    return re.sub(r"(?<=[.?!])\s+(?=[A-Z\[>])", "\n", " ".join(text.split())) + "\n"
+
+
+# Findings -----------------------------------------------------------------
+
+
+def normalize(text):
+    """Lowercase and keep only letters and digits (any script), so
+    punctuation and spacing a model adds to a transcript quote do not fail
+    the check."""
+    return " ".join(re.sub(r"[\W_]+", " ", text.lower()).split())
+
+
+def check_quotes(findings, transcript):
+    """Match each quote as whole words, so "cat" does not pass inside
+    "concatenate". A quote with no letters or digits never passes."""
+    source = f" {normalize(transcript)} "
+    results = []
+    for quote in QUOTE_LINE.findall(findings):
+        words = normalize(quote)
+        results.append((quote, bool(words) and f" {words} " in source))
+    return results
+
+
+def unchecked_claims(findings):
+    """Claims under "## Claims" with no well-formed Quote line, which the
+    quote check would otherwise skip without saying so."""
+    item = re.compile(r"^(?:[-*]|\d+[.)])\s+")
+    blocks = re.split(r"^(?=(?:[-*]|\d+[.)])\s)", section(findings, "Claims"), flags=re.MULTILINE)
+    missing = []
+    for block in blocks:
+        start = item.match(block)
+        if not start:
+            continue
+        if not QUOTE_LINE.search(block):
+            first = block[start.end():].splitlines()[0].replace("**Claim:**", "").strip()
+            missing.append(first)
+    return missing
+
+
+def quote_report(findings, transcript):
+    checks = check_quotes(findings, transcript)
+    found = sum(ok for _, ok in checks)
+    missing = unchecked_claims(findings)
+    lines = [f"{found} of {len(checks)} quotes found in the transcript (ignoring case and punctuation). "
+             "This shows the video said it, not that it is true."]
+    if missing:
+        lines.append(f"{len(missing)} claims have no checkable quote.")
+    lines += [f'- ✗ not found: "{quote}"' for quote, ok in checks if not ok]
+    lines += [f"- ✗ no checkable quote: {claim}" for claim in missing]
+    return found, len(checks), lines
+
+
+def section(markdown, heading):
+    match = re.search(rf"^## {re.escape(heading)}\s*$(.*?)(?=^## |\Z)", markdown, re.MULTILINE | re.DOTALL)
+    return match.group(1) if match else ""
+
+
+def parse_candidate_topics(findings):
+    topics = []
+    for line in section(findings, "Candidate topics").splitlines():
+        line = line.strip()
+        if not line.startswith(("- ", "* ")):
+            continue
+        parts = TOPIC_SPLIT.split(line[2:].strip(), maxsplit=1)
+        name = parts[0].strip(" *")
+        question = parts[1].strip() if len(parts) > 1 else ""
+        if name:
+            topics.append((name, question))
+    return topics
+
+
+def inbox_match(topics_md):
+    match = re.search(r"^## Inbox\s*\n(.*?)(?=^## |\Z)", topics_md, re.MULTILINE | re.DOTALL)
+    if not match:
+        raise ResearchError("TOPICS.md has no '## Inbox' section")
+    return match
+
+
+def add_to_inbox(topics_md, lines):
+    """Append lines to the Inbox section, skipping ones already present."""
+    new = []
+    for line in lines:
+        if line not in topics_md and line not in new:
+            new.append(line)
+    if not new:
+        return topics_md
+    match = inbox_match(topics_md)
+    body = match.group(1).rstrip("\n")
+    body = (body + "\n" if body else "") + "\n".join(new)
+    return topics_md[: match.start(1)] + body + "\n\n" + topics_md[match.end(1):]
+
+
+def topic_names(topics_md):
+    names = []
+    for heading in ("Ranked", "Inbox"):
+        for line in section(topics_md, heading).splitlines():
+            match = re.match(r"\s*(?:-|\d+\.)\s+\**([^*—–]+?)\**\s+[—–-]", line)
+            if match:
+                names.append(match.group(1).strip())
+    return names
+
+
+def listed_names(topics_md):
+    """Every topic name the document keeps: parsed names plus the merged
+    names a ranking lists after `Also:`."""
+    names = {name.lower() for name in topic_names(topics_md)}
+    for aliases in re.findall(r"^\s*Also:\s*(.+)$", topics_md, re.MULTILINE):
+        names.update(alias.strip(" *").lower() for alias in aliases.split(",") if alias.strip())
+    return names
+
+
+def inbox_lines(vid, findings):
+    link = f"[{vid}](findings/videos/{vid}.md)"
+    return [f"- {name} — {question} ({link})" for name, question in parse_candidate_topics(findings)]
+
+
+INBOX_PENDING = "Inbox: pending"
+INBOX_ADDED = "Inbox: added"
+
+
+def inbox_pending(findings, vid, topics_md):
+    """Whether a findings file's candidate topics still need to reach the
+    Inbox. Each findings file records this in its header, so a failed update
+    after `--refresh` is retried too. Files written before that header
+    existed count as pending only when TOPICS.md does not link the video."""
+    status = re.search(r"^Inbox: (pending|added)$", findings, re.MULTILINE)
+    if status:
+        return status.group(1) == "pending"
+    return f"(findings/videos/{vid}.md)" not in topics_md
+
+
+def mark_inbox_added(path):
+    write_atomic(path, read(path).replace(f"\n{INBOX_PENDING}\n", f"\n{INBOX_ADDED}\n", 1))
+
+
+def update_inbox(workspace, lines):
+    """Read, merge and write TOPICS.md as one locked step."""
+    topics_path = workspace / "TOPICS.md"
+    with topics_lock(workspace):
+        current = read(topics_path)
+        updated = add_to_inbox(current, lines)
+        if updated != current:
+            write_atomic(topics_path, updated)
+
+
+# Commands -----------------------------------------------------------------
+
+
+def today():
+    return datetime.date.today().isoformat()
+
+
+def cmd_ingest(args, roots, config):
+    workspace = roots.workspace
+    findings_dir = workspace / "findings" / "videos"
+    findings_dir.mkdir(parents=True, exist_ok=True)
+    topics_path = workspace / "TOPICS.md"
+    for url in args.urls:
+        vid = video_id(url)
+        out_path = findings_dir / f"{vid}.md"
+        if out_path.exists() and not args.refresh:
+            # A run that wrote findings but failed before the Inbox update is
+            # finished here from the saved findings, without a model call.
+            saved = read(out_path)
+            if inbox_pending(saved, vid, read(topics_path)):
+                lines = inbox_lines(vid, saved)
+                update_inbox(workspace, lines)
+                mark_inbox_added(out_path)
+                print(f"skip {vid}: findings exist; added {len(lines)} pending topics to inbox")
+            else:
+                print(f"skip {vid}: findings exist (use --refresh to redo)")
+            continue
+        inbox_match(read(topics_path))  # fail before the model call, not after it
+        vid, transcript_path, transcript = fetch_transcript(workspace, url)
+        print(f"extract {vid} with {args.runner} ...", flush=True)
+        answer, model = run_agent(
+            roots, config, args.runner, "extractor",
+            f"Video: {url}\nVideo ID: {vid}\n\nTranscript:\n\n{transcript}",
+        )
+        found, total, check_lines = quote_report(answer, transcript)
+        write_atomic(out_path, (
+            f"# Video {vid}\n\n"
+            f"Source: {url}\n"
+            f"Extracted: {today()} by extractor via {args.runner} ({model})\n"
+            f"Transcript: {transcript_path.relative_to(workspace)} (not in Git)\n"
+            f"{INBOX_PENDING}\n\n"
+            f"{answer}\n\n## Quote check\n\n" + "\n".join(check_lines) + "\n"
+        ))
+        inbox = inbox_lines(vid, answer)
+        update_inbox(workspace, inbox)
+        mark_inbox_added(out_path)
+        print(f"wrote {out_path.relative_to(workspace)}: {found}/{total} quotes verified, {len(inbox)} topics to inbox")
+
+
+def cmd_rank(args, roots, config):
+    workspace = roots.workspace
+    topics_path = workspace / "TOPICS.md"
+    current = read(topics_path)
+    findings = sorted((workspace / "findings" / "videos").glob("*.md"))
+    blocks = [f"## TOPICS.md\n\n{current}"]
+    goals = workspace / "GOALS.md"
+    if goals.exists():
+        blocks.insert(0, f"## GOALS.md\n\n{read(goals)}")
+    blocks += [f"## findings/videos/{path.name}\n\n{read(path)}" for path in findings]
+    print(f"rank {len(topic_names(current))} topics from {len(findings)} findings with {args.runner} ...", flush=True)
+    answer, model = run_agent(roots, config, args.runner, "prioritizer", "\n\n".join(blocks))
+    proposed = answer.rstrip() + "\n"
+    # The first line records which TOPICS.md the proposal was made from, so
+    # accept can refuse it if an ingest changed the queue in the meantime.
+    header = (f"<!-- research rank: based on TOPICS.md sha256 {sha256(current)}; "
+              "bin/research accept removes this line -->\n")
+    write_atomic(workspace / "TOPICS.proposed.md", header + proposed)
+
+    kept = listed_names(proposed)
+    missing = [name for name in topic_names(current) if name.lower() not in kept]
+    invented = [link for link in re.findall(r"\]\((findings/[^)]+)\)", proposed) if not (workspace / link).exists()]
+    sys.stdout.writelines(difflib.unified_diff(
+        current.splitlines(True), proposed.splitlines(True), "TOPICS.md", "TOPICS.proposed.md",
+    ))
+    print(f"\nproposed by prioritizer via {args.runner} ({model}): TOPICS.proposed.md")
+    for name in missing:
+        print(f"warning: topic dropped: {name}")
+    for link in sorted(set(invented)):
+        print(f"warning: link to a missing file: {link}")
+    print("review it, then run: bin/research accept")
+
+
+def cmd_ask(args, roots, config):
+    extra_dirs = [Path(d).expanduser().resolve() for d in args.dir]
+    for folder in extra_dirs:
+        if not folder.is_dir():
+            raise ResearchError(f"Not a folder: {folder}")
+    print(f"ask via {args.runner} ...", file=sys.stderr, flush=True)
+    question = args.question
+    if args.save:
+        question += (f"\n\nYour reply is saved as {args.save} as it is. Reply with only that "
+                     "document: no offer to save it and no closing remarks.")
+    answer, model = run_navigate(roots, config, args.runner, question, extra_dirs)
+    if not args.save:
+        print(answer)
+        return
+    out_path = roots.workspace / args.save
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    write_atomic(out_path, f"<!-- Asked {today()} via {args.runner} ({model}): {args.question} -->\n\n{answer}\n")
+    print(f"wrote {args.save}")
+
+
+def cmd_accept(args, roots, config):
+    workspace = roots.workspace
+    proposed_path = workspace / "TOPICS.proposed.md"
+    if not proposed_path.exists():
+        raise ResearchError("No TOPICS.proposed.md; run bin/research rank first")
+    topics_path = workspace / "TOPICS.md"
+    with topics_lock(workspace):
+        proposed = read(proposed_path)
+        base = PROPOSAL_BASE.match(proposed)
+        if not base:
+            raise ResearchError("TOPICS.proposed.md has lost its first line, which records the TOPICS.md "
+                                "it was made from; run bin/research rank again")
+        if sha256(read(topics_path)) != base.group(1):
+            raise ResearchError("TOPICS.md changed after this proposal was made (for example, an ingest "
+                                "added topics), so accepting it would drop those changes. The proposal is "
+                                "kept for reference; run bin/research rank again to rank the current queue.")
+        write_atomic(topics_path, proposed[base.end():])
+        proposed_path.unlink()
+    print("TOPICS.md updated")
+
+
+def cmd_where(roots):
+    print(f"engine:    {roots.engine}")
+    print(f"workspace: {roots.workspace}")
+    names = overridable_files(roots)
+    width = max(len(name) for name in names)
+    for name in names:
+        path, override = roots.resolve(name)
+        print(f"{name:<{width}}  {'override' if override else 'default ':<8}  {path}")
+
+
+def init_workspace(target, template):
+    """Copy the workspace template into target without overwriting any file.
+    research.json is copied last, so a folder only counts as a workspace
+    once everything else is in place and an interrupted init can be rerun."""
+    target = Path(target).expanduser().resolve()
+    if (target / WORKSPACE_MARKER).exists():
+        print(f"{target} is already a workspace; nothing changed")
+        return
+    if target.exists() and not target.is_dir():
+        raise ResearchError(f"Not a folder: {target}")
+    files = sorted((p for p in template.rglob("*") if p.is_file() and p.name != ".DS_Store"),
+                   key=lambda p: (p.name == WORKSPACE_MARKER, str(p)))
+    for source in files:
+        relative = source.relative_to(template)
+        destination = target / relative
+        if destination.exists():
+            print(f"kept   {relative} (already there)")
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        write_atomic(destination, read(source))
+        print(f"create {relative}")
+    print(f"\n{target} is a research workspace. Next:\n"
+          f"  1. Describe what you are building in {target / 'GOALS.md'}\n"
+          f"  2. From inside that folder, run: research ingest <video url>\n"
+          f"Keep it in Git (git init) if you want a history of your findings and rankings.")
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog="research", description=__doc__.splitlines()[0])
+    parser.add_argument("--runner", help="CLI to run agents with, from runners.json "
+                                         "(default: RUNNER, then runners.json's default_runner)")
+    parser.add_argument("--workspace", help=f"workspace folder (default: {WORKSPACE_ENV}, then the nearest "
+                                            f"folder at or above this one that holds {WORKSPACE_MARKER})")
+    commands = parser.add_subparsers(dest="command", required=True)
+    init = commands.add_parser("init", help="make a folder into a new workspace")
+    init.add_argument("folder")
+    commands.add_parser("where", help="show which procedure and runner files are in use")
+    ingest = commands.add_parser("ingest", help="extract findings and candidate topics from videos")
+    ingest.add_argument("urls", nargs="+")
+    ingest.add_argument("--refresh", action="store_true", help="redo videos that already have findings")
+    ingest.set_defaults(func=cmd_ingest)
+    commands.add_parser("rank", help="propose a new TOPICS.md ranking").set_defaults(func=cmd_rank)
+    ask = commands.add_parser("ask", help="answer a question by navigating the workspace (read-only)")
+    ask.add_argument("question")
+    ask.add_argument("--dir", action="append", default=[], help="another folder the agent may read")
+    ask.add_argument("--save", help="write the answer to this path instead of printing it")
+    ask.set_defaults(func=cmd_ask)
+    commands.add_parser("accept", help="replace TOPICS.md with the proposal").set_defaults(func=cmd_accept)
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == "init":  # runs before any workspace exists
+            init_workspace(args.folder, ENGINE / "templates" / "workspace")
+            return 0
+        roots = Roots(ENGINE, find_workspace(args.workspace, os.environ.get(WORKSPACE_ENV), Path.cwd()))
+        if args.command == "where":  # needs no runner, so a broken runners.json can still be traced
+            cmd_where(roots)
+            return 0
+        config = load_config(roots)
+        args.runner = args.runner or os.environ.get("RUNNER") or config["default_runner"]
+        args.func(args, roots, config)
+    except ResearchError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

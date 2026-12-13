@@ -1,0 +1,6 @@
+__pycache__/
+.DS_Store
+.env
+# Left behind when a command runs against examples/workspace/
+.research.lock
+TOPICS.proposed.md

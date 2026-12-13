@@ -1,0 +1,10 @@
+Welcome back, today we are talking about background jobs for small teams.
+A lot of teams reach for a dedicated message broker on day one.
+Honestly, if you already run Postgres, a jobs table with row locks will carry you a long way.
+You get transactions for free, so the job and the data it touches commit together.
+The catch is polling.
+Past a few hundred jobs a second, polling the table starts to hurt the database.
+That is the point where a real broker earns its keep.
+Also, make every job idempotent, because every queue delivers some jobs twice.
+Retries without idempotency are how you charge a customer two times.
+That is it for today, thanks for watching.
