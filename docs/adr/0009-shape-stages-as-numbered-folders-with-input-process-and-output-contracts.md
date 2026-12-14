@@ -30,7 +30,7 @@ The owner also wants the workflow reusable by other people, so content must stay
 - Stages live in numbered folders under `stages/` (`stages/01-intake/`). The root keeps the map (`AGENTS.md`, where agent tools load it), `GOALS.md` and `README.md`; `docs/`, `scripts/`, `archive/` and `.github/` maintain the repository and no action reads them.
 - Each stage's `AGENTS.md` has `## Inputs`, `## Process` and `## Outputs`. Stable rules and templates the stage follows go in its `references/` folder.
 - Content lives in the storage folder, one subfolder per stage named like the stage (`<storage>/01-intake/`). A stage reads the previous stage's subfolder; the owner reviews each output before the next stage uses it.
-- Personal settings live in one place, `~/.config/research-bots/settings.md`. `setup/AGENTS.md` reads them and, when missing, asks the owner and writes the file.
+- Personal settings live in one place, `~/.config/research-bots/settings.yml`. It is YAML rather than Markdown so a script can read it if one is ever added, and rather than JSON because a person edits it by hand and YAML allows comments. `setup/AGENTS.md` reads them and, when missing, asks the owner and writes the file.
 - Every record a stage writes names the repository commit it was made with (`Procedure: research-bots@<commit>`), so content made under older rules can be told apart.
 - A procedure checks for each tool it needs and asks the owner before installing one.
 

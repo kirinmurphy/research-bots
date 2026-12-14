@@ -19,7 +19,7 @@ source (video, page, document)
 You need an agent tool that can read files and run commands, and [yt-transcript-cli](https://github.com/kirinmurphy/youtube-transcript-cli) for YouTube videos.
 
 1. Choose a storage folder for your content, outside this repository: a Git repository, a Google Drive or Dropbox folder synced to your computer, or a plain folder.
-2. Open this folder in your agent tool and ask, for example: "Take in https://www.youtube.com/watch?v=VIDEO_ID". The first time, it asks for your storage folder and saves it in `~/.config/research-bots/settings.md` (see `setup/settings.example.md`), outside the repository, so every copy and worktree of it finds the same folder.
+2. Open this folder in your agent tool and ask, for example: "Take in https://www.youtube.com/watch?v=VIDEO_ID". The first time, it asks for your storage folder and saves it in `~/.config/research-bots/settings.yml` (see `setup/settings.example.yml`), outside the repository, so every copy and worktree of it finds the same folder.
 
 The source is saved under `01-intake/sources/<id>/` in your storage folder, with a `source.md` record of where it came from and which version of the procedure took it in, and listed in `01-intake/INDEX.md`.
 
