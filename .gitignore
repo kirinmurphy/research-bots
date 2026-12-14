@@ -1,8 +1,6 @@
 __pycache__/
 .DS_Store
 .env
-# Each person's storage path (see intake/AGENTS.md)
-intake/storage.local.md
 # Left behind when the archived v1 engine runs against its example workspace
 .research.lock
 TOPICS.proposed.md

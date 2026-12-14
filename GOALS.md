@@ -6,7 +6,7 @@ What research-bots is for. Every folder and procedure here should serve these; w
 
 Turn software videos and documentation into findings someone can check, and decide which topics are worth researching next.
 
-It works in stages, each with its own folder:
+It works in stages, each with its own numbered folder under `stages/`. A stage reads the previous stage's output and writes its own, and the owner reviews each output before the next stage uses it:
 
 1. **Intake:** take in a source (a YouTube video's transcript, a web page, a document) and store it unchanged, with a record of where it came from. Built.
 2. **Parsing:** pull claims, quotes and open questions out of a stored source. Not built yet.
@@ -16,6 +16,7 @@ It works in stages, each with its own folder:
 ## What matters
 
 - **Plain files.** Procedures are Markdown files an agent reads; there is no platform to run or maintain.
+- **Workflow apart from content.** The repository holds only the procedures, so anyone can reuse them; each person's sources and findings stay in their own storage folder.
 - **Any agent tool or model.** Nothing depends on one vendor; low-cost models should be usable for bulk work.
 - **Findings you can trust.** Claims stay apart from evidence, and every quote can be traced back to a stored source.
 - **A person reviews each step.** Agents propose; the owner decides.

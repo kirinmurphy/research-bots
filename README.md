@@ -18,11 +18,12 @@ source (video, page, document)
 
 You need an agent tool that can read files and run commands, and [yt-transcript-cli](https://github.com/kirinmurphy/youtube-transcript-cli) for YouTube videos.
 
-1. Choose a storage folder for your sources, outside this repository: a Git repository, a Google Drive or Dropbox folder synced to your computer, or a plain folder.
-2. Copy `intake/storage.example.md` to `intake/storage.local.md` and put that folder's path in it. Git ignores the copy.
-3. Open this folder in your agent tool and ask, for example: "Take in https://www.youtube.com/watch?v=VIDEO_ID".
+1. Choose a storage folder for your content, outside this repository: a Git repository, a Google Drive or Dropbox folder synced to your computer, or a plain folder.
+2. Open this folder in your agent tool and ask, for example: "Take in https://www.youtube.com/watch?v=VIDEO_ID". The first time, it asks for your storage folder and saves it in `~/.config/research-bots/settings.md` (see `setup/settings.example.md`), outside the repository, so every copy and worktree of it finds the same folder. To use another folder for one run, set `RESEARCH_BOTS_STORAGE`.
 
-The source is saved under `sources/<id>/` in your storage folder, with a `source.md` record of where it came from, and listed in that folder's `INDEX.md`.
+The source is saved under `01-intake/sources/<id>/` in your storage folder, with a `source.md` record of where it came from and which version of the procedure took it in, and listed in `01-intake/INDEX.md`.
+
+The repository holds only the workflow; your content stays in your storage folder, so the workflow can be shared and updated without it.
 
 ## Folders
 
@@ -30,7 +31,8 @@ The source is saved under `sources/<id>/` in your storage folder, with a `source
 | --- | --- |
 | `AGENTS.md` | The map: rules every action follows, and which folder handles which action |
 | `GOALS.md` | What the project is for, and which stages are built |
-| `intake/` | How sources are taken in and stored |
+| `setup/` | How personal settings, such as the storage folder, are found and created |
+| `stages/01-intake/` | Stage 1: how sources are taken in and stored |
 | `archive/v1/` | The first version, a Python script with its procedures; kept as a reference and still runnable |
 | `docs/adr/` | Decision records |
 
