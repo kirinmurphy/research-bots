@@ -1,6 +1,6 @@
 # 0006. Run agents as Markdown folders through existing agent CLIs
 
-- Status: Accepted
+- Status: Superseded by [0008](../0008-restart-as-plain-folders-built-one-stage-at-a-time.md)
 - Date: 2026-12-10
 - Supersedes: [0002](https://github.com/kirinmurphy/codethings-research/blob/main/docs/adr/0002-isolate-the-agent-framework-behind-a-project-owned-layer.md), [0003](https://github.com/kirinmurphy/codethings-research/blob/main/docs/adr/0003-keep-agent-instructions-in-markdown-files.md), [0004](https://github.com/kirinmurphy/codethings-research/blob/main/docs/adr/0004-share-one-provider-connection-and-name-models-by-use-case.md), [0005](https://github.com/kirinmurphy/codethings-research/blob/main/docs/adr/0005-keep-agent-traces-in-local-storage.md)
 

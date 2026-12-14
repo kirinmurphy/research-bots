@@ -8,6 +8,16 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Added
 
-- First public release of the engine, separated from its author's research ([ADR 0007](docs/adr/0007-separate-the-engine-from-the-research-workspace.md)). Earlier history and decision records 0001–0005 stay in [codethings-research](https://github.com/kirinmurphy/codethings-research).
+- A root map (`AGENTS.md`) and product goals (`GOALS.md`) that an agent tool follows directly, and an `intake/` procedure that stores YouTube transcripts, web pages, documents and pasted text unchanged in a storage folder outside the repository ([ADR 0008](docs/adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
+- First public release of the engine, separated from its author's research ([ADR 0007](docs/adr/archive/0007-separate-the-engine-from-the-research-workspace.md)). Earlier history and decision records 0001–0005 stay in [codethings-research](https://github.com/kirinmurphy/codethings-research).
 - `research init`, `research where`, `--workspace`, `RESEARCH_WORKSPACE`, and per-file workspace overrides of `runners.json` and `agents/`.
 - A GitHub Actions workflow that runs the tests on every pull request.
+
+### Changed
+
+- The v1 engine (`bin/research`, `agents/`, `runners.json`, templates, examples, tests) moved unchanged to `archive/v1/`, where it still runs; a `research` link on `PATH` must point to `archive/v1/bin/research` ([ADR 0008](docs/adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
+- ADRs 0006 and 0007 are superseded by 0008 and moved to `docs/adr/archive/` with their numbers kept.
+
+### Removed
+
+- The CI test workflow, until the rebuilt project has code to test; a copy is kept in `archive/v1/.github/workflows/`.

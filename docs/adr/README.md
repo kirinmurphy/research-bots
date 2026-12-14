@@ -18,7 +18,7 @@ Plans keep their own decision logs for working choices made while the plan is op
 ## How to write one
 
 ```bash
-scripts/new-adr.sh "Use LibSQL for local trace storage"
+scripts/new-adr.sh "Store sources in a synced folder"
 ```
 
 The script copies [the template](template.md) to the next free number and prints the path. Fill in each section, set the status, and add a row to the index below in the same change.
@@ -39,9 +39,10 @@ The script copies [the template](template.md) to the next free number and prints
 
 ## Index
 
-Records 0001–0005 predate this repository and stay in [codethings-research](https://github.com/kirinmurphy/codethings-research/tree/main/docs/adr), with the project's earlier history.
+Records 0001–0005 predate this repository and stay in [codethings-research](https://github.com/kirinmurphy/codethings-research/tree/main/docs/adr), with the project's earlier history. Records that describe an approach no longer in use move to [archive/](archive/) and keep their numbers; new records continue the numbering.
 
 | # | Decision | Status | Date |
 | --- | --- | --- | --- |
-| [0006](0006-run-agents-as-markdown-folders-through-existing-agent-clis.md) | Run agents as Markdown folders through existing agent CLIs | Accepted | 2026-12-10 |
-| [0007](0007-separate-the-engine-from-the-research-workspace.md) | Separate the engine from the research workspace | Accepted | 2026-12-11 |
+| [0006](archive/0006-run-agents-as-markdown-folders-through-existing-agent-clis.md) | Run agents as Markdown folders through existing agent CLIs | Superseded by [0008](0008-restart-as-plain-folders-built-one-stage-at-a-time.md) | 2026-12-10 |
+| [0007](archive/0007-separate-the-engine-from-the-research-workspace.md) | Separate the engine from the research workspace | Superseded by [0008](0008-restart-as-plain-folders-built-one-stage-at-a-time.md) | 2026-12-11 |
+| [0008](0008-restart-as-plain-folders-built-one-stage-at-a-time.md) | Restart as plain folders built one stage at a time | Accepted | 2026-12-14 |

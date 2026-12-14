@@ -1,6 +1,6 @@
 # 0007. Separate the engine from the research workspace
 
-- Status: Accepted
+- Status: Superseded by [0008](../0008-restart-as-plain-folders-built-one-stage-at-a-time.md)
 - Date: 2026-12-11
 - Extends: [0006](0006-run-agents-as-markdown-folders-through-existing-agent-clis.md)
 
@@ -39,4 +39,4 @@ The owner wants a public engine anyone can clone, and their research kept apart 
 
 - Plan "Separate the reusable research engine from the owner's research content" (plan store, `repo-plans` branch)
 - [0006](0006-run-agents-as-markdown-folders-through-existing-agent-clis.md), which this extends
-- `README.md` (Engine and workspace) and `docs/development.md` (Engine and workspace)
+- `archive/v1/README.md` (Engine and workspace) and `archive/v1/docs/development.md` (Engine and workspace)
