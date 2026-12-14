@@ -26,7 +26,7 @@ One of the videos the tool studied described a simpler convention: a folder with
 
 ## Consequences
 
-- There is no `research` command and no CI workflow until code returns. A `research` link on `PATH` that pointed at `bin/research` must point at `archive/v1/bin/research` to keep working.
+- There is no `research` command at the root. CI runs only the archived v1 tests, so that main's required checks keep reporting; it checks nothing in the new folders. A `research` link on `PATH` that pointed at `bin/research` must point at `archive/v1/bin/research` to keep working.
 - The guarantees v1's script enforced (tools off during extraction, quotes checked against the transcript, a reviewed ranking that cannot overwrite newer topics) do not exist yet. Each comes back only when its stage is rebuilt and the need is confirmed.
 - Where stored sources live is open: a Git repository, a Google Drive or Dropbox folder synced to the computer, or a database. A synced folder or a repository works with the intake procedure as written; a database would need a new decision.
 - ADR numbers continue from 0008. Records 0006 and 0007 stay readable in `docs/adr/archive/`.

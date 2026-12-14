@@ -17,7 +17,4 @@ Each entry says what changed for someone using or developing the project, in one
 
 - The v1 engine (`bin/research`, `agents/`, `runners.json`, templates, examples, tests) moved unchanged to `archive/v1/`, where it still runs; a `research` link on `PATH` must point to `archive/v1/bin/research` ([ADR 0008](docs/adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
 - ADRs 0006 and 0007 are superseded by 0008 and moved to `docs/adr/archive/` with their numbers kept.
-
-### Removed
-
-- The CI test workflow, until the rebuilt project has code to test; a copy is kept in `archive/v1/.github/workflows/`.
+- The CI workflow now runs the archived v1 tests from `archive/v1/tests`, keeping the `test (3.9)` and `test (3.13)` checks that main requires.

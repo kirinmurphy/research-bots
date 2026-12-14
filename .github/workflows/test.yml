@@ -14,11 +14,11 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        # 3.9 is the oldest version bin/research supports.
+        # 3.9 is the oldest version archive/v1/bin/research supports. The job name and versions match the checks main's ruleset requires.
         python-version: ["3.9", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python3 -m unittest discover -s tests
+      - run: python3 -m unittest discover -s archive/v1/tests

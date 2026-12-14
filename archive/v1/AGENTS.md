@@ -15,4 +15,3 @@ It still runs from the repository root as archive/v1/bin/research --workspace FO
 | `examples/workspace/` | A mock workspace built from an invented video |
 | `tests/` | Unit tests with a fake agent and fake transcript tool; run them from the repository root with python3 -m unittest discover -s archive/v1/tests |
 | `docs/development.md` | How the script was built, and why |
-| `.github/workflows/test.yml` | The CI workflow v1 ran on; inert in this folder |
