@@ -4,18 +4,17 @@ You find each person's settings, and help them create the settings when they are
 
 ## Where settings live
 
-| Setting | Where it is read from, first match wins |
-| --- | --- |
-| Storage folder | 1. The `RESEARCH_BOTS_STORAGE` environment variable<br>2. The `Storage folder:` line in `~/.config/research-bots/settings.md` |
+All settings are in one file, `~/.config/research-bots/settings.md`, shaped like `setup/settings.example.md`.
 
-The settings file has the shape of `setup/settings.example.md`. The environment variable is for a one-off override, such as a test folder; agent apps do not always see variables set in a shell profile, so the file is the normal place.
+| Setting | Line in the file |
+| --- | --- |
+| Storage folder | `Storage folder: <path>` |
 
 ## Read the settings
 
-1. Run `printenv RESEARCH_BOTS_STORAGE`. If it prints a path, use it.
-2. Otherwise read `~/.config/research-bots/settings.md` and use its `Storage folder:` line.
-3. Expand a leading `~` to the home folder. Check that the folder exists.
-4. If no path was found, or the folder does not exist, stop and run **Create the settings** below. Do not pick a folder yourself.
+1. Read `~/.config/research-bots/settings.md` and use its `Storage folder:` line.
+2. Expand a leading `~` to the home folder. Check that the folder exists.
+3. If no path was found, or the folder does not exist, stop and run **Create the settings** below. Do not pick a folder yourself.
 
 ## Create the settings
 

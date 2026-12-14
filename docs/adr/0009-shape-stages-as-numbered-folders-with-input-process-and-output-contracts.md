@@ -17,8 +17,9 @@ The owner also wants the workflow reusable by other people, so content must stay
 ## Options considered
 
 - **Storage path in an ignored file in the repository** (0008): simple, but lost in every new worktree or clone.
-- **An environment variable only**: works across checkouts, but agent apps do not always see variables set in a shell profile.
-- **A settings file in the home folder, with an environment variable override (chosen)**: one place every checkout reads; the variable covers one-off runs.
+- **An environment variable**: works across checkouts, but agent apps do not always see variables set in a shell profile.
+- **A settings file in the home folder, with an environment variable to override it**: covers one-off runs against another folder, but gives the same setting two places and nothing needs it yet.
+- **A settings file in the home folder only (chosen)**: one place, which every checkout reads.
 - **Stage outputs inside the repository, as ICM shows**: one folder holds everything, but it mixes content with the workflow and stops others reusing it.
 - **Stage outputs in the storage folder, one subfolder per stage (chosen)**: keeps ICM's handoff (a stage reads the previous stage's output) while the repository holds only the workflow.
 - **Stage files named `CONTEXT.md`, as ICM does**: faithful to the paper, but agent tools other than Claude look for `AGENTS.md`. Kept `AGENTS.md`, with ICM's contract shape.
@@ -29,7 +30,7 @@ The owner also wants the workflow reusable by other people, so content must stay
 - Stages live in numbered folders under `stages/` (`stages/01-intake/`). The root keeps the map (`AGENTS.md`, where agent tools load it), `GOALS.md` and `README.md`; `docs/`, `scripts/`, `archive/` and `.github/` maintain the repository and no action reads them.
 - Each stage's `AGENTS.md` has `## Inputs`, `## Process` and `## Outputs`. Stable rules and templates the stage follows go in its `references/` folder.
 - Content lives in the storage folder, one subfolder per stage named like the stage (`<storage>/01-intake/`). A stage reads the previous stage's subfolder; the owner reviews each output before the next stage uses it.
-- Personal settings live in `~/.config/research-bots/settings.md`; `RESEARCH_BOTS_STORAGE` overrides the storage folder. `setup/AGENTS.md` reads them and, when missing, asks the owner and writes the file.
+- Personal settings live in one place, `~/.config/research-bots/settings.md`. `setup/AGENTS.md` reads them and, when missing, asks the owner and writes the file.
 - Every record a stage writes names the repository commit it was made with (`Procedure: research-bots@<commit>`), so content made under older rules can be told apart.
 - A procedure checks for each tool it needs and asks the owner before installing one.
 
