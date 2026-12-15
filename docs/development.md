@@ -3,7 +3,7 @@
 - The product is the Markdown in `AGENTS.md`, `GOALS.md`, `setup/` and `stages/`. `AGENTS.md` at the root is the map; `docs/`, `scripts/`, `archive/` and `.github/` maintain the repository and no action reads them.
 - Keep the root map short. It holds rules for every action and a table from action to folder. Detail belongs in the stage's folder.
 - Each stage is a numbered folder, `stages/NN-name/`. Its `AGENTS.md` has three sections: `## Inputs` (a table of what it reads, marked working, setting or reference), `## Process` (numbered steps) and `## Outputs` (what it writes, under `<storage>/NN-name/`). Stable rules and templates the stage follows go in its `references/` folder; a stage reads only its own references and the previous stage's output.
-- When adding a stage, add its row to the map's Actions table and update the stage list in `GOALS.md` and `README.md`.
+- When adding a stage, add its row to the map's Actions table and update the stage list in `GOALS.md`. The README links to both and repeats neither.
 - Personal settings live outside the repository, in `~/.config/research-bots/settings.yml`, read as `setup/AGENTS.md` describes. Add a new setting there and to `setup/settings.example.yml`, never as an ignored file in the repository.
 - Add a script only when a stage shows a need a procedure cannot meet, and record that need in an ADR ([0008](adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
 - Stored sources and findings are research content. Never commit them here; they belong in the storage folder.
