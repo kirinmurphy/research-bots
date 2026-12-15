@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Create the next numbered Architecture Decision Record from the template.
-# Usage: scripts/new-adr.sh "Use LibSQL for local trace storage"
+# Usage: scripts/new-adr.sh "Store sources in a synced folder"
 set -euo pipefail
 
 if [ $# -ne 1 ] || [ -z "$1" ]; then
@@ -20,7 +20,7 @@ esac
 adr_dir="$(cd "$(dirname "$0")/.." && pwd)/docs/adr"
 template="$adr_dir/template.md"
 
-last=$(find "$adr_dir" -maxdepth 1 -name '[0-9][0-9][0-9][0-9]-*.md' -exec basename {} \; \
+last=$(find "$adr_dir" -maxdepth 2 -name '[0-9][0-9][0-9][0-9]-*.md' -exec basename {} \; \
   | sort | tail -n 1 | cut -c1-4)
 next=$(printf '%04d' $((10#${last:-0} + 1)))
 

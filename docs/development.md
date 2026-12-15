@@ -1,23 +1,21 @@
-# Changing the tool
+# Changing this repository
 
-- `bin/research` is one Python file using only the standard library, compatible with Python 3.9. Keep it that way.
-- Two modes, on purpose:
-  - **Scripted steps** (`ingest`, `rank`): repeatable and checkable. The script builds each prompt from `agents/RULES.md`, the agent's `AGENTS.md` and the input, runs it in an empty folder with no tools, and writes every output file itself. Codex has no switch that turns tools off, so under Codex these steps run with `--sandbox read-only`: the agent can read files and run read-only commands, but cannot write. The prompt already carries everything the step needs, and the script checks quotes against the transcript either way.
-  - **Navigation** (`ask`): open-ended questions. The CLI runs in the workspace with read-only tools, starts from the workspace's `AGENTS.md` map, and opens what it needs. The prompt opens with one line giving the resolved path of every procedure, and the engine's `agents/` folder is added as a readable folder (the runner's `add_dir_flag`) whenever any procedure comes from it. The script saves the answer.
-- Nothing tool-specific belongs outside `runners.json`.
-- `findings/`, `TOPICS.md` and `GOALS.md` are research data in the workspace: change them through `bin/research` or by the owner's hand.
-- Read and write files as UTF-8 through `read` and `write_atomic`, so a failed write never leaves a partial file a retry would trust. Change `TOPICS.md` only inside `topics_lock`, reading it there, so two runs cannot overwrite each other's topics.
-- Run `python3 -m unittest discover -s tests` after changing the script. Tests never call a model or the network.
+- The product is the Markdown in `AGENTS.md`, `GOALS.md`, `setup/` and `stages/`. `AGENTS.md` at the root is the map; `docs/`, `scripts/`, `archive/` and `.github/` maintain the repository and no action reads them.
+- Keep the root map short. It holds rules for every action and a table from action to folder. Detail belongs in the stage's folder.
+- Each stage is a numbered folder, `stages/NN-name/`. Its `AGENTS.md` has three sections: `## Inputs` (a table of what it reads, marked working, setting or reference), `## Process` (numbered steps) and `## Outputs` (what it writes, under `<storage>/NN-name/`). Stable rules and templates the stage follows go in its `references/` folder; a stage reads only its own references and the previous stage's output.
+- When adding a stage, add its row to the map's Actions table and update the stage list in `GOALS.md` and `README.md`.
+- Personal settings live outside the repository, in `~/.config/research-bots/settings.yml`, read as `setup/AGENTS.md` describes. Add a new setting there and to `setup/settings.example.yml`, never as an ignored file in the repository.
+- Add a script only when a stage shows a need a procedure cannot meet, and record that need in an ADR ([0008](adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
+- Stored sources and findings are research content. Never commit them here; they belong in the storage folder.
+- `archive/v1/` is frozen. Change it only to keep it runnable; its tests run with `python3 -m unittest discover -s archive/v1/tests`.
 
-## Engine and workspace
+## Keep the changelog and decision records current
 
-The script works with two folders ([ADR 0007](adr/0007-separate-the-engine-from-the-research-workspace.md)):
+Update both in the same pull request as the change they describe.
 
-- **Engine**: the folder holding `bin/research`, found from the script's own real path, so a symlink on `PATH` works. It holds the default `runners.json`, `agents/`, `templates/workspace/` and `examples/workspace/`.
-- **Workspace**: one user's research. The first match wins: `--workspace <folder>`, then `RESEARCH_WORKSPACE`, then the nearest folder at or above the current directory that holds `research.json`. A folder without `research.json`, or with a `version` other than 1, is refused. With no match, the command stops and points to `init`.
+- **`CHANGELOG.md`**: add a line under `## [Unreleased]` for every change a user or developer would notice: a new stage, procedure or setting, changed behavior, a removal, a fix. Use the Keep a Changelog groups (Added, Changed, Deprecated, Removed, Fixed, Security), one line per entry, written for the reader, linking the PR or ADR. Skip edits with no visible effect and typo fixes.
+- **`docs/adr/`**: write an ADR when a change is hard to reverse or shapes work that depends on it: a storage choice, a moved folder boundary, a changed file convention, or one approach picked over real alternatives. `docs/adr/README.md` has the full test. Start one with `scripts/new-adr.sh "Decision title"` and add its row to the index.
+- Never rewrite an accepted ADR's decision; write a new one that supersedes it, and raise it with the owner rather than silently diverging. A record for an approach no longer in use moves to `docs/adr/archive/` and keeps its number.
+- When a plan's decision log gains an entry that meets the ADR test, write the ADR in the same change.
 
-`init` runs before any workspace exists, so `main` handles it before resolving one. Every other command resolves the workspace first, then loads `runners.json`, then fills in the `--runner` default (`RUNNER`, then the config's `default_runner`). `where` skips loading the config, so it still runs when a workspace's `runners.json` is broken.
-
-`runners.json`, `agents/RULES.md` and each `agents/<name>/AGENTS.md` resolve per file through `Roots.resolve`: the workspace's copy if it has one, otherwise the engine's. Nothing is merged inside a file. When the engine's own checkout is the workspace, nothing counts as an override. Command functions take a `Roots` value (engine and workspace) so tests can pass a temporary workspace with the real engine. `examples/workspace/` keeps its map files identical to `templates/workspace/`; a test checks this.
-
-Keeping `CHANGELOG.md` and `docs/adr/` current is covered in `AGENTS.md`.
+Before opening a pull request, check both: does this change need a changelog line, and does it make or reverse an architectural decision?

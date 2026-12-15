@@ -1,0 +1,6 @@
+# research-bots personal settings.
+# Copy to ~/.config/research-bots/settings.yml, outside the repository.
+# setup/AGENTS.md explains how it is read.
+
+# Where sources and findings are stored. Must be outside this repository.
+storage_folder: ~/research-sources

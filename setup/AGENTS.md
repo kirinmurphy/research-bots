@@ -1,0 +1,25 @@
+# Setup
+
+You find each person's settings, and help them create the settings when they are missing. Settings are personal, so they live outside this repository: one copy of the repository, or several worktrees of it, all read the same settings.
+
+## Where settings live
+
+All settings are in one file, `~/.config/research-bots/settings.yml`, shaped like `setup/settings.example.yml`.
+
+| Setting | Key in the file |
+| --- | --- |
+| Storage folder | `storage_folder` |
+
+## Read the settings
+
+1. Read `~/.config/research-bots/settings.yml` and use its `storage_folder` value.
+2. Expand a leading `~` to the home folder. Check that the folder exists.
+3. If no path was found, or the folder does not exist, stop and run **Create the settings** below. Do not pick a folder yourself.
+
+## Create the settings
+
+Ask the owner one question at a time, and write nothing until they answer.
+
+1. **Storage folder.** Ask where sources and findings should be stored. It must be outside this repository. Any folder works: a Git repository, a Google Drive or Dropbox folder synced to this computer, or a plain local folder; suggest one with a backup or history if the content matters.
+2. Show the owner the file you will write, based on `setup/settings.example.yml`, and write it to `~/.config/research-bots/settings.yml` once they agree. Create the folder they named if it does not exist and they agree.
+3. Go back to the action that needed the settings.

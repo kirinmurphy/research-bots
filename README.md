@@ -1,129 +1,41 @@
 # research-bots
 
-Turn software videos into checkable findings and a ranked list of topics worth researching.
+Turn software videos and documentation into findings you can check, and decide which topics are worth researching next.
 
-Agents are folders of Markdown. One small script runs them through whichever agent CLI you choose (Claude Code, Codex, or anything that reads a prompt on stdin), so neither the model nor the tool is baked in.
+research-bots is a folder of plain Markdown procedures. Open it in an agent tool that reads files and runs commands (Claude Code, Codex, or another), and ask for what you want: the tool reads the map in `AGENTS.md`, finds the folder for that action, and follows its procedure. There is no script to install or platform to run.
 
 ```text
-video URL → transcript → extractor → findings/videos/<id>.md + candidate topics
-                                              ↓
-                you add topics by hand → TOPICS.md Inbox
-                                              ↓
-                  prioritizer proposes a ranking → you review → research accept
+source (video, page, document)
+   → intake    store its content, with where it came from      built
+   → parsing   claims, quotes, open questions                  not built yet
+   → ranking   what to research next, against your goals       not built yet
+   → research  one topic in depth, from primary sources        not built yet
 ```
 
-## Engine and workspace
-
-This repository is the **engine**: the script, the default agent procedures, and the runner settings. Your research lives in a separate **workspace** folder: your goals, your topic queue, your findings and cached transcripts. You update the engine with `git pull` without touching your research, and you can keep your workspace private, public, or out of Git entirely.
+`GOALS.md` says what the project is for. It is being rebuilt one stage at a time, so each piece is added only when it is needed and understood ([ADR 0008](docs/adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
 
 ## Get started
 
-You need Python 3.9 or later, [yt-transcript-cli](https://github.com/kirinmurphy/youtube-transcript-cli), and at least one agent CLI signed in (`claude` or `codex`).
+You need an agent tool that can read files and run commands, and [pipx](https://pipx.pypa.io) to install the tools intake uses: [yt-transcript-cli](https://github.com/kirinmurphy/youtube-transcript-cli) for YouTube videos and [trafilatura](https://github.com/adbar/trafilatura) for web pages. The agent checks for each and asks before installing it.
 
-```bash
-git clone https://github.com/kirinmurphy/research-bots.git
-mkdir -p ~/.local/bin   # or any other folder on your PATH
-ln -s "$PWD/research-bots/bin/research" ~/.local/bin/research
-research init ~/research
-cd ~/research
-git init   # optional, but gives you a history of every finding and ranking
-```
+1. Choose a storage folder for your content, outside this repository: a Git repository, a Google Drive or Dropbox folder synced to your computer, or a plain folder.
+2. Open this folder in your agent tool and ask, for example: "Take in https://www.youtube.com/watch?v=VIDEO_ID". The first time, it asks for your storage folder and saves it in `~/.config/research-bots/settings.yml` (see `setup/settings.example.yml`), outside the repository, so every copy and worktree of it finds the same folder.
 
-`init` creates the folder with `research.json` (which marks it as a workspace), a blank `GOALS.md`, an empty `TOPICS.md`, the `AGENTS.md` map, a `CLAUDE.md` that points to it, and a `.gitignore` for cached transcripts. Running it again on a workspace changes nothing. Describe what you are building in `GOALS.md`: it is the lens for every ranking and recommendation.
+The source is saved under `01-intake/sources/<id>/` in your storage folder, with a `source.md` record of where it came from and which version of the procedure took it in, and listed in `01-intake/INDEX.md`.
 
-Then, from anywhere inside the workspace:
+The repository holds only the workflow; your content stays in your storage folder, so the workflow can be shared and updated without it.
 
-```bash
-research ingest 'https://www.youtube.com/watch?v=VIDEO_ID'
-research rank
-research accept
-```
+## Folders
 
-- `ingest` caches the transcript in `sources/` (not in Git), writes findings to `findings/videos/<id>.md`, checks every quote against the transcript, and adds candidate topics to the Inbox in `TOPICS.md`. It skips videos that already have findings; pass `--refresh` to redo one.
-- `rank` writes `TOPICS.proposed.md` and prints the diff. It warns when a topic disappears or a link points to a file that does not exist.
-- `accept` replaces `TOPICS.md` with the proposal. Edit the proposal first if you disagree, but keep its first line: it records which `TOPICS.md` the proposal was made from, and `accept` refuses the proposal if `TOPICS.md` has changed since (for example, an ingest added topics). Run `rank` again in that case.
-
-You can also add topics to the Inbox by hand, in the same `- Name — question` form.
-
-`examples/workspace/` is a mock workspace built from an invented video. Try `research --workspace examples/workspace where` from this folder to see one without making your own.
-
-### Which workspace a command uses
-
-The first of these that matches:
-
-1. `--workspace <folder>`, before the command: `research --workspace ~/research rank`
-2. The `RESEARCH_WORKSPACE` environment variable
-3. The nearest folder at or above the current directory that holds `research.json`
-
-With none, the command stops and tells you to run `research init`.
-
-## Ask questions and apply findings
-
-```bash
-research ask "What should I research next?"
-research ask --dir ~/projects/my-app --save findings/applied/VIDEO_ID--my-app.md \
-  "Follow agents/apply/AGENTS.md: apply findings/videos/VIDEO_ID.md to the project in ~/projects/my-app."
-```
-
-`ask` runs the agent CLI inside your workspace with read-only tools. It starts from the workspace's `AGENTS.md` map and opens only what the question needs. The prompt also lists where each procedure file is, and the engine's `agents/` folder is made readable, so "Follow agents/apply/AGENTS.md" works whether you use the default procedure or your own. `--dir` lets it read another project, and `--save` writes the answer to a file in the workspace.
-
-If you open the workspace in Claude Code or Codex yourself, the map is all the agent gets; it points to `research where` for the procedure paths.
-
-**Two modes, on purpose:** repeatable steps whose output can be checked (`ingest`, `rank`) are scripted, and the agent runs in an empty folder with no tools where the tool allows it. Open questions (`ask`) let the agent navigate.
-
-## Change an agent for your workspace
-
-Any of these engine files can be replaced in a workspace by a file at the same path:
-
-| File | Controls |
+| Path | What it holds |
 | --- | --- |
-| `agents/RULES.md` | Evidence rules every agent follows |
-| `agents/extractor/AGENTS.md` | What is pulled from a transcript, and the findings format |
-| `agents/prioritizer/AGENTS.md` | How topics are merged and ranked |
-| `agents/apply/AGENTS.md` | How a video's findings are turned into changes for one project |
-| `runners.json` | Which agent CLIs and models run the agents (see below) |
+| `AGENTS.md` | The map: rules every action follows, and which folder handles which action |
+| `GOALS.md` | What the project is for, and which stages are built |
+| `setup/` | How personal settings, such as the storage folder, are found and created |
+| `stages/01-intake/` | Stage 1: how sources are taken in and stored |
+| `archive/v1/` | The first version, a Python script with its procedures; kept as a reference and still runnable |
+| `docs/adr/` | Decision records |
 
-Copy the engine's file into your workspace and edit it there. The whole file replaces the engine's; nothing is merged. A file you have not copied keeps following the engine, so `git pull` in the engine updates it. A file you have copied does not: you take over its upkeep.
+## The first version
 
-`research where` lists each of these files, whether it is your override or the engine's default, and its full path.
-
-**Keep the formats the script reads.** `ingest` parses the extractor's answer, so an extractor override must keep:
-
-- a `## Claims` section whose items each carry a `Quote: "..."` line with the exact words from the transcript;
-- a `## Candidate topics` section of `- Name — question` lines.
-
-`rank` expects the prioritizer to answer with a whole `TOPICS.md` that keeps `## Ranked` and `## Inbox` sections and lists merged topic names after `Also:`. Changing these breaks the quote check or topic tracking without an error.
-
-Edits take effect on the next run. Agents never write files: the script saves all output.
-
-The quote check ignores case and punctuation. It shows the video said something, not that it is true.
-
-## Choose the tool and model
-
-Pick a runner per command with `--runner` or the `RUNNER` variable:
-
-```bash
-research --runner codex rank
-```
-
-`runners.json` holds two command templates per runner and a model per agent. `{model}` and `{output_file}` are filled in at run time, and an empty model lets the tool use its own default.
-
-| Key | Used by | What it must do |
-| --- | --- | --- |
-| `command` | `ingest`, `rank` | Read the prompt on stdin and print the answer, or write it to `{output_file}`, with no tools if the tool can turn them off. Codex cannot: it runs with `--sandbox read-only`, so it can still read files and run read-only commands. |
-| `navigate` | `ask` | The same, run inside the workspace with read-only tools. Without it, `ask` refuses that runner. |
-| `add_dir_flag` | `ask` | Optional: the flag that lets the tool read another folder (the engine's `agents/`, and each `--dir`). Each folder goes where the template has `{add_dirs}`, or right after the executable when it has none. |
-
-To add a tool, add an entry with a `command`, and a `navigate` if you want `ask` to work with it. To use your own models or tools, copy `runners.json` into your workspace.
-
-Each findings file records the runner and model that wrote it, so you can compare them.
-
-**Known limit:** Claude Code runs in safe mode, so only the workspace's instructions apply. Codex also loads your global Codex instructions (`~/.codex/AGENTS.md`), which can change its answers.
-
-## Checks
-
-```bash
-python3 -m unittest discover -s tests
-```
-
-The tests use a fake agent and a fake transcript tool, so they need no network or model. To change the engine, read `docs/development.md` first.
+`archive/v1/` holds the earlier design: `bin/research` with `ingest`, `rank`, `accept` and `ask` commands. It still runs from there (`archive/v1/bin/research --workspace <folder> <command>`); see `archive/v1/README.md`.
