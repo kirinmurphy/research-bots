@@ -6,7 +6,7 @@ research-bots is a folder of plain Markdown procedures. Open it in an agent tool
 
 ```text
 source (video, page, document)
-   → intake    store it unchanged, with where it came from     built
+   → intake    store its content, with where it came from      built
    → parsing   claims, quotes, open questions                  not built yet
    → ranking   what to research next, against your goals       not built yet
    → research  one topic in depth, from primary sources        not built yet
@@ -16,7 +16,7 @@ source (video, page, document)
 
 ## Get started
 
-You need an agent tool that can read files and run commands, and [yt-transcript-cli](https://github.com/kirinmurphy/youtube-transcript-cli) for YouTube videos.
+You need an agent tool that can read files and run commands, and [pipx](https://pipx.pypa.io) to install the tools intake uses: [yt-transcript-cli](https://github.com/kirinmurphy/youtube-transcript-cli) for YouTube videos and [trafilatura](https://github.com/adbar/trafilatura) for web pages. The agent checks for each and asks before installing it.
 
 1. Choose a storage folder for your content, outside this repository: a Git repository, a Google Drive or Dropbox folder synced to your computer, or a plain folder.
 2. Open this folder in your agent tool and ask, for example: "Take in https://www.youtube.com/watch?v=VIDEO_ID". The first time, it asks for your storage folder and saves it in `~/.config/research-bots/settings.yml` (see `setup/settings.example.yml`), outside the repository, so every copy and worktree of it finds the same folder.

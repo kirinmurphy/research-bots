@@ -8,7 +8,7 @@ Turn software videos and documentation into findings someone can check, and deci
 
 It works in stages, each with its own numbered folder under `stages/`. A stage reads the previous stage's output and writes its own, and the owner reviews each output before the next stage uses it:
 
-1. **Intake:** take in a source (a YouTube video's transcript, a web page, a document) and store it unchanged, with a record of where it came from. Built.
+1. **Intake:** take in a source (a YouTube video's transcript, a web page's readable content, a document) and store it as a pinned tool produced it, never edited by an agent, with a record of where it came from and how. Built.
 2. **Parsing:** pull claims, quotes and open questions out of a stored source. Not built yet.
 3. **Ranking:** decide which topics to research next, against the owner's goals. Not built yet.
 4. **Research:** dig into one topic and record what primary sources say. Not built yet.

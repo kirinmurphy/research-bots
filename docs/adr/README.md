@@ -47,3 +47,4 @@ Records 0001–0005 predate this repository and stay in [codethings-research](ht
 | [0007](archive/0007-separate-the-engine-from-the-research-workspace.md) | Separate the engine from the research workspace | Superseded by [0008](0008-restart-as-plain-folders-built-one-stage-at-a-time.md) | 2026-12-11 |
 | [0008](0008-restart-as-plain-folders-built-one-stage-at-a-time.md) | Restart as plain folders built one stage at a time | Accepted; amended by [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md) | 2026-12-14 |
 | [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md) | Shape stages as numbered folders with input, process and output contracts | Accepted | 2026-12-14 |
+| [0010](0010-store-web-pages-as-extracted-content-with-a-pinned-offline-tool.md) | Store web pages as extracted content with a pinned offline tool | Accepted | 2026-12-14 |
