@@ -19,17 +19,18 @@ You take in one source at a time and store its content as a tool produced it, ne
 2. **Work out the kind and the id** from `stages/01-intake/references/source-ids.md`. Check `INDEX.md`: if the source is already there, say so and stop. Take it in again only if the owner asks, as a new file beside the old one (for example `transcript-2026-12-14.txt`), never by replacing it.
 3. **Check the tool it needs.** A YouTube video needs `yt-transcript-cli`; a web page needs `trafilatura` at its pinned version. Run the check in `stages/01-intake/references/tools.md`. If the tool is missing or at another version, stop and tell the owner; install it only if they say yes, with the command in that file.
 4. **Get the content** into a new folder `<storage>/01-intake/sources/<id>/`:
-   - **YouTube video:** `yt-transcript-cli -q -o <storage>/01-intake/sources/<id> <video id>`. It writes `transcript_<video id>.txt`; keep that name. If it fails, report its error; do not write a transcript yourself.
-   - **Web page:** store the page's readable content, not its HTML:
-     1. `tmp=$(mktemp -d)` and `curl -L --fail -o "$tmp/page.html" <url>`. The HTML goes only to this temporary folder, never to the storage folder.
-     2. `trafilatura --markdown --formatting < "$tmp/page.html" > <storage>/01-intake/sources/<id>/page.md`. Give trafilatura only the saved file, never the URL, so it does not go online.
-     3. `rm -r "$tmp"`.
+   - **YouTube video:** `yt-transcript-cli -q -o <storage>/01-intake/sources/<id> <video id>`. It writes `transcript_<video id>.txt`; keep that name. If it fails, report its error; do not write a transcript yourself. A `RequestBlocked` or `IpBlocked` error means YouTube refused this internet connection, not the video: suggest the owner switch VPN server, turn the VPN off, or try later. Do not use proxies or account cookies.
+   - **Web page:** store both the page's HTML and its readable content:
+     1. `curl -L --fail -o <storage>/01-intake/sources/<id>/page.html <url>`.
+     2. `trafilatura --markdown --formatting < <storage>/01-intake/sources/<id>/page.html > <storage>/01-intake/sources/<id>/page.md`. Give trafilatura only the saved file, never the URL, so it does not go online.
 
-     If `page.md` is empty or holds only a few lines, the page probably needs a browser to show its content: delete the empty `page.md`, ask the owner to save the page as PDF or print it to a file, and treat that as a document file.
+     `page.md` is the file everyone reads. `page.html` is a backup for content the extraction dropped, such as a code example; open it only when `page.md` seems to be missing something.
+
+     If `page.md` is empty or holds only a few lines, the page probably needs a browser to show its content: delete the two files you just made, ask the owner to save the page as PDF or print it to a file, and treat that as a document file.
    - **Document file:** copy the file the owner names into the folder, keeping its name.
    - **Pasted text:** write it, exactly as given, to `pasted.md`.
 5. **Write the record** `sources/<id>/source.md` and **add a row** to `INDEX.md`, both as `stages/01-intake/references/records.md` shows.
-6. **Report** to the owner the id, the folder, and the size of the stored file. If it looks wrong (empty, an error page, a sign-in page), say so. The owner reviews it before any later stage uses it.
+6. **Report** to the owner the id, the folder, and the size of the stored file. If it looks wrong (empty, an error page, a sign-in page, or text that introduces an example or list that is not there), say so. The owner reviews it before any later stage uses it.
 
 ## Outputs
 
@@ -41,6 +42,7 @@ All in the storage folder, never in this repository:
   sources/<id>/
     source.md               where it came from, when, how
     <content file>          the source as the tool produced it; never edited
+    page.html               web pages only: the page as downloaded, a backup
 ```
 
 ## Find a source

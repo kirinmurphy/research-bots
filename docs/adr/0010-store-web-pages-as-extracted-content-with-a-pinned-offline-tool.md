@@ -1,6 +1,6 @@
 # 0010. Store web pages as extracted content with a pinned offline tool
 
-- Status: Accepted
+- Status: Accepted; amended by [0011](0011-keep-a-web-page-s-html-beside-its-extracted-content.md)
 - Date: 2026-12-14
 
 ## Context
