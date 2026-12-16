@@ -22,4 +22,5 @@ Ask the owner one question at a time, and write nothing until they answer.
 
 1. **Storage folder.** Ask where sources and findings should be stored. It must be outside this repository. Any folder works: a Git repository, a Google Drive or Dropbox folder synced to this computer, or a plain local folder; suggest one with a backup or history if the content matters.
 2. Show the owner the file you will write, based on `setup/settings.example.yml`, and write it to `~/.config/research-bots/settings.yml` once they agree. Create the folder they named if it does not exist and they agree.
-3. Go back to the action that needed the settings.
+3. If the storage folder is a Git repository, add `viewer.html` to its `.gitignore`. Intake builds that page from the stored sources, so keeping it in history would save everything twice.
+4. Go back to the action that needed the settings.

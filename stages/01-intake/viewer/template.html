@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- No network at all: everything the page shows is inside it. Stored pages in the frame inherit this. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stored sources</title>
+<style>
+:root{--bg:#f6f7f8;--panel:#fff;--ink:#1c1f23;--dim:#5d6670;--line:#dde1e5;--accent:#0b6b5d;--code:#eef1f3;--warn:#8a5200;--warnbg:#fff4df}
+@media (prefers-color-scheme:dark){:root{--bg:#15181b;--panel:#1d2125;--ink:#e6e9ec;--dim:#9aa4ae;--line:#32383e;--accent:#5ec9b5;--code:#272c31;--warn:#f0bd6b;--warnbg:#35290f}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-columns:280px minmax(0,1fr)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav{border-right:1px solid var(--line);overflow:auto;padding:16px 12px}
+nav h1{font-size:15px;margin:0 8px 12px}
+nav button{display:block;width:100%;text-align:left;padding:10px;border-radius:8px;line-height:1.35}
+nav button:hover{background:var(--code)}
+nav button[aria-current=true]{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+nav small{display:block;color:var(--dim);margin-top:4px}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+header{padding:16px 24px 0;border-bottom:1px solid var(--line);background:var(--panel)}
+header h2{margin:0;font-size:20px;line-height:1.3;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.tabs button{padding:8px 12px;border-bottom:2px solid transparent;color:var(--dim)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
+#view{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.pane{overflow:auto;min-height:0;padding:20px 24px}
+.pane+.pane,.pane+iframe{border-left:1px solid var(--line)}
+iframe{width:100%;height:100%;border:0;background:#fff}
+.doc{max-width:46rem;margin:0 auto;overflow-wrap:break-word}
+.doc h1{font-size:24px;line-height:1.3}.doc h2{font-size:20px}.doc h3{font-size:17px}
+.doc h4,.doc h5,.doc h6{font-size:15px}
+code,pre{font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--code);border-radius:4px}
+code{padding:1px 4px}pre{padding:12px;overflow:auto}pre code{padding:0}
+.plain{white-space:pre-wrap;font:inherit;background:none;padding:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px}
+td,th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.gap{background:var(--warnbg);border-left:3px solid var(--warn);padding:4px 12px}
+.gap::after{content:"Possible gap: what this line introduces may be missing";display:block;color:var(--warn);font-size:13px}
+.note{background:var(--warnbg);color:var(--warn);padding:8px 12px;border-radius:6px;font-size:14px;margin-bottom:16px}
+.note button{text-decoration:underline;padding:0}
+select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin-top:10px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--line);max-height:30vh}#view{grid-auto-flow:row;grid-auto-rows:minmax(0,1fr)}.pane,header{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<nav aria-label="Sources"><h1>Stored sources</h1><div id="list"></div></nav>
+<main><header><h2 id="title"></h2><p id="meta"></p><select id="versions" aria-label="Stored copy" hidden></select><div class="tabs" role="tablist" id="tabs"></div></header><div id="view"></div></main>
+<script>
+const SOURCES = /*SOURCES*/[];
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kb = n => n < 1024 ? n + ' B' : Math.round(n / 1024) + ' KB';
+
+// Everything is escaped before any markup is added, so stored text cannot inject HTML.
+function inline(s) {
+  const codes = [];
+  s = esc(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  s = s.replace(/&lt;(\/?)sup&gt;/g, '<$1sup>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer noopener">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>')
+    .replace(/\\([_*|\[\]])/g, '$1');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => '<code>' + codes[i] + '</code>');
+}
+function markdown(src) {
+  const lines = src.split('\n'), blocks = [];
+  const special = l => /^(#{1,6} |```|\||\s*([-*]|\d+\.) )/.test(l);
+  for (let i = 0; i < lines.length;) {
+    const l = lines[i]; let m;
+    if (!l.trim()) { i++; continue; }
+    if (l.startsWith('```')) {
+      const body = []; i++;
+      while (i < lines.length && !lines[i].startsWith('```')) body.push(lines[i++]);
+      i++; blocks.push({t: 'code', h: '<pre><code>' + esc(body.join('\n')) + '</code></pre>'});
+    } else if ((m = l.match(/^(#{1,6}) (.*)/))) {
+      blocks.push({t: 'head', h: `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`}); i++;
+    } else if (l.startsWith('|')) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
+      const html = rows.filter(r => !/^\|[\s:|-]+$/.test(r)).map((r, n) => {
+        const cells = r.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/), tag = n ? 'td' : 'th';
+        return '<tr>' + cells.map(c => `<${tag}>${inline(c.trim())}</${tag}>`).join('') + '</tr>';
+      }).join('');
+      blocks.push({t: 'table', h: `<div class="scroll"><table>${html}</table></div>`});
+    } else if (/^\s*([-*]|\d+\.) /.test(l)) {
+      const items = [], tag = /^\s*\d/.test(l) ? 'ol' : 'ul';
+      while (i < lines.length && lines[i].trim() && !/^(#{1,6} |```|\|)/.test(lines[i])) {
+        if (/^\s*([-*]|\d+\.) /.test(lines[i]) || !items.length) items.push(lines[i].replace(/^\s*([-*]|\d+\.) /, ''));
+        else items[items.length - 1] += ' ' + lines[i].trim();
+        i++;
+      }
+      blocks.push({t: 'list', h: `<${tag}>${items.map(x => '<li>' + inline(x) + '</li>').join('')}</${tag}>`});
+    } else {
+      const body = [l]; i++;
+      while (i < lines.length && lines[i].trim() && !special(lines[i])) body.push(lines[i++]);
+      const text = body.join('\n').trim();
+      blocks.push({t: 'para', colon: /:$/.test(text), h: inline(text)});
+    }
+  }
+  // A line that introduces something, followed by plain text or a heading, often means the extraction dropped it.
+  let gaps = 0;
+  const html = blocks.map((b, n) => {
+    if (b.t !== 'para') return b.h;
+    const next = blocks[n + 1], gap = b.colon && (!next || next.t === 'para' || next.t === 'head');
+    if (gap) gaps++;
+    return `<p${gap ? ' class="gap"' : ''}>${b.h}</p>`;
+  }).join('');
+  return {html, gaps};
+}
+
+function textPane(file) {
+  const pane = el('div', {className: 'pane', tabIndex: 0}), doc = el('div', {className: 'doc'});
+  if (file.content === null) {
+    doc.append(el('p', {textContent: 'This file type has no preview. Open it at ' + file.path}));
+  } else if (file.name.endsWith('.md')) {
+    const r = markdown(file.content);
+    if (r.gaps) {
+      const jump = el('button', {textContent: 'Show the first one', onclick: () => doc.querySelector('.gap').scrollIntoView({block: 'center'})});
+      doc.append(el('div', {className: 'note'}, `${r.gaps} possible ${r.gaps === 1 ? 'gap' : 'gaps'} found. `, jump));
+    }
+    doc.append(el('div', {innerHTML: r.html}));
+  } else doc.append(el('pre', {className: 'plain', textContent: file.content}));
+  pane.append(doc); return pane;
+}
+const framePane = file => { const f = el('iframe', {title: 'Original page'}); f.setAttribute('sandbox', ''); f.srcdoc = file.content; return f; };
+function recordPane(s) {
+  const dl = el('dl');
+  for (const [k, v] of Object.entries(s.fields)) dl.append(el('dt', {textContent: k}), el('dd', {innerHTML: inline(v)}));
+  for (const f of s.versions.flatMap(v => [v.text, v.page]).filter(Boolean)) {
+    dl.append(el('dt', {textContent: 'Stored file'}), el('dd', {textContent: `${f.path} (${kb(f.size)})`}));
+  }
+  const doc = el('div', {className: 'doc'}, dl);
+  if (!s.hasRecord) doc.prepend(el('div', {className: 'note', textContent: 'This source has no source.md record.'}));
+  return el('div', {className: 'pane', tabIndex: 0}, doc);
+}
+
+function show(s, tabName, version = s.versions[0]) {
+  [...$('list').children].forEach((b, i) => b.setAttribute('aria-current', SOURCES[i] === s));
+  $('title').textContent = s.title;
+  const url = s.fields.Source || '';
+  $('meta').replaceChildren(`${s.fields.Kind || 'source'}, taken in ${s.fields['Taken in'] || 'unknown'}. `,
+    /^https?:/.test(url) ? el('a', {href: url, textContent: url, target: '_blank', rel: 'noreferrer noopener'}) : url);
+  const {text, page} = version || {}, tabs = {};
+  if (text) tabs['Stored text'] = () => [textPane(text)];
+  if (text && page) tabs['Side by side'] = () => [textPane(text), framePane(page)];
+  if (page) tabs['Original page'] = () => [framePane(page)];
+  tabs['Record'] = () => [recordPane(s)];
+  const active = tabs[tabName] ? tabName : Object.keys(tabs)[0];
+  $('tabs').replaceChildren(...Object.keys(tabs).map(name => {
+    const b = el('button', {textContent: name, onclick: () => show(s, name, version)});
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', name === active); return b;
+  }));
+  // A source taken in more than once keeps every copy, so let the reader pick one.
+  $('versions').hidden = s.versions.length < 2;
+  $('versions').replaceChildren(...s.versions.map(v => el('option', {textContent: v.name, selected: v === version})));
+  $('versions').onchange = e => show(s, active, s.versions[e.target.selectedIndex]);
+  $('view').replaceChildren(...tabs[active]());
+}
+$('list').append(...SOURCES.map(s => el('button', {onclick: () => show(s)}, s.title,
+  el('small', {textContent: `${s.fields.Kind || 'source'}, ${s.fields['Taken in'] || ''}`}))));
+if (SOURCES.length) show(SOURCES[0]); else $('title').textContent = 'No sources stored yet';
+</script>
+</body>
+</html>
