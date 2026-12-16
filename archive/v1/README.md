@@ -23,7 +23,7 @@ You need Python 3.9 or later, [yt-transcript-cli](https://github.com/kirinmurphy
 ```bash
 git clone https://github.com/kirinmurphy/research-bots.git
 mkdir -p ~/.local/bin   # or any other folder on your PATH
-ln -s "$PWD/research-bots/bin/research" ~/.local/bin/research
+ln -s "$PWD/research-bots/archive/v1/bin/research" ~/.local/bin/research
 research init ~/research
 cd ~/research
 git init   # optional, but gives you a history of every finding and ranking
