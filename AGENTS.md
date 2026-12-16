@@ -25,6 +25,7 @@ The procedures are the workflow; the content they produce is not kept here. Each
 | Set the storage folder, or fix missing settings | `setup/` | `setup/AGENTS.md` |
 | Take in a source: a YouTube video, a web page, a document or pasted text | `stages/01-intake/` | `stages/01-intake/AGENTS.md` |
 | Find a stored source, or list what has been taken in | `stages/01-intake/` | `stages/01-intake/AGENTS.md` (Find a source) |
+| Look at stored sources in a browser | `stages/01-intake/` | `stages/01-intake/AGENTS.md` (Review sources) |
 | Parse a source into findings | Not built yet | Say so |
 | Rank topics to research | Not built yet | Say so |
 | Research a topic in depth | Not built yet | Say so |

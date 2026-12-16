@@ -6,6 +6,7 @@
 - When adding a stage, add its row to the map's Actions table and update the stage list in `GOALS.md`. The README links to both and repeats neither.
 - Personal settings live outside the repository, in `~/.config/research-bots/settings.yml`, read as `setup/AGENTS.md` describes. Add a new setting there and to `setup/settings.example.yml`, never as an ignored file in the repository.
 - Add a script only when a stage shows a need a procedure cannot meet, and record that need in an ADR ([0008](adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
+- A stage's script lives in that stage's folder with its tests beside it; `scripts/` is for maintaining the repository. Run the viewer's tests with `python3 -m unittest discover -s stages/01-intake/viewer`. They do not cover the page's own JavaScript, so open the built page after changing `template.html`.
 - Stored sources and findings are research content. Never commit them here; they belong in the storage folder.
 - `archive/v1/` is frozen. Change it only to keep it runnable; its tests run with `python3 -m unittest discover -s archive/v1/tests`.
 

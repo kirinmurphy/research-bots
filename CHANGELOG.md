@@ -14,6 +14,8 @@ Each entry says what changed for someone using or developing the project, in one
 - Intake records which commit of the procedure took each source in, and checks for `yt-transcript-cli` and asks before installing it.
 - Intake stores a web page as its readable content (`page.md`, extracted by trafilatura 2.4.0 from a page `curl` saved, with no network access) ([ADR 0010](docs/adr/0010-store-web-pages-as-extracted-content-with-a-pinned-offline-tool.md)), and keeps the HTML beside it as a backup, because extraction can drop code examples ([ADR 0011](docs/adr/0011-keep-a-web-page-s-html-beside-its-extracted-content.md)).
 - Intake looks up a YouTube video's title, and suggests what to try when YouTube blocks the connection.
+- Intake builds `viewer.html` in the storage folder: one offline page for reading every stored source, with a web page's text and original side by side and possible gaps marked ([ADR 0012](docs/adr/0012-add-a-script-that-builds-a-page-for-reviewing-sources.md)).
+- Taking a source in again keeps the earlier files: new ones get the date in their names.
 - First public release of the engine, separated from its author's research ([ADR 0007](docs/adr/archive/0007-separate-the-engine-from-the-research-workspace.md)). Earlier history and decision records 0001–0005 stay in [codethings-research](https://github.com/kirinmurphy/codethings-research).
 - `research init`, `research where`, `--workspace`, `RESEARCH_WORKSPACE`, and per-file workspace overrides of `runners.json` and `agents/`.
 - A GitHub Actions workflow that runs the tests on every pull request.

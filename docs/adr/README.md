@@ -49,3 +49,4 @@ Records 0001–0005 predate this repository and stay in [codethings-research](ht
 | [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md) | Shape stages as numbered folders with input, process and output contracts | Accepted | 2026-12-14 |
 | [0010](0010-store-web-pages-as-extracted-content-with-a-pinned-offline-tool.md) | Store web pages as extracted content with a pinned offline tool | Accepted; amended by [0011](0011-keep-a-web-page-s-html-beside-its-extracted-content.md) | 2026-12-14 |
 | [0011](0011-keep-a-web-page-s-html-beside-its-extracted-content.md) | Keep a web page's HTML beside its extracted content | Accepted | 2026-12-16 |
+| [0012](0012-add-a-script-that-builds-a-page-for-reviewing-sources.md) | Add a script that builds a page for reviewing sources | Accepted | 2026-12-16 |

@@ -4,7 +4,7 @@ The command-line tools intake runs, the version each is pinned to, and how to in
 
 | Tool | Used for | Pinned version | Check | Install (after the owner agrees) |
 | --- | --- | --- | --- | --- |
-| `yt-transcript-cli` | YouTube transcripts | none | `pipx list --short` shows `yt-transcript-cli` and its version | `pipx install yt-transcript-cli` (Python 3.11 or newer; see [its README](https://github.com/kirinmurphy/youtube-transcript-cli)) |
+| `yt-transcript-cli` | YouTube transcripts | none | `command -v yt-transcript-cli` finds it; `pipx list --short` shows its version | `pipx install yt-transcript-cli` (Python 3.11 or newer; see [its README](https://github.com/kirinmurphy/youtube-transcript-cli)) |
 | `trafilatura` | The readable content of a web page, as Markdown | `2.4.0` | `trafilatura --version` prints `Trafilatura 2.4.0` | `pipx install trafilatura==2.4.0` (Python 3.10 or newer) |
 
 `pipx` installs each tool in its own environment, apart from the system Python. If `pipx` itself is missing, tell the owner and stop; on macOS it installs with `brew install pipx`.
