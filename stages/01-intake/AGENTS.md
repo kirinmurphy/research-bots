@@ -28,7 +28,7 @@ Every new copy is stored in `failed/` and moves to `sources/` only once it passe
      2. `trafilatura --markdown --formatting < <copy>/page.html > <copy>/page.md`. Give trafilatura only the saved file, never the URL, so it does not go online.
 
      `page.md` is the file everyone reads. `page.html` is a backup for content the extraction dropped, such as a code example; open it only when `page.md` seems to be missing something.
-   - **Document file:** copy the file the owner names into the folder, keeping its name. Store a file named `source.md` or `check.md`, in any mix of capitals, as `original-<name>`.
+   - **Document file:** copy the file the owner names into the folder, keeping its name. Store a file named `source.md` or `check.md`, in any mix of capitals, or one whose name starts with a dot, as `original-<name>`.
    - **Pasted text:** write it, exactly as given, to `pasted.md`.
 5. **Write the record** `<copy>/source.md` as `stages/01-intake/references/records.md` shows. When an earlier copy of the source is stored, name it on the `Earlier copy` line.
 6. **Run the check** as `## Check` below says.
@@ -38,7 +38,7 @@ Every new copy is stored in `failed/` and moves to `sources/` only once it passe
 
 ## When the source is already there
 
-Deal with every match in `failed/` first, then those in `sources/`. When the owner asked to take the source in again, a failed copy or one with an index row does not stop you: carry on with a new copy.
+Deal with every match in `failed/` first, then those in `sources/`. When the owner asked to take the source in again, a failed copy or one with an index row does not stop you: finish any other match as the table says, then carry on with a new copy.
 
 | What you find | What to do |
 | --- | --- |

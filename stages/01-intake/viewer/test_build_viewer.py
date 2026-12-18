@@ -124,6 +124,11 @@ class BuildViewerTest(unittest.TestCase):
             "INDEX.md: web-3 has a row but no folder in sources/",
         ])
 
+    def test_reports_a_source_with_two_rows(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
+        self.index(ROW, ROW)
+        self.assertEqual(self.index_lines(), ["INDEX.md: web-1 has 2 rows"])
+
     def test_reports_every_source_when_there_is_no_index(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})
         self.assertEqual(self.index_lines(), ["INDEX.md: web-1 has no row"])

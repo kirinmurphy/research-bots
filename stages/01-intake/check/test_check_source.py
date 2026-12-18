@@ -2,6 +2,7 @@
 
 Every page and transcript here is invented.
 """
+import os
 import subprocess
 import sys
 import tempfile
@@ -61,7 +62,7 @@ class CheckSourceTest(unittest.TestCase):
 
     def run_script(self, folder=None):
         command = [sys.executable, "-I", str(SCRIPT), str(folder or self.folder)]
-        return subprocess.run(command, capture_output=True, text=True)
+        return subprocess.run(command, capture_output=True, text=True, encoding="utf-8")
 
     def check(self, exit_code):
         result = self.run_script()
@@ -275,6 +276,12 @@ class CheckSourceTest(unittest.TestCase):
         self.web_page(html, "\n\n".join(text))
         self.assertIn("100% of words", self.assert_passes())
 
+    def test_writes_a_result_when_the_page_holds_an_invalid_character(self):
+        text = paragraphs("word", 40)
+        html = page("<meta charset='utf-7'>", *map(p, text), p("+2AA- " + sentence("lost"))).encode() + b"\xff"
+        self.web_page(html, "\n\n".join(text))
+        self.assertIn("- Note: 1 of 41 text blocks is missing", self.assert_passes())
+
     def test_lists_at_most_20_missing_blocks(self):
         text = paragraphs("word", 200)
         self.web_page(page(*map(p, text)), "\n\n".join(text[23:]))
@@ -329,6 +336,15 @@ class CheckSourceTest(unittest.TestCase):
             "pass\n\n- File: pasted.md\n- Not checked: whether the text matches the original\n")
 
     # What it writes
+
+    def test_passes_in_a_folder_the_terminal_cannot_show(self):
+        self.folder = self.temp / "日本"
+        self.folder.mkdir()
+        self.record("pasted text", "pasted.md")
+        self.write("pasted.md", "short")
+        command = [sys.executable, str(SCRIPT), str(self.folder)]
+        result = subprocess.run(command, capture_output=True, env={**os.environ, "PYTHONIOENCODING": "ascii"})
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_changes_nothing_but_check_md_and_gives_the_same_result_twice(self):
         text = paragraphs("word", 10)

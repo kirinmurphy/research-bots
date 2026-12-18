@@ -11,6 +11,7 @@ the sources, so the script refuses a storage folder inside a copy of this reposi
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 TEMPLATE = Path(__file__).with_name("template.html")
@@ -129,8 +130,9 @@ def compare_index(index, sources):
     """Describe each difference between the index's rows and the stored sources."""
     rows = load_index(index)
     by_id = {source["id"]: source for source in sources}
-    indexed = {row[0] for row in rows}
+    indexed = Counter(row[0] for row in rows)
     differences = [f"{name} has no row" for name in by_id if name not in indexed]
+    differences += [f"{name} has {count} rows" for name, count in indexed.items() if count > 1]
     for name, kind, title, taken_in in rows:
         source = by_id.get(name)
         if not source:

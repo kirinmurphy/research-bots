@@ -72,11 +72,14 @@ def main(argv):
     if len(argv) != 1:
         print("Usage: check_source.py <folder of one stored source>", file=sys.stderr)
         return 2
+    # A path the terminal cannot show must not turn a pass into Python's exit code 1.
+    sys.stdout.reconfigure(errors="backslashreplace")
     folder = Path(argv[0]).expanduser()
     try:
         record = read_record(folder)
         result = check(folder, record)
-        (folder / "check.md").write_text(render(result, record["Kind"]), encoding="utf-8")
+        # Encoded first, so a failure cannot leave an empty check.md behind.
+        (folder / "check.md").write_bytes(render(result, record["Kind"]).encode("utf-8", errors="replace"))
     except CannotCheck as problem:
         print(f"The check did not run: {problem}", file=sys.stderr)
         return 2
