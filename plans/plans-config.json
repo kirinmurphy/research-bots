@@ -2,5 +2,10 @@
   "schemaVersion": 1,
   "worktreeRoot": "/Users/esteban/.worktrees",
   "worktreeRepoName": "research-botsss",
-  "namespaces": {}
+  "namespaces": {
+    "intake": "Stage 01: taking in and storing sources, including the review page that shows them.",
+    "parsing": "Stage 02: pulling claims, quotes and open questions out of a stored source.",
+    "ranking": "Stage 03: deciding which topics to research next.",
+    "research": "Stage 04: researching one topic in primary sources."
+  }
 }
