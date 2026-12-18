@@ -1,6 +1,6 @@
 # 0012. Add a script that builds a page for reviewing sources
 
-- Status: Accepted
+- Status: Accepted; amended by [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md)
 - Date: 2026-12-16
 
 ## Context

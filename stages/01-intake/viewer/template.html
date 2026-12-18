@@ -39,18 +39,16 @@ code{padding:1px 4px}pre{padding:12px;overflow:auto}pre code{padding:0}
 .plain{white-space:pre-wrap;font:inherit;background:none;padding:0}
 .scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px}
 td,th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
-.gap{background:var(--warnbg);border-left:3px solid var(--warn);padding:4px 12px}
-.gap::after{content:"Possible gap: what this line introduces may be missing";display:block;color:var(--warn);font-size:13px}
-.note{background:var(--warnbg);color:var(--warn);padding:8px 12px;border-radius:6px;font-size:14px;margin-bottom:16px}
-.note button{text-decoration:underline;padding:0}
-select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin-top:10px}
+.note{background:var(--code);padding:8px 12px;border-radius:6px;font-size:14px;margin-bottom:16px}
+.note ul{margin:4px 0;padding-left:20px;overflow-wrap:anywhere}
+.note.warn{background:var(--warnbg)}nav .warn,header .warn,.note.warn{color:var(--warn)}
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}
 @media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--line);max-height:30vh}#view{grid-auto-flow:row;grid-auto-rows:minmax(0,1fr)}.pane,header{padding-left:16px;padding-right:16px}}
 </style>
 </head>
 <body>
 <nav aria-label="Sources"><h1>Stored sources</h1><div id="list"></div></nav>
-<main><header><h2 id="title"></h2><p id="meta"></p><select id="versions" aria-label="Stored copy" hidden></select><div class="tabs" role="tablist" id="tabs"></div></header><div id="view"></div></main>
+<main><header><h2 id="title"></h2><p id="meta"></p><div class="tabs" role="tablist" id="tabs"></div></header><div id="view"></div></main>
 <script>
 const SOURCES = /*SOURCES*/[];
 const $ = id => document.getElementById(id);
@@ -70,7 +68,7 @@ function inline(s) {
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => '<code>' + codes[i] + '</code>');
 }
 function markdown(src) {
-  const lines = src.split('\n'), blocks = [];
+  const lines = src.split('\n'), html = [];
   const special = l => /^(#{1,6} |```|\||\s*([-*]|\d+\.) )/.test(l);
   for (let i = 0; i < lines.length;) {
     const l = lines[i]; let m;
@@ -78,17 +76,17 @@ function markdown(src) {
     if (l.startsWith('```')) {
       const body = []; i++;
       while (i < lines.length && !lines[i].startsWith('```')) body.push(lines[i++]);
-      i++; blocks.push({t: 'code', h: '<pre><code>' + esc(body.join('\n')) + '</code></pre>'});
+      i++; html.push('<pre><code>' + esc(body.join('\n')) + '</code></pre>');
     } else if ((m = l.match(/^(#{1,6}) (.*)/))) {
-      blocks.push({t: 'head', h: `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`}); i++;
+      html.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); i++;
     } else if (l.startsWith('|')) {
       const rows = [];
       while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
-      const html = rows.filter(r => !/^\|[\s:|-]+$/.test(r)).map((r, n) => {
-        const cells = r.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/), tag = n ? 'td' : 'th';
-        return '<tr>' + cells.map(c => `<${tag}>${inline(c.trim())}</${tag}>`).join('') + '</tr>';
+      const cells = rows.filter(r => !/^\|[\s:|-]+$/.test(r)).map((r, n) => {
+        const row = r.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/), tag = n ? 'td' : 'th';
+        return '<tr>' + row.map(c => `<${tag}>${inline(c.trim())}</${tag}>`).join('') + '</tr>';
       }).join('');
-      blocks.push({t: 'table', h: `<div class="scroll"><table>${html}</table></div>`});
+      html.push(`<div class="scroll"><table>${cells}</table></div>`);
     } else if (/^\s*([-*]|\d+\.) /.test(l)) {
       const items = [], tag = /^\s*\d/.test(l) ? 'ol' : 'ul';
       while (i < lines.length && lines[i].trim() && !/^(#{1,6} |```|\|)/.test(lines[i])) {
@@ -96,36 +94,32 @@ function markdown(src) {
         else items[items.length - 1] += ' ' + lines[i].trim();
         i++;
       }
-      blocks.push({t: 'list', h: `<${tag}>${items.map(x => '<li>' + inline(x) + '</li>').join('')}</${tag}>`});
+      html.push(`<${tag}>${items.map(x => '<li>' + inline(x) + '</li>').join('')}</${tag}>`);
     } else {
       const body = [l]; i++;
       while (i < lines.length && lines[i].trim() && !special(lines[i])) body.push(lines[i++]);
-      const text = body.join('\n').trim();
-      blocks.push({t: 'para', colon: /:$/.test(text), h: inline(text)});
+      html.push(`<p>${inline(body.join('\n').trim())}</p>`);
     }
   }
-  // A line that introduces something, followed by plain text or a heading, often means the extraction dropped it.
-  let gaps = 0;
-  const html = blocks.map((b, n) => {
-    if (b.t !== 'para') return b.h;
-    const next = blocks[n + 1], gap = b.colon && (!next || next.t === 'para' || next.t === 'head');
-    if (gap) gaps++;
-    return `<p${gap ? ' class="gap"' : ''}>${b.h}</p>`;
-  }).join('');
-  return {html, gaps};
+  return html.join('');
 }
 
-function textPane(file) {
-  const pane = el('div', {className: 'pane', tabIndex: 0}), doc = el('div', {className: 'doc'});
+const warnIf = s => ['failed', 'not checked'].includes(s.check.state) ? ' warn' : '';
+// What the check found. Missing words come from the stored page, so everything here is set as plain text.
+function checkNote(s) {
+  const {state, reasons, notes, other, missing} = s.check;
+  const lines = [...reasons, ...(s.fields.Accepted ? ['Accepted: ' + s.fields.Accepted] : []), ...notes, ...other];
+  const list = items => el('ul', {}, ...items.map(text => el('li', {textContent: text})));
+  const note = el('div', {className: 'note' + warnIf(s)}, `Check: ${state}`, list(lines));
+  if (missing.length) note.append(el('details', {open: missing.length < 6}, el('summary', {textContent: 'Missing from the stored text'}), list(missing)));
+  return note;
+}
+function textPane(s) {
+  const file = s.text, pane = el('div', {className: 'pane', tabIndex: 0}), doc = el('div', {className: 'doc'}, checkNote(s));
   if (file.content === null) {
     doc.append(el('p', {textContent: 'This file type has no preview. Open it at ' + file.path}));
   } else if (file.name.endsWith('.md')) {
-    const r = markdown(file.content);
-    if (r.gaps) {
-      const jump = el('button', {textContent: 'Show the first one', onclick: () => doc.querySelector('.gap').scrollIntoView({block: 'center'})});
-      doc.append(el('div', {className: 'note'}, `${r.gaps} possible ${r.gaps === 1 ? 'gap' : 'gaps'} found. `, jump));
-    }
-    doc.append(el('div', {innerHTML: r.html}));
+    doc.append(el('div', {innerHTML: markdown(file.content)}));
   } else doc.append(el('pre', {className: 'plain', textContent: file.content}));
   pane.append(doc); return pane;
 }
@@ -133,38 +127,36 @@ const framePane = file => { const f = el('iframe', {title: 'Original page'}); f.
 function recordPane(s) {
   const dl = el('dl');
   for (const [k, v] of Object.entries(s.fields)) dl.append(el('dt', {textContent: k}), el('dd', {innerHTML: inline(v)}));
-  for (const f of s.versions.flatMap(v => [v.text, v.page]).filter(Boolean)) {
+  for (const f of s.files) {
     dl.append(el('dt', {textContent: 'Stored file'}), el('dd', {textContent: `${f.path} (${kb(f.size)})`}));
   }
-  const doc = el('div', {className: 'doc'}, dl);
-  if (!s.hasRecord) doc.prepend(el('div', {className: 'note', textContent: 'This source has no source.md record.'}));
+  const doc = el('div', {className: 'doc'}, checkNote(s), dl);
+  if (!s.hasRecord) doc.prepend(el('div', {className: 'note warn', textContent: 'This source has no source.md record.'}));
   return el('div', {className: 'pane', tabIndex: 0}, doc);
 }
 
-function show(s, tabName, version = s.versions[0]) {
+function show(s, tabName) {
   [...$('list').children].forEach((b, i) => b.setAttribute('aria-current', SOURCES[i] === s));
   $('title').textContent = s.title;
   const url = s.fields.Source || '';
   $('meta').replaceChildren(`${s.fields.Kind || 'source'}, taken in ${s.fields['Taken in'] || 'unknown'}. `,
-    /^https?:/.test(url) ? el('a', {href: url, textContent: url, target: '_blank', rel: 'noreferrer noopener'}) : url);
-  const {text, page} = version || {}, tabs = {};
-  if (text) tabs['Stored text'] = () => [textPane(text)];
-  if (text && page) tabs['Side by side'] = () => [textPane(text), framePane(page)];
+    /^https?:/.test(url) ? el('a', {href: url, textContent: url, target: '_blank', rel: 'noreferrer noopener'}) : url,
+    el('span', {className: warnIf(s), textContent: ` Check: ${s.check.state}.`}));
+  const {text, page} = s, tabs = {};
+  if (text) tabs['Stored text'] = () => [textPane(s)];
+  if (text && page) tabs['Side by side'] = () => [textPane(s), framePane(page)];
   if (page) tabs['Original page'] = () => [framePane(page)];
   tabs['Record'] = () => [recordPane(s)];
   const active = tabs[tabName] ? tabName : Object.keys(tabs)[0];
   $('tabs').replaceChildren(...Object.keys(tabs).map(name => {
-    const b = el('button', {textContent: name, onclick: () => show(s, name, version)});
+    const b = el('button', {textContent: name, onclick: () => show(s, name)});
     b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', name === active); return b;
   }));
-  // A source taken in more than once keeps every copy, so let the reader pick one.
-  $('versions').hidden = s.versions.length < 2;
-  $('versions').replaceChildren(...s.versions.map(v => el('option', {textContent: v.name, selected: v === version})));
-  $('versions').onchange = e => show(s, active, s.versions[e.target.selectedIndex]);
   $('view').replaceChildren(...tabs[active]());
 }
 $('list').append(...SOURCES.map(s => el('button', {onclick: () => show(s)}, s.title,
-  el('small', {textContent: `${s.fields.Kind || 'source'}, ${s.fields['Taken in'] || ''}`}))));
+  el('small', {textContent: `${s.fields.Kind || 'source'}, ${s.fields['Taken in'] || ''}`}),
+  el('small', {className: warnIf(s), textContent: s.check.state}))));
 if (SOURCES.length) show(SOURCES[0]); else $('title').textContent = 'No sources stored yet';
 </script>
 </body>
