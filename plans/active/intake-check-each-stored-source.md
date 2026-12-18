@@ -401,3 +401,15 @@ Decided while building, on 2026-12-18:
 | The contract trials were run by fresh agents that saw only the repository and a temporary storage folder | Run them in the building session | The contract has to work for an agent that does not know the design |
 | Copies of one source link to each other (asked for by the owner on 2026-12-18: "can we at least cross reference two versions of the same source?"; the design came from the session that prepared this plan) | Storing the link in both records; a column in `INDEX.md` | One line in the newer record leaves the earlier copy unchanged, and the review page can work out the way back |
 | A saved PDF of a page names the page's copy as its earlier copy | Match only on the same address or path | It is the usual retry for a page that needs a browser, and it is the same source to the owner |
+
+## Review
+
+### Findings
+
+- [x] The root map had no row for deciding about a copy in `failed/` in a later request — fixed (d2438fb)
+
+### Verification
+
+- Pass 1 at 6d323dc (fresh-context subagent): 1 actionable finding and 4 notes, all fixed in d2438fb
+- Contract trials in temporary storage folders, run by fresh agents and checked against snapshots by script: an empty page and a sign-in page stay in `failed/` without a row; accepting files the copy with a dated reason; a source taken in again gets its own folder and row, names the earlier copy, and leaves it byte for byte unchanged; two pasted texts with one name, and a video beside a leftover folder, each get their own folder; runs stopped after storing, after the check and after the move are finished by asking again; the reminder ends all four kinds of report and is absent once `failed/` is empty; a deleted copy leaves the review page
+- The built review page in a browser: five states, 20 tabs opened without a script error, markup in missing words shown as plain text
