@@ -1,0 +1,278 @@
+---
+id: ruqf4113
+next_action: Wait for the intake check plan to land, because it adds the Check section this plan enforces; then run /plan-promote on this plan to prepare it for development
+blocked_by: []
+depends_on: [m4t8zq2v]
+related: [p7w3kd9x]
+reviewed_commit:
+worktree:
+---
+
+# Every pull request is checked for stage structure, a changelog line and sound decision records
+
+## Summary
+
+The repository's own rules say how a stage folder is shaped, when the changelog gets a line, and how decision records are kept. Today those rules hold only when an agent remembers them. This plan adds one small script that checks them, run by the same command on a contributor's computer and in the CI jobs main already requires.
+
+Whether a change deserves a decision record stays a human judgment. The script only makes sure the question is asked when files are added, moved or deleted.
+
+## Terms
+
+| Term | Meaning here |
+| --- | --- |
+| ICM | [Interpretable Context Methodology](https://arxiv.org/html/2603.16021v2): numbered stage folders, each with a written contract. This repository follows it, with the differences recorded in ADR 0009 |
+| Stage contract | The `AGENTS.md` in a stage's folder, saying what the stage reads, does and writes, and how its output is checked |
+| Root map | `AGENTS.md` at the top of the repository, which sends an agent to the right folder |
+| ADR | Architecture Decision Record: one numbered file in `docs/adr/` per significant decision |
+| Index | The table in `docs/adr/README.md` that lists every ADR |
+| Exemption line | A line in a commit message that says why a rule does not apply to this pull request |
+
+## Context
+
+### Current state
+
+| Rule | Written in | Enforced by |
+| --- | --- | --- |
+| Stage folders are `stages/NN-name/` with fixed contract sections | `docs/development.md`, ADR 0009 | Nothing |
+| Each stage has a row in the root map, and the map stays short | `docs/development.md` | Nothing |
+| A noticeable change gets a line in `CHANGELOG.md` | `docs/development.md` | Nothing |
+| ADR numbering, statuses, index rows, and links between records | `docs/adr/README.md` | `scripts/new-adr.sh` picks the number; the author adds the index row by hand |
+
+`.github/workflows/test.yml` runs two test suites in the jobs `test (3.9)` and `test (3.13)`. Main's ruleset requires both. It does not require a branch to be up to date before merging, so a pull request can merge on a check that ran before the latest change to main.
+
+### What a trial of the rules showed
+
+A throwaway script, a word count and a read of the files tried the proposed rules on commit `c652a50`:
+
+| Question | Result |
+| --- | --- |
+| Do all seven ADRs agree with their index rows on title, status and date? | Yes |
+| Do all supersedes and amends links point back? | Yes |
+| Are ADR numbers unique and unbroken from 0006, with valid statuses and no template text left? | Yes |
+| Does the one stage have a valid folder name, a row in the root map, and its three current sections? | Yes |
+| Do links and repository paths resolve in the live Markdown files? | Yes, apart from placeholders such as `stages/NN-name/` |
+| Would any of the four merged pull requests have failed the changelog rule or the ADR question? | No |
+| What happens when two branches both add ADR 0013 and its index row? | The index has a merge conflict |
+
+So the rules can start strict with nothing to clean up, once the `Check` section described under Dependencies exists.
+
+## Goals
+
+- A pull request that breaks a checkable rule cannot merge, and the message says which file to fix and how.
+- Skipping the changelog rule or the ADR question takes one line with a reason, which stays in the Git history.
+- The same command runs before and after pushing. It gives the same answer when the branch is committed and up to date with main.
+- Starting an ADR also adds its index row.
+
+## Non-goals
+
+- Judging whether a stage's instructions are good, or whether a decision deserved an ADR.
+- Checking stored sources or findings, which live outside this repository.
+- Checking `archive/v1/`, which is frozen.
+- Flagging the differences from ICM that ADR 0009 records: contracts named `AGENTS.md`, and content stored outside the repository.
+- Installing the published ICM skill or reusing its scripts.
+
+## Dependencies
+
+- **The intake check plan (`m4t8zq2v`) lands first.** It adds `## Check` as the fourth section of the stage contract, after `## Outputs`, and writes one for `stages/01-intake/AGENTS.md`. Without it, the structure rule would fail on the existing stage.
+- **The parsing plan (`p7w3kd9x`) is affected, not required.** Its draft contract has three sections. If stage 02 is built after this plan, it needs a `Check` section to pass.
+
+## Proposed design
+
+### One script
+
+```text
+scripts/
+  check_repo.py          the checks; reads only, standard library only, Python 3.9 or newer
+  test_check_repo.py     tests for the checks and for new-adr.sh
+  new-adr.sh             existing; now also adds the index row
+```
+
+```bash
+git fetch origin
+python3 scripts/check_repo.py
+```
+
+```mermaid
+flowchart TD
+    A[Run check_repo.py] -->|reads files| B[Structure rules]
+    A -->|reads files| C[ADR rules]
+    A -->|compares with origin/main| D[Rules about this change]
+    B -->|report| E{Any failure?}
+    C -->|report| E
+    D -->|report| E
+    E -->|yes| F[List every failure with its fix; exit 1]
+    E -->|no| G[Print warnings and accepted exemptions; exit 0]
+```
+
+The structure and ADR rules read the files as they are now. The rules about the change compare committed work only: everything since the branch left `origin/main`. If `origin/main` cannot be found, the script fails and says to fetch it, because passing would hide the skipped rules.
+
+On a pull request, GitHub checks out the branch already merged with main. A branch that is behind main can therefore pass locally and fail in CI, for example when main has since moved a file the branch links to. Updating the branch shows the same failure locally.
+
+On main itself there is no difference to compare, so only the first two groups have anything to check.
+
+### Structure rules
+
+| Rule | Level |
+| --- | --- |
+| Every folder in `stages/` is named `NN-name`, and no two share a number | Fails |
+| Every stage folder has an `AGENTS.md` with the headings `## Inputs`, `## Process`, `## Outputs` and `## Check` | Fails |
+| Every stage has at least one row in the root map's table naming `stages/NN-name/` | Fails |
+| Relative links resolve in every Markdown file outside the top-level `archive/`. Files in `docs/adr/archive/` are checked | Fails |
+| Repository paths in backticks resolve in the root map, `setup/AGENTS.md` and each stage's `AGENTS.md` | Fails |
+| The root map is over 60 lines (42 today) | Warns |
+| A stage's `AGENTS.md` is over 1,500 words (789 in intake today) | Warns |
+
+What counts as a link or path:
+
+- A repository path is a whole code span that starts with one of the repository's folders, such as `stages/` or `docs/`, and has no spaces or `<placeholders>`. Commands and `<storage>/...` paths are therefore ignored.
+- Links inside code blocks and code spans are examples and are ignored, as are web addresses. For a link to a heading, only the file is checked.
+- Files come from Git's list of tracked and new files, so ignored folders and other worktrees are never read. A file deleted but not yet committed is skipped.
+
+In CI, a warning is printed in GitHub's `::warning::` format, so it appears on the pull request.
+
+### ADR rules
+
+All of these fail:
+
+| Rule | Detail |
+| --- | --- |
+| Numbers are unique and have no gaps | Counting starts at 0006, because 0001–0005 live in an earlier repository, as the index explains. Archived records count |
+| Files and index rows match one to one | The row links to the file that exists, and rows are in number order |
+| Title, status and date agree between file and row | Linked records are compared by number, because the paths differ from `docs/adr/archive/`. An escaped vertical bar in a row matches a plain one in the title |
+| The heading's number matches the file name | |
+| The status is valid | `Proposed`, `Accepted`, `Deprecated` or `Superseded by [NNNN](...)`, optionally followed by `; amended by` and one or more links separated by commas |
+| Links between records go both ways | `Supersedes` pairs with `Superseded by`, and `Amends` with `amended by`. Records before 0006 are skipped |
+| No template text is left | A line of `docs/adr/template.md` that still appears unchanged, read from the template itself so the two cannot drift. Blank lines, headings and `- Status: Proposed` are allowed |
+
+### Rules about the change
+
+| When a pull request | It needs | Or this line in any of its commit messages |
+| --- | --- | --- |
+| Changes anything in `stages/`, `setup/`, or the root map | A change to `CHANGELOG.md` | `Changelog: none needed, because <reason>` |
+| Adds, deletes or renames a file in `stages/`, `setup/` or `scripts/` | A new file `docs/adr/NNNN-*.md` | `ADR: none needed, because <reason>` |
+
+- `GOALS.md` is left out on purpose: its stage list changes together with a stage, which already triggers the rule.
+- Anyone who can commit to the pull request can write the line. The script prints each reason it accepted, and the owner sees it before merging.
+- A line with no reason is refused.
+- If the work is already committed, an empty commit can carry the line: `git commit --allow-empty -m "Changelog: none needed, because <reason>"`.
+
+Where the ADR question falls short:
+
+| Case | Effect |
+| --- | --- |
+| Adding a small reference file or a test file | Nags: the author writes one line |
+| A decision made by editing existing files, such as changing a pinned tool | Missed: nothing asks |
+
+Asking on every procedure edit would miss less, but most pull requests would need the line, and it would become a habit rather than a thought.
+
+### Starting an ADR
+
+`scripts/new-adr.sh` also adds the row to the end of the index table, with the status `Proposed` and today's date. It escapes a `|` in the title. If it cannot find the table, it stops before creating anything. The author still changes the status in both places, and the check catches a mismatch.
+
+### Two open pull requests with the same number
+
+Each must add its index row at the same place in the same table, so once one merges, GitHub reports a conflict on the other and blocks it. Whoever resolves the conflict renumbers the later record. If they keep both rows, the next run fails on the duplicate number. This needs no change to main's ruleset.
+
+### In CI
+
+The existing `test` job gains two steps, and its checkout fetches full history so the script can compare with main:
+
+```yaml
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # ...existing Python setup and test steps...
+      - run: python3 -m unittest discover -s scripts
+      - name: Check stage structure, changelog and decision records
+        run: python3 scripts/check_repo.py
+```
+
+The job names stay the same, so failures block merging with no ruleset change. Both jobs run the checks, so a warning can appear twice.
+
+## Implementation plan
+
+- [ ] Confirm that `stages/01-intake/AGENTS.md` on main has a `## Check` section
+- [ ] Write `scripts/check_repo.py` and `scripts/test_check_repo.py`, test first for each rule
+- [ ] Make `scripts/new-adr.sh` add the index row, with tests
+- [ ] Record the decision with `scripts/new-adr.sh`: conventions are enforced by a script in this repository, and exemptions are lines in commit messages. Say that ADR 0008's limit on scripts covers the workflow's stages, not upkeep
+- [ ] Update `docs/development.md` and `docs/adr/README.md` as listed under Documentation impact
+- [ ] Commit the `.github/workflows/test.yml` change on its own, and ask the owner to push the branch, because the GitHub bot token cannot push workflow changes
+- [ ] After the owner's push, add the changelog line and push it as the bot. Main's ruleset wants approval from someone other than the last person to push, so the owner's push should not be the last one
+- [ ] Read the CI output and confirm the checks compared this branch with main
+
+## Validation
+
+### Automated
+
+`python3 -m unittest discover -s scripts` passes on Python 3.9 and 3.13. The tests build small repositories in temporary folders and run the script as a command, checking its exit code and message:
+
+- a valid repository passes;
+- each failing rule in the tables above, with one broken example each;
+- each warning, which still exits 0;
+- placeholders, commands, web links, code examples and top-level `archive/` files, none of which are flagged;
+- a record with two amendments, and one whose title contains `|`, both accepted;
+- a procedure change with a changelog line, with an exemption line, with an exemption line that gives no reason, and with neither;
+- a file added, deleted and renamed, each with and without a new ADR; moving an old record to `docs/adr/archive/` does not count as a new one;
+- no difference from main, main missing, and a branch merged with a main that has moved ahead, where only the branch's own changes count;
+- `new-adr.sh` adds a row that passes the index rules, handles `|` and `/` in a title, and creates nothing when the index table is missing.
+
+### Acceptance criteria
+
+- For a committed branch that contains the current main, the command gives the same result locally and in CI.
+- The implementation pull request passes its own checks, in both required jobs.
+- Each failure message names the file and what to change.
+- The script never writes a file or goes online.
+
+## Post-merge checks
+
+- [ ] The `Tests` run that the merge starts on main passes, including the new check step. Run `gh run list --repo kirinmurphy/research-bots --branch main --limit 1`. Expected: `completed` and `success`. Needs the merge: it checks the run on main itself, where there is no difference to compare.
+
+## Documentation impact
+
+| Document | Update |
+| --- | --- |
+| `docs/development.md` | Replace the reminder before opening a pull request with the check command, the two exemption lines, and what only warns. Give the test command. Remove the instruction to add the index row by hand. Limit the rule that a script needs a stage's need to scripts for stages. Add the occasional read-through described below |
+| `docs/adr/README.md` | Say the script adds the row. Add `amended by` to the statuses, and say that `Supersedes` and `Amends` lines need a link back. Say how to renumber after a conflict |
+| `docs/adr/` | One new record and its row |
+| `CHANGELOG.md` | One line: pull requests are checked for stage structure, a changelog line and sound decision records |
+
+`README.md`, `GOALS.md` and the root map do not change: no action for the agent changes.
+
+### An occasional read-through
+
+A script cannot see whether a fact is written in two places, whether a map has started to hold detail, or whether a newcomer can find their way. The "walk test" in the [published ICM skill](https://github.com/RinDig/icm-architect/blob/main/SKILL.md) is a good list of such questions. `docs/development.md` gains one line: after adding or reshaping a stage, read through the repository with those questions in mind, and treat the differences in ADR 0009 as intended. It needs no installation and is not a required step.
+
+## Risks
+
+| Risk | Response |
+| --- | --- |
+| Exemption lines become automatic | Reasons are printed and kept in history. If most pull requests carry one, narrow the rule |
+| A pull request weakens the script that checks it | The owner reviews every pull request, and a change to `scripts/check_repo.py` is visible there |
+| A path rule flags harmless text | The rule covers only whole code spans in the map, setup and stage contracts; the trial found no false alarms there |
+| A squash merge rewrites commit messages | The check has already run by then; keep the line in the squash message to keep the reason in history |
+| The script grows into a framework | Each rule is a plain function in one file. A new rule needs a real mistake it would have caught |
+
+## Open questions
+
+None.
+
+## Decision Log
+
+Settled with the owner on 2026-12-18:
+
+| Decision | Chosen | Not chosen |
+| --- | --- | --- |
+| Plan prefix | The built-in `testing`, because the store's own prefixes are all workflow stages | A new `upkeep` prefix |
+| Strict or advice | Facts fail; length limits warn | Root map length also fails; everything warns |
+| Skipping a rule | A line with a reason in a commit message, written by any contributor | A line in the pull request description; a label only the owner adds |
+| ADR question | Asked when files are added, deleted or renamed | Asked on every procedure edit; a pull request template, which agents that write their own description skip |
+| CI job | The existing required jobs | A separate job, which needs a ruleset change |
+| Local run | The same command, documented | A Git hook; CI only |
+
+Chosen while writing:
+
+| Decision | Reason |
+| --- | --- |
+| Write the link check here rather than reuse `scripts/links.py` from the ICM skill | That script has not been vetted, and the rule here is small and specific to this layout |
+| No third-party changelog or ADR tools | The rules are specific to this repository, and the owner is wary of unvetted tools |
+| No rule that branches must be up to date before merging | The index conflict already catches two records with one number |
