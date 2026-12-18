@@ -291,7 +291,7 @@ If parsing lands first, it describes the four sections itself and remarks that s
 - [x] Link copies of one source: the `Earlier copy` line, links both ways on the review page, and naming other copies when finding a source
 - [x] Change the review wording in the docs listed under Documentation impact
 - [x] Write the ADR with `scripts/new-adr.sh`, add its index row, and mark 0009 and 0012 as amended by it
-- [ ] Run the script once on each of the two stored sources, where they are, and show the owner both results
+- [x] Run the script once on each of the two stored sources, where they are, and show the owner both results
 - [ ] Add the new tests to `.github/workflows/test.yml`, inside the existing job so its name stays the same, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes
 - [ ] Add and correct the `CHANGELOG.md` lines, and push them as the bot after the owner's push. Main requires approval from someone other than the last person to push, so the owner's push should not be the last one
 
@@ -419,5 +419,7 @@ Decided while building, on 2026-12-18:
 - Pass 1 at 6d323dc (fresh-context subagent): 1 actionable finding and 4 notes, all fixed in d2438fb
 - Pass 2 at d2438fb (fresh-context subagent): 1 blocking and 2 actionable findings and 3 notes, all fixed in fa4ea69
 - Pass 3 at fa4ea69 (fresh-context subagent): 1 actionable finding and 3 notes; three fixed in da2e991, and the limit for languages without spaces written into the ADR and Risks
+- Pass 4 at da2e991 (fresh-context subagent): clean, with 2 notes left as they are: an unclosed anchor without an address can hide a lost table, and code laid out in a table without header cells is not counted
+- The two stored sources, checked once where they are at da2e991: the paper passes with 95% of words kept and notes for 7 of 7 captions and 13 of 204 text blocks; the video passes. File hashes show that only the two `check.md` files and `viewer.html` changed
 - Contract trials in temporary storage folders, run by fresh agents and checked against snapshots by script: an empty page and a sign-in page stay in `failed/` without a row; accepting files the copy with a dated reason; a source taken in again gets its own folder and row, names the earlier copy, and leaves it byte for byte unchanged; two pasted texts with one name, and a video beside a leftover folder, each get their own folder; runs stopped after storing, after the check and after the move are finished by asking again; the reminder ends all four kinds of report and is absent once `failed/` is empty; a deleted copy leaves the review page
 - The built review page in a browser: five states, 20 tabs opened without a script error, markup in missing words shown as plain text
