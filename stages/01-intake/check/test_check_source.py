@@ -126,8 +126,15 @@ class CheckSourceTest(unittest.TestCase):
 
     def test_fails_on_empty_content(self):
         self.record("pasted text", "pasted.md")
-        self.write("pasted.md", "")
-        self.assert_fails("pasted.md is empty")
+        for content in ("", " \n\n"):
+            self.write("pasted.md", content)
+            self.assert_fails("pasted.md is empty")
+
+    def test_fails_an_empty_backup_beside_a_stray_page(self):
+        text = paragraphs("word", 10)
+        self.web_page("", "\n\n".join(text))
+        self.write("page 2.html", page(*map(p, text)))
+        self.assert_fails("page.html is empty")
 
     def test_fails_when_either_web_page_file_is_missing_or_empty(self):
         text = paragraphs("word", 10)
@@ -230,10 +237,17 @@ class CheckSourceTest(unittest.TestCase):
         links = "".join(f"<td><a href='/'>{word}</a></td>" for word in sentence("menu", 60).split())
         menu = f"<table><tr><th>Menu</th></tr><tr>{links}</tr></table>"
         notice = table(sentence("notice", 60), header="td")
-        items = "".join(f"<li><a href='/'>{word}</a></li>" for word in sentence("item", 60).split())
-        list_menu = f"<table><tr><th>{sentence('heading', 20)}</th></tr><tr><td><ul>{items}</ul></td></tr></table>"
-        self.web_page(page(*map(p, text), menu, notice, list_menu), "\n\n".join(text))
-        self.assertNotIn("Note", self.assert_passes())
+        items = sentence("item", 60).split()
+        link_shapes = {
+            "one link per item": "".join(f"<li><a href='/'>{item}</a></li>" for item in items),
+            "blocks in one link": f"<a href='/'>{''.join(f'<div>{item}</div>' for item in items)}</a>",
+            "lines in one link": f"<a href='/'>{'<br>'.join(items)}</a>",
+        }
+        for shape, links in link_shapes.items():
+            with self.subTest(shape):
+                list_menu = f"<table><tr><th>{sentence('heading', 20)}</th></tr><tr><td>{links}</td></tr></table>"
+                self.web_page(page(*map(p, text), menu, notice, list_menu), "\n\n".join(text))
+                self.assertNotIn("Note", self.assert_passes())
 
     def test_notes_lost_captions(self):
         text = paragraphs("word", 40)
@@ -269,6 +283,23 @@ class CheckSourceTest(unittest.TestCase):
         html = page("<![bogus[ x ]>", "<ul>", *(f"<li>{t}</span>" for t in text), "</ul>", "<br/>")
         self.web_page(html, "\n".join(text))
         self.assertIn("100% of words (120 of 120)", self.assert_passes())
+
+    def test_does_not_count_the_marks_trafilatura_adds_as_lost_text(self):
+        # Each pair is a page's HTML and what trafilatura 2.4.0 writes for it.
+        shapes = {
+            "escaped underscore": ("max_retry{0}_count", r"max\_retry{0}\_count"),
+            "soft hyphen": ("inter&shy;mediate{0}", "intermediate{0}"),
+            "raised and lowered": ("word{0}<sup>1</sup> H<sub>2</sub>O", "word{0}<sup>1</sup> H<sub>2</sub>O"),
+            "bold and code inside a word": ("<b>N</b>ote{0} <code>job{0}</code>s", "**N**ote{0} `job{0}`s"),
+            "underlined": ("<u>under{0}</u>line __init{0}__", r"<u>under{0}</u>line \_\_init{0}\_\_"),
+            "struck and starred": ("{0}<del>gone</del> a*b{0}", r"{0}~~gone~~ a\*b{0}"),
+        }
+        for name, (html, markdown) in shapes.items():
+            with self.subTest(name):
+                lines = [[shape.format(f"{n}x{m}") for m in range(12)] for n in range(10) for shape in (html, markdown)]
+                self.web_page(page(*(p(" ".join(line)) for line in lines[::2])),
+                              "\n\n".join(" ".join(line) for line in lines[1::2]))
+                self.assertIn("- Kept: 100%", self.assert_passes())
 
     def test_reads_a_page_in_the_encoding_it_declares(self):
         text = [t.replace("word", "été") for t in paragraphs("word", 10)]

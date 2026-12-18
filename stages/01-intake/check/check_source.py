@@ -59,6 +59,10 @@ VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
 # Tags that separate words even when the page has no space between them.
 SEPARATING_TAGS = {"br", "hr", "tr", "td", "th", *BLOCK_KINDS}
 
+# Tags that trafilatura keeps, escapes, bold, code, struck text, and invisible characters such as
+# soft hyphens. They are ignored in the page too, so a word written with one still matches.
+MARKS_INSIDE_WORDS = r"</?(?:sup|sub|u)>|[\\*`~\u00ad\u200b-\u200d\u2060\ufeff]"
+
 # What an open tag means for the text inside it: its block, whether it is left out, whether it is a link.
 OpenTag = namedtuple("OpenTag", "tag block skipped in_link")
 Result = namedtuple("Result", "file reasons notes kept missing", defaults=(None, (), (), None, ()))
@@ -121,10 +125,11 @@ def check(folder, record):
         return Result(reasons=reasons)
 
     file = named_file(record, texts, folder)
-    if not file.stat().st_size:
-        return Result(file.name, [f"{file.name} is empty"])
+    page = next((p for p in pages if p.stem == file.stem), pages[0]) if pages else None
+    empty = [f"{p.name} is empty" for p in (file, page) if p and is_empty(p)]
+    if empty:
+        return Result(file.name, empty)
     if kind == WEB_PAGE:
-        page = next((p for p in pages if p.stem == file.stem), pages[0])
         return check_web_page(file, page)
     if kind == DOCUMENT:
         return check_document(file, record.get("Source", ""))
@@ -138,9 +143,13 @@ def check(folder, record):
 def content_problem(files, description):
     if not files:
         return [f"there is no {description}"]
-    if not any(p.stat().st_size for p in files):
+    if all(map(is_empty, files)):
         return [f"{files[0].name} is empty"]
     return []
+
+
+def is_empty(path):
+    return not path.read_bytes().strip()
 
 
 def named_file(record, files, folder):
@@ -217,7 +226,8 @@ def percent(kept, total):
 
 
 def words(text):
-    return re.findall(r"\w+", text.lower())
+    """Lowercase words, without the marks that trafilatura adds, escapes or drops inside one."""
+    return re.findall(r"\w+", re.sub(MARKS_INSIDE_WORDS, "", unicodedata.normalize("NFC", text).lower()))
 
 
 def word_runs(word_list):
@@ -279,7 +289,7 @@ class PageParser(HTMLParser):
         _, block, skipped, in_link = self.open[-1] if self.open else OpenTag(None, None, False, False)
         if block and tag in SEPARATING_TAGS:
             block.parts.append(" ")
-        if block and tag == "a":
+        if block and (tag == "a" or in_link and tag in SEPARATING_TAGS):
             block.link_parts.append(" ")
         if tag in VOID_TAGS:
             return

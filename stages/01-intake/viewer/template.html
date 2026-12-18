@@ -151,7 +151,8 @@ function show(s, tabName) {
   if (text && page) tabs['Side by side'] = () => [textPane(s), framePane(page)];
   if (page) tabs['Original page'] = () => [framePane(page)];
   tabs['Record'] = () => [recordPane(s)];
-  const active = tabs[tabName] ? tabName : Object.keys(tabs)[0];
+  // Without a stored text, only the Record tab can say what the check found.
+  const active = tabs[tabName] ? tabName : !text && warnIf(s) ? 'Record' : Object.keys(tabs)[0];
   $('tabs').replaceChildren(...Object.keys(tabs).map(name => {
     const b = el('button', {textContent: name, onclick: () => show(s, name)});
     b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', name === active); return b;

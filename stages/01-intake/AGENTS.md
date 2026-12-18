@@ -48,7 +48,7 @@ Deal with every match in `failed/` first, then those in `sources/`. When the own
 | In `failed/` with a pass, or with an `Accepted` line in its record | Carry on from step 7, filing it |
 | In `failed/` with a fail and no `Accepted` line | Offer the choices under "When a copy fails" |
 
-Taking a source in again makes a separate copy, with its own id, folder, record, result and row. Its record names the copy before it; leave that copy as it is. Never put two copies in one folder.
+Taking a source in again makes a separate copy, with its own id, folder, record, result and row. Its record names an earlier copy; leave that copy as it is. Never put two copies in one folder.
 
 ## When a copy fails
 
