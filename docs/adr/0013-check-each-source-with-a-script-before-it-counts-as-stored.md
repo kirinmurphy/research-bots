@@ -44,6 +44,7 @@ A source taken in again:
 - An index row means a source is ready to use. Anything that adds a row must keep that true.
 - Later stages can rely on the first line of `check.md`, its notes, and its `## Missing` list. Changing that shape changes what they read.
 - A pass does not promise a word-for-word match. A long wrong page, or a transcript that stops early, still passes.
+- The comparison counts words separated by spaces. For a page in a language written without them, such as Japanese or Chinese, the share of words kept means little, and the copy can pass or fail wrongly.
 - No page in the trial fell below 75% of words kept, so that limit is a starting value. Repeated false failures mean a limit needs changing.
 - Failed copies stay until the owner decides, so every intake report ends by naming them.
 

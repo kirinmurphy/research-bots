@@ -74,6 +74,8 @@ def load_copy(folder):
     files = stored_files(folder, fields.get("File", ""))
     pages = [p for p in files if p.suffix.lower() in PAGE_SUFFIXES]
     texts = [p for p in files if p not in pages]
+    if texts:
+        pages.sort(key=lambda p: p.stem != texts[0].stem)
     return {
         "id": folder.name,
         "title": title.group(1).strip() if title else folder.name,

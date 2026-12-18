@@ -80,12 +80,14 @@ class BuildViewerTest(unittest.TestCase):
         self.assertIsNone(source["text"])
         self.assertEqual([Path(f["path"]).name for f in source["files"]], ["page.html"])
 
-    def test_shows_the_text_the_record_names(self):
+    def test_shows_the_text_the_record_names_and_its_page(self):
         record = RECORD + "- File: page.md (backup: page.html)\n"
-        self.add("web-1", {"source.md": record, "page.md": "right", "another.md": "wrong"})
+        self.add("web-1", {"source.md": record, "page.md": "right", "another.md": "wrong",
+                           "page.html": "right page", "page 2.html": "wrong page"})
         _, [source] = self.build()
         self.assertEqual(source["text"]["content"], "right")
-        self.assertEqual(len(source["files"]), 2)
+        self.assertIn("right page", source["page"]["content"])
+        self.assertEqual(len(source["files"]), 4)
 
     def test_links_copies_of_one_source_both_ways(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})

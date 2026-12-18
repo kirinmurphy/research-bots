@@ -289,6 +289,7 @@ class CheckSourceTest(unittest.TestCase):
         shapes = {
             "escaped underscore": ("max_retry{0}_count", r"max\_retry{0}\_count"),
             "soft hyphen": ("inter&shy;mediate{0}", "intermediate{0}"),
+            "direction mark": ("left&#8206;right{0}", "leftright{0}"),
             "raised and lowered": ("word{0}<sup>1</sup> H<sub>2</sub>O", "word{0}<sup>1</sup> H<sub>2</sub>O"),
             "bold and code inside a word": ("<b>N</b>ote{0} <code>job{0}</code>s", "**N**ote{0} `job{0}`s"),
             "underlined": ("<u>under{0}</u>line __init{0}__", r"<u>under{0}</u>line \_\_init{0}\_\_"),
@@ -346,9 +347,11 @@ class CheckSourceTest(unittest.TestCase):
         self.assertIn("- Note: the original is no longer at", self.assert_passes())
 
     def test_does_not_run_on_a_document_without_a_source_path(self):
-        self.record("document file", "spec.pdf", source="")
         self.write("spec.pdf", "one")
-        self.assert_does_not_run("Source line")
+        for source in ("", "spec.pdf"):
+            with self.subTest(source):
+                self.record("document file", "spec.pdf", source=source)
+                self.assert_does_not_run("full path")
 
     def test_notes_a_short_transcript(self):
         self.record("YouTube video", "transcript_INVENTEDvid.txt")

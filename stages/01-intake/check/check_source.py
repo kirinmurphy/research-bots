@@ -59,9 +59,9 @@ VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
 # Tags that separate words even when the page has no space between them.
 SEPARATING_TAGS = {"br", "hr", "tr", "td", "th", *BLOCK_KINDS}
 
-# Tags that trafilatura keeps, escapes, bold, code, struck text, and invisible characters such as
-# soft hyphens. They are ignored in the page too, so a word written with one still matches.
-MARKS_INSIDE_WORDS = r"</?(?:sup|sub|u)>|[\\*`~\u00ad\u200b-\u200d\u2060\ufeff]"
+# Tags that trafilatura keeps, escapes, bold, code and struck text. They are ignored in the page
+# too, so a word written with one still matches.
+MARKS_INSIDE_WORDS = r"</?(?:sup|sub|u)>|[\\*`~]"
 
 # What an open tag means for the text inside it: its block, whether it is left out, whether it is a link.
 OpenTag = namedtuple("OpenTag", "tag block skipped in_link")
@@ -165,9 +165,9 @@ def named_file(record, files, folder):
 
 
 def check_document(file, source):
-    if not source:
-        raise CannotCheck("the Source line in source.md must hold the document's full path")
     original = Path(source).expanduser()
+    if not original.is_absolute():
+        raise CannotCheck(f'the Source line in source.md must hold the document\'s full path, not "{source}"')
     if not original.is_file():
         return Result(file.name, notes=[f"the original is no longer at {source}, so the copy was not compared"])
     if not filecmp.cmp(file, original, shallow=False):
@@ -227,7 +227,13 @@ def percent(kept, total):
 
 def words(text):
     """Lowercase words, without the marks that trafilatura adds, escapes or drops inside one."""
-    return re.findall(r"\w+", re.sub(MARKS_INSIDE_WORDS, "", unicodedata.normalize("NFC", text).lower()))
+    plain = re.sub(MARKS_INSIDE_WORDS, "", unicodedata.normalize("NFC", text).lower())
+    return re.findall(r"\w+", "".join(c for c in plain if not is_invisible(c)))
+
+
+def is_invisible(character):
+    """Soft hyphens, direction marks and control characters, which trafilatura drops."""
+    return unicodedata.category(character) in ("Cf", "Cc") and not character.isspace()
 
 
 def word_runs(word_list):
