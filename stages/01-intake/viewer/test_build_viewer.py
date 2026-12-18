@@ -87,6 +87,25 @@ class BuildViewerTest(unittest.TestCase):
         self.assertEqual(source["text"]["content"], "right")
         self.assertEqual(len(source["files"]), 2)
 
+    def test_links_copies_of_one_source_both_ways(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
+        self.add("web-1-2", {"source.md": RECORD + "- Earlier copy: web-1\n", "page.md": "x"}, "failed")
+        self.add("web-1-3", {"source.md": RECORD + "- Earlier copy: web-1-2\n", "page.md": "x"})
+        self.add("web-9", {"source.md": RECORD, "page.md": "x"})
+        _, sources = self.build()
+        self.assertEqual({s["id"]: s["copies"] for s in sources}, {
+            "web-1": [{"label": "Later copy", "id": "web-1-2", "stored": True}],
+            "web-1-2": [{"label": "Earlier copy", "id": "web-1", "stored": True},
+                        {"label": "Later copy", "id": "web-1-3", "stored": True}],
+            "web-1-3": [{"label": "Earlier copy", "id": "web-1-2", "stored": True}],
+            "web-9": [],
+        })
+
+    def test_says_when_the_earlier_copy_is_no_longer_stored(self):
+        self.add("web-1-2", {"source.md": RECORD + "- Earlier copy: web-1\n", "page.md": "x"})
+        _, [source] = self.build()
+        self.assertEqual(source["copies"], [{"label": "Earlier copy", "id": "web-1", "stored": False}])
+
     def test_reports_nothing_when_the_index_matches(self):
         self.add("web-1", {"source.md": RECORD.replace("A title", "Queues | workers"), "page.md": "x"})
         self.add("web-2", {"source.md": RECORD, "page.md": "x"}, "failed")

@@ -39,6 +39,7 @@ def main(argv):
     check_storage(storage)
     intake = storage / "01-intake"
     filed, failed = load_copies(intake / "sources"), load_copies(intake / "failed")
+    link_copies(filed + failed)
     newest_first = sorted(filed + failed, key=lambda s: s["fields"].get("Taken in", ""), reverse=True)
     output = storage / "viewer.html"
     output.write_text(render(newest_first), encoding="utf-8")
@@ -82,6 +83,19 @@ def load_copy(folder):
         "page": load_file(pages[0], PAGE_PREFIX) if pages else None,
         "files": [{"path": str(p), "size": p.stat().st_size} for p in files],
     }
+
+
+def link_copies(copies):
+    """Link copies of one source both ways. Only the later copy's record names the other."""
+    by_id = {copy["id"]: copy for copy in copies}
+    for copy in copies:
+        copy["copies"] = []
+    for copy in copies:
+        earlier = copy["fields"].get("Earlier copy", "").strip()
+        if earlier:
+            copy["copies"].insert(0, {"label": "Earlier copy", "id": earlier, "stored": earlier in by_id})
+        if earlier in by_id:
+            by_id[earlier]["copies"].append({"label": "Later copy", "id": copy["id"], "stored": True})
 
 
 def stored_files(folder, file_line):

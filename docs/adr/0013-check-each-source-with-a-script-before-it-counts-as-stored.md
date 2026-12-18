@@ -35,7 +35,7 @@ A source taken in again:
 - `stages/01-intake/check/check_source.py` checks each new copy and writes `check.md` beside it: `pass`, or `fail:` with the reasons, then notes on small losses. It uses only the Python standard library and never goes online.
 - A web page fails when under 75% of its words were kept, or under half of its code or its data tables. A data table has header cells, and fewer than half of its words are links. The limits are constants at the top of the script.
 - New copies are stored in `<storage>/01-intake/failed/`. The agent moves one to `sources/` and adds its index row only when it passed or the owner accepted it. The script moves nothing, so running it cannot lose anything.
-- Each copy has its own id and folder.
+- Each copy has its own id and folder. A later copy's record names the one before it on an `Earlier copy` line; the earlier record is never edited. The review page works out the link back, so nothing is stored twice.
 - Every stage contract gains a fourth section, `## Check`, after Outputs, as [ICM's guidance](https://github.com/RinDig/icm-architect/blob/main/references/core.md) has. It says how the stage's output is checked. The next stage uses only output that passed or that the owner accepted; a stage can still ask the owner to review everything.
 - The review page shows each copy's check result. Its guess at gaps, a line ending in a colon with nothing after it, is gone.
 

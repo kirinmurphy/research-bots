@@ -30,11 +30,11 @@ Every new copy is stored in `failed/` and moves to `sources/` only once it passe
      `page.md` is the file everyone reads. `page.html` is a backup for content the extraction dropped, such as a code example; open it only when `page.md` seems to be missing something.
    - **Document file:** copy the file the owner names into the folder, keeping its name. Store a file named `source.md` or `check.md`, in any mix of capitals, as `original-<name>`.
    - **Pasted text:** write it, exactly as given, to `pasted.md`.
-5. **Write the record** `<copy>/source.md` as `stages/01-intake/references/records.md` shows.
+5. **Write the record** `<copy>/source.md` as `stages/01-intake/references/records.md` shows. When an earlier copy of the source is stored, name it on the `Earlier copy` line.
 6. **Run the check** as `## Check` below says.
 7. **On a pass, file the copy:** move the folder to `<storage>/01-intake/sources/<id>/`, then add its row to `INDEX.md`. On a fail, leave it where it is.
 8. **Build the review page** with `python3 -I stages/01-intake/viewer/build_viewer.py <storage>`. If it fails, report the error; the copy is still stored. It prints a line for each difference between `INDEX.md` and `sources/`: add a missing row, and correct one that differs from its record. For a row with no folder, tell the owner and change nothing until they answer.
-9. **Report** to the owner the id, the folder, the size of the stored file, the check's result with any notes, and the path of `<storage>/viewer.html`, where they can read it. On a fail, ask them to choose under "When a copy fails".
+9. **Report** to the owner the id, the folder, the size of the stored file, the check's result with any notes, and the path of `<storage>/viewer.html`, where they can read it. Say so when you finished an earlier copy instead of taking the source in anew, or changed a row of another source. On a fail the owner has not accepted, ask them to choose under "When a copy fails".
 
 ## When the source is already there
 
@@ -48,7 +48,7 @@ Deal with every match in `failed/` first, then those in `sources/`. When the own
 | In `failed/` with a pass, or with an `Accepted` line in its record | Carry on from step 7, filing it |
 | In `failed/` with a fail and no `Accepted` line | Offer the choices under "When a copy fails" |
 
-Taking a source in again makes a separate copy, with its own id, folder, record, result and row. Never put two copies in one folder.
+Taking a source in again makes a separate copy, with its own id, folder, record, result and row. Its record names the copy before it; leave that copy as it is. Never put two copies in one folder.
 
 ## When a copy fails
 
@@ -58,7 +58,7 @@ Give the owner the reasons and the path of the review page, and ask them to choo
 | --- | --- |
 | Accept it | Add the `Accepted` line to its `source.md`, then do steps 7 to 9, filing it. Leave `check.md` as it is. A copy with no `check.md` cannot be accepted |
 | Try again | Take the source in again as a separate copy. If the page needs a browser to show its content, ask the owner to save it as PDF and take that in as a document file. Keep the failed copy; once the new one passes, offer to delete it |
-| Delete it | Name the folder and ask once more. On a yes, delete it and build the review page again |
+| Delete it, now or in a later request | Name the folder and ask once more. On a yes, delete it and build the review page again |
 | Nothing yet | Leave it in `failed/` |
 
 ## Copies not ready to use
@@ -105,8 +105,8 @@ It checks whether intake finished properly, not whether the text matches the ori
 
 ## Review sources
 
-When the owner wants to look at what is stored, run step 8, give them the path of `<storage>/viewer.html` to open in a browser, and end with the line under "Copies not ready to use". The page shows each copy's check result, with what the stored text lost, and includes the copies in `failed/`. It contains full copies of every source: keep it out of this repository, and tell the owner so if they want to share it.
+When the owner wants to look at what is stored, run step 8, give them the path of `<storage>/viewer.html` to open in a browser, and end with the line under "Copies not ready to use". The page shows each copy's check result, with what the stored text lost, links copies of the same source to each other, and includes the copies in `failed/`. It contains full copies of every source: keep it out of this repository, and tell the owner so if they want to share it.
 
 ## Find a source
 
-Read `<storage>/01-intake/INDEX.md` and answer from it. Open a source's `source.md` or stored file only when the question needs it. If the source is not in the index, look for its record in `<storage>/01-intake/failed/` and say what state it is in. End with the line under "Copies not ready to use".
+Read `<storage>/01-intake/INDEX.md` and answer from it. Open a source's `source.md` or stored file only when the question needs it. If the source is not in the index, look for its record in `<storage>/01-intake/failed/` and say what state it is in. When other copies of the source exist, in either folder, say so and give their ids: the `Earlier copy` lines in the records link them. End with the line under "Copies not ready to use".

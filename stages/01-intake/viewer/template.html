@@ -40,6 +40,7 @@ code{padding:1px 4px}pre{padding:12px;overflow:auto}pre code{padding:0}
 .scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px}
 td,th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
 .note{background:var(--code);padding:8px 12px;border-radius:6px;font-size:14px;margin-bottom:16px}
+#copies button{color:var(--accent);text-decoration:underline;padding:0}
 .note ul{margin:4px 0;padding-left:20px;overflow-wrap:anywhere}
 .note.warn{background:var(--warnbg)}nav .warn,header .warn,.note.warn{color:var(--warn)}
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}
@@ -48,7 +49,7 @@ dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px}dt{
 </head>
 <body>
 <nav aria-label="Sources"><h1>Stored sources</h1><div id="list"></div></nav>
-<main><header><h2 id="title"></h2><p id="meta"></p><div class="tabs" role="tablist" id="tabs"></div></header><div id="view"></div></main>
+<main><header><h2 id="title"></h2><p id="meta"></p><p id="copies"></p><div class="tabs" role="tablist" id="tabs"></div></header><div id="view"></div></main>
 <script>
 const SOURCES = /*SOURCES*/[];
 const $ = id => document.getElementById(id);
@@ -142,6 +143,9 @@ function show(s, tabName) {
   $('meta').replaceChildren(`${s.fields.Kind || 'source'}, taken in ${s.fields['Taken in'] || 'unknown'}. `,
     /^https?:/.test(url) ? el('a', {href: url, textContent: url, target: '_blank', rel: 'noreferrer noopener'}) : url,
     el('span', {className: warnIf(s), textContent: ` Check: ${s.check.state}.`}));
+  $('copies').replaceChildren(...s.copies.flatMap(c => [`${c.label}: `, c.stored
+    ? el('button', {textContent: c.id, onclick: () => show(SOURCES.find(o => o.id === c.id))})
+    : `${c.id} (no longer stored)`, '. ']));
   const {text, page} = s, tabs = {};
   if (text) tabs['Stored text'] = () => [textPane(s)];
   if (text && page) tabs['Side by side'] = () => [textPane(s), framePane(page)];
