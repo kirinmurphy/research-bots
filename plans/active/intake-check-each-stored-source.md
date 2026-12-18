@@ -353,6 +353,7 @@ The temporary-folder checks use invented pages saved on this computer, which `cu
 | A bad page passes, such as a long wrong page | The script cannot see this. Parsing reads the whole text and reports what looks wrong |
 | Claude Code documentation pages fail often, since both tried lost all their code | That is the check working. Finding a better way to take them in is a follow-up |
 | A video transcript is cut short | Not detectable today; `check.md` says so under `Not checked` |
+| A page is in a language written without spaces, such as Japanese | The word count means little there, so it can pass or fail wrongly. The ADR says so. Counting characters is a possible follow-up if such sources are taken in |
 | The agent files a copy wrongly | Ids are unique across both folders, so a move cannot replace anything, and the index comparison reports a missing or wrong row |
 
 ## Follow-ups
@@ -411,10 +412,12 @@ Decided while building, on 2026-12-18:
 - [x] Intact pages failed when trafilatura escaped underscores, wrote `<sup>` tags or dropped soft hyphens — fixed (fa4ea69)
 - [x] Menus whose links hold blocks or line breaks counted as data tables — fixed (fa4ea69)
 - [x] An empty `page.html` beside a stray page passed — fixed (fa4ea69)
+- [x] A document whose `Source` line was not a full path passed without being compared — fixed (da2e991)
 
 ### Verification
 
 - Pass 1 at 6d323dc (fresh-context subagent): 1 actionable finding and 4 notes, all fixed in d2438fb
 - Pass 2 at d2438fb (fresh-context subagent): 1 blocking and 2 actionable findings and 3 notes, all fixed in fa4ea69
+- Pass 3 at fa4ea69 (fresh-context subagent): 1 actionable finding and 3 notes; three fixed in da2e991, and the limit for languages without spaces written into the ADR and Risks
 - Contract trials in temporary storage folders, run by fresh agents and checked against snapshots by script: an empty page and a sign-in page stay in `failed/` without a row; accepting files the copy with a dated reason; a source taken in again gets its own folder and row, names the earlier copy, and leaves it byte for byte unchanged; two pasted texts with one name, and a video beside a leftover folder, each get their own folder; runs stopped after storing, after the check and after the move are finished by asking again; the reminder ends all four kinds of report and is absent once `failed/` is empty; a deleted copy leaves the review page
 - The built review page in a browser: five states, 20 tabs opened without a script error, markup in missing words shown as plain text
