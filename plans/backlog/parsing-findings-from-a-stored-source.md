@@ -111,7 +111,7 @@ Details the stage's `AGENTS.md` must settle for the agent:
 
 - **Already parsed.** Look in `<storage>/02-parsing/findings/<source id>/`, not only in the index. A findings file with no index row is left from a run that stopped early: tell the owner, and never write over it.
 - **Nothing worth keeping.** Tell the owner why and stop, writing no findings file and no index row.
-- **Last claim dropped.** If fixing quotes would leave no claims, stop and tell the owner. The file stays, with no index row.
+- **Last claim dropped.** If fixing quotes would leave no claims, stop and tell the owner. Keep the file, and add or change no index row. If the row already names this file, ask the owner what it should name.
 - **Which file to read.** The text file named in `source.md`. When there are several copies, the newest, unless the owner names another. For a web page that is `page.md`; `page.html` is never quoted.
 - **Missing content.** If the text introduces an example or list that is not there, say so in the report to the owner. Do not fill it in from `page.html` or from memory.
 - **Not text.** If the stored file is not `.md` or `.txt`, say so and stop.
@@ -137,7 +137,7 @@ The speaker argues that a small team already running Postgres can delay adding a
 
 ## Claims
 
-### 1. A Postgres jobs table is enough for a small team that already runs Postgres.
+### 1. A Postgres jobs table can take a team that already runs Postgres a long way.
 
 - Quote: "If you already run Postgres, a jobs table with row locks will carry you a long way."
 - Kind: opinion
