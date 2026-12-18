@@ -71,7 +71,7 @@ Three lessons shaped the design:
 - `sources/` and `INDEX.md` only ever gain copies that passed or that the owner accepted, even when a run stops early.
 - The owner is asked only about failures, and nothing stored is deleted without their yes.
 - The owner can see what a passing source lost without comparing files.
-- A failed source is not forgotten: every intake report says how many are waiting.
+- A failed source is not forgotten: every intake report names the copies still in `failed/`.
 
 ## Non-goals
 
@@ -126,7 +126,7 @@ The agent, step by step:
 3. Runs the check.
 4. On a pass, files the copy: moves the folder to `sources/<id>/`, then adds its index row.
 5. Rebuilds the review page and reports the result and any notes. On a fail, it asks the owner what to do, and rebuilds the page again after an acceptance or a deletion.
-6. Ends every report with the reminder below, when there is one.
+6. Ends every report with the reminder below, including a report that stops at an earlier step.
 
 If a download or extraction tool fails with an error, the agent stops and reports it. Whatever the tool wrote stays in `failed/<id>/`, where the owner can have it tried again or deleted. It has no result, so it cannot be accepted.
 
@@ -231,17 +231,17 @@ The copy is already in `failed/`, so nothing moves. The agent gives the owner th
 | Delete it | Names the folder, confirms once, then deletes it |
 | Nothing yet | Leaves it in `failed/`, where the reminder counts it |
 
-When a retry passes, the agent offers to delete the earlier failed copy, so the reminder does not keep counting it.
+When a retry passes, the agent offers to delete the earlier failed copy, so the reminder does not keep naming it.
 
 ### The reminder
 
-`build_viewer.py` already reads `failed/`, so it prints the count and the ids, and the agent repeats the line at the end of its report. This example is invented:
+The agent lists `failed/` itself, after everything else is done, so the line is right even when the review page was not rebuilt. This example is invented:
 
 ```text
-2 sources are waiting for your decision: web-2026-12-18-example, yt-INVENTEDvid
+2 stored copies are not ready to use: web-2026-12-18-example (failed), yt-INVENTEDvid (unfinished)
 ```
 
-It counts every folder in `failed/`, including ones an earlier run left unfinished. With none, it prints nothing. Nothing is sent outside the chat: intake runs only when the owner asks for it.
+It names every folder in `failed/`. `failed` means the check failed and the owner has not decided; anything else there is `unfinished`, and the agent finishes it as "When the source is already there" describes. With nothing in `failed/`, there is no line. Nothing is sent outside the chat: intake runs only when the owner asks for it.
 
 ### The stage contract gains `## Check`
 
@@ -267,14 +267,14 @@ The open plan "Turn one stored source into findings someone can check" works wit
 | Will intake mark sources as ready? | An index row is the mark. There is no separate field to read |
 | Should contracts gain `## Check`? | Yes. Its quote check could become that section |
 
-Parsing also tells the owner which sources it could not use because they are still in `failed/`. When that plan is prepared, it could also have the agent read the notes in `check.md`, so it knows what a source is missing before it parses. Two of its statements would then need updating: that a source taken in twice keeps both copies in one folder, and that the review page marks likely gaps. Both plans edit `GOALS.md`, the root `AGENTS.md` and `docs/development.md`, so whichever lands second updates from main first.
+Parsing also tells the owner which copies it could not use because they are still in `failed/`. When that plan is prepared, it could also have the agent read the notes in `check.md`, so it knows what a source is missing before it parses. Two of its statements would then need updating: that a source taken in twice keeps both copies in one folder, and that the review page marks likely gaps. Both plans edit `GOALS.md`, the root `AGENTS.md` and `docs/development.md`, so whichever lands second updates from main first.
 
 ## Implementation plan
 
 - [ ] Write `check_source.py` and its tests
-- [ ] Update `stages/01-intake/AGENTS.md`: storing in `failed/` first, the check, filing, finding a source that is already there, the failure choices, the `## Check` section, `failed/` in Inputs and Outputs, and no more deleting without asking
+- [ ] Update `stages/01-intake/AGENTS.md`: storing in `failed/` first, the check, filing, finding a source that is already there, the failure choices, the reminder, the offer to delete a failed copy once a retry passes, the `## Check` section, `failed/` in Inputs and Outputs, and no more deleting without asking
 - [ ] Update `references/records.md` with `check.md` and the `Accepted` line, and `references/source-ids.md` with the id of a second copy
-- [ ] Update `build_viewer.py` (states, `failed/`, the index comparison, the reminder, no copy picker), `template.html` and the viewer's tests; open the built page to check its JavaScript
+- [ ] Update `build_viewer.py` (states, `failed/`, the index comparison, no copy picker), `template.html` and the viewer's tests; open the built page to check its JavaScript
 - [ ] Change the review wording in the docs listed under Documentation impact
 - [ ] Write the ADR with `scripts/new-adr.sh`, add its index row, and mark 0009 and 0012 as amended by it
 - [ ] Add the `CHANGELOG.md` lines
@@ -293,7 +293,6 @@ Parsing also tells the owner which sources it could not use because they are sti
 - a page that loses only captions passes with a note;
 - a wrong record exits 2 and writes nothing;
 - the index comparison reports a missing row, an extra row and a differing title, and accepts a title containing `|`;
-- the reminder counts failed and unfinished copies, names them, and is absent when `failed/` is empty or missing;
 - the script changes no file except `check.md`, and a second run gives the same bytes;
 - the review page's data holds each of the five states, includes a failed copy, and does not list `check.md` as a stored text.
 
@@ -304,7 +303,7 @@ Parsing also tells the owner which sources it could not use because they are sti
 - In the same folder, accepting a failed copy files it in `sources/` with a dated reason and an index row.
 - In the same folder, taking a stored source in again makes a second folder and row, and leaves the first copy byte for byte as it was.
 - In the same folder, a run stopped after each of steps 2, 3 and the move in step 4 is finished correctly by asking for the same source again.
-- With one source waiting, taking in a different source ends with a report that names the waiting one.
+- With one failed copy waiting, taking in a different source, or asking for one that is already stored, ends with a report that names the waiting copy. With nothing in `failed/`, there is no reminder.
 - After a failed copy is deleted, the review page no longer contains its text.
 - Nothing in the contract deletes a stored file without the owner's yes.
 - No text from a stored source appears in this repository.
@@ -315,13 +314,13 @@ Parsing also tells the owner which sources it could not use because they are sti
 | --- | --- |
 | `GOALS.md` | The review sentence in "What it does", and "A person reviews each step" |
 | `AGENTS.md` | The rule that the owner reviews each stage's output |
-| `stages/01-intake/AGENTS.md` | The check, failures, and the note that the review page marks gaps |
+| `stages/01-intake/AGENTS.md` | The check, failures, the reminder, and the note that the review page marks gaps |
 | `stages/01-intake/references/records.md` | `check.md` and the `Accepted` line |
 | `stages/01-intake/references/source-ids.md` | The id of a second copy |
 | `stages/01-intake/references/tools.md` | "It can drop content without warning": the check now reports what was lost |
 | `docs/development.md` | Four contract sections, and the new test command |
 | `docs/adr/` | One new record and its index row, and the status of 0009 and 0012. The record covers who approves a source, why each copy has its own folder, and why a script is needed: the agent that stored a source should not be the one to vouch for it |
-| `CHANGELOG.md` | Added: intake checks each source and keeps failures in `failed/`. Changed: the owner reviews failures only; the review page shows check results in place of guessed gaps; a source taken in again gets its own folder |
+| `CHANGELOG.md` | Added: intake checks each source, keeps failures in `failed/`, and ends each report with the copies still there. Changed: the owner reviews failures only; the review page shows check results in place of guessed gaps; a source taken in again gets its own folder |
 
 `README.md` needs no change: it does not describe the review step.
 
