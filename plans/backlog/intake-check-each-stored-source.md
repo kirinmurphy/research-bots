@@ -120,7 +120,7 @@ flowchart TD
 
 The agent, step by step:
 
-1. Looks in `sources/` and `failed/` for a record with the same video id, URL or file path. If it finds one, it follows "When the source is already there" below. It also tells the owner about any folder in `failed/` with no record or no `check.md`, whatever its source, because an earlier run stopped there.
+1. Looks in `sources/` and `failed/` for a record with the same video id, URL or file path. If it finds one, it follows "When the source is already there" below. It also tells the owner about any folder in `failed/`, whatever its source, that an earlier run left unfinished: one with no record, no `check.md`, or a pass or `Accepted` line but not yet filed.
 2. Stores the content and `source.md` in `failed/<id>/`.
 3. Runs the check.
 4. On a pass, files the copy: moves the folder to `sources/<id>/`, then adds its index row.
