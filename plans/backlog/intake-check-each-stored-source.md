@@ -120,7 +120,7 @@ flowchart TD
 
 The agent, step by step:
 
-1. Looks in `sources/` and `failed/` for a record with the same video id, URL or file path. If it finds one, it follows "When the source is already there" below.
+1. Looks in `sources/` and `failed/` for a record with the same video id, URL or file path. If it finds one, it follows "When the source is already there" below. It also tells the owner about any folder in `failed/` with no record or no `check.md`, whatever its source, because an earlier run stopped there.
 2. Stores the content and `source.md` in `failed/<id>/`.
 3. Runs the check.
 4. On a pass, files the copy: moves the folder to `sources/<id>/`, then adds its index row.
@@ -132,9 +132,11 @@ A document named `source.md` or `check.md` is stored as `original-<name>`, so it
 
 ### When the source is already there
 
+A source can have copies in both folders. The agent deals with every match in `failed/` first, then `sources/`. When the owner has asked to take the source in again, a failed copy or an indexed one does not stop it.
+
 | What the agent finds | What it does |
 | --- | --- |
-| In `sources/` with an index row | Says so and stops, unless the owner asked to take it in again |
+| In `sources/` with an index row | Says so and stops |
 | In `sources/` without an index row | Adds the row: an earlier run stopped between the two filing steps |
 | In `failed/` with no `check.md` | Runs the check if the content and record are there; otherwise offers to try again or delete it |
 | In `failed/` with a pass, or with an `Accepted` line | Files it: an earlier run stopped before filing |
@@ -154,7 +156,7 @@ The script checks the one copy in the folder it is given. It uses only the Pytho
 | --- | --- | --- |
 | Every source | The folder holds a content file, and it is not empty | Fail |
 | Every source | `source.md` exists, has a known `Kind`, and its `File` line names the content file that is there | The check does not run; the agent corrects the record and runs it again |
-| Web page | Both the `.html` and the `.md` file exist | Fail |
+| Web page | Both the `.html` and the `.md` file exist. Checked before the `File` line, so a missing file is a failure, not a wrong record | Fail |
 | Web page | `page.md` has at least 50 words | Fail |
 | Web page | Under 300 words, neither the page title nor the text has a phrase such as "sign in", "not found", "are you a robot" or "enable JavaScript" | Fail |
 | Web page | At least 75% of the page's words were kept | Fail |
