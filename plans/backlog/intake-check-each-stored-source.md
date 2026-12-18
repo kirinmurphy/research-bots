@@ -28,7 +28,7 @@ The check does not promise a word-for-word match with the original. Small losses
 | Storage folder, `<storage>` | The owner's content folder outside this repository; `setup/AGENTS.md` says how to find it |
 | Record | A source's `source.md`, which says where it came from and how |
 | Extraction | Turning a web page's `page.html` into the readable `page.md`, done by the tool trafilatura |
-| Copy | One set of stored files. A source taken in again keeps the old copy and adds one with the date in its file names |
+| Copy | One folder of stored files with its own id and record. Taking a source in again makes another copy |
 | Block | One piece of a page: a paragraph, heading, list item, caption, code block or table |
 | Review page | `<storage>/viewer.html`, which intake's script builds so the owner can read stored sources |
 | ICM | Interpretable Context Methodology, the folder layout this repository follows |
@@ -43,6 +43,7 @@ Reading every source by hand costs the owner time and catches little: nothing in
 - If `page.md` is empty or only a few lines long, the agent deletes both files it just made, without asking.
 - `GOALS.md`, the root `AGENTS.md` and the stage contract all say the owner reviews each output before the next stage uses it.
 - The review page guesses at gaps. It marks a line ending in a colon when no list, code or table follows.
+- A source taken in again goes into the same folder, with the date in its file names, under the same index row. No stored source has used this rule yet.
 - Two sources are stored: one web page and one video.
 
 ### What a trial showed
@@ -87,6 +88,7 @@ Three lessons shaped the design:
 stages/01-intake/                  in this repository
   AGENTS.md                        gains a ## Check section
   references/records.md            gains the shape of check.md and the Accepted line
+  references/source-ids.md         gains the id of a second copy
   check/
     check_source.py                checks one source; writes only its check.md
     test_check_source.py
@@ -95,7 +97,8 @@ stages/01-intake/                  in this repository
   INDEX.md                         sources that passed or were accepted
   sources/<id>/
     check.md                       the result, beside the files it describes
-  failed/<id>/                     new: a copy waits here until it passes or is accepted
+  failed/<id>/                     new: a copy waits here, with its source.md and check.md,
+                                   until it passes or is accepted
 ```
 
 ### Flow
@@ -107,43 +110,37 @@ flowchart TD
     A[New copy in failed/] -->|agent runs| B[check_source.py]
     B -->|passes it| C[Copy filed in sources/]
     B -->|fails it| D[Owner's decision]
+    D -->|agent rebuilds before asking| F
     D -->|accepts it| C
     D -->|asks to try again| A
     D -->|confirms deletion| E[Copy deleted]
     C -->|agent rebuilds| F[Review page]
-    D -->|agent rebuilds before asking| F
     E -->|agent rebuilds| F
 ```
 
 The agent, step by step:
 
-1. Looks for the id in `INDEX.md` and in `failed/`. If it is in either, it says so and stops, as today. For a copy in `failed/`, it offers the choices under "When a copy fails".
-2. Stores the content and `source.md` in `failed/<id>/`, or `failed/<id>-2/` if that folder exists. The file names must be unused by every other copy of the source, in `sources/` and `failed/`, so filing a copy later can never replace a file.
+1. Looks in `sources/` and `failed/` for a record with the same video id, URL or file path. If it finds one, it follows "When the source is already there" below.
+2. Stores the content and `source.md` in `failed/<id>/`.
 3. Runs the check.
-4. On a pass, files the copy, as described next. On a fail, asks the owner.
-5. Rebuilds the review page and reports the result and any notes.
+4. On a pass, files the copy: moves the folder to `sources/<id>/`, then adds its index row.
+5. Rebuilds the review page and reports the result and any notes. On a fail, it asks the owner what to do, and rebuilds the page again after an acceptance or a deletion.
 
 If a download or extraction tool fails with an error, the agent stops and reports it. Whatever the tool wrote stays in `failed/<id>/`, where the owner can have it tried again or deleted. It has no result, so it cannot be accepted.
 
-### Filing a copy
+A document named `source.md` or `check.md` is stored as `original-<name>`, so it cannot replace the record or the result.
 
-| Situation | What the agent does |
+### When the source is already there
+
+| What the agent finds | What it does |
 | --- | --- |
-| First copy of the source | Moves the folder to `sources/<id>/` and adds the index row |
-| The source already has a copy in `sources/<id>/` | Moves the content files in, renames the new `check.md` to `check-<content file>.md`, adds the new names to the end of the `File` line in the existing `source.md`, and carries over the `Accepted` line if there is one. The index row stays. The emptied `failed/` folder, with its spare `source.md`, is removed |
+| In `sources/` with an index row | Says so and stops, unless the owner asked to take it in again |
+| In `sources/` without an index row | Adds the row: an earlier run stopped between the two filing steps |
+| In `failed/` with no `check.md` | Runs the check if the content and record are there; otherwise offers to try again or delete it |
+| In `failed/` with a pass, or with an `Accepted` line | Files it: an earlier run stopped before filing |
+| In `failed/` with a fail | Offers the choices under "When a copy fails" |
 
-After a second copy of a web page is filed:
-
-```text
-sources/web-2026-12-15-example/
-  source.md                        - File: page.md (backup: page.html), page-2026-12-18.md (backup: page-2026-12-18.html)
-  page.md   page.html              the first copy
-  check.md                         its result
-  page-2026-12-18.md   page-2026-12-18.html
-  check-page-2026-12-18.md         the second copy's result
-```
-
-A document named `source.md`, or whose name starts with `check`, is stored as `original-<name>`, so it cannot be mistaken for a record or a result.
+**Taking a source in again** makes a separate copy with its own id, folder, record, result and index row. The id gets the date when it has none, and `-2` when the id is already used in `sources/` or `failed/`. A second copy of `yt-INVENTEDvid` is `yt-INVENTEDvid-2026-12-18`. No copy ever shares a folder with another, so filing or deleting one cannot touch the rest.
 
 ### What the script checks
 
@@ -155,8 +152,8 @@ The script checks the one copy in the folder it is given. It uses only the Pytho
 
 | Applies to | Check | If not |
 | --- | --- | --- |
-| Every source | `source.md` exists, has a known `Kind`, and its `File` line names the content file | The check does not run; the agent corrects the record and runs it again |
-| Every source | The content file exists and is not empty | Fail |
+| Every source | The folder holds a content file, and it is not empty | Fail |
+| Every source | `source.md` exists, has a known `Kind`, and its `File` line names the content file that is there | The check does not run; the agent corrects the record and runs it again |
 | Web page | Both the `.html` and the `.md` file exist | Fail |
 | Web page | `page.md` has at least 50 words | Fail |
 | Web page | Under 300 words, neither the page title nor the text has a phrase such as "sign in", "not found", "are you a robot" or "enable JavaScript" | Fail |
@@ -182,7 +179,7 @@ The limits are named constants at the top of the script, so changing one is a on
 
 If no block is left to compare, the words-kept check is skipped and a note says so.
 
-**The index.** `build_viewer.py` runs last and already reads every source, so it also compares `INDEX.md` with `sources/`. It prints a line for each source with no row, each row with no source, and each row whose kind, title or date differs from the record. The agent corrects the row.
+**The index.** `build_viewer.py` runs last and already reads every source, so it also compares `INDEX.md` with `sources/`. It prints a line for each source with no row, each row with no source, and each row whose kind, title or date differs from the record. The agent corrects the row. The build still succeeds.
 
 ### The result: `check.md`
 
@@ -211,7 +208,7 @@ pass
 | `Not checked` | What the script cannot know: for a video, whether the transcript covers all of it; for pasted text, whether it matches the original |
 | `## Missing` | The first words of each missing block, at most 20, then how many more there are |
 
-Running the script again rewrites `check.md`. Filed results are never rewritten, because the procedure runs the script only on a copy still in `failed/`.
+Running the script again rewrites `check.md`. The procedure runs it only on a copy still in `failed/`, so a filed result does not change. The two sources already stored are the one exception: they are checked once where they are.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -225,12 +222,10 @@ The copy is already in `failed/`, so nothing moves. The agent gives the owner th
 
 | Owner's choice | What the agent does |
 | --- | --- |
-| Accept it | Adds `- Accepted: <content file>, <YYYY-MM-DD>, <reason>` to its `source.md` and files it. `check.md` keeps its `fail` line, because the check did fail |
-| Try again | Takes it in again as a new copy, or takes a PDF the owner saved as a document. The failed copy stays |
+| Accept it | Adds `- Accepted: <YYYY-MM-DD>, <reason>` to its `source.md` and files it. `check.md` keeps its `fail` line, because the check did fail |
+| Try again | Takes it in again as a separate copy, or takes a PDF the owner saved as a document. The failed copy stays |
 | Delete it | Names the folder, confirms once, then deletes it |
 | Nothing yet | Leaves it in `failed/` |
-
-An earlier copy in `sources/` is not touched by any of these.
 
 ### The stage contract gains `## Check`
 
@@ -243,28 +238,27 @@ The wording changes from "the owner reviews each output" to: each stage's contra
 ### The review page
 
 - `build_viewer.py` reads `failed/` as well as `sources/`, because the owner needs to see a failed copy to decide about it.
-- It shows each result with the copy its `File` line names, and never lists a result as a stored text.
-- Each copy has one state: passed, passed with notes, failed, accepted, or not checked. The list shows the state of the source's newest copy, and opening a source starts on that copy.
-- Reasons, notes and missing blocks appear above the text.
-- The colon-based gap guess is removed, with its styles.
+- Each copy is one entry in the list, with one state: passed, passed with notes, failed, accepted, or not checked.
+- Reasons, notes and missing blocks appear above the text, and `check.md` is not listed as a stored text.
+- The colon-based gap guess is removed, with its styles. So is the picker for several copies in one folder, which nothing can fill any more.
 
 ### How this fits with parsing
 
-The open plan "Turn one stored source into findings someone can check" works with this one as designed. It starts from `INDEX.md` and reads the newest copy in `sources/`, and no copy gets there without passing or being accepted. This plan also answers two of its open questions:
+The open plan "Turn one stored source into findings someone can check" works with this one as designed. It starts from `INDEX.md`, and no copy gets a row there without passing or being accepted. This plan also answers two of its open questions:
 
 | Its question | Answer from this plan |
 | --- | --- |
 | Will intake mark sources as ready? | An index row is the mark. There is no separate field to read |
 | Should contracts gain `## Check`? | Yes. Its quote check could become that section |
 
-When that plan is prepared, it could also have the agent read the notes in `check.md`, so it knows what a source is missing before it parses. Its Risks table says the review page marks likely gaps; that would change to say the page lists what was lost. Both plans edit `GOALS.md`, the root `AGENTS.md` and `docs/development.md`, so whichever lands second updates from main first.
+When that plan is prepared, it could also have the agent read the notes in `check.md`, so it knows what a source is missing before it parses. Two of its statements would then need updating: that a source taken in twice keeps both copies in one folder, and that the review page marks likely gaps. Both plans edit `GOALS.md`, the root `AGENTS.md` and `docs/development.md`, so whichever lands second updates from main first.
 
 ## Implementation plan
 
 - [ ] Write `check_source.py` and its tests
-- [ ] Update `stages/01-intake/AGENTS.md`: storing in `failed/` first, the check, filing a copy, the failure choices, the `## Check` section, `failed/` in Inputs and Outputs, and no more deleting without asking
-- [ ] Update `references/records.md` with `check.md`, the `Accepted` line, and how the `File` line lists several copies
-- [ ] Update `build_viewer.py` (states, `failed/`, the index comparison), `template.html` and the viewer's tests; open the built page to check its JavaScript
+- [ ] Update `stages/01-intake/AGENTS.md`: storing in `failed/` first, the check, filing, finding a source that is already there, the failure choices, the `## Check` section, `failed/` in Inputs and Outputs, and no more deleting without asking
+- [ ] Update `references/records.md` with `check.md` and the `Accepted` line, and `references/source-ids.md` with the id of a second copy
+- [ ] Update `build_viewer.py` (states, `failed/`, the index comparison, no copy picker), `template.html` and the viewer's tests; open the built page to check its JavaScript
 - [ ] Change the review wording in the docs listed under Documentation impact
 - [ ] Write the ADR with `scripts/new-adr.sh`, add its index row, and mark 0009 and 0012 as amended by it
 - [ ] Add the `CHANGELOG.md` lines
@@ -284,14 +278,15 @@ When that plan is prepared, it could also have the agent read the notes in `chec
 - a wrong record exits 2 and writes nothing;
 - the index comparison reports a missing row, an extra row and a differing title, and accepts a title containing `|`;
 - the script changes no file except `check.md`, and a second run gives the same bytes;
-- the review page's data holds each of the five states, includes a failed copy, pairs two results with the right two copies, and lists no result as a stored text.
+- the review page's data holds each of the five states, includes a failed copy, and does not list `check.md` as a stored text.
 
 ### Acceptance criteria
 
 - The stored paper passes with notes that include its 7 missing captions, and the stored video passes.
 - With the agent told to use a temporary storage folder, an empty page and a sign-in page each stay in `failed/` with no index row.
-- In the same folder, accepting a failed first copy files it in `sources/` with a dated reason and an index row.
-- In the same folder, accepting a failed second copy leaves the first copy's files and result byte for byte as they were.
+- In the same folder, accepting a failed copy files it in `sources/` with a dated reason and an index row.
+- In the same folder, taking a stored source in again makes a second folder and row, and leaves the first copy byte for byte as it was.
+- In the same folder, a run stopped after each of steps 2, 3 and the move in step 4 is finished correctly by asking for the same source again.
 - After a failed copy is deleted, the review page no longer contains its text.
 - Nothing in the contract deletes a stored file without the owner's yes.
 - No text from a stored source appears in this repository.
@@ -303,11 +298,12 @@ When that plan is prepared, it could also have the agent read the notes in `chec
 | `GOALS.md` | The review sentence in "What it does", and "A person reviews each step" |
 | `AGENTS.md` | The rule that the owner reviews each stage's output |
 | `stages/01-intake/AGENTS.md` | The check, failures, and the note that the review page marks gaps |
-| `stages/01-intake/references/records.md` | `check.md`, the `Accepted` line, and several copies on the `File` line |
+| `stages/01-intake/references/records.md` | `check.md` and the `Accepted` line |
+| `stages/01-intake/references/source-ids.md` | The id of a second copy |
 | `stages/01-intake/references/tools.md` | "It can drop content without warning": the check now reports what was lost |
 | `docs/development.md` | Four contract sections, and the new test command |
-| `docs/adr/` | One new record and its index row, and the status of 0009 and 0012. The record covers who approves a source and why a script is needed: the agent that stored a source should not be the one to vouch for it |
-| `CHANGELOG.md` | Added: intake checks each source and keeps failures in `failed/`. Changed: the owner reviews failures only; the review page shows check results in place of guessed gaps |
+| `docs/adr/` | One new record and its index row, and the status of 0009 and 0012. The record covers who approves a source, why each copy has its own folder, and why a script is needed: the agent that stored a source should not be the one to vouch for it |
+| `CHANGELOG.md` | Added: intake checks each source and keeps failures in `failed/`. Changed: the owner reviews failures only; the review page shows check results in place of guessed gaps; a source taken in again gets its own folder |
 
 `README.md` needs no change: it does not describe the review step.
 
@@ -319,7 +315,7 @@ When that plan is prepared, it could also have the agent read the notes in `chec
 | A bad page passes, such as a long wrong page | The script cannot see this. Parsing reads the whole text and reports what looks wrong |
 | Claude Code documentation pages fail often, since both tried lost all their code | That is the check working. Finding a better way to take them in is a follow-up |
 | A video transcript is cut short | Not detectable today; `check.md` says so under `Not checked` |
-| The agent files a copy wrongly | File names are unique across copies, so no move can replace a file, and the index comparison reports a mismatch |
+| The agent files a copy wrongly | Ids are unique across both folders, so a move cannot replace anything, and the index comparison reports a missing or wrong row |
 
 ## Follow-ups
 
@@ -342,6 +338,7 @@ Settled with the owner on 2026-12-18:
 | Which tables count | Data tables only. The owner asked whether menus could be told apart, and the trial showed they can | Every table; tables as notes only |
 | Where the result goes | `check.md` beside the source | Also a column in `INDEX.md`; a line in `source.md` |
 | Failed sources | Kept in a separate `failed/` folder | Left in `sources/` and marked; no way to accept |
+| A source taken in again | Its own id, folder and index row | Merged into the first copy's folder, as today |
 | Review page | Check result only | Result and gap guess together; page left alone |
 
 Chosen while writing, for the owner to change if they disagree:
