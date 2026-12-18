@@ -147,7 +147,7 @@ A source can have copies in both folders. The agent deals with every match in `f
 | In `failed/` with a pass, or with an `Accepted` line | Files it: an earlier run stopped before filing |
 | In `failed/` with a fail and no `Accepted` line | Offers the choices under "When a copy fails" |
 
-**Taking a source in again** makes a separate copy with its own id, folder, record, result and index row. Its id follows step 2, so a second copy of `yt-INVENTEDvid` is `yt-INVENTEDvid-2026-12-18`. No copy ever shares a folder with another, so filing or deleting one cannot touch the rest.
+**Taking a source in again** makes a separate copy with its own id, folder, record, result and index row. Its id follows step 2, so a second copy of `yt-INVENTEDvid` is `yt-INVENTEDvid-2026-12-18`. Its record names the most recent earlier copy on an `- Earlier copy: <id>` line, whether that copy is in `sources/` or `failed/`; a first copy has no such line, and pasted text has one only when the owner says it is the same source. The earlier record is not edited. No copy ever shares a folder with another, so filing or deleting one cannot touch the rest.
 
 ### What the script checks
 
@@ -264,6 +264,7 @@ The wording changes from "the owner reviews each output" to: each stage's contra
 - `build_viewer.py` reads `failed/` as well as `sources/`, because the owner needs to see a failed copy to decide about it.
 - Each copy is one entry in the list, with one state: passed, passed with notes, failed, accepted, or not checked.
 - Reasons, notes and missing blocks appear above the text, and `check.md` is not listed as a stored text.
+- Each copy links to its earlier and later copies. The later one is worked out from the records when the page is built. A linked copy that was deleted shows as plain text, marked no longer stored.
 - The colon-based gap guess is removed, with its styles. So is the picker for several copies in one folder, with its test, because no folder can hold two copies any more.
 
 ### How this fits with parsing
@@ -287,6 +288,7 @@ If parsing lands first, it describes the four sections itself and remarks that s
 - [x] Update `stages/01-intake/AGENTS.md`: storing in `failed/` first, the check, filing, finding a source that is already there, the failure choices, the reminder, the offer to delete a failed copy once a retry passes, the `## Check` section, `failed/` in Inputs, Outputs, Find a source and Review sources, and no more deleting without asking
 - [x] Update `references/records.md` with `check.md`, the `Accepted` line and the full path on a document's `Source` line, and `references/source-ids.md` with the id of a second copy
 - [x] Update `build_viewer.py` (states, `failed/`, the index comparison, no copy picker), `template.html` and the viewer's tests; open the built page to check its JavaScript
+- [x] Link copies of one source: the `Earlier copy` line, links both ways on the review page, and naming other copies when finding a source
 - [x] Change the review wording in the docs listed under Documentation impact
 - [x] Write the ADR with `scripts/new-adr.sh`, add its index row, and mark 0009 and 0012 as amended by it
 - [ ] Run the script once on each of the two stored sources, where they are, and show the owner both results
@@ -309,6 +311,7 @@ If parsing lands first, it describes the four sections itself and remarks that s
 - the index comparison reports a missing row, an extra row and a differing title, and accepts a title containing `|`;
 - the script changes no file except `check.md`, and a second run gives the same bytes;
 - the review page's data holds each of the five states, includes a failed copy, and does not list `check.md` as a stored text;
+- copies of one source link both ways, a link to a deleted copy says so, and a first copy has no link;
 - markup in a missing block's words cannot break out of the page's data. Opening the built page confirms that it shows as plain text.
 
 ### Acceptance criteria
@@ -318,7 +321,7 @@ The temporary-folder checks use invented pages saved on this computer, which `cu
 - The stored paper passes with notes that include its 7 missing captions, and the stored video passes.
 - With the agent told to use a temporary storage folder, an empty page and a sign-in page each stay in `failed/` with no index row.
 - In the same folder, accepting a failed copy files it in `sources/` with a dated reason and an index row.
-- In the same folder, taking a stored source in again makes a second folder and row, and leaves the first copy byte for byte as it was.
+- In the same folder, taking a stored source in again makes a second folder and row, and leaves the first copy byte for byte as it was. The second copy's record names the first.
 - In the same folder, two pasted texts that get the same id on one day end up in two folders, and so does a video asked for again after a download that left a folder with no record.
 - In the same folder, a run stopped after each of steps 2, 3 and the move in step 4 is finished correctly by asking for the same source again.
 - With one failed copy waiting, each of these ends by naming it and leaves it unchanged: taking in a different source, asking for one that is already stored, listing the sources, and building the review page on its own. With no folder in `failed/`, there is no reminder.
@@ -333,12 +336,12 @@ The temporary-folder checks use invented pages saved on this computer, which `cu
 | `GOALS.md` | The review sentence in "What it does", and "A person reviews each step" |
 | `AGENTS.md` | The rule that the owner reviews each stage's output, and "a contract with three parts". Remove the remark that stage 01 has no `## Check`, if parsing added it |
 | `stages/01-intake/AGENTS.md` | The check, failures, the reminder, and the note that the review page marks gaps |
-| `stages/01-intake/references/records.md` | `check.md`, the `Accepted` line, and the full path on a document's `Source` line |
+| `stages/01-intake/references/records.md` | `check.md`, the `Accepted` and `Earlier copy` lines, and the full path on a document's `Source` line |
 | `stages/01-intake/references/source-ids.md` | The id of a second copy, and of any copy whose id is already used |
 | `stages/01-intake/references/tools.md` | "It can drop content without warning": the check now reports what was lost |
 | `docs/development.md` | Four contract sections, and the new test command. Remove the same remark, if present |
 | `docs/adr/` | One new record and its index row, and the status of 0009 and 0012. The record covers who approves a source, why each copy has its own folder, and why a script is needed: the agent that stored a source should not be the one to vouch for it |
-| `CHANGELOG.md` | Added: intake checks each source, keeps failures in `failed/`, and ends each report with the copies still there. Changed: the owner reviews failures only; the review page shows check results in place of guessed gaps; a source taken in again gets its own folder. Correct the unreleased lines this makes wrong: the three-part contract, dated file names for a source taken in again, and possible gaps marked on the review page |
+| `CHANGELOG.md` | Added: intake checks each source, keeps failures in `failed/`, and ends each report with the copies still there. Changed: the owner reviews failures only; the review page shows check results in place of guessed gaps; a source taken in again gets its own folder, linked to the earlier copy. Correct the unreleased lines this makes wrong: the three-part contract, dated file names for a source taken in again, and possible gaps marked on the review page |
 
 `README.md` needs no change: it does not describe the review step.
 
@@ -396,3 +399,5 @@ Decided while building, on 2026-12-18:
 | An unexpected error in the check exits 2, not 1 | Python's default exit code 1 | 1 means the source failed, and `check.md` would not exist |
 | The review page shows the text the record's `File` line names, and lists every stored file under Record | Show the first file by name | A stray extra file, such as a sync conflict copy, must not replace the real text |
 | The contract trials were run by fresh agents that saw only the repository and a temporary storage folder | Run them in the building session | The contract has to work for an agent that does not know the design |
+| Copies of one source link to each other (asked for by the owner on 2026-12-18: "can we at least cross reference two versions of the same source?"; the design came from the session that prepared this plan) | Storing the link in both records; a column in `INDEX.md` | One line in the newer record leaves the earlier copy unchanged, and the review page can work out the way back |
+| A saved PDF of a page names the page's copy as its earlier copy | Match only on the same address or path | It is the usual retry for a page that needs a browser, and it is the same source to the owner |
