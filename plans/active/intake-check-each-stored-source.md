@@ -147,7 +147,7 @@ A source can have copies in both folders. The agent deals with every match in `f
 | In `failed/` with a pass, or with an `Accepted` line | Files it: an earlier run stopped before filing |
 | In `failed/` with a fail and no `Accepted` line | Offers the choices under "When a copy fails" |
 
-**Taking a source in again** makes a separate copy with its own id, folder, record, result and index row. Its id follows step 2, so a second copy of `yt-INVENTEDvid` is `yt-INVENTEDvid-2026-12-18`. Its record names the most recent earlier copy on an `- Earlier copy: <id>` line, whether that copy is in `sources/` or `failed/`; a first copy has no such line, and pasted text has one only when the owner says it is the same source. The earlier record is not edited. No copy ever shares a folder with another, so filing or deleting one cannot touch the rest.
+**Taking a source in again** makes a separate copy with its own id, folder, record, result and index row. Its id follows step 2, so a second copy of `yt-INVENTEDvid` is `yt-INVENTEDvid-2026-12-18`. Its record names an earlier copy on an `- Earlier copy: <id>` line: the newest in `sources/`, or the newest in `failed/` when there is none; a first copy has no such line, and pasted text has one only when the owner says it is the same source. The earlier record is not edited. No copy ever shares a folder with another, so filing or deleting one cannot touch the rest.
 
 ### What the script checks
 
@@ -178,7 +178,7 @@ For a web page, the content file's name is the part of the `File` line before ` 
 
 | Step | Rule |
 | --- | --- |
-| Words | Lowercase runs of letters, digits and underscores. Punctuation and Markdown marks are ignored |
+| Words | Lowercase runs of letters, digits and underscores. Punctuation, Markdown marks, escapes, `<sup>`, `<sub>` and `<u>` tags, and invisible characters are ignored, on both sides |
 | Left out | Everything inside `script`, `style`, `noscript`, `template`, `nav`, `header`, `footer`, `form` and `button` |
 | Blocks | Text belongs to the innermost block around it, so no word counts twice. A code block or a table is one block: tags inside it never start a block of their own |
 | Kinds | `pre` is code and `table` is a table. `figcaption` is a caption. These are text: `p`, `h1` to `h6`, `li`, `ul`, `ol`, `dt`, `dd`, `blockquote`, `div`, `section`, `article`, `main`, `figure` and `body`. Any other tag belongs to the block around it |
@@ -400,6 +400,7 @@ Decided while building, on 2026-12-18:
 | The review page shows the text the record's `File` line names, and lists every stored file under Record | Show the first file by name | A stray extra file, such as a sync conflict copy, must not replace the real text |
 | The contract trials were run by fresh agents that saw only the repository and a temporary storage folder | Run them in the building session | The contract has to work for an agent that does not know the design |
 | Copies of one source link to each other (asked for by the owner on 2026-12-18: "can we at least cross reference two versions of the same source?"; the design came from the session that prepared this plan) | Storing the link in both records; a column in `INDEX.md` | One line in the newer record leaves the earlier copy unchanged, and the review page can work out the way back |
+| The `Earlier copy` line prefers a copy in `sources/` | Always the most recent copy, as first proposed | After a failed try is deleted, the copies that remain would no longer be linked |
 | A saved PDF of a page names the page's copy as its earlier copy | Match only on the same address or path | It is the usual retry for a page that needs a browser, and it is the same source to the owner |
 
 ## Review
@@ -407,9 +408,13 @@ Decided while building, on 2026-12-18:
 ### Findings
 
 - [x] The root map had no row for deciding about a copy in `failed/` in a later request — fixed (d2438fb)
+- [x] Intact pages failed when trafilatura escaped underscores, wrote `<sup>` tags or dropped soft hyphens — fixed (fa4ea69)
+- [x] Menus whose links hold blocks or line breaks counted as data tables — fixed (fa4ea69)
+- [x] An empty `page.html` beside a stray page passed — fixed (fa4ea69)
 
 ### Verification
 
 - Pass 1 at 6d323dc (fresh-context subagent): 1 actionable finding and 4 notes, all fixed in d2438fb
+- Pass 2 at d2438fb (fresh-context subagent): 1 blocking and 2 actionable findings and 3 notes, all fixed in fa4ea69
 - Contract trials in temporary storage folders, run by fresh agents and checked against snapshots by script: an empty page and a sign-in page stay in `failed/` without a row; accepting files the copy with a dated reason; a source taken in again gets its own folder and row, names the earlier copy, and leaves it byte for byte unchanged; two pasted texts with one name, and a video beside a leftover folder, each get their own folder; runs stopped after storing, after the check and after the move are finished by asking again; the reminder ends all four kinds of report and is absent once `failed/` is empty; a deleted copy leaves the review page
 - The built review page in a browser: five states, 20 tabs opened without a script error, markup in missing words shown as plain text
