@@ -1,6 +1,6 @@
 ---
 id: m4t8zq2v
-next_action: The plan is prepared; run /plan-execute on it to build the script that checks each source as intake stores it
+next_action: The scripts, contract, docs and decision record are built and on pull request 5; resume /plan-execute to finish checking the work, check the two stored sources once, and hand the owner the CI commit to push
 blocked_by: []
 depends_on: []
 related: [p7w3kd9x, ruqf4113]
@@ -283,12 +283,12 @@ If parsing lands first, it describes the four sections itself and remarks that s
 
 ## Implementation plan
 
-- [ ] Write the tests for `check_source.py`, then the script
-- [ ] Update `stages/01-intake/AGENTS.md`: storing in `failed/` first, the check, filing, finding a source that is already there, the failure choices, the reminder, the offer to delete a failed copy once a retry passes, the `## Check` section, `failed/` in Inputs, Outputs, Find a source and Review sources, and no more deleting without asking
-- [ ] Update `references/records.md` with `check.md`, the `Accepted` line and the full path on a document's `Source` line, and `references/source-ids.md` with the id of a second copy
-- [ ] Update `build_viewer.py` (states, `failed/`, the index comparison, no copy picker), `template.html` and the viewer's tests; open the built page to check its JavaScript
-- [ ] Change the review wording in the docs listed under Documentation impact
-- [ ] Write the ADR with `scripts/new-adr.sh`, add its index row, and mark 0009 and 0012 as amended by it
+- [x] Write the tests for `check_source.py`, then the script
+- [x] Update `stages/01-intake/AGENTS.md`: storing in `failed/` first, the check, filing, finding a source that is already there, the failure choices, the reminder, the offer to delete a failed copy once a retry passes, the `## Check` section, `failed/` in Inputs, Outputs, Find a source and Review sources, and no more deleting without asking
+- [x] Update `references/records.md` with `check.md`, the `Accepted` line and the full path on a document's `Source` line, and `references/source-ids.md` with the id of a second copy
+- [x] Update `build_viewer.py` (states, `failed/`, the index comparison, no copy picker), `template.html` and the viewer's tests; open the built page to check its JavaScript
+- [x] Change the review wording in the docs listed under Documentation impact
+- [x] Write the ADR with `scripts/new-adr.sh`, add its index row, and mark 0009 and 0012 as amended by it
 - [ ] Run the script once on each of the two stored sources, where they are, and show the owner both results
 - [ ] Add the new tests to `.github/workflows/test.yml`, inside the existing job so its name stays the same, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes
 - [ ] Add and correct the `CHANGELOG.md` lines, and push them as the bot after the owner's push. Main requires approval from someone other than the last person to push, so the owner's push should not be the last one
@@ -386,3 +386,13 @@ Chosen while writing, for the owner to change if they disagree:
 | New copies start in `failed/` and move out, instead of starting in `sources/` and moving to `failed/` | A run that stops early cannot leave an unchecked copy where parsing would read it |
 | The agent files copies, not the script | The script only writes `check.md`, so running it cannot lose anything |
 | The reminder also ends the reports from finding sources and from building the review page | Asking for a failed source by name would otherwise only say it is not in the index |
+
+Decided while building, on 2026-12-18:
+
+| Decision | Alternatives | Why |
+| --- | --- | --- |
+| A short error page is matched on whole words | Plain text search | "design in" contains "sign in", so a plain search would fail good short pages |
+| A page that is not valid UTF-8 is read in the encoding it declares | Always UTF-8 | Accented words would otherwise look lost and fail a good page |
+| An unexpected error in the check exits 2, not 1 | Python's default exit code 1 | 1 means the source failed, and `check.md` would not exist |
+| The review page shows the text the record's `File` line names, and lists every stored file under Record | Show the first file by name | A stray extra file, such as a sync conflict copy, must not replace the real text |
+| The contract trials were run by fresh agents that saw only the repository and a temporary storage folder | Run them in the building session | The contract has to work for an agent that does not know the design |
