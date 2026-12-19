@@ -132,7 +132,7 @@ Step 8 runs both commands: first the page builder, then the index check. Its new
 | --- | --- |
 | The page builder fails | Report the error; the copy is still stored. Unchanged |
 | The index check exits 1 | Act on each line. The instructions for a missing row, a wrong row and a row with no folder stay as they are |
-| A source has two rows | New: keep one row that matches the source's record, and remove the others |
+| A source has two rows | New. With a folder in `sources/`: keep one row, correct it if it differs from the record, and remove the others. With no folder: change nothing until the owner answers |
 | The index check exits 2 | Report the message and carry on; the copy is still stored |
 
 Sections that send the agent back to step 8 by number need no change. The "Delete it" row under "When a copy fails" only says to build the page again, so it will no longer check the index. That is fine: deleting a copy from `failed/` cannot change the index.
@@ -176,7 +176,7 @@ These five tests move out of `test_build_viewer.py`:
 - `test_reports_a_source_with_two_rows`
 - `test_reports_every_source_when_there_is_no_index`
 
-The exit code 2 tests cover a missing `01-intake` folder, an index that cannot be read, and a path starting with an unknown `~user`.
+The exit code 2 tests cover no argument, more than one argument, a missing `01-intake` folder, an index that cannot be read, and a path starting with an unknown `~user`.
 
 The move was tried on `e70e1b1` in a throwaway copy: all 17 page builder tests passed from `_tools/viewer/` with no edits.
 
@@ -234,6 +234,6 @@ Chosen while writing, for the owner to change if they disagree:
 
 | Default | Why |
 | --- | --- |
-| A source with two index rows keeps the one that matches its record | Intake's procedure has no instruction for this today, and the record is what the index is built from |
+| A stored source with two index rows keeps one, corrected from its record | Intake's procedure has no instruction for this today, and the record is what the index is built from |
 | `_tools/viewer/` rather than a top-level `viewer/` | ICM's own name for workspace scripts, and a place for the next shared script |
 | `check_index.py` exits 1 on a difference | It matches the source check beside it. The builder exits 0 today because its main job is the page |
