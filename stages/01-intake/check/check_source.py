@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check one stored source: did intake finish properly?
 
 Usage: python3 -I stages/01-intake/check/check_source.py <storage>/01-intake/failed/<id>
@@ -10,6 +9,7 @@ stages/01-intake/references/records.md describes check.md.
 """
 import codecs
 import filecmp
+import os
 import re
 import sys
 import unicodedata
@@ -64,8 +64,9 @@ SEPARATING_TAGS = {"br", "hr", "tr", "td", "th", *BLOCK_KINDS}
 # too, so a word written with one still matches.
 MARKS_INSIDE_WORDS = r"</?(?:sup|sub|u)>|[\\*`~]"
 
-# What an open tag means for the text inside it: its block, whether it is left out, whether it is a link.
-OpenTag = namedtuple("OpenTag", "tag block skipped in_link")
+# What an open tag means for the text inside it: its block, whether it is left out, whether it is a
+# link, and how deep the innermost tag in BLOCK_KINDS is (-1 for none).
+OpenTag = namedtuple("OpenTag", "tag block skipped in_link block_depth")
 Result = namedtuple("Result", "file reasons notes kept missing", defaults=(None, (), (), None, ()))
 
 
@@ -75,24 +76,33 @@ class CannotCheck(Exception):
 
 def main(argv):
     if len(argv) != 1:
-        print("Usage: check_source.py <folder of one stored source>", file=sys.stderr)
+        say("Usage: check_source.py <folder of one stored source>", sys.stderr)
         return 2
-    # A path the terminal cannot show must not turn a pass into Python's exit code 1.
-    sys.stdout.reconfigure(errors="backslashreplace")
-    folder = Path(argv[0]).expanduser()
     try:
+        folder = Path(argv[0]).expanduser()
         record = read_record(folder)
         result = check(folder, record)
         write_result(folder / "check.md", render(result, record["Kind"]))
     except CannotCheck as problem:
-        print(f"The check did not run: {problem}", file=sys.stderr)
+        say(f"The check did not run: {problem}", sys.stderr)
         return 2
-    except Exception as error:
-        # Python would exit 1 here, which means "this source failed" to the caller.
-        print(f"The check did not run: {type(error).__name__}: {error}", file=sys.stderr)
+    except Exception as error:  # noqa: BLE001 - Python would exit 1, which means "this source failed" to the caller
+        say(f"The check did not run: {type(error).__name__}: {error}", sys.stderr)
         return 2
-    print(f"{verdict(result)}\nWritten to {folder / 'check.md'}")
+    say(f"{verdict(result)}\nWritten to {folder / 'check.md'}", sys.stdout)
     return 1 if result.reasons else 0
+
+
+def say(text, stream):
+    """Print without ever changing the exit code, which tells the caller the result."""
+    if stream is None:  # It was closed before the script started.
+        return
+    try:
+        stream.reconfigure(errors="backslashreplace")
+        print(text, file=stream, flush=True)
+    except OSError:
+        # Python writes what is left as it exits, and would fail again with its own exit code.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
 
 
 def write_result(path, text):
@@ -113,7 +123,7 @@ def read_record(folder):
     if not path.is_file():
         raise CannotCheck(f"{folder} has no source.md; write the record first")
     text = path.read_text(encoding="utf-8", errors="replace")
-    record = {name: value.strip() for name, value in re.findall(r"^- (\w[\w ]*):(.*)$", text, re.M)}
+    record = {name: value.strip() for name, value in re.findall(r"^- (\w[\w ]*):(.*)$", text, re.MULTILINE)}
     if record.get("Kind") not in KINDS:
         raise CannotCheck(f"the Kind line in {path} must be one of: {', '.join(KINDS)}")
     return record
@@ -301,9 +311,10 @@ class PageParser(HTMLParser):
         self.blocks = []
         self.title = ""
         self.open = []  # OpenTag, outermost first
+        self.depths = {}  # Where each tag is in self.open, so an end tag finds its start without a search
 
     def handle_starttag(self, tag, attrs):
-        _, block, skipped, in_link = self.open[-1] if self.open else OpenTag(None, None, False, False)
+        _, block, skipped, in_link, block_depth = self.open[-1] if self.open else OpenTag(None, None, False, False, -1)
         if block and tag in SEPARATING_TAGS:
             block.parts.append(" ")
         if block and (tag == "a" or in_link and tag in SEPARATING_TAGS):
@@ -317,22 +328,28 @@ class PageParser(HTMLParser):
             self.blocks.append(block)
         if block and tag == "th" and not skipped:
             block.has_header_cell = True
-        self.open.append(OpenTag(tag, block, skipped, in_link or tag == "a"))
+        depth = len(self.open)
+        if tag in BLOCK_KINDS:
+            block_depth = depth
+        self.depths.setdefault(tag, []).append(depth)
+        self.open.append(OpenTag(tag, block, skipped, in_link or tag == "a", block_depth))
 
     def handle_endtag(self, tag):
         # Pages leave tags unclosed, so closing one closes everything opened inside it. A
         # stray inline end tag must not close the block around it.
-        for depth in range(len(self.open) - 1, -1, -1):
-            if self.open[depth].tag == tag:
-                del self.open[depth:]
-                return
-            if tag not in BLOCK_KINDS and tag not in SKIPPED_TAGS and self.open[depth].tag in BLOCK_KINDS:
-                return
+        if not self.depths.get(tag):
+            return
+        depth = self.depths[tag][-1]
+        if tag not in BLOCK_KINDS and tag not in SKIPPED_TAGS and depth < self.open[-1].block_depth:
+            return
+        for closed in self.open[depth:]:
+            self.depths[closed.tag].pop()
+        del self.open[depth:]
 
     def handle_data(self, data):
         if not self.open:
             return
-        tag, block, skipped, in_link = self.open[-1]
+        tag, block, skipped, in_link, _ = self.open[-1]
         if tag == "title" and not block and not skipped:
             self.title += data
         elif block and not skipped:
@@ -357,7 +374,7 @@ def read_page(path):
     try:
         return data.decode("utf-8")
     except UnicodeDecodeError:
-        declared = re.search(rb"<meta[^>]*charset=[\"']?([\w-]+)", data[:4096], re.I)
+        declared = re.search(rb"<meta[^>]*charset=[\"']?([\w-]+)", data[:4096], re.IGNORECASE)
         try:
             encoding = codecs.lookup(declared.group(1).decode("ascii")).name if declared else "utf-8"
             # Browsers read these two as Windows-1252, where older pages keep their curly quotes.
