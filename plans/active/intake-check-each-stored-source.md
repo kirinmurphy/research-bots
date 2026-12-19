@@ -142,7 +142,7 @@ A source can have copies in both folders. The agent deals with every match in `f
 | What the agent finds | What it does |
 | --- | --- |
 | In `sources/` with an index row | Says so and stops |
-| In `sources/` without an index row | Adds the row: an earlier run stopped between the two filing steps |
+| In `sources/` without an index row | Adds the row: an earlier run stopped between the two filing steps. Without a `check.md` it was never checked, so it moves to `failed/` and is checked first |
 | In `failed/` with a record but no `check.md` | Runs the check if the content is there; otherwise offers to try again or delete it |
 | In `failed/` with a pass, or with an `Accepted` line | Files it: an earlier run stopped before filing |
 | In `failed/` with a fail and no `Accepted` line | Offers the choices under "When a copy fails" |
@@ -403,6 +403,8 @@ Decided while building, on 2026-12-18:
 | Copies of one source link to each other (asked for by the owner on 2026-12-18: "can we at least cross reference two versions of the same source?"; the design came from the session that prepared this plan) | Storing the link in both records; a column in `INDEX.md` | One line in the newer record leaves the earlier copy unchanged, and the review page can work out the way back |
 | The `Earlier copy` line prefers a copy in `sources/` | Always the most recent copy, as first proposed | After a failed try is deleted, the copies that remain would no longer be linked |
 | A saved PDF of a page names the page's copy as its earlier copy | Match only on the same address or path | It is the usual retry for a page that needs a browser, and it is the same source to the owner |
+| "Words kept" still counts a block whole unless it is missing, though a reviewer asked for counting each word | Count only the words inside matching runs | On the paper and five public pages the two rules differ by under 3 points, and partly kept blocks are rare |
+| An unchecked copy in `sources/` with no row is checked before it gets one | Add the row at once | A row means the copy passed or was accepted |
 
 ## Review
 
