@@ -1,6 +1,6 @@
 ---
 id: m4t8zq2v
-next_action: The scripts, contract, docs and decision record are built and on pull request 5; resume /plan-execute to finish checking the work, check the two stored sources once, and hand the owner the CI commit to push
+next_action: The owner pushes the waiting commit that adds the new tests to CI (git push origin claude/intake-check-f1875d, from the worktree, in their own terminal); then run /plan-execute on this plan to add the changelog lines and finish the handoff
 blocked_by: []
 depends_on: []
 related: [p7w3kd9x, ruqf4113]
