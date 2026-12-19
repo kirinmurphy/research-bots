@@ -82,8 +82,7 @@ def main(argv):
     try:
         record = read_record(folder)
         result = check(folder, record)
-        # Encoded first, so a failure cannot leave an empty check.md behind.
-        (folder / "check.md").write_bytes(render(result, record["Kind"]).encode("utf-8", errors="replace"))
+        write_result(folder / "check.md", render(result, record["Kind"]))
     except CannotCheck as problem:
         print(f"The check did not run: {problem}", file=sys.stderr)
         return 2
@@ -93,6 +92,17 @@ def main(argv):
         return 2
     print(f"{verdict(result)}\nWritten to {folder / 'check.md'}")
     return 1 if result.reasons else 0
+
+
+def write_result(path, text):
+    """Write the whole result or nothing, so a failed write cannot leave half a result or lose an earlier one."""
+    partial = path.with_name(".check.md.partial")
+    try:
+        partial.write_bytes(text.encode("utf-8", errors="replace"))
+        partial.replace(path)
+    finally:
+        if partial.exists():
+            partial.unlink()
 
 
 def read_record(folder):

@@ -3,6 +3,7 @@
 Every page and transcript here is invented.
 """
 import os
+import resource
 import subprocess
 import sys
 import tempfile
@@ -370,6 +371,17 @@ class CheckSourceTest(unittest.TestCase):
             "pass\n\n- File: pasted.md\n- Not checked: whether the text matches the original\n")
 
     # What it writes
+
+    def test_keeps_the_earlier_result_when_writing_fails(self):
+        self.record("pasted text", "pasted.md")
+        self.write("pasted.md", "short")
+        self.write("check.md", "fail: an earlier result\n")
+        before = self.files()
+        # A file size limit stands in for a full disk.
+        result = subprocess.run([sys.executable, "-I", str(SCRIPT), str(self.folder)], capture_output=True,
+                                preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (10, 10)))
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertEqual(self.files(), before)
 
     def test_passes_in_a_folder_the_terminal_cannot_show(self):
         self.folder = self.temp / "日本"

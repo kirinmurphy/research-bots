@@ -21,7 +21,7 @@ Every new copy is stored in `failed/` and moves to `sources/` only once it passe
 1. **Find the storage folder** by following `setup/AGENTS.md` (Read the settings). Call it `<storage>`; this stage writes only inside `<storage>/01-intake/`, apart from the review page `<storage>/viewer.html`.
 2. **Look for the source** in the records (`source.md`) in `sources/` and `failed/`: the same video id, URL or file path. If one matches, follow "When the source is already there". Pasted text never matches, and neither does a folder without a record; carry on with a new copy.
 3. **Check the tool it needs.** A YouTube video needs `yt-transcript-cli`; a web page needs `trafilatura` at its pinned version. Run the check in `stages/01-intake/references/tools.md`. If the tool is missing or at another version, stop and tell the owner; install it only if they say yes, with the command in that file.
-4. **Get the content** into a new folder `<storage>/01-intake/failed/<id>/`, called `<copy>` below. Pick an id from `stages/01-intake/references/source-ids.md` that `sources/`, `failed/` and `INDEX.md` do not use. If a tool stops with an error, report it and stop; leave what it wrote where it is.
+4. **Get the content** into a new folder `<storage>/01-intake/failed/<id>/`, called `<copy>` below. Pick an id from `stages/01-intake/references/source-ids.md` that `sources/`, `failed/`, `INDEX.md` and the records' `Earlier copy` lines do not use. If a tool stops with an error, report it and stop; leave what it wrote where it is.
    - **YouTube video:** `yt-transcript-cli -q -o <copy> <video id>`. It writes `transcript_<video id>.txt`; keep that name. If it fails, report its error; do not write a transcript yourself. A `RequestBlocked` or `IpBlocked` error means YouTube refused this internet connection, not the video: suggest the owner switch VPN server, turn the VPN off, or try later. Do not use proxies or account cookies.
    - **Web page:** store both the page's HTML and its readable content:
      1. `curl -L --fail -o <copy>/page.html <url>`.
@@ -33,7 +33,7 @@ Every new copy is stored in `failed/` and moves to `sources/` only once it passe
 5. **Write the record** `<copy>/source.md` as `stages/01-intake/references/records.md` shows. When an earlier copy of the source is stored, name it on the `Earlier copy` line.
 6. **Run the check** as `## Check` below says.
 7. **On a pass, file the copy:** move the folder to `<storage>/01-intake/sources/<id>/`, then add its row to `INDEX.md`. On a fail, leave it where it is.
-8. **Build the review page** with `python3 -I stages/01-intake/viewer/build_viewer.py <storage>`. If it fails, report the error; the copy is still stored. It prints a line for each difference between `INDEX.md` and `sources/`: add a missing row, and correct one that differs from its record. For a row with no folder, tell the owner and change nothing until they answer.
+8. **Build the review page** with `python3 -I stages/01-intake/viewer/build_viewer.py <storage>`. If it fails, report the error; the copy is still stored. It prints a line for each difference between `INDEX.md` and `sources/`: for a missing row, do what the table below says, and correct a row that differs from its record. For a row with no folder, tell the owner and change nothing until they answer.
 9. **Report** to the owner the id, the folder, the size of the stored file, the check's result with any notes, and the path of `<storage>/viewer.html`, where they can read it. Say so when you finished an earlier copy instead of taking the source in anew, or changed a row of another source. On a fail the owner has not accepted, ask them to choose under "When a copy fails".
 
 ## When the source is already there
@@ -43,7 +43,7 @@ Deal with every match in `failed/` first, then those in `sources/`. When the own
 | What you find | What to do |
 | --- | --- |
 | In `sources/` with an index row | Say so and stop |
-| In `sources/` without an index row | Add the row, then do steps 8 and 9 |
+| In `sources/` without an index row | If it has a `check.md`, add the row, then do steps 8 and 9. If not, it was never checked: move its folder to `failed/` and carry on from step 6 |
 | In `failed/` with a record but no `check.md` | If its content is there, carry on from step 6. Otherwise offer to try again or delete it |
 | In `failed/` with a pass, or with an `Accepted` line in its record | Carry on from step 7, filing it |
 | In `failed/` with a fail and no `Accepted` line | Offer the choices under "When a copy fails" |
@@ -58,7 +58,7 @@ Give the owner the reasons and the path of the review page, and ask them to choo
 | --- | --- |
 | Accept it | Add the `Accepted` line to its `source.md`, then do steps 7 to 9, filing it. Leave `check.md` as it is. A copy with no `check.md` cannot be accepted |
 | Try again | Take the source in again as a separate copy. If the page needs a browser to show its content, ask the owner to save it as PDF and take that in as a document file. Keep the failed copy; once the new one passes, offer to delete it |
-| Delete it, now or in a later request | Name the folder and ask once more. On a yes, delete it and build the review page again |
+| Delete it, now or in a later request | Name the folder and ask once more. On a yes, delete it and build the review page again. If the build fails, tell the owner that the old page still holds the deleted text and is safe to delete |
 | Nothing yet | Leave it in `failed/` |
 
 ## Copies not ready to use
