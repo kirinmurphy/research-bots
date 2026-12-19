@@ -1,6 +1,6 @@
 ---
 id: m4t8zq2v
-next_action: The owner pushes the waiting commit that adds the new tests to CI (git push origin claude/intake-check-f1875d, from the worktree, in their own terminal); then run /plan-execute on this plan to add the changelog lines and finish the handoff
+next_action: The work is finished and waiting on pull request 5; run /plan-review on this plan to look it over and approve it
 blocked_by: []
 depends_on: []
 related: [p7w3kd9x, ruqf4113]
@@ -292,8 +292,8 @@ If parsing lands first, it describes the four sections itself and remarks that s
 - [x] Change the review wording in the docs listed under Documentation impact
 - [x] Write the ADR with `scripts/new-adr.sh`, add its index row, and mark 0009 and 0012 as amended by it
 - [x] Run the script once on each of the two stored sources, where they are, and show the owner both results
-- [ ] Add the new tests to `.github/workflows/test.yml`, inside the existing job so its name stays the same, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes
-- [ ] Add and correct the `CHANGELOG.md` lines, and push them as the bot after the owner's push. Main requires approval from someone other than the last person to push, so the owner's push should not be the last one
+- [x] Add the new tests to `.github/workflows/test.yml`, inside the existing job so its name stays the same, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes
+- [x] Add and correct the `CHANGELOG.md` lines, and push them as the bot after the owner's push. Main requires approval from someone other than the last person to push, so the owner's push should not be the last one
 
 ## Validation
 
