@@ -1,6 +1,6 @@
 ---
 id: m4t8zq2v
-next_action: The work is finished and waiting on pull request 5; run /plan-review on this plan to look it over and approve it
+next_action: The review is complete and waits for the owner's approval; run /plan-review on this plan to give it, then merge pull request 5
 blocked_by: []
 depends_on: []
 related: [p7w3kd9x, ruqf4113]
@@ -416,6 +416,8 @@ Decided while building, on 2026-12-18:
 - [x] Menus whose links hold blocks or line breaks counted as data tables — fixed (fa4ea69)
 - [x] An empty `page.html` beside a stray page passed — fixed (fa4ea69)
 - [x] A document whose `Source` line was not a full path passed without being compared — fixed (da2e991)
+- [x] An intact page that declares Latin-1 but holds Windows curly quotes could fail — fixed in review (a55fd72)
+- [x] Building the review page stopped on a title the terminal cannot show — fixed in review (e70e1b1)
 
 ### Verification
 
@@ -426,3 +428,13 @@ Decided while building, on 2026-12-18:
 - The two stored sources, checked once where they are at da2e991: the paper passes with 95% of words kept and notes for 7 of 7 captions and 13 of 204 text blocks; the video passes. File hashes show that only the two `check.md` files and `viewer.html` changed
 - Contract trials in temporary storage folders, run by fresh agents and checked against snapshots by script: an empty page and a sign-in page stay in `failed/` without a row; accepting files the copy with a dated reason; a source taken in again gets its own folder and row, names the earlier copy, and leaves it byte for byte unchanged; two pasted texts with one name, and a video beside a leftover folder, each get their own folder; runs stopped after storing, after the check and after the move are finished by asking again; the reminder ends all four kinds of report and is absent once `failed/` is empty; a deleted copy leaves the review page
 - The built review page in a browser: five states, 20 tabs opened without a script error, markup in missing words shown as plain text
+- Review pass 1 at bebbd41 (fresh-context subagent): clean, with 2 notes, both fixed in a55fd72 and e70e1b1; it covers the commits made after da2e991
+- Review pass 2 at e70e1b1 (fresh-context subagent): clean, with 3 notes left as they are: a Turkish page that declares the wrong encoding can fail, the scripts stop when their output is closed, and three encoding names no real page declares stop the check
+- CI passed on Python 3.9 and 3.13 at e70e1b1; both new tests failed before their fixes
+- Eight public documentation pages, measured on 2026-12-19 at bebbd41: five had code blocks under six words. Two of those lost them, and both failed the check for other reasons, so none lost its one-line commands unseen
+
+### Result
+
+- Status: complete
+- Reviewed implementation commit: e70e1b19107da37b2e01c17baf7beafe5c3dbec6
+- Base commit: c652a506c139227e141fd8487653280fb212ba96
