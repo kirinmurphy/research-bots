@@ -8,6 +8,7 @@ Exit codes: 0 pass, with or without notes; 1 fail, and check.md says why; 2 the 
 could not run, nothing was written, and the message says what to correct.
 stages/01-intake/references/records.md describes check.md.
 """
+import codecs
 import filecmp
 import re
 import sys
@@ -358,7 +359,11 @@ def read_page(path):
     except UnicodeDecodeError:
         declared = re.search(rb"<meta[^>]*charset=[\"']?([\w-]+)", data[:4096], re.I)
         try:
-            return data.decode(declared.group(1).decode("ascii") if declared else "utf-8", errors="replace")
+            encoding = codecs.lookup(declared.group(1).decode("ascii")).name if declared else "utf-8"
+            # Browsers read these two as Windows-1252, where older pages keep their curly quotes.
+            if encoding in ("iso8859-1", "ascii"):
+                encoding = "cp1252"
+            return data.decode(encoding, errors="replace")
         except LookupError:
             return data.decode("utf-8", errors="replace")
 

@@ -309,6 +309,12 @@ class CheckSourceTest(unittest.TestCase):
         self.web_page(html, "\n\n".join(text))
         self.assertIn("100% of words", self.assert_passes())
 
+    def test_reads_curly_quotes_on_a_page_that_declares_latin_1(self):
+        text = [f"It’s late and we don’t think worker{i}’s queue isn’t full" for i in range(20)]
+        html = page("<meta charset='iso-8859-1'>", *map(p, text)).encode("windows-1252")
+        self.web_page(html, "\n\n".join(text))
+        self.assertIn("100% of words", self.assert_passes())
+
     def test_writes_a_result_when_the_page_holds_an_invalid_character(self):
         text = paragraphs("word", 40)
         html = page("<meta charset='utf-7'>", *map(p, text), p("+2AA- " + sentence("lost"))).encode() + b"\xff"
