@@ -1,5 +1,6 @@
 """Run: python3 -m unittest discover -s stages/01-intake/viewer"""
 import json
+import os
 import re
 import subprocess
 import sys
@@ -125,6 +126,15 @@ class BuildViewerTest(unittest.TestCase):
             'INDEX.md: web-1 has the date "2026-12-16", but its record says "2026-12-15"',
             "INDEX.md: web-3 has a row but no folder in sources/",
         ])
+
+    def test_reports_a_difference_the_terminal_cannot_show(self):
+        self.add("web-1", {"source.md": RECORD.replace("A title", "日本"), "page.md": "x"})
+        self.index(ROW)
+        # Without -I, which makes Python ignore PYTHONIOENCODING.
+        command = [sys.executable, str(SCRIPT), str(self.storage)]
+        result = subprocess.run(command, capture_output=True, env={**os.environ, "PYTHONIOENCODING": "ascii"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(b'web-1 has the title "A title"', result.stdout)
 
     def test_reports_a_source_with_two_rows(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})

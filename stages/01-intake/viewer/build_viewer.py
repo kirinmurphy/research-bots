@@ -36,6 +36,8 @@ PAGE_PREFIX = (
 def main(argv):
     if len(argv) != 1:
         sys.exit("Usage: build_viewer.py <storage folder>")
+    # A title the terminal cannot show must not stop the build.
+    sys.stdout.reconfigure(errors="backslashreplace")
     storage = Path(argv[0]).expanduser().resolve()
     check_storage(storage)
     intake = storage / "01-intake"
