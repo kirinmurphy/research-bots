@@ -24,3 +24,14 @@ jobs:
       - run: python3 -m unittest discover -s archive/v1/tests
       - run: python3 -m unittest discover -s stages/01-intake/check
       - run: python3 -m unittest discover -s stages/01-intake/viewer
+
+  ruff:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      # Pinned, and the same version as in docs/development.md: a newer one can add rules.
+      - run: python3 -m pip install ruff==0.17.8
+      - run: ruff check --output-format=github
