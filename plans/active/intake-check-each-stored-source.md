@@ -405,6 +405,7 @@ Decided while building, on 2026-12-18:
 | A saved PDF of a page names the page's copy as its earlier copy | Match only on the same address or path | It is the usual retry for a page that needs a browser, and it is the same source to the owner |
 | "Words kept" still counts a block whole unless it is missing, though a reviewer asked for counting each word | Count only the words inside matching runs | On the paper and five public pages the two rules differ by under 3 points, and partly kept blocks are rare |
 | An unchecked copy in `sources/` with no row is checked before it gets one | Add the row at once | A row means the copy passed or was accepted |
+| Code blocks under six words stay uncounted, and the decision record now says so | Counting them toward the code limit, as the automated review asked | This plan leaves short blocks out of every count because they match by accident. The cost: a page can lose its one-line commands without a note. The owner can reverse this in review |
 
 ## Review
 
