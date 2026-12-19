@@ -22,4 +22,5 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python3 -m unittest discover -s archive/v1/tests
+      - run: python3 -m unittest discover -s stages/01-intake/check
       - run: python3 -m unittest discover -s stages/01-intake/viewer
