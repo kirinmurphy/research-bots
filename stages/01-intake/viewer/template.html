@@ -105,11 +105,12 @@ function markdown(src) {
   return html.join('');
 }
 
-const warnIf = s => ['failed', 'not checked'].includes(s.check.state) ? ' warn' : '';
+const warnIf = s => s.unreadable.length || ['failed', 'not checked'].includes(s.check.state) ? ' warn' : '';
+const stateOf = s => s.check.state + (s.unreadable.length ? ', not fully read' : '');
 // What the check found. Missing words come from the stored page, so everything here is set as plain text.
 function checkNote(s) {
   const {state, reasons, notes, other, missing} = s.check;
-  const lines = [...reasons, ...(s.fields.Accepted ? ['Accepted: ' + s.fields.Accepted] : []), ...notes, ...other];
+  const lines = [...s.unreadable.map(f => `Could not read ${f.path}: ${f.reason}`), ...reasons, ...(s.fields.Accepted ? ['Accepted: ' + s.fields.Accepted] : []), ...notes, ...other];
   const list = items => el('ul', {}, ...items.map(text => el('li', {textContent: text})));
   const note = el('div', {className: 'note' + warnIf(s)}, `Check: ${state}`, list(lines));
   if (missing.length) note.append(el('details', {open: missing.length < 6}, el('summary', {textContent: 'Missing from the stored text'}), list(missing)));
@@ -142,7 +143,7 @@ function show(s, tabName) {
   const url = s.fields.Source || '';
   $('meta').replaceChildren(`${s.fields.Kind || 'source'}, taken in ${s.fields['Taken in'] || 'unknown'}. `,
     /^https?:/.test(url) ? el('a', {href: url, textContent: url, target: '_blank', rel: 'noreferrer noopener'}) : url,
-    el('span', {className: warnIf(s), textContent: ` Check: ${s.check.state}.`}));
+    el('span', {className: warnIf(s), textContent: ` Check: ${stateOf(s)}.`}));
   $('copies').replaceChildren(...s.copies.flatMap(c => [`${c.label}: `, c.stored
     ? el('button', {textContent: c.id, onclick: () => show(SOURCES.find(o => o.id === c.id))})
     : `${c.id} (no longer stored)`, '. ']));
@@ -161,7 +162,7 @@ function show(s, tabName) {
 }
 $('list').append(...SOURCES.map(s => el('button', {onclick: () => show(s)}, s.title,
   el('small', {textContent: `${s.fields.Kind || 'source'}, ${s.fields['Taken in'] || ''}`}),
-  el('small', {className: warnIf(s), textContent: s.check.state}))));
+  el('small', {className: warnIf(s), textContent: stateOf(s)}))));
 if (SOURCES.length) show(SOURCES[0]); else $('title').textContent = 'No sources stored yet';
 </script>
 </body>

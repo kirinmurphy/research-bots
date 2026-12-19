@@ -2,9 +2,11 @@
 import json
 import os
 import re
+import resource
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -27,13 +29,13 @@ class BuildViewerTest(unittest.TestCase):
 
     def run_script(self, storage=None):
         command = [sys.executable, "-I", str(SCRIPT), str(storage or self.storage)]
-        return subprocess.run(command, capture_output=True, text=True)
+        return subprocess.run(command, capture_output=True, check=False, text=True)
 
     def build(self):
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stderr)
         html = (self.storage / "viewer.html").read_text(encoding="utf-8")
-        return html, json.loads(re.search(r"^const SOURCES = (.*);$", html, re.M).group(1))
+        return html, json.loads(re.search(r"^const SOURCES = (.*);$", html, re.MULTILINE).group(1))
 
     def index(self, *rows):
         header = "# Sources\n\n| Id | Kind | Title | Taken in |\n| --- | --- | --- | --- |\n"
@@ -90,6 +92,16 @@ class BuildViewerTest(unittest.TestCase):
         self.assertIn("right page", source["page"]["content"])
         self.assertEqual(len(source["files"]), 4)
 
+    def test_shows_the_text_the_record_names_when_its_accents_are_spelled_differently(self):
+        for on_disk, recorded in (("NFD", "NFC"), ("NFC", "NFD")):
+            with self.subTest(on_disk=on_disk):
+                self.add(f"doc-{on_disk}", {
+                    "source.md": RECORD + f"- File: {unicodedata.normalize(recorded, 'résumé.md')}\n",
+                    unicodedata.normalize(on_disk, "résumé.md"): "right", "another.md": "wrong"})
+                _, sources = self.build()
+                source = next(s for s in sources if s["id"] == f"doc-{on_disk}")
+                self.assertEqual(source["text"]["content"], "right")
+
     def test_links_copies_of_one_source_both_ways(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})
         self.add("web-1-2", {"source.md": RECORD + "- Earlier copy: web-1\n", "page.md": "x"}, "failed")
@@ -132,7 +144,8 @@ class BuildViewerTest(unittest.TestCase):
         self.index(ROW)
         # Without -I, which makes Python ignore PYTHONIOENCODING.
         command = [sys.executable, str(SCRIPT), str(self.storage)]
-        result = subprocess.run(command, capture_output=True, env={**os.environ, "PYTHONIOENCODING": "ascii"})
+        result = subprocess.run(command, capture_output=True, check=False,
+                                env={**os.environ, "PYTHONIOENCODING": "ascii"})
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(b'web-1 has the title "A title"', result.stdout)
 
@@ -165,6 +178,71 @@ class BuildViewerTest(unittest.TestCase):
         _, [source] = self.build()
         self.assertFalse(source["hasRecord"])
         self.assertIsNone(source["text"]["content"])
+
+    def make_unreadable(self, path):
+        path = self.storage / "01-intake" / path
+        mode = path.stat().st_mode
+        path.chmod(0)
+        self.addCleanup(path.chmod, mode)
+        if os.access(path, os.R_OK):
+            self.skipTest("this user can read every file")
+        return path
+
+    def test_builds_the_page_and_names_a_file_it_cannot_read(self):
+        files = {"source.md": RECORD + "- File: page.md\n", "page.md": "text", "another.md": "wrong",
+                 "page.html": "page", "check.md": "pass\n"}
+        self.add("web-readable", files)
+        for name in ("source.md", "page.md", "page.html", "check.md"):
+            with self.subTest(name):
+                self.add(f"web-{name}", files)
+                path = self.make_unreadable(f"sources/web-{name}/{name}")
+                self.assertIn(f"Could not read {path}: Permission denied\n", self.run_script().stdout)
+                _, sources = self.build()
+                by_id = {s["id"]: s for s in sources}
+                self.assertEqual(by_id["web-readable"]["text"]["content"], "text")
+                self.assertEqual(by_id["web-readable"]["unreadable"], [])
+                source = by_id[f"web-{name}"]
+                self.assertEqual(source["unreadable"], [{"path": str(path), "reason": "Permission denied"}])
+                self.assertTrue(source["hasRecord"])
+                if name == "page.md":
+                    self.assertIsNone(source["text"])
+                if name == "page.html":
+                    self.assertIsNone(source["page"])
+                if name == "check.md":
+                    self.assertEqual(source["check"]["state"], "unknown")
+
+    def test_builds_the_page_and_names_a_folder_it_cannot_read(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
+        self.add("web-2", {"source.md": RECORD, "page.md": "x"})
+        folder = self.make_unreadable("sources/web-1")
+        self.assertIn(f"Could not read {folder}: Permission denied\n", self.run_script().stdout)
+        _, sources = self.build()
+        self.assertEqual({s["id"] for s in sources}, {"web-1", "web-2"})
+
+    def test_does_not_compare_the_index_with_a_record_it_cannot_read(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
+        self.index(ROW)
+        self.make_unreadable("sources/web-1/source.md")
+        self.assertEqual(self.index_lines(), [])
+
+    def test_builds_the_page_without_comparing_an_index_it_cannot_read(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
+        self.index(ROW)
+        path = self.make_unreadable("INDEX.md")
+        self.assertEqual(self.index_lines(), [])
+        self.assertIn(f"Could not read {path}: Permission denied\n", self.run_script().stdout)
+        _, [source] = self.build()
+        self.assertEqual(source["id"], "web-1")
+
+    def test_keeps_the_earlier_page_when_writing_fails(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "text"})
+        self.build()
+        before = self.stored_files()
+        # A file size limit stands in for a full disk.
+        result = subprocess.run([sys.executable, "-I", str(SCRIPT), str(self.storage)], capture_output=True,
+                                check=False, preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (100, 100)))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.stored_files(), before)
 
     def test_changes_nothing_but_the_viewer(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "text"})
