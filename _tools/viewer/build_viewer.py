@@ -1,12 +1,13 @@
 """Build viewer.html in a storage folder: one page for reviewing every stored source.
 
-Usage: python3 -I stages/01-intake/viewer/build_viewer.py <storage folder>
+Usage: python3 -I _tools/viewer/build_viewer.py <storage folder>
 
-Reads <storage>/01-intake/ (sources/, failed/ and INDEX.md) and writes only
-<storage>/viewer.html, which can be deleted and rebuilt at any time. It also prints a
-line for each file it could not read, which the page names too, and for each difference
-between INDEX.md and sources/. The page holds full copies of the sources, so the script
-refuses a storage folder inside a copy of this repository.
+Reads <storage>/01-intake/ (sources/ and failed/) and writes only <storage>/viewer.html,
+which can be deleted and rebuilt at any time. It reads INDEX.md only to check that it can
+be read; stages/01-intake/check/check_index.py compares it with sources/. It also prints a
+line for each file it could not read, which the page names too. The page holds full
+copies of the sources, so the script refuses a storage folder inside a copy of this
+repository.
 """
 import json
 import os
@@ -15,7 +16,6 @@ import stat
 import sys
 import tempfile
 import unicodedata
-from collections import Counter
 from pathlib import Path
 
 TEMPLATE = Path(__file__).with_name("template.html")
@@ -51,14 +51,12 @@ def main(argv):
     newest_first = sorted(filed + failed, key=lambda s: s["fields"].get("Taken in", ""), reverse=True)
     # A file outside any copy, such as INDEX.md, that cannot be read is named at the top of the page.
     problems = []
-    rows = read_or_note(load_index, intake / "INDEX.md", problems)
+    read_or_note(read_if_stored, intake / "INDEX.md", problems)
     output = storage / "viewer.html"
     write_page(output, render(newest_first, problems))
     print(f"{len(filed)} source(s) and {len(failed)} copy(ies) in failed/ in {output}")
     for file in [file for copy in newest_first for file in copy["unreadable"]] + problems:
         print(f"Could not read {file['path']}: {file['reason']}")
-    for difference in compare_index(rows, filed) if rows is not None else []:
-        print(f"INDEX.md: {difference}")
 
 
 def write_page(path, html):
@@ -182,42 +180,6 @@ def load_check(text, fields):
         "other": [line[2:] for line in lines if re.match(r"- (Kept|Not checked): ", line)],
         "missing": [line[2:] for line in missing.splitlines() if line.startswith("- ")],
     }
-
-
-def compare_index(rows, sources):
-    """Describe each difference between the index's rows and the stored sources."""
-    by_id = {source["id"]: source for source in sources}
-    indexed = Counter(row[0] for row in rows)
-    differences = [f"{name} has no row" for name in by_id if name not in indexed]
-    differences += [f"{name} has {count} rows" for name, count in indexed.items() if count > 1]
-    for name, kind, title, taken_in in rows:
-        source = by_id.get(name)
-        if not source:
-            differences.append(f"{name} has a row but no folder in sources/")
-            continue
-        if not source["recordRead"]:
-            continue
-        recorded = source["fields"]
-        for column, shown, expected in (
-            ("kind", kind, recorded.get("Kind", "")),
-            ("title", title, source["title"]),
-            ("date", taken_in, recorded.get("Taken in", "")),
-        ):
-            if shown != expected.strip():
-                differences.append(f'{name} has the {column} "{shown}", but its record says "{expected.strip()}"')
-    return differences
-
-
-def load_index(index):
-    """The index's rows as (id, kind, title, taken in). A title writes "|" as "\\|"."""
-    rows = []
-    for line in read_if_stored(index).splitlines():
-        if not line.startswith("|") or re.fullmatch(r"[|\s:-]+", line):
-            continue
-        cells = [cell.strip().replace("\\|", "|") for cell in re.split(r"(?<!\\)\|", line)[1:5]]
-        if cells[0] != "Id":
-            rows.append(cells + [""] * (4 - len(cells)))
-    return rows
 
 
 def load_file(path, prefix=""):

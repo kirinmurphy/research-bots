@@ -6,7 +6,7 @@ Read this map first. It says what this folder is for, the rules every action fol
 
 A folder of plain Markdown procedures that turn software videos and documentation into checkable findings. `GOALS.md` says what it is for and what is built so far.
 
-The procedures are the workflow; the content they produce is not kept here. Each stage is a numbered folder under `stages/`, and its `AGENTS.md` is a contract with four parts: **Inputs** (what to read), **Process** (what to do), **Outputs** (what to write, and where), **Check** (how the output is checked). A stage reads its own `references/` and the previous stage's output, and nothing else unless its Inputs name it.
+The procedures are the workflow; the content they produce is not kept here. Each stage is a numbered folder under `stages/`, and its `AGENTS.md` is a contract with four parts: **Inputs** (what to read), **Process** (what to do), **Outputs** (what to write, and where), **Check** (how the output is checked). A stage reads its own `references/` and the previous stage's output, and nothing else unless its Inputs name it. Scripts that several stages use are in `_tools/`, and a stage's contract says when to run one.
 
 ## Rules for every action
 
