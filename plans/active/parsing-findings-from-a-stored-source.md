@@ -1,6 +1,6 @@
 ---
 id: p7w3kd9x
-next_action: Wait for the intake check plan to land, because this stage reads its results; then run /plan-execute on this plan to build the parsing stage
+next_action: Answer the open question on who parses the two real stored sources (the owner, or a session allowed to read the storage folder), then run /plan-execute to finish the trials, the workflow commit and the changelog line
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [ruqf4113]
@@ -305,17 +305,17 @@ Settled now, planned separately once the owner has reviewed findings for both st
 
 ## Implementation plan
 
-- [ ] Confirm that the intake check plan has landed on main, and that what it built matches "Builds on the intake check plan"
-- [ ] Write `check_quotes.py` and its tests, test first for each row of its result table
-- [ ] Write `stages/02-parsing/references/findings.md` with the file shape, index shape and content rules, and `references/cases.md` with the rules for unusual cases
-- [ ] Write `stages/02-parsing/AGENTS.md` with its Inputs, Process, Outputs, Check and `Find findings` sections
-- [ ] Write the ADR with `scripts/new-adr.sh`, in the same pull request, and add its row to `docs/adr/README.md`. It covers the findings format, why a quote's exact words are its pointer, why a script checks them, and the two new differences from ICM: contract length and reading a whole source in one step
-- [ ] After the trials, correct the ADR before it merges if they changed any of those decisions
-- [ ] Update the docs listed under Documentation impact
-- [ ] Commit the procedure, so the `Procedure` line of each trial names a real commit
-- [ ] Parse the stored video by following the procedure, and have the owner review the findings
-- [ ] Correct the procedure where the trial showed it was unclear, then do the same with the stored web page
-- [ ] Try the stop, parse-again and `failed/` cases in a temporary storage folder, as the acceptance criteria describe
+- [x] Confirm that the intake check plan has landed on main, and that what it built matches "Builds on the intake check plan" — main at cd46227 has `check.md`, `failed/`, the `Accepted` and `Earlier copy` lines, one folder per copy, and the four-section contract
+- [x] Write `check_quotes.py` and its tests, test first for each row of its result table — 30 tests, all failing before the script and passing after
+- [x] Write `stages/02-parsing/references/findings.md` with the file shape, index shape and content rules, and `references/cases.md` with the rules for unusual cases
+- [x] Write `stages/02-parsing/AGENTS.md` with its Inputs, Process, Outputs, Check and `Find findings` sections
+- [x] Write the ADR with `scripts/new-adr.sh`, in the same pull request, and add its row to `docs/adr/README.md`. It covers the findings format, why a quote's exact words are its pointer, why a script checks them, and the two new differences from ICM: contract length and reading a whole source in one step
+- [ ] After the trials, correct the ADR before it merges if they changed any of those decisions. Blocked: waits on the two real trials (see Open questions)
+- [x] Update the docs listed under Documentation impact — all but `CHANGELOG.md`, which its own task below adds last
+- [x] Commit the procedure, so the `Procedure` line of each trial names a real commit — ec19f29
+- [ ] Parse the stored video by following the procedure, and have the owner review the findings. Blocked: this run may not read the owner's storage folder (see Open questions)
+- [ ] Correct the procedure where the trial showed it was unclear, then do the same with the stored web page. Blocked: as above
+- [x] Try the stop, parse-again and `failed/` cases in a temporary storage folder, as the acceptance criteria describe — done 2026-12-20 with invented sources; see `## Not tested`. One gap found and fixed in db449b5: naming a failed copy now also names an indexed copy of the same source
 - [ ] Add the new tests to `.github/workflows/test.yml`, inside the existing job so its name stays the same, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes
 - [ ] After the owner's push, push the `CHANGELOG.md` line as the last commit: main wants approval from someone other than the last person to push
 - [ ] Write the plan for the Findings tab with `/plan-write`, once the owner has reviewed both findings files
@@ -359,6 +359,25 @@ Settled now, planned separately once the owner has reviewed findings for both st
 | `CHANGELOG.md` | One line for the new stage |
 | `README.md` | One line under Get started on asking to parse a stored source |
 
+## Not tested
+
+- [x] In a temporary storage folder, a video with two index rows is parsed from the newer copy, and its findings pass the quote check. — Verified by agent 2026-12-20 at ec19f29: followed the procedure on invented `yt-INVENTEDvid` and `yt-INVENTEDvid-2026-12-19`, then `check_quotes.py` → "3 of 3 quotes found once", exit 0; the same findings against the older copy → `Source names yt-INVENTEDvid-2026-12-19, but the stored file is yt-INVENTEDvid.`, exit 1
+- [x] Changing one word in a quote, in a temporary copy, makes the check fail and name the claim. — Verified by agent 2026-12-20 at ec19f29: "starts to hurt" changed to "begins to hurt" → `Claim 2: not found: …`, "2 of 3 quotes found once", exit 1
+- [x] Parsing an already parsed source stops without writing; parsing it again adds a dated file, leaves the first unchanged and updates the row. — Verified by agent 2026-12-20 at ec19f29: in the invented storage folder, hashes of `02-parsing/` were identical before and after the stop; `findings-2026-12-20.md` passed the check, `findings.md` kept its hash, and the row named the new file
+- [x] With a copy in `01-intake/failed/`, asking for it gives its reason and writes nothing; an indexed copy of the same source is parsed; with no `failed/` the closing line has nothing to name. — Verified by agent 2026-12-20 at db449b5: `web-2026-12-19-invented-benchmarks` (no row, `fail: the stored text looks like a sign-in page`, no `Accepted`) left the storage hashes unchanged; `web-2026-12-18-invented-benchmarks` was parsed, "2 of 2 quotes found once"; with `failed/` moved aside, `01-intake/` held only `INDEX.md` and `sources`
+- [x] A source whose `check.md` lists a missing table is parsed, the report names the loss, and no quote comes from `check.md`; one whose `check.md` starts with `fail` and whose record has an `Accepted` line is parsed; one with no `check.md` is parsed. — Verified by agent 2026-12-20 at ec19f29: the invented web page's claims name the table as missing evidence and pass; a quote copied from its `## Missing` list → `Claim 2: not found`, exit 1; the accepted document and the pasted text with no `check.md` each → "1 of 1 quotes found once"
+- [ ] The quote check's tests pass on Python 3.9 and 3.13. Run `python3 -m unittest discover -s stages/02-parsing/quote-check` on both; expect `OK` with 30 tests. Blocked: only Python 3.15 is installed here, and `pipx run --python 3.9 --fetch-python=missing test_check_quotes.py` failed with "No executable for the provided Python version '3.9' found in the python-build-standalone project". CI runs both once the workflow task adds the command; Ruff (`target-version = "py39"`) passes
+- [ ] The owner reviews both real findings files and says the claims are the ones worth keeping. Needs a person: judging which claims matter, and whether each quote supports its claim, is the owner's judgment
+
+## Review
+
+### Findings
+
+### Verification
+
+- `python3 -m unittest discover -s stages/02-parsing/quote-check` → 30 tests OK (Python 3.15)
+- `pipx run ruff==0.17.8 check` → All checks passed
+
 ## Risks
 
 | Risk | Response |
@@ -371,7 +390,9 @@ Settled now, planned separately once the owner has reviewed findings for both st
 
 ## Open questions
 
-None block this plan. The owner can still change the first before any findings are written:
+- **Who parses the two real stored sources?** The trials and the owner's review need the owner's storage folder, and the session that ran this plan was told never to read or write it. Options: (a) the owner asks for each parse in their own session, following `stages/02-parsing/AGENTS.md`, then a later `/plan-execute` corrects the procedure from what they saw; (b) the owner allows a `/plan-execute` session to read `<storage>/01-intake/` and write `<storage>/02-parsing/`, and it does the parses. Recommendation: (b), since the trial is meant to test the procedure as an agent follows it, and the owner still reviews. Blocked rather than decided because it touches the owner's private content. It blocks: parsing the stored video and the web page, correcting the ADR after them, the workflow commit (the procedure may still change), the changelog line, and the Findings tab plan.
+
+The owner can still change the first of these before any findings are written:
 
 - **Where findings live.** After the storage layout was settled, the owner asked about keeping findings beside each source. They have not answered the recommendation to keep the separate folder, so it stays as the default:
 
@@ -397,6 +418,18 @@ Settled with the owner on 2026-12-18:
 | Parsing again | Keep both files, the new one dated | Replace the old file; never parse again |
 | Review page | Findings tab as a second step, in its own pull request | Together with this stage; not at all |
 | Build order | The intake check plan lands first | Either order; both at once |
+
+Made during implementation on 2026-12-20:
+
+| Decision | Chosen | Not chosen, and why |
+| --- | --- | --- |
+| Total in the check's last line | Counts every `Quote` line, malformed ones too ("1 of 2 quotes found once") | Counting only readable quotes: the total would hide a quote the check could not read |
+| A malformed `Quote` line in a claim | Lists that line only, not also "no quote" for the claim | Listing both: the same mistake reported twice |
+| A claim field before the first claim heading | Refused, like any other line | Ignored: a quote there would go unchecked |
+| Which of several index rows is "newest" | By `Taken in`, then by id | By id alone: dates in ids exist only for later copies |
+| Reading `Source` against the stored file | The stored file's resolved folder name | The path as given: a relative path like `page.md` has no folder name |
+| `## Check` outcomes | Added a row for findings the owner rejects: ask whether to parse again, change nothing until they answer | Leaving it unsaid: an agent would have to guess, and guessing could delete reviewed findings |
+| Order of the remaining commits | Trials, then the workflow commit for the owner to push, then the changelog | Workflow commit now: any later push by the bot would carry it and be refused |
 | Copies intake has not passed | Counted and named at the end of every parsing report | Left out of the report |
 
 Settled while preparing the plan on 2026-12-18, for the owner to change if they disagree:
