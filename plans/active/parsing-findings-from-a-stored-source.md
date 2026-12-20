@@ -363,7 +363,7 @@ Settled now, planned separately once the owner has reviewed findings for both st
 
 - [x] In a temporary storage folder, a video with two index rows is parsed from the newer copy, and its findings pass the quote check. — Verified by agent 2026-12-20 at ec19f29: followed the procedure on invented `yt-INVENTEDvid` and `yt-INVENTEDvid-2026-12-19`, then `check_quotes.py` → "3 of 3 quotes found once", exit 0; the same findings against the older copy → `Source names yt-INVENTEDvid-2026-12-19, but the stored file is yt-INVENTEDvid.`, exit 1
 - [x] Changing one word in a quote, in a temporary copy, makes the check fail and name the claim. — Verified by agent 2026-12-20 at ec19f29: "starts to hurt" changed to "begins to hurt" → `Claim 2: not found: …`, "2 of 3 quotes found once", exit 1
-- [x] Parsing an already parsed source stops without writing; parsing it again adds a dated file, leaves the first unchanged and updates the row. — Verified by agent 2026-12-20 at ec19f29: in the invented storage folder, hashes of `02-parsing/` were identical before and after the stop; `findings-2026-12-20.md` passed the check, `findings.md` kept its hash, and the row named the new file
+- [x] Parsing an already parsed source stops without writing; parsing it again adds a dated file, leaves the first unchanged and updates the row. — Verified by agent 2026-12-20 at ec19f29: in the invented storage folder, hashes of `02-parsing/` were identical before and after the stop; `findings-2026-12-20.md` passed the check, `findings.md` kept its hash, and the row named the new file. At 9a53184, a third request finds the row naming `findings-2026-12-20.md`, the newest file, so "Findings already there" stops and leaves `findings.md` alone (procedure walked by hand against the trial folder)
 - [x] With a copy in `01-intake/failed/`, asking for it gives its reason and writes nothing; an indexed copy of the same source is parsed; with no `failed/` the closing line has nothing to name. — Verified by agent 2026-12-20 at db449b5: `web-2026-12-19-invented-benchmarks` (no row, `fail: the stored text looks like a sign-in page`, no `Accepted`) left the storage hashes unchanged; `web-2026-12-18-invented-benchmarks` was parsed, "2 of 2 quotes found once"; with `failed/` moved aside, `01-intake/` held only `INDEX.md` and `sources`
 - [x] A source whose `check.md` lists a missing table is parsed, the report names the loss, and no quote comes from `check.md`; one whose `check.md` starts with `fail` and whose record has an `Accepted` line is parsed; one with no `check.md` is parsed. — Verified by agent 2026-12-20 at ec19f29: the invented web page's claims name the table as missing evidence and pass; a quote copied from its `## Missing` list → `Claim 2: not found`, exit 1; the accepted document and the pasted text with no `check.md` each → "1 of 1 quotes found once"
 - [x] The quote check's tests pass on Python 3.9. — Verified by agent 2026-12-20 at 693f31e: `/usr/bin/python3 -m unittest discover -s stages/02-parsing/quote-check` (Python 3.9.6) → Ran 31 tests, OK
@@ -375,13 +375,16 @@ Settled now, planned separately once the owner has reviewed findings for both st
 ### Findings
 
 - [x] `## Not tested` called Python 3.9 unavailable, though `/usr/bin/python3` is 3.9.6 — ran the tests there and recorded the result (693f31e)
+- [x] After a source is parsed again, "Findings already there" would call the older file one a stopped run left — rows now tell an earlier parse (older than the file the row names) from a stopped run (newer, or no row), and Find findings says the same (9a53184)
 
 ### Verification
 
-- `python3 -m unittest discover -s stages/02-parsing/quote-check` → 30 tests OK (Python 3.15)
+- `python3 -m unittest discover -s stages/02-parsing/quote-check` at 693f31e → 31 tests OK (Python 3.15)
 - `pipx run ruff==0.17.8 check` → All checks passed
 - CI at db449b5: Tests / test (3.9), test (3.13) and ruff passed; they do not yet run the new tests
 - Validation pass 1 at db449b5 (fresh-context subagent): 1 actionable fix finding, fixed in 693f31e; its two notes (a repeated claim number went unrefused; the findings `File` line for a web page was unclear) also fixed there
+- CI at 693f31e: Tests / test (3.9), test (3.13) and ruff passed
+- Validation pass 2 at 693f31e (fresh-context subagent): 1 actionable fix finding, fixed in 9a53184; its notes (the never-change rule read as forbidding step 6's fixes; this record's test count had no commit) also fixed
 
 ## Risks
 
