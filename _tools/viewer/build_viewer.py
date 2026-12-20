@@ -119,7 +119,6 @@ def load_copy(folder):
         "id": folder.name,
         "title": title.group(1).strip() if title else folder.name,
         "hasRecord": record != "",
-        "recordRead": record is not None,
         "fields": fields,
         "check": load_check(read_or_note(read_if_stored, folder / "check.md", unreadable), fields),
         "text": read_or_note(load_file, texts[0], unreadable) if texts else None,
