@@ -1,11 +1,12 @@
 ---
 id: ruqf4113
-next_action: Wait for the intake check plan to land, because it adds the Check section this plan enforces; then run /plan-promote on this plan to prepare it for development
+next_action: Run /plan-execute on this plan to add the script that checks stage structure, changelog lines and decision records on every pull request; the parsing and review page plans may land first, and nothing needs to wait for them
 blocked_by: []
 depends_on: [m4t8zq2v]
-related: [p7w3kd9x]
-reviewed_commit:
+related: [p7w3kd9x, 49b211vz]
+reviewed_commit: cd46227bf253b7362e3931f302b2975bbd1235e5
 worktree:
+case_study: skip
 ---
 
 # Every pull request is checked for stage structure, a changelog line and sound decision records
@@ -31,14 +32,16 @@ Whether a change deserves a decision record stays a human judgment. The script o
 
 ### Current state
 
+This describes main at `cd46227`, after the intake check plan (pull request 5) and the Ruff and script fixes (pull request 6) merged.
+
 | Rule | Written in | Enforced by |
 | --- | --- | --- |
-| Stage folders are `stages/NN-name/` with fixed contract sections | `docs/development.md`, ADR 0009 | Nothing |
+| Stage folders are `stages/NN-name/` with the four contract sections, the last being `## Check` | `docs/development.md`, ADR 0009 as amended by 0013 | Nothing |
 | Each stage has a row in the root map, and the map stays short | `docs/development.md` | Nothing |
 | A noticeable change gets a line in `CHANGELOG.md` | `docs/development.md` | Nothing |
 | ADR numbering, statuses, index rows, and links between records | `docs/adr/README.md` | `scripts/new-adr.sh` picks the number; the author adds the index row by hand |
 
-`.github/workflows/test.yml` runs two test suites in the jobs `test (3.9)` and `test (3.13)`. Main's ruleset requires both. It does not require a branch to be up to date before merging, so a pull request can merge on a check that ran before the latest change to main.
+`.github/workflows/test.yml` has two jobs. `test`, run as `test (3.9)` and `test (3.13)`, runs three test folders: `archive/v1/tests`, `stages/01-intake/check` and `stages/01-intake/viewer`. `ruff` runs Ruff 0.17.8 with the rules in `ruff.toml`, which add Ruff's security rules (`S`) to its defaults. Main's ruleset requires the two `test` checks, not `ruff`. It does not require a branch to be up to date before merging, so a pull request can merge on a check that ran before the latest change to main.
 
 ### What a trial of the rules showed
 
@@ -54,7 +57,9 @@ A throwaway script, a word count and a read of the files tried the proposed rule
 | Would any of the four merged pull requests have failed the changelog rule or the ADR question? | No |
 | What happens when two branches both add ADR 0013 and its index row? | The index has a merge conflict |
 
-So the rules can start strict with nothing to clean up, once the `Check` section described under Dependencies exists.
+On 2026-12-20 the link and path rules were tried again on main at `cd46227` and on the parsing branch at `9a53184`, and the ADR links were read by hand: nothing to fix. Both stages now have the four sections. ADRs run from 0006 to 0013 on main, and the parsing branch adds 0014.
+
+So the rules can start strict with nothing to clean up. The one exception is the length warning for a stage contract, whose limit is raised under Structure rules, because intake's contract grew past the first one.
 
 ## Goals
 
@@ -73,8 +78,11 @@ So the rules can start strict with nothing to clean up, once the `Check` section
 
 ## Dependencies
 
-- **The intake check plan (`m4t8zq2v`) lands first.** It adds `## Check` as the fourth section of the stage contract, after `## Outputs`, and writes one for `stages/01-intake/AGENTS.md`. Without it, the structure rule would fail on the existing stage.
-- **The parsing plan (`p7w3kd9x`) is affected, not required.** Its draft contract has three sections. If stage 02 is built after this plan, it needs a `Check` section to pass.
+- **The intake check plan (`m4t8zq2v`) has landed** (pull request 5). `stages/01-intake/AGENTS.md` on main has `## Check` after `## Outputs`, and `docs/development.md` names the four sections.
+- **The parsing plan (`p7w3kd9x`) is affected, not required.** It is being built in pull request 7. Its `stages/02-parsing/AGENTS.md` has all four sections, a row in the root map, and its own ADR (0014), so it passes whichever lands first.
+- **The review page plan (`49b211vz`, "Every stage can build the review page without depending on intake's folder") is affected, not required.** It moves the page builder to a new top-level folder, `_tools/viewer/`, for scripts that several stages use. The rules about the change below watch `_tools/` too, and the path rule reads the list of top-level folders from Git, so it covers `_tools/` without a change. Either order works.
+
+All three plans add a row at the end of the ADR index and edit the script bullets in `docs/development.md`, so whichever lands later merges main in and renumbers its record, as described under Two open pull requests with the same number.
 
 ## Proposed design
 
@@ -119,8 +127,8 @@ On main itself there is no difference to compare, so only the first two groups h
 | Every stage has at least one row in the root map's table naming `stages/NN-name/` | Fails |
 | Relative links resolve in every Markdown file outside the top-level `archive/`. Files in `docs/adr/archive/` are checked | Fails |
 | Repository paths in backticks resolve in the root map, `setup/AGENTS.md` and each stage's `AGENTS.md` | Fails |
-| The root map is over 60 lines (42 today) | Warns |
-| A stage's `AGENTS.md` is over 1,500 words (789 in intake today) | Warns |
+| The root map is over 60 lines (43 today) | Warns |
+| A stage's `AGENTS.md` is over 2,000 words (1,748 in intake today, 811 in parsing) | Warns |
 
 What counts as a link or path:
 
@@ -148,9 +156,10 @@ All of these fail:
 
 | When a pull request | It needs | Or this line in any of its commit messages |
 | --- | --- | --- |
-| Changes anything in `stages/`, `setup/`, or the root map | A change to `CHANGELOG.md` | `Changelog: none needed, because <reason>` |
-| Adds, deletes or renames a file in `stages/`, `setup/` or `scripts/` | A new file `docs/adr/NNNN-*.md` | `ADR: none needed, because <reason>` |
+| Changes anything in `stages/`, `setup/`, `_tools/`, or the root map | A change to `CHANGELOG.md` | `Changelog: none needed, because <reason>` |
+| Adds, deletes or renames a file in `stages/`, `setup/`, `_tools/` or `scripts/` | A new file `docs/adr/NNNN-*.md` | `ADR: none needed, because <reason>` |
 
+- `_tools/` does not exist yet; the review page plan adds it. Watching a folder that is missing costs nothing.
 - `GOALS.md` is left out on purpose: its stage list changes together with a stage, which already triggers the rule.
 - Anyone who can commit to the pull request can write the line. The script prints each reason it accepted, and the owner sees it before merging.
 - A line with no reason is refused.
@@ -189,11 +198,14 @@ The existing `test` job gains two steps, and its checkout fetches full history s
 
 The job names stay the same, so failures block merging with no ruleset change. Both jobs run the checks, so a warning can appear twice.
 
+The existing `ruff` job also reads the new files. Calling `git` from Python trips Ruff's security rules S603 and S607, so each call carries a `# noqa` that says why on the same line, as `docs/development.md` asks: the arguments are fixed, and `git` is found on `PATH` like any developer tool. The tests already have S603 exempted in `ruff.toml`.
+
 ## Implementation plan
 
-- [ ] Confirm that `stages/01-intake/AGENTS.md` on main has a `## Check` section
+- [ ] Confirm the Current state still matches main, and note whether the parsing plan (pull request 7) or the review page plan has landed. Run the script on main merged with each open branch once it exists
 - [ ] Write `scripts/check_repo.py` and `scripts/test_check_repo.py`, test first for each rule
 - [ ] Make `scripts/new-adr.sh` add the index row, with tests
+- [ ] Run Ruff on the new files with the version CI uses, `uvx ruff@0.17.8 check`, and give each `noqa` its reason
 - [ ] Record the decision with `scripts/new-adr.sh`: conventions are enforced by a script in this repository, and exemptions are lines in commit messages. Say that ADR 0008's limit on scripts covers the workflow's stages, not upkeep
 - [ ] Update `docs/development.md` and `docs/adr/README.md` as listed under Documentation impact
 - [ ] Commit the `.github/workflows/test.yml` change on its own, and ask the owner to push the branch, because the GitHub bot token cannot push workflow changes
@@ -204,7 +216,7 @@ The job names stay the same, so failures block merging with no ruleset change. B
 
 ### Automated
 
-`python3 -m unittest discover -s scripts` passes on Python 3.9 and 3.13. The tests build small repositories in temporary folders and run the script as a command, checking its exit code and message:
+`python3 -m unittest discover -s scripts` passes on Python 3.9 and 3.13, and `uvx ruff@0.17.8 check` passes. The tests build small repositories in temporary folders and run the script as a command, checking its exit code and message:
 
 - a valid repository passes;
 - each failing rule in the tables above, with one broken example each;
@@ -213,13 +225,15 @@ The job names stay the same, so failures block merging with no ruleset change. B
 - a record with two amendments, and one whose title contains `|`, both accepted;
 - a procedure change with a changelog line, with an exemption line, with an exemption line that gives no reason, and with neither;
 - a file added, deleted and renamed, each with and without a new ADR; moving an old record to `docs/adr/archive/` does not count as a new one;
+- a change under `_tools/` triggers both rules, and `_tools/` is not judged as a stage folder;
 - no difference from main, main missing, and a branch merged with a main that has moved ahead, where only the branch's own changes count;
 - `new-adr.sh` adds a row that passes the index rules, handles `|` and `/` in a title, and creates nothing when the index table is missing.
 
 ### Acceptance criteria
 
 - For a committed branch that contains the current main, the command gives the same result locally and in CI.
-- The implementation pull request passes its own checks, in both required jobs.
+- The implementation pull request passes its own checks, in both required jobs, and the `ruff` job passes.
+- Run on main merged with the parsing branch, and with the review page branch once it exists, the script passes, apart from the ADR number clash between open branches that the index conflict already catches.
 - Each failure message names the file and what to change.
 - The script never writes a file or goes online.
 
@@ -231,7 +245,7 @@ The job names stay the same, so failures block merging with no ruleset change. B
 
 | Document | Update |
 | --- | --- |
-| `docs/development.md` | Replace the reminder before opening a pull request with the check command, the two exemption lines, and what only warns. Give the test command. Remove the instruction to add the index row by hand. Limit the rule that a script needs a stage's need to scripts for stages. Add the occasional read-through described below |
+| `docs/development.md` | Replace the reminder before opening a pull request with the check command, the two exemption lines, and what only warns. Give the test command, `python3 -m unittest discover -s scripts`, beside the other test commands. Remove the instruction to add the index row by hand. Limit the rule that a script needs a stage's need, and an ADR, to scripts for stages; the review page plan rewrites the neighbouring bullet on where a script goes, so merge with whichever landed. Add the occasional read-through described below |
 | `docs/adr/README.md` | Say the script adds the row. Add `amended by` to the statuses, and say that `Supersedes` and `Amends` lines need a link back. Say how to renumber after a conflict |
 | `docs/adr/` | One new record and its row |
 | `CHANGELOG.md` | One line: pull requests are checked for stage structure, a changelog line and sound decision records |
@@ -276,3 +290,10 @@ Chosen while writing:
 | Write the link check here rather than reuse `scripts/links.py` from the ICM skill | That script has not been vetted, and the rule here is small and specific to this layout |
 | No third-party changelog or ADR tools | The rules are specific to this repository, and the owner is wary of unvetted tools |
 | No rule that branches must be up to date before merging | The index conflict already catches two records with one number |
+
+Chosen while promoting, on 2026-12-20:
+
+| Decision | Reason |
+| --- | --- |
+| Warn on a stage contract over 2,000 words, not 1,500 | Intake's contract grew to 1,748 words when its Check section and the cases for failed copies were added. At 1,500 the warning would show on every run from the first, and a warning that always shows is ignored |
+| Watch `_tools/` in both rules about the change | The review page plan makes it the home of scripts several stages run, which are part of the product |
