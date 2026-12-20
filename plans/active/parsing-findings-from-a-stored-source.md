@@ -1,6 +1,6 @@
 ---
 id: p7w3kd9x
-next_action: Answer the open question on who parses the two real stored sources (the owner, or a session allowed to read the storage folder), then run /plan-execute to finish the trials, the workflow commit and the changelog line
+next_action: The owner reviews the video's findings in their storage folder (02-parsing/findings/yt-gEJ26rECifc/findings.md); then run /plan-execute to apply their corrections and parse the stored web page
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [ruqf4113]
@@ -310,11 +310,11 @@ Settled now, planned separately once the owner has reviewed findings for both st
 - [x] Write `stages/02-parsing/references/findings.md` with the file shape, index shape and content rules, and `references/cases.md` with the rules for unusual cases
 - [x] Write `stages/02-parsing/AGENTS.md` with its Inputs, Process, Outputs, Check and `Find findings` sections
 - [x] Write the ADR with `scripts/new-adr.sh`, in the same pull request, and add its row to `docs/adr/README.md`. It covers the findings format, why a quote's exact words are its pointer, why a script checks them, and the two new differences from ICM: contract length and reading a whole source in one step
-- [ ] After the trials, correct the ADR before it merges if they changed any of those decisions. Blocked: waits on the two real trials (see Open questions)
+- [ ] After the trials, correct the ADR before it merges if they changed any of those decisions. Waits on the web page trial
 - [x] Update the docs listed under Documentation impact — all but `CHANGELOG.md`, which its own task below adds last
 - [x] Commit the procedure, so the `Procedure` line of each trial names a real commit — ec19f29
-- [ ] Parse the stored video by following the procedure, and have the owner review the findings. Blocked: this run may not read the owner's storage folder (see Open questions)
-- [ ] Correct the procedure where the trial showed it was unclear, then do the same with the stored web page. Blocked: as above
+- [ ] Parse the stored video by following the procedure, and have the owner review the findings. Parsed 2026-12-20 at 9a53184: `02-parsing/findings/yt-gEJ26rECifc/findings.md`, 12 claims, "18 of 18 quotes found once" on the first run, index row added. Waits on the owner's review
+- [ ] Correct the procedure where the trial showed it was unclear, then do the same with the stored web page. The video trial needed no procedure change; waits on the owner's review of the video findings
 - [x] Try the stop, parse-again and `failed/` cases in a temporary storage folder, as the acceptance criteria describe — done 2026-12-20 with invented sources; see `## Not tested`. One gap found and fixed in db449b5: naming a failed copy now also names an indexed copy of the same source
 - [ ] Add the new tests to `.github/workflows/test.yml`, inside the existing job so its name stays the same, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes
 - [ ] After the owner's push, push the `CHANGELOG.md` line as the last commit: main wants approval from someone other than the last person to push
@@ -400,8 +400,6 @@ Settled now, planned separately once the owner has reviewed findings for both st
 
 ## Open questions
 
-- **Who parses the two real stored sources?** The trials and the owner's review need the owner's storage folder, and the session that ran this plan was told never to read or write it. Options: (a) the owner asks for each parse in their own session, following `stages/02-parsing/AGENTS.md`, then a later `/plan-execute` corrects the procedure from what they saw; (b) the owner allows a `/plan-execute` session to read `<storage>/01-intake/` and write `<storage>/02-parsing/`, and it does the parses. Recommendation: (b), since the trial is meant to test the procedure as an agent follows it, and the owner still reviews. Blocked rather than decided because it touches the owner's private content. It blocks: parsing the stored video and the web page, correcting the ADR after them, the workflow commit (the procedure may still change), the changelog line, and the Findings tab plan.
-
 The owner can still change the first of these before any findings are written:
 
 - **Where findings live.** After the storage layout was settled, the owner asked about keeping findings beside each source. They have not answered the recommendation to keep the separate folder, so it stays as the default:
@@ -428,6 +426,8 @@ Settled with the owner on 2026-12-18:
 | Parsing again | Keep both files, the new one dated | Replace the old file; never parse again |
 | Review page | Findings tab as a second step, in its own pull request | Together with this stage; not at all |
 | Build order | The intake check plan lands first | Either order; both at once |
+
+User decision, 2026-12-20: a `/plan-execute` session may read `<storage>/01-intake/` and write `<storage>/02-parsing/` to run the two trials (the owner chose "Allow an agent session" over parsing the sources in their own session). The owner still reviews each findings file.
 
 Made during implementation on 2026-12-20:
 
