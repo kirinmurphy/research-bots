@@ -1,6 +1,6 @@
 ---
 id: m4t8zq2v
-next_action: Approved and merged in pull request 5; run /plan-close on this plan to confirm the merge, mark it completed and clean up its worktree
+next_action:
 blocked_by: []
 depends_on: []
 related: [p7w3kd9x, ruqf4113]
