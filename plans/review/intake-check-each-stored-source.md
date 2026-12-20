@@ -432,6 +432,7 @@ Decided while building, on 2026-12-18:
 - Review pass 2 at e70e1b1 (fresh-context subagent): clean, with 3 notes left as they are: a Turkish page that declares the wrong encoding can fail, the scripts stop when their output is closed, and three encoding names no real page declares stop the check
 - CI passed on Python 3.9 and 3.13 at e70e1b1; both new tests failed before their fixes
 - Eight public documentation pages, measured on 2026-12-19 at bebbd41: five had code blocks under six words. Two of those lost them, and both failed the check for other reasons, so none lost its one-line commands unseen
+- Approval: the user answered "Approve e70e1b1" in this review session on 2026-12-20, after pull request 5 had merged at e70e1b1 unchanged
 
 ### Result
 
