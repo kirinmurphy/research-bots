@@ -15,12 +15,12 @@ A row in intake's `INDEX.md` is the only mark that a source is ready. Look for n
 
 ## Findings already there
 
-Look in `<storage>/02-parsing/findings/<source id>/`, not only in the index.
+Look in `<storage>/02-parsing/findings/<source id>/`, not only in the index. `findings.md` is the first file; a dated one is later by its date, then by its `-2`, `-3`.
 
 | What you find | What to do |
 | --- | --- |
-| A findings file and a row naming it, and the owner did not ask to parse again | Say so, give the path, and stop |
-| A findings file with no row | It is left from a run that stopped early. Tell the owner, and never write over it. Ask whether to check its quotes and add its row, or parse again |
+| A row naming the newest file there, and the owner did not ask to parse again | Say so, give the path the row names, and stop. Any older file is an earlier parse: leave it alone |
+| Files, but no row for the source, or a file newer than the one the row names | The newest is left from a run that stopped early. Tell the owner, and never write over it. Ask whether to check its quotes and point the row at it, or parse again |
 | The owner asked to parse again | Write a new file, as "Parsing a source again" says |
 
 ## Parsing a source again
