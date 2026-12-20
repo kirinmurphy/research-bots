@@ -1,6 +1,6 @@
 ---
 id: 49b211vz
-next_action: The owner pushes the workflow commit 78d549f with `git push origin 78d549f:claude/wonderful-cerf-a83826`, then rerun /plan-execute to push the changelog commit 7b962cd last, watch CI on pull request 8, and submit
+next_action: Validate the recordRead removal (0997cc9), watch CI on pull request 8 at its head, then mark it ready and submit the plan for review
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, ruqf4113]
@@ -168,7 +168,7 @@ A record's `Procedure` line notes uncommitted changes under `stages/01-intake` (
 - [x] Write the ADR with `scripts/new-adr.sh`, as described under Documentation impact
 - [x] Change the viewer's test path in `.github/workflows/test.yml`, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes. CI fails on the missing folder until then
 - [x] Search the repository for `01-intake/viewer`. Only ADR 0012, and the new ADR and changelog line where they describe the move, may still name it
-- [ ] After the owner's push, push the `CHANGELOG.md` line as the last commit: main wants approval from someone other than the last person to push
+- [x] After the owner's push, push the `CHANGELOG.md` line as the last commit: main wants approval from someone other than the last person to push
 
 ## Validation
 
@@ -204,7 +204,7 @@ The move was tried on `cd46227` in a throwaway copy: all 26 page builder tests p
 
 ### Acceptance criteria
 
-- From the same temporary storage folder, the old and new builders write identical `viewer.html` files, including one where `INDEX.md` cannot be read.
+- From the same temporary storage folder, the old and new builders write identical `viewer.html` files, including one where `INDEX.md` cannot be read. The one exception is the unused `recordRead` field, which the owner chose to remove (see the Decision Log).
 - With one index difference of each kind, `check_index.py` prints exactly the `INDEX.md:` lines the old builder printed, and the new builder prints none.
 - A fresh agent gets only this repository and a temporary storage folder. The folder already holds one source in `sources/` with a passing `check.md` and no index row. The agent takes in pasted text by following intake's procedure, and ends with a built page and a row for both sources.
 - The tests in `stages/01-intake/check/` and `_tools/viewer/`, and the Ruff job, pass in CI.
@@ -291,7 +291,7 @@ Chosen while implementing (2026-12-20):
 
 | Decision | Alternatives | Why |
 | --- | --- | --- |
-| The builder keeps the `recordRead` field in each source's page data, though nothing reads it now | Remove it | Removing it changes `viewer.html`, and the acceptance criteria require the old and new builders to write identical pages. The Findings tab plan can drop it when it changes the page anyway |
+| User decision (owner, 2026-12-20): remove the `recordRead` field from each source's page data, since nothing reads it once the index comparison moved | Keep it, so the old and new pages stay byte-identical | The owner chose to remove unused code. The page is now identical to the old one apart from that field, which the template never read, so it looks and behaves the same (0997cc9) |
 | The script rule in `docs/development.md` is one sentence, not the table the plan sketched | A table inside the bullet list | The file is one bullet list; a sentence carries the same three cases |
 | The index check names an unreadable index as `The check did not run. Could not read <path>: <reason>` on the error stream | The generic `OSError` text Python gives | It matches the builder's wording for the same file, so the owner reads one message for one problem |
 | Python 3.13 was not available locally; the tests ran on 3.9 and 3.15 | Install 3.13 | CI runs 3.9 and 3.13 on every push, which covers it |
