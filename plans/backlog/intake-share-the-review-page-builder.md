@@ -1,18 +1,19 @@
 ---
 id: 49b211vz
-next_action: Wait for the intake check plan's pull request to merge, because it changes the files this plan moves; then run /plan-promote on this plan to prepare it for development
+next_action: Run /plan-execute on this plan to move the review page builder to _tools/viewer/ and split out intake's index check; do it before the parsing plan's second step, which edits the builder
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, ruqf4113]
-reviewed_commit: e70e1b19107da37b2e01c17baf7beafe5c3dbec6
+reviewed_commit: cd46227bf253b7362e3931f302b2975bbd1235e5
 worktree:
+case_study: skip
 ---
 
 # Every stage can build the review page without depending on intake's folder
 
 ## Summary
 
-One script builds `viewer.html`, the page where the owner reads stored sources. It lives in the intake stage's folder, but the parsing stage will soon add its findings to the same page. This plan moves the script to a shared folder, `_tools/viewer/`, and writes down when a script belongs there. It also separates out a check that is only intake's business. The page itself does not change.
+One script builds `viewer.html`, the page where the owner reads stored sources. It lives in the intake stage's folder, but the parsing stage will soon add its findings to the same page. This plan moves the script to a shared folder, `_tools/viewer/`, and writes down when a script belongs there. It also separates out a check that is only intake's business: comparing the index with the stored sources. The page itself does not change.
 
 ## Terms
 
@@ -24,8 +25,9 @@ One script builds `viewer.html`, the page where the owner reads stored sources. 
 | Review page | `<storage>/viewer.html`, one offline page showing every stored source |
 | Page builder | `build_viewer.py` with its `template.html`, which writes the review page |
 | Index | `<storage>/01-intake/INDEX.md`, one row per source that is ready to use |
-| Intake check plan | The open plan "Check each source as it is stored, so the owner reviews only failures" (`m4t8zq2v`) |
-| Parsing plan | The open plan "Turn one stored source into findings someone can check" (`p7w3kd9x`) |
+| Index difference | A line the builder prints today, such as `INDEX.md: web-1 has no row`, when the index and `sources/` disagree |
+| Intake check plan | The completed plan "Check each source as it is stored, so the owner reviews only failures" (`m4t8zq2v`), merged in pull request 5 |
+| Parsing plan | The ready plan "Turn one stored source into findings someone can check" (`p7w3kd9x`) |
 
 ## Context
 
@@ -35,26 +37,27 @@ ICM puts scripts that serve the whole workspace in `_tools/`. It also tells a st
 
 ### Current state
 
-This describes commit `e70e1b1`, the intake check plan's branch, which must merge first.
+This describes main at `cd46227`, after the intake check plan (pull request 5) and the Ruff and script fixes (pull request 6) merged. No `_tools/` folder exists yet.
 
 | Piece | What it does | Who needs it |
 | --- | --- | --- |
-| `stages/01-intake/viewer/build_viewer.py` and `template.html` | Build the review page at the top of the storage folder | Intake now, parsing later |
-| `compare_index` and `load_index`, inside `build_viewer.py` | Print each difference between the index and `sources/` | Intake only: step 8 of its procedure says what to do about a missing row, a wrong row, and a row with no folder. It does not mention a source with two rows, which the script also reports |
+| `stages/01-intake/viewer/build_viewer.py` and `template.html` | Build the review page at the top of the storage folder. The page is written to a private temporary file and renamed, keeping the earlier page's permissions. A file the builder cannot read is named on the page and in its output, and the rest is still built | Intake now, parsing later |
+| The index read in `main` | Reads `INDEX.md`. If it cannot be read, the page names it at the top (the `PROBLEMS` list in the template) and the output prints `Could not read <path>: <reason>` | The page, for every stage that builds it |
+| `compare_index` and `load_index`, inside `build_viewer.py` | Print each index difference. A source whose record cannot be read is not compared, and an unreadable index is not compared at all | Intake only: step 8 of its procedure says what to do about a missing row, a wrong row, and a row with no folder. It does not mention a source with two rows, which the script also reports |
 | `stages/01-intake/check/check_source.py` | Decides whether a new copy may be filed | Intake only |
 
-`docs/development.md` says a stage's script lives in that stage's folder and `scripts/` is for maintaining the repository. Neither fits a script that several stages run.
+`docs/development.md` says a stage's script lives in that stage's folder and `scripts/` is for maintaining the repository. Neither fits a script that several stages run. CI (`.github/workflows/test.yml`) runs each test folder by path on Python 3.9 and 3.13, and runs Ruff over every Python file outside `archive/`.
 
 ## Goals
 
 - A second stage can build or extend the review page without touching intake's folder.
-- Building the page prints nothing about the index.
+- Building the page prints no index differences. It still names an index it cannot read, as it names any unreadable file.
 - Intake still reports every index difference it reports today.
 - A contributor can tell from `docs/development.md` where a new script goes.
 
 ## Non-goals
 
-- Changing how the review page looks or behaves.
+- Changing how the review page looks or behaves, including the note at its top that names an unreadable index.
 - Adding the Findings tab, or any other support for findings.
 - Moving the source check, which only intake uses.
 - Creating `_shared/` or any other ICM folder that nothing needs yet.
@@ -66,13 +69,13 @@ This describes commit `e70e1b1`, the intake check plan's branch, which must merg
 ```text
 _tools/
   viewer/
-    build_viewer.py            moved; no longer reads the index
+    build_viewer.py            moved; no longer compares the index
     template.html              moved, unchanged
-    test_build_viewer.py       moved, without the index tests
+    test_build_viewer.py       moved, without the index comparison tests
 stages/01-intake/check/
   check_source.py              unchanged
   check_index.py               new: the comparison taken out of build_viewer.py
-  test_check_index.py          new: the index tests, moved with it
+  test_check_index.py          new: the comparison tests, moved with it
 ```
 
 ```mermaid
@@ -98,10 +101,11 @@ Tests sit beside the script in every case. A script starts in its stage, and mov
 
 ### The page builder
 
-`build_viewer.py` loses `compare_index`, `load_index`, the `Counter` import they use, and the lines in `main` that print differences. Its usage text names the new path, and no longer says that the script reads `INDEX.md` or prints its differences. Three things stay:
+`build_viewer.py` loses `compare_index`, `load_index`, the `Counter` import they use, and the loop in `main` that prints differences. Where `main` read the index with `load_index`, it reads the file with `read_if_stored` and discards the text, only so that an unreadable index is still named on the page and in the output. Its usage text names the new path, and says the script reads `INDEX.md` only to check that it can be read. These stay:
 
 - **The refusal to write inside this repository.** It looks for `stages/01-intake/AGENTS.md` above the storage folder, not above the script, so the move does not affect it.
-- **The handling of characters the terminal cannot show.** The builder still prints the storage path, which may contain them.
+- **The handling of characters the terminal cannot show.** The builder still prints the storage path and file paths, which may contain them.
+- **The safe write.** The temporary file, its permissions and the rename are unchanged.
 - **What it knows about intake's files.** It still reads `source.md` and `check.md`, whose shapes intake's `references/records.md` defines. Showing a stage's output means knowing its format.
 
 ### The index check
@@ -118,7 +122,10 @@ Exit codes have the same meaning as in `check_source.py`:
 | --- | --- | --- |
 | The index matches | `INDEX.md matches sources/` | 0 |
 | One or more differences | One line for each | 1 |
-| The check could not run: wrong arguments, no `01-intake` folder in `<storage>`, or any unexpected error, such as an unreadable index or a path that cannot be resolved | What went wrong, on the error stream | 2 |
+| A source's record cannot be read | `Could not read <path>: <reason>`, and that source is not compared, as today. Other sources are still compared | 1 |
+| The check could not run: wrong arguments, no `01-intake` folder in `<storage>`, or any unexpected error, such as an unreadable index, an unreadable `sources/` folder, or a path that cannot be resolved | What went wrong, on the error stream | 2 |
+
+An unreadable record exits 1, not 0, because the check could not confirm that its row matches.
 
 Python itself exits 1 when a script crashes, which would read as "differences found". Everything after the argument check, including resolving the path, therefore sits inside the code that turns an unexpected error into 2.
 
@@ -131,13 +138,14 @@ Step 8 runs both commands: first the page builder, then the index check. Its new
 | Result | What the agent does |
 | --- | --- |
 | The page builder fails | Report the error; the copy is still stored. Unchanged |
+| Either script prints `Could not read` lines | Give them to the owner, since the page shows those copies without that file. Unchanged |
 | The index check exits 1 | Act on each line. The instructions for a missing row, a wrong row and a row with no folder stay as they are |
 | A source has two rows | New. With a folder in `sources/`: keep one row, correct it if it differs from the record, and remove the others. With no folder: change nothing until the owner answers |
 | The index check exits 2 | Report the message and carry on; the copy is still stored |
 
 Sections that send the agent back to step 8 by number need no change. The "Delete it" row under "When a copy fails" only says to build the page again, so it will no longer check the index. That is fine: deleting a copy from `failed/` cannot change the index.
 
-A record's `Procedure` line notes uncommitted changes under `stages/01-intake`. Uncommitted edits to the page builder will stop counting, which is right, because the builder does not shape what is stored.
+A record's `Procedure` line notes uncommitted changes under `stages/01-intake` (see `references/records.md`). Uncommitted edits to the page builder will stop counting, which is right, because the builder does not shape what is stored. The index check stays under `stages/01-intake`, so edits to it still count.
 
 ### The root map
 
@@ -145,12 +153,13 @@ A record's `Procedure` line notes uncommitted changes under `stages/01-intake`. 
 
 ## Implementation plan
 
-- [ ] Confirm the intake check plan has merged, and that the Current state table still matches main
+- [ ] Confirm the Current state table still matches main
 - [ ] Save the page the current builder makes from an invented temporary storage folder, to compare with later
-- [ ] Move the five index tests listed under Validation to `stages/01-intake/check/test_check_index.py`, and change them to expect the new exit codes. Add tests for the exit code 2 cases. See them fail
+- [ ] Move the index comparison tests listed under Validation to `stages/01-intake/check/test_check_index.py`, and change them to expect the new exit codes. Add tests for an unreadable record and for the exit code 2 cases. See them fail
 - [ ] Write `check_index.py` from the code in `build_viewer.py`, until those tests pass
-- [ ] Move `stages/01-intake/viewer/` to `_tools/viewer/` with `git mv`, take the index code out, and update the usage text and the test file's run command
-- [ ] Add a test to `test_build_viewer.py` for a storage folder whose name the terminal cannot show
+- [ ] Move `stages/01-intake/viewer/` to `_tools/viewer/` with `git mv`, take the comparison code out, and update the usage text and the test file's run command
+- [ ] Add a test to `test_build_viewer.py` for a storage folder whose name the terminal cannot show, since the test that covered this moves to the index check
+- [ ] Run Ruff on the new and moved files
 - [ ] Update intake's step 8 and the docs listed under Documentation impact
 - [ ] Write the ADR with `scripts/new-adr.sh`, as described under Documentation impact
 - [ ] Change the viewer's test path in `.github/workflows/test.yml`, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes. CI fails on the missing folder until then
@@ -168,24 +177,33 @@ python3 -m unittest discover -s _tools/viewer
 python3 -m unittest discover -s stages/01-intake/check
 ```
 
-These five tests move out of `test_build_viewer.py`:
+Ruff passes with the version and rules CI uses, which already cover `_tools/` and the `test_*.py` exemption:
+
+```bash
+uvx ruff@0.17.8 check
+```
+
+These tests move out of `test_build_viewer.py`:
 
 - `test_reports_nothing_when_the_index_matches`
 - `test_reports_each_difference_between_the_index_and_the_sources`
 - `test_reports_a_difference_the_terminal_cannot_show`
 - `test_reports_a_source_with_two_rows`
 - `test_reports_every_source_when_there_is_no_index`
+- `test_does_not_compare_the_index_with_a_record_it_cannot_read`, changed to expect the `Could not read` line and exit code 1
 
-The exit code 2 tests cover no argument, more than one argument, a missing `01-intake` folder, an index that cannot be read, and a path starting with an unknown `~user`.
+`test_builds_the_page_without_comparing_an_index_it_cannot_read` splits. Its page half stays in `test_build_viewer.py`, renamed for what it checks: the page and the output still name an index that cannot be read, and the output has no `INDEX.md:` lines. Its comparison half moves, as the exit code 2 test for an unreadable index.
 
-The move was tried on `e70e1b1` in a throwaway copy: all 17 page builder tests passed from `_tools/viewer/` with no edits.
+The exit code 2 tests cover no argument, more than one argument, a missing `01-intake` folder, an index that cannot be read, and a path starting with an unknown `~user`. Tests that make a file unreadable skip themselves when the user can read every file, as the builder's do.
+
+The move was tried on `cd46227` in a throwaway copy: all 26 page builder tests passed from `_tools/viewer/` with no edits.
 
 ### Acceptance criteria
 
-- From the same temporary storage folder, the old and new builders write identical `viewer.html` files.
+- From the same temporary storage folder, the old and new builders write identical `viewer.html` files, including one where `INDEX.md` cannot be read.
 - With one index difference of each kind, `check_index.py` prints exactly the `INDEX.md:` lines the old builder printed, and the new builder prints none.
 - A fresh agent gets only this repository and a temporary storage folder. The folder already holds one source in `sources/` with a passing `check.md` and no index row. The agent takes in pasted text by following intake's procedure, and ends with a built page and a row for both sources.
-- The tests in `stages/01-intake/check/` and `_tools/viewer/` pass in both required CI jobs.
+- The tests in `stages/01-intake/check/` and `_tools/viewer/`, and the Ruff job, pass in CI.
 - No trial reads or writes the owner's real storage folder.
 
 ## Documentation impact
@@ -195,10 +213,10 @@ The move was tried on `e70e1b1` in a throwaway copy: all 17 page builder tests p
 | `AGENTS.md` | The sentence about `_tools/` |
 | `stages/01-intake/AGENTS.md` | Step 8, as described under Intake's procedure |
 | `docs/development.md` | The rule for where a script goes, and the viewer's test command. Reword the sentence that says the product is Markdown, so it also covers the scripts in `_tools/` |
-| `docs/adr/` | One new record: scripts that several stages use live in `_tools/`, and the index check is its own script because only intake can act on what it finds. It amends 0009, which lists the top-level folders, and 0012, which names the builder's path. Update the status of both, and the index. Their text stays as written |
-| `CHANGELOG.md` | One line under Changed: the page builder's new path, and the separate index check. Correct the existing unreleased line that says building the page reports index differences |
+| `docs/adr/` | One new record: scripts that several stages use live in `_tools/`, and the index check is its own script because only intake can act on what it finds. It amends 0009, which lists the top-level folders, and 0012, which names the builder's path. Update the status line of both and their rows in `docs/adr/README.md`. Their text stays as written |
+| `CHANGELOG.md` | One line under Changed: the page builder's new path, and the separate index check. Correct the existing unreleased line that says building the page reports index differences. The line saying the page and output name an unreadable `INDEX.md` stays true |
 
-`README.md` and `setup/AGENTS.md` mention the page but not the script, and `GOALS.md` mentions neither, so none of them changes.
+`README.md` and `setup/AGENTS.md` mention the page but not the script, and `GOALS.md` mentions neither, so none of them changes. `setup/AGENTS.md` names the builder's temporary file, `.viewer.html.*.partial`, which the move keeps.
 
 ## Effects on other open plans
 
@@ -207,13 +225,13 @@ This plan edits none of them. Each needs a small update once this lands:
 | Plan | What to change |
 | --- | --- |
 | Parsing plan (`p7w3kd9x`) | Its Current state names the old path, and its Terms call the builder intake's script. Its second step should name `_tools/viewer/` |
-| "Every pull request is checked for stage structure, a changelog line and sound decision records" (`ruqf4113`) | Its changelog and ADR rules watch `stages/` and `setup/`, among others, and should also watch `_tools/` |
+| "Every pull request is checked for stage structure, a changelog line and sound decision records" (`ruqf4113`) | Its changelog and ADR rules watch `stages/`, `setup/` and `scripts/`, among others, and should also watch `_tools/` |
 
 ## Risks
 
 | Risk | Response |
 | --- | --- |
-| The parsing plan is built first and edits the builder at its old path | Its first pull request leaves the viewer alone; only its second step changes it. Land this plan before that step |
+| The parsing plan, already in `ready/`, is built first and edits the builder at its old path | Its first pull request leaves the viewer alone; only its second step changes it. Land this plan before that step |
 | The Findings tab is dropped, leaving a shared folder with one user | The page already covers the whole storage folder, so the location still makes sense |
 | An agent runs the builder and skips the index check | Both commands are in the same step, and the fresh-agent trial covers it |
 
@@ -237,3 +255,5 @@ Chosen while writing, for the owner to change if they disagree:
 | A stored source with two index rows keeps one, corrected from its record | Intake's procedure has no instruction for this today, and the record is what the index is built from |
 | `_tools/viewer/` rather than a top-level `viewer/` | ICM's own name for workspace scripts, and a place for the next shared script |
 | `check_index.py` exits 1 on a difference | It matches the source check beside it. The builder exits 0 today because its main job is the page |
+| The builder still names an unreadable index on the page (2026-12-20, while preparing) | Pull request 6 added that note to the page, and this plan does not change the page. Dropping it would leave the page's problem list with nothing to show |
+| An unreadable record makes the index check exit 1 with a `Could not read` line (2026-12-20, while preparing) | Today that source is skipped silently; exiting 0 would claim a match the check never made, and exiting 2 would hide the other differences |
