@@ -255,7 +255,16 @@ None.
 
 ## Not tested
 
-None: every check the plan names ran in this worktree.
+- [ ] The tests in `stages/01-intake/check/` and `_tools/viewer/`, and the Ruff job, pass in CI on Python 3.9 and 3.13 (acceptance criterion 4). Check: pull request 8's Tests and Ruff checks are green at its head commit. Locally they pass on 3.9 and 3.15, and Ruff 0.17.8 passes. Blocked: CI's viewer step still runs `stages/01-intake/viewer`, which this change removes, until the owner pushes the workflow commit; the bot token cannot push workflow changes. Unblocked by the owner's push, then a CI run at the head.
+
+## Review
+
+### Findings
+- [x] `## Not tested` claimed every check ran, though CI (acceptance criterion 4) has not passed — added an open entry for it
+- [x] A `noqa: BLE001` looked unused — not a defect: Ruff 0.17.8 enables BLE001 and flags the line without it; the edit was reverted (5f24e58)
+
+### Verification
+- Pass 1 (fresh-context subagent, at fef5a9d): page byte-identical old vs. new, also with an unreadable index; index lines identical; 22 and 58 tests pass on 3.9
 
 ## Decision Log
 
