@@ -1,6 +1,6 @@
 ---
 id: 49b211vz
-next_action: Validation pass 4 checks the plan record; then mark pull request 8 ready and submit the plan for review
+next_action: Run /plan-review to review pull request 8 (CI green at 0997cc9, validation clean on pass 4) and record approval
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, ruqf4113]
@@ -270,6 +270,8 @@ None.
 - Validation: clean on pass 2 at 5f24e58 (fresh-context subagent); it also confirmed the page is byte-identical with an unreadable `source.md`, and that Ruff flags BLE001 without the `noqa`
 - Pass 3 (fresh-context subagent, at 0997cc9, after the owner's `recordRead` decision): code clean; the page matches the old one once `recordRead` is removed, also with an unreadable index; one plan-record finding, fixed
 - CI at 0997cc9: passed (Tests 3.9, Tests 3.13, Ruff)
+- Validation: clean on pass 4 at 0997cc9 (fresh-context subagent); page matches the old one apart from `recordRead`, also with an unreadable index or record; Ruff and both test folders pass on 3.9 and 3.15
+- Pull request feedback: none. CodeRabbit skips draft pull requests and posted no review
 
 ## Decision Log
 
