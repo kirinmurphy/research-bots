@@ -9,14 +9,18 @@ between INDEX.md and sources/. The page holds full copies of the sources, so the
 refuses a storage folder inside a copy of this repository.
 """
 import json
+import os
 import re
+import stat
 import sys
+import tempfile
 import unicodedata
 from collections import Counter
 from pathlib import Path
 
 TEMPLATE = Path(__file__).with_name("template.html")
 DATA_SLOT = "/*SOURCES*/[]"
+PROBLEMS_SLOT = "/*PROBLEMS*/[]"
 TEXT_SUFFIXES = {".md", ".txt", ".html", ".htm"}
 PAGE_SUFFIXES = {".html", ".htm"}
 OWN_FILES = {"source.md", "check.md"}
@@ -45,26 +49,43 @@ def main(argv):
     filed, failed = load_copies(intake / "sources"), load_copies(intake / "failed")
     link_copies(filed + failed)
     newest_first = sorted(filed + failed, key=lambda s: s["fields"].get("Taken in", ""), reverse=True)
+    # A file outside any copy, such as INDEX.md, that cannot be read is named at the top of the page.
+    problems = []
+    rows = read_or_note(load_index, intake / "INDEX.md", problems)
     output = storage / "viewer.html"
-    write_page(output, render(newest_first))
+    write_page(output, render(newest_first, problems))
     print(f"{len(filed)} source(s) and {len(failed)} copy(ies) in failed/ in {output}")
-    index, unreadable = intake / "INDEX.md", [file for copy in newest_first for file in copy["unreadable"]]
-    rows = read_or_note(load_index, index, unreadable)
-    for file in unreadable:
+    for file in [file for copy in newest_first for file in copy["unreadable"]] + problems:
         print(f"Could not read {file['path']}: {file['reason']}")
     for difference in compare_index(rows, filed) if rows is not None else []:
         print(f"INDEX.md: {difference}")
 
 
 def write_page(path, html):
-    """Write the whole page or nothing, so a failed write cannot cut the earlier page short."""
-    partial = path.with_name(".viewer.html.partial")
+    """Write the whole page or nothing, so a failed write cannot cut the earlier page short.
+
+    Each build writes its own private file, so builds that overlap cannot replace or remove
+    each other's, and gives it the earlier page's mode, so a page the owner made private stays so.
+    """
+    handle, name = tempfile.mkstemp(prefix=".viewer.html.", suffix=".partial", dir=path.parent)
+    partial = Path(name)
     try:
-        partial.write_text(html, encoding="utf-8")
+        with os.fdopen(handle, "w", encoding="utf-8") as file:
+            file.write(html)
+        partial.chmod(page_mode(path))
         partial.replace(path)
     finally:
-        if partial.exists():
-            partial.unlink()
+        partial.unlink(missing_ok=True)
+
+
+def page_mode(path):
+    """The earlier page's mode, or the mode a plain write would give a new file."""
+    try:
+        return stat.S_IMODE(path.stat().st_mode)
+    except FileNotFoundError:
+        umask = os.umask(0)
+        os.umask(umask)
+        return 0o666 & ~umask
 
 
 def check_storage(storage):
@@ -219,10 +240,13 @@ def read(path):
     return path.read_text(encoding="utf-8", errors="replace")
 
 
-def render(sources):
+def render(sources, problems):
     # Escaping "<" keeps stored text from closing the script element that holds it.
-    data = json.dumps(sources).replace("<", "\\u003c")
-    return TEMPLATE.read_text(encoding="utf-8").replace(DATA_SLOT, data)
+    def data(value):
+        return json.dumps(value).replace("<", "\\u003c")
+
+    template = TEMPLATE.read_text(encoding="utf-8")
+    return template.replace(DATA_SLOT, data(sources)).replace(PROBLEMS_SLOT, data(problems))
 
 
 if __name__ == "__main__":

@@ -37,4 +37,4 @@ Each entry says what changed for someone using or developing the project, in one
 - The source check no longer slows to a crawl on a page with thousands of unclosed and stray tags ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
 - A review page build that fails partway keeps the earlier page instead of cutting it short ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
 - The review page shows the text the record names when its accents are spelled differently on disk, instead of another file from the folder ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
-- One file that cannot be read no longer stops the review page: the rest is built, and the page and the script's output name the file ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
+- One file that cannot be read no longer stops the review page: the rest is built, and the page and the script's output name the file, `INDEX.md` included ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).

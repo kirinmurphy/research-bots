@@ -231,8 +231,10 @@ class BuildViewerTest(unittest.TestCase):
         path = self.make_unreadable("INDEX.md")
         self.assertEqual(self.index_lines(), [])
         self.assertIn(f"Could not read {path}: Permission denied\n", self.run_script().stdout)
-        _, [source] = self.build()
+        html, [source] = self.build()
         self.assertEqual(source["id"], "web-1")
+        problems = json.loads(re.search(r"^const PROBLEMS = (.*);$", html, re.MULTILINE).group(1))
+        self.assertEqual(problems, [{"path": str(path), "reason": "Permission denied"}])
 
     def test_keeps_the_earlier_page_when_writing_fails(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "text"})
@@ -243,6 +245,28 @@ class BuildViewerTest(unittest.TestCase):
                                 check=False, preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (100, 100)))
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.stored_files(), before)
+
+    def build_with_umask(self, umask):
+        result = subprocess.run([sys.executable, "-I", str(SCRIPT), str(self.storage)], capture_output=True,
+                                check=False, text=True, preexec_fn=lambda: os.umask(umask))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return (self.storage / "viewer.html").stat().st_mode & 0o777
+
+    def test_keeps_the_earlier_page_private(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "text"})
+        self.build()
+        (self.storage / "viewer.html").chmod(0o600)
+        self.assertEqual(self.build_with_umask(0o022), 0o600)
+
+    def test_gives_a_new_page_the_usual_permissions(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "text"})
+        self.assertEqual(self.build_with_umask(0o027), 0o640)
+
+    def test_leaves_another_build_its_own_staging_file(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "text"})
+        self.storage.joinpath(".viewer.html.partial").write_text("another build")
+        self.build()
+        self.assertEqual(self.storage.joinpath(".viewer.html.partial").read_text(), "another build")
 
     def test_changes_nothing_but_the_viewer(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "text"})
