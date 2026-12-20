@@ -23,8 +23,9 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Changed
 
+- The review page builder moved from `stages/01-intake/viewer/` to `_tools/viewer/`, so every stage can use it, and no longer compares the index with the stored sources: intake runs the new `stages/01-intake/check/check_index.py` for that ([ADR 0014](docs/adr/0014-keep-scripts-that-several-stages-use-in-tools.md)).
 - The owner reviews only the sources that fail intake's check, instead of every stored source ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
-- The review page shows each copy's check result in place of guessed gaps, and building it reports any difference between the index and the stored sources ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
+- The review page shows each copy's check result in place of guessed gaps ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
 - A source taken in again gets its own folder and index row, linked to the earlier copy, instead of dated files in the same folder ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
 - Intake never deletes a stored file without the owner's yes; before, it deleted an almost empty page without asking ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
 - The v1 engine (`bin/research`, `agents/`, `runners.json`, templates, examples, tests) moved unchanged to `archive/v1/`, where it still runs; a `research` link on `PATH` must point to `archive/v1/bin/research` ([ADR 0008](docs/adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
