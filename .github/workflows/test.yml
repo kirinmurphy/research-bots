@@ -23,7 +23,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python3 -m unittest discover -s archive/v1/tests
       - run: python3 -m unittest discover -s stages/01-intake/check
-      - run: python3 -m unittest discover -s stages/01-intake/viewer
+      - run: python3 -m unittest discover -s _tools/viewer
 
   ruff:
     runs-on: ubuntu-24.04
