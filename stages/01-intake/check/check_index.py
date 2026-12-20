@@ -37,7 +37,8 @@ def main(argv):
     except OSError as error:
         say(f"The check did not run. Could not read {error.filename}: {error.strerror or error}", sys.stderr)
         return 2
-    except Exception as error:  # noqa: BLE001 - Python would exit 1, which means "differences found" to the caller
+    # Python would exit 1, which means "differences found" to the caller.
+    except Exception as error:
         say(f"The check did not run: {type(error).__name__}: {error}", sys.stderr)
         return 2
     lines = [f"Could not read {path}: {reason}" for path, reason in unreadable]
