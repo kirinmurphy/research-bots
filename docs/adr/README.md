@@ -21,11 +21,12 @@ Plans keep their own decision logs for working choices made while the plan is op
 scripts/new-adr.sh "Store sources in a synced folder"
 ```
 
-The script copies [the template](template.md) to the next free number and prints the path. Fill in each section, set the status, and add a row to the index below in the same change.
+The script copies [the template](template.md) to the next free number, adds its row to the end of the index below with the status Proposed, and prints the path. Fill in each section, and set the status in both the record and its row. `python3 scripts/check_repo.py` fails when the two disagree.
 
 - Keep it to one page. Link to plans, PRs, or docs for detail.
 - Write the context as it was at the time, including the options that were rejected and why.
-- Never rewrite an accepted ADR's decision. To change course, write a new ADR and set the old one's status to `Superseded by [NNNN](NNNN-title.md)`.
+- Never rewrite an accepted ADR's decision. To change course, write a new ADR with a `- Supersedes: [NNNN](...)` line, and set the old one's status to `Superseded by [NNNN](NNNN-title.md)`.
+- To change part of a decision, write a new ADR with an `- Amends: [NNNN](...)` line, and add `; amended by [NNNN](...)` to the old one's status, separating several links with commas. Each `Supersedes` and `Amends` line needs that link back.
 - Small corrections (typos, broken links) are fine at any time.
 
 ## Statuses
@@ -37,6 +38,12 @@ The script copies [the template](template.md) to the next free number and prints
 | Deprecated | No longer applies, and nothing replaced it |
 | Superseded by NNNN | Replaced by a later ADR |
 
+Any status can be followed by `; amended by` and links to the records that amend it.
+
+### When two pull requests take the same number
+
+Each adds its row at the end of the index, so once one merges, the other has a conflict there. Whoever resolves it gives the later record the next free number: rename its file, change its heading and its row, and fix links to it. Keeping both rows with one number fails the check.
+
 ## Index
 
 Records 0001–0005 predate this repository and stay in [codethings-research](https://github.com/kirinmurphy/codethings-research/tree/main/docs/adr), with the project's earlier history. Records that describe an approach no longer in use move to [archive/](archive/) and keep their numbers; new records continue the numbering.
@@ -45,9 +52,10 @@ Records 0001–0005 predate this repository and stay in [codethings-research](ht
 | --- | --- | --- | --- |
 | [0006](archive/0006-run-agents-as-markdown-folders-through-existing-agent-clis.md) | Run agents as Markdown folders through existing agent CLIs | Superseded by [0008](0008-restart-as-plain-folders-built-one-stage-at-a-time.md) | 2026-12-10 |
 | [0007](archive/0007-separate-the-engine-from-the-research-workspace.md) | Separate the engine from the research workspace | Superseded by [0008](0008-restart-as-plain-folders-built-one-stage-at-a-time.md) | 2026-12-11 |
-| [0008](0008-restart-as-plain-folders-built-one-stage-at-a-time.md) | Restart as plain folders built one stage at a time | Accepted; amended by [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md) | 2026-12-14 |
+| [0008](0008-restart-as-plain-folders-built-one-stage-at-a-time.md) | Restart as plain folders built one stage at a time | Accepted; amended by [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md), [0014](0014-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md) | 2026-12-14 |
 | [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md) | Shape stages as numbered folders with input, process and output contracts | Accepted; amended by [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md) | 2026-12-14 |
 | [0010](0010-store-web-pages-as-extracted-content-with-a-pinned-offline-tool.md) | Store web pages as extracted content with a pinned offline tool | Accepted; amended by [0011](0011-keep-a-web-page-s-html-beside-its-extracted-content.md) | 2026-12-14 |
 | [0011](0011-keep-a-web-page-s-html-beside-its-extracted-content.md) | Keep a web page's HTML beside its extracted content | Accepted | 2026-12-16 |
 | [0012](0012-add-a-script-that-builds-a-page-for-reviewing-sources.md) | Add a script that builds a page for reviewing sources | Accepted; amended by [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md) | 2026-12-16 |
 | [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md) | Check each source with a script before it counts as stored | Accepted | 2026-12-18 |
+| [0014](0014-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md) | Check the repository's own conventions with a script on every pull request | Accepted | 2026-12-20 |
