@@ -366,17 +366,22 @@ Settled now, planned separately once the owner has reviewed findings for both st
 - [x] Parsing an already parsed source stops without writing; parsing it again adds a dated file, leaves the first unchanged and updates the row. — Verified by agent 2026-12-20 at ec19f29: in the invented storage folder, hashes of `02-parsing/` were identical before and after the stop; `findings-2026-12-20.md` passed the check, `findings.md` kept its hash, and the row named the new file
 - [x] With a copy in `01-intake/failed/`, asking for it gives its reason and writes nothing; an indexed copy of the same source is parsed; with no `failed/` the closing line has nothing to name. — Verified by agent 2026-12-20 at db449b5: `web-2026-12-19-invented-benchmarks` (no row, `fail: the stored text looks like a sign-in page`, no `Accepted`) left the storage hashes unchanged; `web-2026-12-18-invented-benchmarks` was parsed, "2 of 2 quotes found once"; with `failed/` moved aside, `01-intake/` held only `INDEX.md` and `sources`
 - [x] A source whose `check.md` lists a missing table is parsed, the report names the loss, and no quote comes from `check.md`; one whose `check.md` starts with `fail` and whose record has an `Accepted` line is parsed; one with no `check.md` is parsed. — Verified by agent 2026-12-20 at ec19f29: the invented web page's claims name the table as missing evidence and pass; a quote copied from its `## Missing` list → `Claim 2: not found`, exit 1; the accepted document and the pasted text with no `check.md` each → "1 of 1 quotes found once"
-- [ ] The quote check's tests pass on Python 3.9 and 3.13. Run `python3 -m unittest discover -s stages/02-parsing/quote-check` on both; expect `OK` with 30 tests. Blocked: only Python 3.15 is installed here, and `pipx run --python 3.9 --fetch-python=missing test_check_quotes.py` failed with "No executable for the provided Python version '3.9' found in the python-build-standalone project". CI runs both once the workflow task adds the command; Ruff (`target-version = "py39"`) passes
+- [x] The quote check's tests pass on Python 3.9. — Verified by agent 2026-12-20 at 693f31e: `/usr/bin/python3 -m unittest discover -s stages/02-parsing/quote-check` (Python 3.9.6) → Ran 31 tests, OK
+- [ ] The quote check's tests pass on Python 3.13. Run `python3 -m unittest discover -s stages/02-parsing/quote-check` on 3.13; expect `OK` with 31 tests. Blocked: no Python 3.13 is installed here (Homebrew has only 3.15), and `pipx run --python 3.13 --fetch-python=missing` could not fetch one ("No executable for the provided Python version … found in the python-build-standalone project"). CI's 3.13 job runs it once the workflow task adds the command
 - [ ] The owner reviews both real findings files and says the claims are the ones worth keeping. Needs a person: judging which claims matter, and whether each quote supports its claim, is the owner's judgment
 
 ## Review
 
 ### Findings
 
+- [x] `## Not tested` called Python 3.9 unavailable, though `/usr/bin/python3` is 3.9.6 — ran the tests there and recorded the result (693f31e)
+
 ### Verification
 
 - `python3 -m unittest discover -s stages/02-parsing/quote-check` → 30 tests OK (Python 3.15)
 - `pipx run ruff==0.17.8 check` → All checks passed
+- CI at db449b5: Tests / test (3.9), test (3.13) and ruff passed; they do not yet run the new tests
+- Validation pass 1 at db449b5 (fresh-context subagent): 1 actionable fix finding, fixed in 693f31e; its two notes (a repeated claim number went unrefused; the findings `File` line for a web page was unclear) also fixed there
 
 ## Risks
 
