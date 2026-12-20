@@ -51,3 +51,4 @@ Records 0001–0005 predate this repository and stay in [codethings-research](ht
 | [0011](0011-keep-a-web-page-s-html-beside-its-extracted-content.md) | Keep a web page's HTML beside its extracted content | Accepted | 2026-12-16 |
 | [0012](0012-add-a-script-that-builds-a-page-for-reviewing-sources.md) | Add a script that builds a page for reviewing sources | Accepted; amended by [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md) | 2026-12-16 |
 | [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md) | Check each source with a script before it counts as stored | Accepted | 2026-12-18 |
+| [0014](0014-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md) | Parse each source into one findings file whose quotes are their own pointers | Accepted | 2026-12-20 |

@@ -1,0 +1,84 @@
+# Findings files
+
+What parsing writes for each source: one findings file, and a row in the index of all findings.
+
+## The findings file
+
+`<storage>/02-parsing/findings/<source id>/findings.md`, or `findings-<YYYY-MM-DD>.md` beside it when the source is parsed again. This example is invented:
+
+```markdown
+# Findings: Queues for small teams
+
+- Source: yt-INVENTEDvid
+- File: transcript_INVENTEDvid.txt
+- Parsed: 2026-12-18, by <model name>
+- Procedure: research-bots@<short commit>
+
+## Summary
+
+The speaker argues that a small team already running Postgres can delay adding a message broker.
+
+## Claims
+
+### 1. A Postgres jobs table can take a team that already runs Postgres a long way.
+
+- Quote: "If you already run Postgres, a jobs table with row locks will carry you a long way."
+- Kind: opinion
+- Evidence offered: none
+- Status: unverified
+
+### 2. Polling a jobs table strains the database past a few hundred jobs per second.
+
+- Quote: "Past a few hundred jobs a second, polling the table starts to hurt the database."
+- Kind: fact
+- Evidence offered: the speaker's own experience; no measurement shown
+- Status: unverified
+
+## Open questions
+
+- At what database size does the polling limit appear? The video gives no measurement.
+```
+
+| Field | Rule |
+| --- | --- |
+| Title | `# Findings: <the source's title>`, as in its `source.md` |
+| `Source`, `File` | The source id, and the name of the stored file that was read. The quote check refuses a file whose `Source` is not the stored file's folder or whose `File` is not its name |
+| `Parsed` | The date, and the model that did it |
+| `Procedure` | The commit of this repository, from `git rev-parse --short HEAD` run in the repository. If `git status --short stages/02-parsing` shows changes, add ` (with uncommitted changes)` |
+| Claim heading | `### <number>. <claim>`: one claim in one sentence, in our words. Number from 1. Once the file is written, a number is never changed or reused, so a dropped claim leaves a gap |
+| `Quote` | One or more lines, each a full sentence or two from the stored file, at most about 50 words, on one line between straight quote marks. Copy it exactly, with any Markdown marks inside it. No added words and no `...`: use two quotes instead |
+| `Section` | Only when the source has headings: the heading the quote sits under, on the line after that quote, without its `#` marks |
+| `Kind` | `fact` (could be checked), `opinion`, `prediction` or `recommendation` |
+| `Evidence offered` | What the source gives to support the claim, or `none`. If the source points to evidence that the stored text lost, say that instead, such as `Table 2, missing from the stored text`. When the source repeats someone else's result, name who it credits |
+| `Status` | Always `unverified`; parsing checks nothing |
+
+Under `## Claims`, every line is blank, a claim heading or one of these fields, each on one line. The quote check refuses anything else, so that a misspelled heading or field cannot hide a quote from it.
+
+### What to take
+
+- Take the claims that would change how someone builds software: about 10, and up to 20 for a long source. Fewer is fine.
+- A claim says no more than its quote does. Keep the source's own limits and hedges, such as "for small teams".
+- Skip greetings, sponsor segments and calls to subscribe.
+- The summary is two or three sentences on what the source argues, in our words.
+- Keep open questions to about 5, each one something the source raises or leaves unanswered. Write `None.` when there are none.
+
+### Quoting
+
+- A quote must appear exactly once in the stored file, so searching for it lands on the one place it came from. When a sentence appears more than once, quote the sentence next to it as well, on the same line.
+- Copy from the stored file named on the `File` line, never from `check.md`, `page.html` or memory.
+- Keep transcript errors, such as a misheard name, as they are in the quote. The claim may use the correct name when the context makes it clear.
+- The check treats any run of spaces and line breaks as one space, and curly quote marks as straight ones. Capital letters, punctuation and every word must match, and a quote may not start or end in the middle of a word.
+
+## The index
+
+`<storage>/02-parsing/INDEX.md`, one row per source. `Findings` names the one file later stages read, relative to `02-parsing/`; `Claims` counts its claim headings. Create it with this header when it does not exist. Write a `|` in a title as `\|`, as intake does:
+
+```markdown
+# Findings
+
+| Source | Title | Findings | Claims | Parsed |
+| --- | --- | --- | --- | --- |
+| yt-INVENTEDvid | Queues for small teams | findings/yt-INVENTEDvid/findings.md | 2 | 2026-12-18 |
+```
+
+A row means the file's quotes passed the check. It does not mean the owner has approved the findings.
