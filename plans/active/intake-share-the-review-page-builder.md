@@ -1,6 +1,6 @@
 ---
 id: 49b211vz
-next_action: Validation loop running on pull request 8; then the owner pushes the workflow commit and the changelog line is pushed last
+next_action: The owner pushes the workflow commit 78d549f with `git push origin 78d549f:claude/wonderful-cerf-a83826`, then rerun /plan-execute to push the changelog commit 7b962cd last, watch CI on pull request 8, and submit
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, ruqf4113]
@@ -166,7 +166,7 @@ A record's `Procedure` line notes uncommitted changes under `stages/01-intake` (
 - [x] Run Ruff on the new and moved files
 - [x] Update intake's step 8 and the docs listed under Documentation impact
 - [x] Write the ADR with `scripts/new-adr.sh`, as described under Documentation impact
-- [ ] Change the viewer's test path in `.github/workflows/test.yml`, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes. CI fails on the missing folder until then
+- [x] Change the viewer's test path in `.github/workflows/test.yml`, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes. CI fails on the missing folder until then
 - [x] Search the repository for `01-intake/viewer`. Only ADR 0012, and the new ADR and changelog line where they describe the move, may still name it
 - [ ] After the owner's push, push the `CHANGELOG.md` line as the last commit: main wants approval from someone other than the last person to push
 
@@ -265,6 +265,8 @@ None.
 
 ### Verification
 - Pass 1 (fresh-context subagent, at fef5a9d): page byte-identical old vs. new, also with an unreadable index; index lines identical; 22 and 58 tests pass on 3.9
+- Fresh-agent trial (acceptance criteria 3 and 5), 2026-12-20 at fef5a9d: a subagent given only the repository and an invented temporary storage folder (one pasted source in `sources/` with a passing `check.md`, no `INDEX.md`) took in pasted text by intake's procedure. It ran the builder (exit 0) and the index check (exit 1, `INDEX.md: paste-1 has no row`), added the missing row, and reran both; final index check exit 0, `INDEX.md matches sources/`, with rows for both sources. No trial read the owner's storage folder
+- Validation: clean on pass 2 at 5f24e58 (fresh-context subagent); it also confirmed the page is byte-identical with an unreadable `source.md`, and that Ruff flags BLE001 without the `noqa`
 
 ## Decision Log
 
