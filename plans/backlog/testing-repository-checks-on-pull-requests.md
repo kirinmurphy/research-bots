@@ -79,7 +79,7 @@ So the rules can start strict with nothing to clean up. The one exception is the
 ## Dependencies
 
 - **The intake check plan (`m4t8zq2v`) has landed** (pull request 5). `stages/01-intake/AGENTS.md` on main has `## Check` after `## Outputs`, and `docs/development.md` names the four sections.
-- **The parsing plan (`p7w3kd9x`) is affected, not required.** It is being built in pull request 7. Its `stages/02-parsing/AGENTS.md` has all four sections, a row in the root map, and its own ADR (0014), so it passes whichever lands first.
+- **The parsing plan (`p7w3kd9x`) is affected, not required.** It is being built in pull request 7. Its `stages/02-parsing/AGENTS.md` has all four sections, a row in the root map, and its own ADR (0014), so the new checks pass on it whichever plan lands first.
 - **The review page plan (`49b211vz`, "Every stage can build the review page without depending on intake's folder") is affected, not required.** It moves the page builder to a new top-level folder, `_tools/viewer/`, for scripts that several stages use. The rules about the change below watch `_tools/` too, and the path rule reads the list of top-level folders from Git, so it covers `_tools/` without a change. Either order works.
 
 All three plans add a row at the end of the ADR index and edit the script bullets in `docs/development.md`, so whichever lands later merges main in and renumbers its record, as described under Two open pull requests with the same number.
