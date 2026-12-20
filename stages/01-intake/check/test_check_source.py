@@ -2,6 +2,7 @@
 
 Every page and transcript here is invented.
 """
+import importlib.util
 import os
 import resource
 import subprocess
@@ -35,6 +36,29 @@ def table(words, header="th"):
     return f"<table><tr><{header}>Name</{header}></tr><tr>{cells}</tr></table>"
 
 
+def lines_run(html_path):
+    """How many lines of the check run to parse a page: its cost, without the noise of a clock."""
+    spec = importlib.util.spec_from_file_location("check_source", SCRIPT)
+    check_source = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check_source)
+    count = 0
+
+    def trace(frame, event, _):
+        nonlocal count
+        if frame.f_code.co_filename != str(SCRIPT):
+            return None
+        count += event == "line"
+        return trace
+
+    earlier = sys.gettrace()
+    sys.settrace(trace)
+    try:
+        check_source.parse_page(html_path)
+    finally:
+        sys.settrace(earlier)
+    return count
+
+
 class CheckSourceTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -63,7 +87,7 @@ class CheckSourceTest(unittest.TestCase):
 
     def run_script(self, folder=None):
         command = [sys.executable, "-I", str(SCRIPT), str(folder or self.folder)]
-        return subprocess.run(command, capture_output=True, text=True, encoding="utf-8")
+        return subprocess.run(command, capture_output=True, check=False, text=True, encoding="utf-8")
 
     def check(self, exit_code):
         result = self.run_script()
@@ -116,6 +140,9 @@ class CheckSourceTest(unittest.TestCase):
         text = paragraphs("word", 10)
         self.web_page(page(*map(p, text)), "\n\n".join(text), file="page.html")
         self.assert_does_not_run("page.md")
+
+    def test_does_not_run_on_the_home_folder_of_an_unknown_user(self):
+        self.assert_does_not_run("home directory", "~no-such-user-here/copy")
 
     # Content that is missing or empty
 
@@ -285,6 +312,27 @@ class CheckSourceTest(unittest.TestCase):
         self.web_page(html, "\n".join(text))
         self.assertIn("100% of words (120 of 120)", self.assert_passes())
 
+    def test_a_tag_opened_around_a_block_and_closed_inside_it_does_not_end_the_block(self):
+        text = sentence("word", 60)
+        self.web_page(page(f"<span><p>{text}</span> and four more words</p>"), f"{text} and four more words")
+        self.assertIn("100% of words (64 of 64)", self.assert_passes())
+
+    def test_the_work_for_unclosed_and_stray_tags_grows_with_the_page_not_its_square(self):
+        shapes = {
+            "stray block end tags": ("", "<li>", "</h1>"),
+            "stray inline end tags": ("<li>", "<b>", "</i>"),
+            "end tags of a tag opened around the block": ("<i><li>", "<b>", "</i>"),
+        }
+        path = self.temp / "page.html"
+        for name, (start, unclosed, stray) in shapes.items():
+            with self.subTest(name):
+                cost = []
+                for count in (100, 200):
+                    path.write_text(start + unclosed * count + stray * count, encoding="utf-8")
+                    cost.append(lines_run(path))
+                # Twice the page costs twice as much when the work is linear, nearly four times when it is not.
+                self.assertLess(cost[1], cost[0] * 2.5)
+
     def test_does_not_count_the_marks_trafilatura_adds_as_lost_text(self):
         # Each pair is a page's HTML and what trafilatura 2.4.0 writes for it.
         shapes = {
@@ -385,7 +433,7 @@ class CheckSourceTest(unittest.TestCase):
         before = self.files()
         # A file size limit stands in for a full disk.
         result = subprocess.run([sys.executable, "-I", str(SCRIPT), str(self.folder)], capture_output=True,
-                                preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (10, 10)))
+                                check=False, preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (10, 10)))
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertEqual(self.files(), before)
 
@@ -395,8 +443,34 @@ class CheckSourceTest(unittest.TestCase):
         self.record("pasted text", "pasted.md")
         self.write("pasted.md", "short")
         command = [sys.executable, str(SCRIPT), str(self.folder)]
-        result = subprocess.run(command, capture_output=True, env={**os.environ, "PYTHONIOENCODING": "ascii"})
+        result = subprocess.run(command, capture_output=True, check=False,
+                                env={**os.environ, "PYTHONIOENCODING": "ascii"})
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_an_output_that_cannot_be_written_does_not_change_the_result(self):
+        self.record("pasted text", "pasted.md")
+        self.write("pasted.md", "short")
+        failing = self.temp / "failing"
+        failing.mkdir()
+        (failing / "source.md").write_bytes((self.folder / "source.md").read_bytes())
+        reader, broken_pipe = os.pipe()
+        os.close(reader)
+        self.addCleanup(os.close, broken_pipe)
+        outputs = {
+            "closed output": {"preexec_fn": lambda: os.close(1)},
+            "closed output and errors": {"preexec_fn": lambda: os.closerange(1, 3)},
+            "broken output and errors": {"stdout": broken_pipe, "stderr": broken_pipe},
+        }
+        for folder, exit_code in ((self.folder, 0), (failing, 1), (self.temp / "nowhere", 2)):
+            for name, options in outputs.items():
+                with self.subTest(name, exit_code=exit_code):
+                    result_file = folder / "check.md"
+                    if result_file.exists():
+                        result_file.unlink()
+                    command = [sys.executable, "-I", str(SCRIPT), str(folder)]
+                    result = subprocess.run(command, check=False, **options)
+                    self.assertEqual(result.returncode, exit_code)
+                    self.assertEqual(result_file.exists(), exit_code != 2)
 
     def test_changes_nothing_but_check_md_and_gives_the_same_result_twice(self):
         text = paragraphs("word", 10)

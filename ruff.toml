@@ -1,0 +1,12 @@
+# The oldest Python the scripts support.
+target-version = "py39"
+# Frozen: see docs/development.md.
+extend-exclude = ["archive"]
+
+[lint]
+# Ruff's defaults, plus its security rules.
+extend-select = ["S"]
+
+[lint.per-file-ignores]
+# Tests run the scripts as a user would, in a subprocess.
+"test_*.py" = ["S603"]

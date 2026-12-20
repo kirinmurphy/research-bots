@@ -19,6 +19,7 @@ Each entry says what changed for someone using or developing the project, in one
 - First public release of the engine, separated from its author's research ([ADR 0007](docs/adr/archive/0007-separate-the-engine-from-the-research-workspace.md)). Earlier history and decision records 0001–0005 stay in [codethings-research](https://github.com/kirinmurphy/codethings-research).
 - `research init`, `research where`, `--workspace`, `RESEARCH_WORKSPACE`, and per-file workspace overrides of `runners.json` and `agents/`.
 - A GitHub Actions workflow that runs the tests on every pull request.
+- Ruff checks the Python for common mistakes, on every pull request and with the command in `docs/development.md` ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
 
 ### Changed
 
@@ -29,3 +30,11 @@ Each entry says what changed for someone using or developing the project, in one
 - The v1 engine (`bin/research`, `agents/`, `runners.json`, templates, examples, tests) moved unchanged to `archive/v1/`, where it still runs; a `research` link on `PATH` must point to `archive/v1/bin/research` ([ADR 0008](docs/adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
 - ADRs 0006 and 0007 are superseded by 0008 and moved to `docs/adr/archive/` with their numbers kept.
 - The CI workflow now runs the archived v1 tests from `archive/v1/tests`, keeping the `test (3.9)` and `test (3.13)` checks that main requires.
+
+### Fixed
+
+- The source check no longer reports a source as failed when it was given an unknown home folder (`~name`) or its output was closed ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
+- The source check no longer slows to a crawl on a page with thousands of unclosed and stray tags ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
+- A review page build that fails partway keeps the earlier page instead of cutting it short ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
+- The review page shows the text the record names when its accents are spelled differently on disk, instead of another file from the folder ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
+- One file that cannot be read no longer stops the review page: the rest is built, and the page and the script's output name the file, `INDEX.md` included ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
