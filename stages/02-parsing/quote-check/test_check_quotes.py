@@ -156,6 +156,10 @@ class QuoteCheckTest(unittest.TestCase):
         result = self.run_check(text)
         self.assert_fails(result, "### Two. An invented claim.")
 
+    def test_a_repeated_claim_number_fails(self):
+        result = self.run_check(findings(claim(2, "The cat sat down."), claim(2, "We concatenate the logs every night.")))
+        self.assert_fails(result, "Claim 2", "more than once")
+
     def test_field_before_any_claim_heading_fails(self):
         text = findings(claim(1, "The cat sat down.")).replace("## Claims\n\n", '## Claims\n\n- Quote: "Kafka is always the answer."\n')
         result = self.run_check(text)

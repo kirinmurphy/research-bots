@@ -42,7 +42,7 @@ The speaker argues that a small team already running Postgres can delay adding a
 | Field | Rule |
 | --- | --- |
 | Title | `# Findings: <the source's title>`, as in its `source.md` |
-| `Source`, `File` | The source id, and the name of the stored file that was read. The quote check refuses a file whose `Source` is not the stored file's folder or whose `File` is not its name |
+| `Source`, `File` | The source id, and the name of the stored file that was read, alone: for a web page `page.md`, without the backup note on the record's `File` line. The quote check refuses a file whose `Source` is not the stored file's folder or whose `File` is not its name |
 | `Parsed` | The date, and the model that did it |
 | `Procedure` | The commit of this repository, from `git rev-parse --short HEAD` run in the repository. If `git status --short stages/02-parsing` shows changes, add ` (with uncommitted changes)` |
 | Claim heading | `### <number>. <claim>`: one claim in one sentence, in our words. Number from 1. Once the file is written, a number is never changed or reused, so a dropped claim leaves a gap |
@@ -52,7 +52,7 @@ The speaker argues that a small team already running Postgres can delay adding a
 | `Evidence offered` | What the source gives to support the claim, or `none`. If the source points to evidence that the stored text lost, say that instead, such as `Table 2, missing from the stored text`. When the source repeats someone else's result, name who it credits |
 | `Status` | Always `unverified`; parsing checks nothing |
 
-Under `## Claims`, every line is blank, a claim heading or one of these fields, each on one line. The quote check refuses anything else, so that a misspelled heading or field cannot hide a quote from it.
+Under `## Claims`, every line is blank, a claim heading or one of these fields, each on one line. The quote check refuses anything else, so that a misspelled heading or field cannot hide a quote from it, and refuses a claim number used twice.
 
 ### What to take
 

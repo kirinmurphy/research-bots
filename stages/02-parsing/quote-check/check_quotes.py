@@ -110,6 +110,9 @@ def read_claims(findings_text):
             continue
         heading = CLAIM_HEADING.match(line)
         if heading:
+            if any(number == heading.group(1) for number, _ in claims):
+                # A number names one claim for good, so a repeat would make every message about it ambiguous.
+                problems.append(f"Claim {heading.group(1)}: the number is used more than once.")
             claims.append((heading.group(1), []))
         elif not line.startswith(CLAIM_FIELDS):
             problems.append(f"Not a claim heading or field: {line}")
