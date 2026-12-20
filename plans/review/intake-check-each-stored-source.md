@@ -407,6 +407,20 @@ Decided while building, on 2026-12-18:
 | An unchecked copy in `sources/` with no row is checked before it gets one | Add the row at once | A row means the copy passed or was accepted |
 | Code blocks under six words stay uncounted, and the decision record now says so | Counting them toward the code limit, as the automated review asked | This plan leaves short blocks out of every count because they match by accident. The cost: a page can lose its one-line commands without a note. The owner can reverse this in review |
 
+## Completion
+
+Closed on 2026-12-20. Intake now checks each source with `stages/01-intake/check/check_source.py` as it is stored. A copy waits in `failed/` until it passes or the owner accepts it, and every intake report ends by naming the copies still there. A source taken in again gets its own folder, linked to the earlier copy. The review page shows each copy's check result. Pull request 5 merged the work into main unchanged from the approved commit.
+
+## Verification
+
+- Approved commit: e70e1b19107da37b2e01c17baf7beafe5c3dbec6, which is also the branch tip, so no work landed after approval
+- Absorbing commit: 7602e5459e1280896bec7ac9485e9dc2bb2a32d9
+- CI: the Tests workflow passed for the absorbing commit 7602e54 and for main at cd46227, which adds pull request 6 (Ruff and script fixes, not this plan's work)
+- Focused tests on main at cd46227, run on 2026-12-20: `python3 -m unittest discover -s stages/01-intake/check` → 47 passed; `python3 -m unittest discover -s stages/01-intake/viewer` → 26 passed
+- Docs of record checked against main at cd46227: `GOALS.md`, `AGENTS.md` (four-part contract), `stages/01-intake/AGENTS.md` (`failed/`, the check, the reminder), `references/records.md` (`check.md`, `Accepted`, `Earlier copy`), `references/source-ids.md` (id of a second copy), `references/tools.md`, `docs/development.md` (four sections), ADR 0013 with its index row and 0009 and 0012 marked as amended, `CHANGELOG.md`, and the three test commands in `.github/workflows/test.yml`
+- Plan validator: no findings
+- Not verified here: the contract trials and the browser check of the review page were not rerun at close; their evidence is under Review
+
 ## Review
 
 ### Findings
