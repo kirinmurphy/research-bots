@@ -1,6 +1,6 @@
 ---
 id: 49b211vz
-next_action: Run /plan-execute on this plan to move the review page builder to _tools/viewer/ and split out intake's index check; do it before the parsing plan's second step, which edits the builder
+next_action: Run /plan-execute on this plan to move the review page builder to _tools/viewer/ and split out intake's index check; land it before the Findings tab plan, not yet written, which edits the builder
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, ruqf4113]
@@ -13,7 +13,7 @@ case_study: skip
 
 ## Summary
 
-One script builds `viewer.html`, the page where the owner reads stored sources. It lives in the intake stage's folder, but the parsing stage will soon add its findings to the same page. This plan moves the script to a shared folder, `_tools/viewer/`, and writes down when a script belongs there. It also separates out a check that is only intake's business: comparing the index with the stored sources. The page itself does not change.
+One script builds `viewer.html`, the page where the owner reads stored sources. It lives in the intake stage's folder, but the parsing stage, now being built, will later add its findings to the same page. This plan moves the script to a shared folder, `_tools/viewer/`, and writes down when a script belongs there. It also separates out a check that is only intake's business: comparing the index with the stored sources. The page itself does not change.
 
 ## Terms
 
@@ -27,17 +27,21 @@ One script builds `viewer.html`, the page where the owner reads stored sources. 
 | Index | `<storage>/01-intake/INDEX.md`, one row per source that is ready to use |
 | Index difference | A line the builder prints today, such as `INDEX.md: web-1 has no row`, when the index and `sources/` disagree |
 | Intake check plan | The completed plan "Check each source as it is stored, so the owner reviews only failures" (`m4t8zq2v`), merged in pull request 5 |
-| Parsing plan | The ready plan "Turn one stored source into findings someone can check" (`p7w3kd9x`) |
+| Parsing plan | The active plan "Turn one stored source into findings someone can check" (`p7w3kd9x`), being built in pull request 7 |
+| Findings tab plan | The plan, not yet written, that adds findings to the review page. The parsing plan's last task writes it once the owner has reviewed real findings |
+| Repository checks plan | The backlog plan "Every pull request is checked for stage structure, a changelog line and sound decision records" (`ruqf4113`) |
 
 ## Context
 
-The page builder was written when intake was the only stage, so its folder was the natural home. The parsing plan's second step adds a Findings tab to the same script and template, and has parsing rebuild the page. From then on, a change made for parsing would be a change inside intake's folder.
+The page builder was written when intake was the only stage, so its folder was the natural home. The parsing plan settles that a Findings tab goes into the same script and template, and that parsing rebuilds the page as its last step. It leaves that work to the Findings tab plan. From then on, a change made for parsing would be a change inside intake's folder.
+
+Pull request 7, which builds the parsing stage, does not touch `stages/01-intake/viewer/`, and its stage contract does not run the builder. So nothing has to wait for this plan except the Findings tab.
 
 ICM puts scripts that serve the whole workspace in `_tools/`. It also tells a stage not to load another stage's references.
 
 ### Current state
 
-This describes main at `cd46227`, after the intake check plan (pull request 5) and the Ruff and script fixes (pull request 6) merged. No `_tools/` folder exists yet.
+This describes main at `cd46227`, after the intake check plan (pull request 5) and the Ruff and script fixes (pull request 6) merged, and was checked again on 2026-12-20. No `_tools/` folder exists yet. Pull request 7 is open and changes two of the files this plan edits; see Effects on other open work.
 
 | Piece | What it does | Who needs it |
 | --- | --- | --- |
@@ -153,7 +157,7 @@ A record's `Procedure` line notes uncommitted changes under `stages/01-intake` (
 
 ## Implementation plan
 
-- [ ] Confirm the Current state table still matches main
+- [ ] Confirm the Current state table still matches main. If pull request 7 has merged, its quote check command and ADR 0014 are on main: keep the command in the new script rule, and number the new ADR after 0014
 - [ ] Save the page the current builder makes from an invented temporary storage folder, to compare with later
 - [ ] Move the index comparison tests listed under Validation to `stages/01-intake/check/test_check_index.py`, and change them to expect the new exit codes. Add tests for an unreadable record and for the exit code 2 cases. See them fail
 - [ ] Write `check_index.py` from the code in `build_viewer.py`, until those tests pass
@@ -213,25 +217,35 @@ The move was tried on `cd46227` in a throwaway copy: all 26 page builder tests p
 | `AGENTS.md` | The sentence about `_tools/` |
 | `stages/01-intake/AGENTS.md` | Step 8, as described under Intake's procedure |
 | `docs/development.md` | The rule for where a script goes, and the viewer's test command. Reword the sentence that says the product is Markdown, so it also covers the scripts in `_tools/` |
-| `docs/adr/` | One new record: scripts that several stages use live in `_tools/`, and the index check is its own script because only intake can act on what it finds. It amends 0009, which lists the top-level folders, and 0012, which names the builder's path. Update the status line of both and their rows in `docs/adr/README.md`. Their text stays as written |
+| `docs/adr/` | One new record: scripts that several stages use live in `_tools/`, and the index check is its own script because only intake can act on what it finds. It amends 0009, which lists the top-level folders, and 0012, which names the builder's path, with an `Amends:` line like 0013's. Add the new record to the `amended by` list in both status lines and their rows in `docs/adr/README.md`. Their text stays as written |
 | `CHANGELOG.md` | One line under Changed: the page builder's new path, and the separate index check. Correct the existing unreleased line that says building the page reports index differences. The line saying the page and output name an unreadable `INDEX.md` stays true |
 
 `README.md` and `setup/AGENTS.md` mention the page but not the script, and `GOALS.md` mentions neither, so none of them changes. `setup/AGENTS.md` names the builder's temporary file, `.viewer.html.*.partial`, which the move keeps.
 
-## Effects on other open plans
+## Effects on other open work
 
-This plan edits none of them. Each needs a small update once this lands:
+This plan edits no other plan. Each needs a small update once this lands:
 
 | Plan | What to change |
 | --- | --- |
-| Parsing plan (`p7w3kd9x`) | Its Current state names the old path, and its Terms call the builder intake's script. Its second step should name `_tools/viewer/` |
-| "Every pull request is checked for stage structure, a changelog line and sound decision records" (`ruqf4113`) | Its changelog and ADR rules watch `stages/`, `setup/` and `scripts/`, among others, and should also watch `_tools/` |
+| Parsing plan | Its Terms say intake's script builds the review page, its Context names `stages/01-intake/viewer/build_viewer.py`, and its second-step section says the Findings tab goes in "the existing viewer script". All three should name `_tools/viewer/` |
+| Findings tab plan | Not written yet. It should start from `_tools/viewer/`, and run the builder from parsing's contract without the index check |
+| Repository checks plan | Its changelog rule watches `stages/`, `setup/` and the root map, and its ADR rule watches files added, deleted or renamed in `stages/`, `setup/` and `scripts/`. Both should also watch `_tools/`. Its path rule already reads backticked paths in the root map and each stage's `AGENTS.md`, so the new `_tools/viewer/` paths there must exist, which this plan's search step checks |
+
+Pull request 7 overlaps with this plan in four files, none of them the builder:
+
+| File | Pull request 7 | When the second of the two merges |
+| --- | --- | --- |
+| `docs/development.md` | Adds the quote check's test command to the sentence this plan rewrites | Keep the quote check's command in the new script rule; the quote check serves one stage, so it stays in its stage folder |
+| `docs/adr/README.md` and a new ADR | Adds ADR 0014 | `scripts/new-adr.sh` numbers this plan's record from what main holds when it is written. If both claim 0014, the second renumbers its record and row |
+| `.github/workflows/test.yml` | Its plan adds the quote check's test line to the same job | Keep both lines |
+| `AGENTS.md` | Changes the Rules and Actions sections | No overlap: this plan adds a sentence under "What this is" |
 
 ## Risks
 
 | Risk | Response |
 | --- | --- |
-| The parsing plan, already in `ready/`, is built first and edits the builder at its old path | Its first pull request leaves the viewer alone; only its second step changes it. Land this plan before that step |
+| The Findings tab plan is written and built against the builder's old path | Pull request 7 leaves the viewer alone, and the Findings tab plan waits for the owner to review real findings. Land this plan before that plan starts; the parsing plan's update above names the new path |
 | The Findings tab is dropped, leaving a shared folder with one user | The page already covers the whole storage folder, so the location still makes sense |
 | An agent runs the builder and skips the index check | Both commands are in the same step, and the fresh-agent trial covers it |
 
