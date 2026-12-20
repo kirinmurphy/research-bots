@@ -1,6 +1,6 @@
 ---
 id: 49b211vz
-next_action: Validate the recordRead removal (0997cc9), watch CI on pull request 8 at its head, then mark it ready and submit the plan for review
+next_action: Validation pass 4 checks the plan record; then mark pull request 8 ready and submit the plan for review
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, ruqf4113]
@@ -255,18 +255,21 @@ None.
 
 ## Not tested
 
-- [ ] The tests in `stages/01-intake/check/` and `_tools/viewer/`, and the Ruff job, pass in CI on Python 3.9 and 3.13 (acceptance criterion 4). Check: pull request 8's Tests and Ruff checks are green at its head commit. Locally they pass on 3.9 and 3.15, and Ruff 0.17.8 passes. Blocked: CI's viewer step still runs `stages/01-intake/viewer`, which this change removes, until the owner pushes the workflow commit; the bot token cannot push workflow changes. Unblocked by the owner's push, then a CI run at the head.
+- [x] The tests in `stages/01-intake/check/` and `_tools/viewer/`, and the Ruff job, pass in CI on Python 3.9 and 3.13 (acceptance criterion 4). Check: pull request 8's Tests and Ruff checks are green at its head commit — Verified by agent 2026-12-20 at 0997cc9: `roborepo delivery ci --wait` on pull request 8 → passed: Tests / test (3.9), Tests / test (3.13), Tests / ruff
 
 ## Review
 
 ### Findings
 - [x] `## Not tested` claimed every check ran, though CI (acceptance criterion 4) has not passed — added an open entry for it
 - [x] A `noqa: BLE001` looked unused — not a defect: Ruff 0.17.8 enables BLE001 and flags the line without it; the edit was reverted (5f24e58)
+- [x] Pass 3: the CI entry in `## Not tested` still named the workflow push as its blocker after the owner pushed — cleared with the CI result at 0997cc9
 
 ### Verification
 - Pass 1 (fresh-context subagent, at fef5a9d): page byte-identical old vs. new, also with an unreadable index; index lines identical; 22 and 58 tests pass on 3.9
 - Fresh-agent trial (acceptance criteria 3 and 5), 2026-12-20 at fef5a9d: a subagent given only the repository and an invented temporary storage folder (one pasted source in `sources/` with a passing `check.md`, no `INDEX.md`) took in pasted text by intake's procedure. It ran the builder (exit 0) and the index check (exit 1, `INDEX.md: paste-1 has no row`), added the missing row, and reran both; final index check exit 0, `INDEX.md matches sources/`, with rows for both sources. No trial read the owner's storage folder
 - Validation: clean on pass 2 at 5f24e58 (fresh-context subagent); it also confirmed the page is byte-identical with an unreadable `source.md`, and that Ruff flags BLE001 without the `noqa`
+- Pass 3 (fresh-context subagent, at 0997cc9, after the owner's `recordRead` decision): code clean; the page matches the old one once `recordRead` is removed, also with an unreadable index; one plan-record finding, fixed
+- CI at 0997cc9: passed (Tests 3.9, Tests 3.13, Ruff)
 
 ## Decision Log
 
