@@ -1,6 +1,6 @@
 ---
 id: m4t8zq2v
-next_action: The review is complete and waits for the owner's approval; run /plan-review on this plan to give it, then merge pull request 5
+next_action: Approved and merged in pull request 5; run /plan-close on this plan to confirm the merge, mark it completed and clean up its worktree
 blocked_by: []
 depends_on: []
 related: [p7w3kd9x, ruqf4113]
