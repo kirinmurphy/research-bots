@@ -1,6 +1,6 @@
 ---
 id: 49b211vz
-next_action: Run /plan-execute on this plan to move the review page builder to _tools/viewer/ and split out intake's index check; land it before the Findings tab plan, not yet written, which edits the builder
+next_action: Validation loop running on pull request 8; then the owner pushes the workflow commit and the changelog line is pushed last
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, ruqf4113]
@@ -157,17 +157,17 @@ A record's `Procedure` line notes uncommitted changes under `stages/01-intake` (
 
 ## Implementation plan
 
-- [ ] Confirm the Current state table still matches main. If pull request 7 has merged, its quote check command and ADR 0014 are on main: keep the command in the new script rule, and number the new ADR after 0014
-- [ ] Save the page the current builder makes from an invented temporary storage folder, to compare with later
-- [ ] Move the index comparison tests listed under Validation to `stages/01-intake/check/test_check_index.py`, and change them to expect the new exit codes. Add tests for an unreadable record and for the exit code 2 cases. See them fail
-- [ ] Write `check_index.py` from the code in `build_viewer.py`, until those tests pass
-- [ ] Move `stages/01-intake/viewer/` to `_tools/viewer/` with `git mv`, take the comparison code out, and update the usage text and the test file's run command
-- [ ] Add a test to `test_build_viewer.py` for a storage folder whose name the terminal cannot show, since the test that covered this moves to the index check
-- [ ] Run Ruff on the new and moved files
-- [ ] Update intake's step 8 and the docs listed under Documentation impact
-- [ ] Write the ADR with `scripts/new-adr.sh`, as described under Documentation impact
+- [x] Confirm the Current state table still matches main. If pull request 7 has merged, its quote check command and ADR 0014 are on main: keep the command in the new script rule, and number the new ADR after 0014
+- [x] Save the page the current builder makes from an invented temporary storage folder, to compare with later
+- [x] Move the index comparison tests listed under Validation to `stages/01-intake/check/test_check_index.py`, and change them to expect the new exit codes. Add tests for an unreadable record and for the exit code 2 cases. See them fail
+- [x] Write `check_index.py` from the code in `build_viewer.py`, until those tests pass
+- [x] Move `stages/01-intake/viewer/` to `_tools/viewer/` with `git mv`, take the comparison code out, and update the usage text and the test file's run command
+- [x] Add a test to `test_build_viewer.py` for a storage folder whose name the terminal cannot show, since the test that covered this moves to the index check
+- [x] Run Ruff on the new and moved files
+- [x] Update intake's step 8 and the docs listed under Documentation impact
+- [x] Write the ADR with `scripts/new-adr.sh`, as described under Documentation impact
 - [ ] Change the viewer's test path in `.github/workflows/test.yml`, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes. CI fails on the missing folder until then
-- [ ] Search the repository for `01-intake/viewer`. Only ADR 0012, and the new ADR and changelog line where they describe the move, may still name it
+- [x] Search the repository for `01-intake/viewer`. Only ADR 0012, and the new ADR and changelog line where they describe the move, may still name it
 - [ ] After the owner's push, push the `CHANGELOG.md` line as the last commit: main wants approval from someone other than the last person to push
 
 ## Validation
@@ -253,6 +253,10 @@ Pull request 7 overlaps with this plan in four files, none of them the builder:
 
 None.
 
+## Not tested
+
+None: every check the plan names ran in this worktree.
+
 ## Decision Log
 
 Settled with the owner on 2026-12-19:
@@ -271,3 +275,12 @@ Chosen while writing, for the owner to change if they disagree:
 | `check_index.py` exits 1 on a difference | It matches the source check beside it. The builder exits 0 today because its main job is the page |
 | The builder still names an unreadable index on the page (2026-12-20, while preparing) | Pull request 6 added that note to the page, and this plan does not change the page. Dropping it would leave the page's problem list with nothing to show |
 | An unreadable record makes the index check exit 1 with a `Could not read` line (2026-12-20, while preparing) | Today that source is skipped silently; exiting 0 would claim a match the check never made, and exiting 2 would hide the other differences |
+
+Chosen while implementing (2026-12-20):
+
+| Decision | Alternatives | Why |
+| --- | --- | --- |
+| The builder keeps the `recordRead` field in each source's page data, though nothing reads it now | Remove it | Removing it changes `viewer.html`, and the acceptance criteria require the old and new builders to write identical pages. The Findings tab plan can drop it when it changes the page anyway |
+| The script rule in `docs/development.md` is one sentence, not the table the plan sketched | A table inside the bullet list | The file is one bullet list; a sentence carries the same three cases |
+| The index check names an unreadable index as `The check did not run. Could not read <path>: <reason>` on the error stream | The generic `OSError` text Python gives | It matches the builder's wording for the same file, so the owner reads one message for one problem |
+| Python 3.13 was not available locally; the tests ran on 3.9 and 3.15 | Install 3.13 | CI runs 3.9 and 3.13 on every push, which covers it |
