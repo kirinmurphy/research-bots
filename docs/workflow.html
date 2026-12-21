@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- No network: the page works opened straight from disk. Drawn by hand from stages/01-intake/AGENTS.md; update it when that file changes. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>research-bots workflow</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111111,#eef1f5);--mute:light-dark(#555b64,#9aa3ad);
+--panel:light-dark(#f4f5f7,#171b22);--rule:light-dark(#e2e4e8,#262c35);
+--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--grey:light-dark(#8a9099,#6b7380);
+--stn:light-dark(#ffffff,#0e1116)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 10px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;margin:0 0 14px}
+h3{font-size:20px;margin:0;font-weight:800}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--blue)}
+.lede{color:var(--mute);font-size:17px}
+.map{display:flex;overflow-x:auto;margin-top:18px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.map svg{display:block;flex:1;width:100%;min-width:1000px;height:auto}
+.gut{position:sticky;left:0;z-index:1;flex:none;width:132px;background:var(--bg)}
+.gut span{position:absolute;left:0;transform:translateY(-50%);font-weight:800;font-size:17px;line-height:1.2}
+.gut small{display:block;font-size:14px;font-weight:600}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:currentColor}
+svg .m{fill:var(--mute)}
+svg a{cursor:pointer;color:var(--ink)}
+svg a:focus-visible circle.s{stroke:var(--blue)}
+svg a:hover circle.s{fill:var(--amber)}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.key li{display:flex;align-items:center;gap:8px}
+.key i{display:inline-block;width:28px;height:6px;border-radius:3px}
+.key i.dots{height:6px;background:radial-gradient(circle,var(--red) 2.5px,transparent 3px) 0 50%/9px 6px repeat-x}
+.stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:2px;background:var(--rule);border:2px solid var(--rule)}
+.st{background:var(--bg);padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px}
+.st:target{outline:3px solid var(--red);outline-offset:-3px}
+.st header{display:flex;align-items:center;gap:10px}
+.dot{width:22px;height:22px;border-radius:50%;border:5px solid var(--ink);background:var(--stn);flex:none}
+.num{font-size:14px;color:var(--mute);margin-left:auto}
+.st ul{margin:0;padding-left:18px;font-size:15px}
+.st li{margin-bottom:4px}
+.tag{font-size:14px;padding:6px 10px;border-radius:6px;line-height:1.35}
+.tag.s{background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.tag.v{background:color-mix(in srgb,var(--amber) 22%,transparent)}
+.tag.y{background:color-mix(in srgb,var(--green) 16%,transparent)}
+.tag b{font-weight:800}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+.topic{border-top:8px solid var(--c);padding-top:16px}
+.topic ul{margin:0;padding-left:18px}
+.topic li{margin-bottom:8px}
+.rows{display:grid;gap:10px;margin:6px 0 14px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 12px;align-items:baseline;font-size:15px}
+.row b{font-weight:800}
+.row small{grid-column:2;color:var(--mute);font-size:13px}
+pre{font:13px/1.55 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:12px;overflow:auto;margin:0 0 12px}
+code{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--panel);padding:1px 5px;border-radius:4px}
+.topic code{background:var(--bg)}
+table{border-collapse:collapse;font-size:14px;width:100%}
+td{border-top:1px solid var(--rule);padding:6px 8px 6px 0;vertical-align:top}
+td:first-child{font-weight:700;width:42%}
+footer{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap">
+<h1>research-bots workflow</h1>
+<p class="lede">You hand the agent a source: a YouTube video, a web page, a document or pasted text. It follows intake's steps to store a copy exactly as a pinned tool produced it, and a script checks that copy before it counts. When a check fails, or a tool needs installing, the agent stops and you decide.</p>
+<p class="lede">Only intake is built. Parsing, ranking and research will read what intake stores. The procedure behind this map is <a href="../stages/01-intake/AGENTS.md"><code>stages/01-intake/AGENTS.md</code></a>.</p>
+
+<div class="map">
+<div class="gut" aria-hidden="true">
+ <span style="top:13.8%;color:var(--blue)">Storage folder<small>outside this repo</small></span>
+ <span style="top:44.8%;color:var(--red)">Intake steps<small>the agent runs</small></span>
+ <span style="top:89.7%;color:var(--green)">You decide</span>
+</div>
+<svg viewBox="20 0 1220 590" role="img" aria-label="Transit map of intake. The intake line runs nine stations: Settings, Look up, Tools, Fetch, Record, Check, File, Review page, Report. Above it the storage folder line shows every new copy written into failed/, then moved to sources/ with a row in INDEX.md, and the review page viewer.html. A grey line of later stages, parsing, ranking and research, branches from sources/ and is not built yet. Amber loops mark the scripted checks. A dotted line from Look up skips ahead to Check or File when an earlier copy is found. Below, the you-decide line marks where the agent stops for you: naming the storage folder, installing a tool, choosing what to do with a failed copy, and reading the review page.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker>
+</defs>
+
+<!-- later stages, not built -->
+<path d="M858 80L894 40H1200" stroke="var(--grey)" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 12" fill="none"/>
+<g font-size="14" text-anchor="middle" font-weight="700" style="fill:var(--grey)">
+ <circle cx="960" cy="40" r="8" fill="var(--stn)" stroke="var(--grey)" stroke-width="3"/><text x="960" y="22">02 Parsing</text>
+ <circle cx="1070" cy="40" r="8" fill="var(--stn)" stroke="var(--grey)" stroke-width="3"/><text x="1070" y="22">03 Ranking</text>
+ <circle cx="1180" cy="40" r="8" fill="var(--stn)" stroke="var(--grey)" stroke-width="3"/><text x="1180" y="22">04 Research</text>
+</g>
+<text x="1070" y="68" font-size="12" text-anchor="middle" class="m">not built yet: each will read INDEX.md</text>
+
+<!-- storage line -->
+<path d="M200 80H1000" stroke="var(--blue)" stroke-width="10" stroke-linecap="round" fill="none"/>
+<g font-size="13" text-anchor="middle">
+ <circle cx="230" cy="80" r="7" fill="var(--stn)" stroke="var(--blue)" stroke-width="3"/>
+ <text x="230" y="112">records</text>
+ <rect x="440" y="70" width="300" height="20" rx="10" fill="var(--stn)" stroke="var(--blue)" stroke-width="3"/>
+ <text x="590" y="112" font-weight="700">failed/&lt;id&gt;/</text>
+ <text x="590" y="127" font-size="12" class="m">every new copy starts here</text>
+ <rect x="802" y="70" width="56" height="20" rx="10" fill="var(--stn)" stroke="var(--blue)" stroke-width="3"/>
+ <text x="830" y="112" font-weight="700">sources/&lt;id&gt;/</text>
+ <text x="830" y="127" font-size="12" class="m">+ INDEX.md row</text>
+ <rect x="922" y="70" width="56" height="20" rx="10" fill="var(--stn)" stroke="var(--blue)" stroke-width="3"/>
+ <text x="950" y="112" font-weight="700">viewer.html</text>
+</g>
+
+<!-- connectors from steps to storage -->
+<g stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 5" fill="none">
+ <path d="M110 178V232"/><path d="M230 92V232"/><path d="M470 140V232"/><path d="M590 140V232"/><path d="M710 140V232"/><path d="M830 140V232"/><path d="M950 124V232"/>
+</g>
+<g font-size="12" class="m">
+ <text x="110" y="152" text-anchor="middle">settings.yml</text><text x="110" y="167" text-anchor="middle">outside the repo</text>
+ <text x="238" y="170">reads</text>
+ <text x="478" y="170">content</text><text x="598" y="170">source.md</text><text x="718" y="170">check.md</text>
+ <text x="838" y="170">moves</text><text x="958" y="170">builds</text>
+</g>
+
+<!-- intake line -->
+<path d="M80 260H1100" stroke="var(--red)" stroke-width="16" stroke-linecap="round" fill="none"/>
+
+<!-- earlier copy found: skip ahead -->
+<path d="M230 282V430H830V282M690 430V282" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 10" fill="none"/>
+<text x="460" y="418" font-size="12" text-anchor="middle" class="m">earlier copy found: finish it from Check or File instead</text>
+
+<!-- scripted checks -->
+<g stroke="var(--amber)" stroke-width="4" fill="none">
+ <path d="M768 306A28 28 0 1 1 744 320" marker-end="url(#ah)"/>
+ <path d="M722 280L750 308M950 282V300"/>
+</g>
+<rect x="900" y="300" width="100" height="44" rx="8" fill="none" stroke="var(--amber)" stroke-width="4"/>
+<text x="950" y="327" font-size="12" text-anchor="middle" font-weight="800">check_index.py</text>
+<g font-size="12" text-anchor="middle" class="m">
+ <text x="772" y="386" font-weight="800" style="fill:var(--ink)">check_source.py</text><text x="772" y="401">no result: fix, rerun</text>
+ <text x="950" y="366">INDEX.md matches</text><text x="950" y="381">sources/</text>
+</g>
+
+<!-- you decide -->
+<path d="M110 282V520M350 282V520M710 282V520M1070 282V520M110 520H1070" stroke="var(--green)" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<g font-size="12" class="m">
+ <text x="118" y="470">missing</text><text x="358" y="470">missing</text><text x="718" y="470">fail</text><text x="1078" y="470">always</text>
+</g>
+<g font-size="13" text-anchor="middle">
+ <circle cx="110" cy="520" r="9" fill="var(--stn)" stroke="var(--green)" stroke-width="4"/><text x="110" y="548">name the</text><text x="110" y="563">storage folder</text>
+ <circle cx="350" cy="520" r="9" fill="var(--stn)" stroke="var(--green)" stroke-width="4"/><text x="350" y="548">yes to install</text><text x="350" y="563">a pinned tool</text>
+ <circle cx="710" cy="520" r="12" fill="var(--green)" stroke="var(--green)" stroke-width="4"/><text x="710" y="548" font-weight="800">accept · retry · delete · wait</text>
+ <circle cx="1070" cy="520" r="9" fill="var(--stn)" stroke="var(--green)" stroke-width="4"/><text x="1070" y="548">read the copy in</text><text x="1070" y="563">viewer.html</text>
+</g>
+
+<!-- stations -->
+<g text-anchor="middle" font-size="18" font-weight="800">
+ <a href="#settings" aria-label="Settings"><circle class="s" cx="110" cy="260" r="22" fill="var(--stn)" stroke="currentColor" stroke-width="7"/><text x="110" y="226">Settings</text></a>
+ <a href="#lookup" aria-label="Look up"><circle class="s" cx="230" cy="260" r="22" fill="var(--stn)" stroke="currentColor" stroke-width="7"/><text x="230" y="226">Look up</text></a>
+ <a href="#tools" aria-label="Tools"><circle class="s" cx="350" cy="260" r="22" fill="var(--stn)" stroke="currentColor" stroke-width="7"/><text x="350" y="226">Tools</text></a>
+ <a href="#fetch" aria-label="Fetch"><circle class="s" cx="470" cy="260" r="22" fill="var(--stn)" stroke="currentColor" stroke-width="7"/><text x="470" y="226">Fetch</text></a>
+ <a href="#record" aria-label="Record"><circle class="s" cx="590" cy="260" r="22" fill="var(--stn)" stroke="currentColor" stroke-width="7"/><text x="590" y="226">Record</text></a>
+ <a href="#check" aria-label="Check"><circle class="s" cx="710" cy="260" r="22" fill="var(--stn)" stroke="currentColor" stroke-width="7"/><text x="710" y="226">Check</text></a>
+ <a href="#file" aria-label="File"><circle class="s" cx="830" cy="260" r="22" fill="var(--stn)" stroke="currentColor" stroke-width="7"/><text x="830" y="226">File</text></a>
+ <a href="#review" aria-label="Review page"><circle class="s" cx="950" cy="260" r="22" fill="var(--stn)" stroke="currentColor" stroke-width="7"/><text x="950" y="226">Review page</text></a>
+ <a href="#report" aria-label="Report"><circle class="s" cx="1070" cy="260" r="22" fill="var(--stn)" stroke="currentColor" stroke-width="7"/><text x="1070" y="226">Report</text></a>
+</g>
+</svg>
+</div>
+<ul class="key">
+ <li><i style="background:var(--red)"></i>Intake steps the agent runs</li>
+ <li><i class="dots"></i>Finish an earlier copy instead</li>
+ <li><i style="background:var(--blue)"></i>Storage folder: your content, outside this repo</li>
+ <li><i style="background:var(--amber)"></i>Scripted check</li>
+ <li><i style="background:var(--green)"></i>The agent stops and you decide</li>
+ <li><i style="background:var(--grey)"></i>Not built yet</li>
+</ul>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Nine stations</h2>
+<p class="lede">Click a station on the map to jump to it. One source at a time; the agent never summarizes, judges or edits what it stores.</p>
+<div class="stations" id="stations"></div>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+<div class="wrap three">
+
+<div class="topic" style="--c:var(--amber)">
+<h2>A copy earns its place</h2>
+<p>A script, not the agent, decides whether intake finished properly. It runs on a copy while it is still in <code>failed/</code>.</p>
+<div class="rows">
+ <div class="row"><b>pass</b><span>Moves to <code>sources/</code> and gets an index row.</span><small>exit 0 · notes list small losses, such as missing captions</small></div>
+ <div class="row"><b>fail</b><span>Stays in <code>failed/</code>; you choose what happens.</span><small>exit 1 · every reason on the first line of check.md</small></div>
+ <div class="row"><b>no result</b><span>The check could not run. Fix what it names, usually the record, and run it again.</span><small>exit 2</small></div>
+</div>
+<p>It checks that intake finished, not that the text matches the original word for word. For a web page it compares <code>page.md</code> with <code>page.html</code> and lists the text that was lost.</p>
+<p>After every intake, <code>check_index.py</code> compares <code>INDEX.md</code> with <code>sources/</code>, so the index later stages read stays true.</p>
+</div>
+
+<div class="topic" style="--c:var(--blue)">
+<h2>What gets stored</h2>
+<pre>&lt;storage&gt;/
+  viewer.html        every copy on one page
+  01-intake/
+    INDEX.md         one row per usable copy
+    sources/&lt;id&gt;/    passed or accepted
+      source.md      where, when, how
+      check.md       what the check found
+      &lt;content&gt;      as the tool produced it
+      page.html      web pages: backup
+    failed/&lt;id&gt;/     not ready to use</pre>
+<ul>
+ <li>Ids say what a copy is: <code>yt-&lt;video id&gt;</code>, <code>web-</code>, <code>doc-</code> or <code>paste-</code> plus the date and a short slug.</li>
+ <li>Taking a source in again makes a separate copy whose record names the earlier one. Nothing stored is overwritten.</li>
+ <li><code>viewer.html</code> holds full copies of every source: keep it out of this repo.</li>
+</ul>
+<div class="tag s" style="margin-top:12px"><b>Why outside the repo:</b> the repo holds only the workflow, so anyone can reuse it; your sources stay yours.</div>
+</div>
+
+<div class="topic" style="--c:var(--green)">
+<h2>You decide</h2>
+<p>When a copy fails, the agent gives you the reasons and the review page, then waits.</p>
+<table>
+ <tr><td>Accept it</td><td>An <code>Accepted</code> line goes in its record, and it is filed. Its <code>check.md</code> still says fail.</td></tr>
+ <tr><td>Try again</td><td>A new, separate copy. For a page that needs a browser, save it as PDF and take that in.</td></tr>
+ <tr><td>Delete it</td><td>The agent names the folder and asks once more first.</td></tr>
+ <tr><td>Nothing yet</td><td>It stays in <code>failed/</code>, listed at the end of every report.</td></tr>
+</table>
+<h3 style="margin:18px 0 6px">When the source is already there</h3>
+<table>
+ <tr><td>Filed, with a row</td><td>Says so and stops</td></tr>
+ <tr><td>In failed/, never checked</td><td>Runs the check</td></tr>
+ <tr><td>In failed/, passed or accepted</td><td>Files it</td></tr>
+ <tr><td>In failed/, failed</td><td>Offers your four choices</td></tr>
+</table>
+</div>
+
+</div>
+</section>
+
+<footer class="band" style="padding-block:20px">
+<div class="wrap">Drawn by hand from <a href="../stages/01-intake/AGENTS.md">stages/01-intake/AGENTS.md</a> and <a href="../setup/AGENTS.md">setup/AGENTS.md</a>. Where they disagree, the procedure wins.</div>
+</footer>
+
+<script>
+{
+const S=[
+ {id:'settings',n:'Settings',k:'step 1',
+  b:['Reads <code>storage_folder</code> from <code>~/.config/research-bots/settings.yml</code>.','Never picks a folder itself.','Writes only inside <code>&lt;storage&gt;/01-intake/</code>, plus the review page.'],
+  y:'when settings are missing, where your sources are stored. It asks one question at a time and writes nothing until you answer.'},
+ {id:'lookup',n:'Look up',k:'step 2',
+  b:['Searches every record in <code>sources/</code> and <code>failed/</code> for the same video id, URL or file path.','Pasted text never matches.','On a match, finishes that copy instead of starting a new one.'],
+  s:'reads the records.'},
+ {id:'tools',n:'Tools',k:'step 3',
+  b:['A video needs <code>yt-transcript-cli</code>; a web page needs <code>trafilatura</code> at its pinned 2.4.0.','Missing, or another version? It stops.'],
+  y:'whether to install it. Nothing is installed without your yes.'},
+ {id:'fetch',n:'Fetch',k:'step 4',
+  b:['Makes a new folder with a fresh id.','Video: the transcript tool writes <code>transcript_&lt;id&gt;.txt</code>.','Web page: <code>curl</code> saves <code>page.html</code>, then trafilatura reads that file offline into <code>page.md</code>.','Document: copied as is. Pasted text: <code>pasted.md</code>, exactly as given.','If a tool fails, it reports and stops; it never writes content itself.'],
+  s:'writes into <code>failed/&lt;id&gt;/</code>.'},
+ {id:'record',n:'Record',k:'step 5',
+  b:['Writes <code>source.md</code>: kind, source, date, the exact commands and tool versions.','Names the commit of these procedures, and any earlier copy of the same source.'],
+  s:'<code>failed/&lt;id&gt;/source.md</code>'},
+ {id:'check',n:'Check',k:'step 6',
+  b:['Runs <code>check_source.py</code> on the copy.','It writes <code>check.md</code>: pass or fail, the share of words kept, and what went missing.'],
+  v:'<code>check_source.py</code>. No result means fix the record and rerun.',
+  y:'on a fail: accept, try again, delete, or leave it for later.'},
+ {id:'file',n:'File',k:'step 7',
+  b:['On a pass, or once you accept, moves the folder to <code>sources/</code>.','Adds its row to <code>INDEX.md</code>.','On a fail, leaves it where it is.'],
+  s:'<code>sources/&lt;id&gt;/</code> and <code>INDEX.md</code>'},
+ {id:'review',n:'Review page',k:'step 8',
+  b:['Builds <code>viewer.html</code>: every copy, its check result and what it lost.','Then checks the index and fixes rows that differ from their records.','A row with no folder? It tells you and changes nothing.'],
+  v:'<code>check_index.py</code>: <code>INDEX.md</code> matches <code>sources/</code>.'},
+ {id:'report',n:'Report',k:'step 9',
+  b:['Gives you the id, folder, file size, check result and notes.','Points you to <code>viewer.html</code>.','Ends with one line naming every copy not ready to use.'],
+  y:'read the copy, and answer for any that failed.'}
+];
+document.getElementById('stations').innerHTML=S.map(s=>`<article class="st" id="${s.id}">
+ <header><span class="dot"></span><h3>${s.n}</h3><span class="num">${s.k}</span></header>
+ ${s.s?`<div class="tag s"><b>Storage:</b> ${s.s}</div>`:''}
+ <ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul>
+ ${s.v?`<div class="tag v"><b>Checked by:</b> ${s.v}</div>`:''}
+ ${s.y?`<div class="tag y"><b>You decide:</b> ${s.y}</div>`:''}</article>`).join('');
+}
+</script>
+</body>
+</html>

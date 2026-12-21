@@ -17,5 +17,6 @@ Your content stays in your storage folder; this repository holds only the workfl
 ## Find your way around
 
 - [AGENTS.md](AGENTS.md): the map of every action and folder, which the agent reads first
+- [docs/workflow.html](docs/workflow.html): the workflow as a map; open it in a browser
 - [docs/development.md](docs/development.md): read before changing this repository
 - [archive/v1/](archive/v1/README.md): the first version, a Python script; kept as a reference
