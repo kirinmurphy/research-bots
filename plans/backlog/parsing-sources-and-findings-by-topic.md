@@ -33,7 +33,7 @@ The owner wants to run research-bots for several research domains in time, start
 
 ### Current state
 
-These points hold at commit `7973c2d`, which carries the parsing plan's work:
+These points hold at commit `7973c2d`, on the parsing plan's branch (pull request kirinmurphy/research-bots#7, not yet merged into `main`), so they include stage 02:
 
 - **Almost everything in the stages is procedure.** The only domain knowledge in `stages/01-intake/` and `stages/02-parsing/` is the first rule under "What to take" in `stages/02-parsing/references/findings.md`: "Take the claims that would change how someone builds software: about 10, and up to 20 for a long source." The rest of that list (keep a claim's hedges, skip greetings, sponsor segments and calls to subscribe, write a short summary) holds for any domain.
 - **The owner's priorities are written nowhere.** `GOALS.md` says stage 03, ranking, decides what to research next "against the owner's goals", but no file holds those goals. The owner's priorities include self-hosting, cost and setup traps. Popularity numbers are something they want left out.
@@ -157,9 +157,9 @@ The scripts keep their behavior and receive the topic folder as their argument:
 
 | Script | Change |
 | --- | --- |
-| `_tools/viewer/build_viewer.py` | Argument and usage text become `<topic folder>`. Error message: "No 01-intake folder in {folder}. Check the topic folder path, or take in a source first." It still writes `viewer.html` into the folder it was given, now the topic folder |
-| `stages/01-intake/check/check_index.py` | Argument, usage text and the same error message become `<topic folder>` |
-| `stages/01-intake/check/check_source.py` | Usage text only: `<topic folder>/01-intake/failed/<id>` |
+| `_tools/viewer/build_viewer.py` | Argument, docstring and usage text become `<topic folder>`. Error message: "No 01-intake folder in {folder}. Check the topic folder path, or take in a source first." It still writes `viewer.html` into the folder it was given, now the topic folder |
+| `stages/01-intake/check/check_index.py` | Argument, docstring, usage text and the same error message become `<topic folder>` |
+| `stages/01-intake/check/check_source.py` | Docstring usage line only: `<topic folder>/01-intake/failed/<id>` |
 | `stages/02-parsing/quote-check/check_quotes.py` | None: it takes file paths and names no storage folder |
 
 Each script's test that asserts a usage or "No 01-intake folder" message changes with it. The viewer's refusal of a folder inside a copy of this repository walks the given folder's parents, so it covers a topic folder without change.
@@ -192,7 +192,7 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 
 - [ ] Write the ADR: start it with `scripts/new-adr.sh "Keep each research topic in its own folder in storage"`, record the folder-per-topic decision and the alternatives in the Decision Log, and set it to amend ADR 0009. Add its row to `docs/adr/README.md`, and add the new ADR to the "amended by" list in ADR 0009's Status line and in 0009's index row.
 - [ ] Add `setup/topic.example.md` with the four sections, and "Find the topic folder" to `setup/AGENTS.md`.
-- [ ] Change `stages/01-intake/AGENTS.md` and `stages/01-intake/references/records.md` to start from `<topic folder>`; the review page path becomes `<topic folder>/viewer.html`.
+- [ ] Change `stages/01-intake/AGENTS.md` to start from `<topic folder>`, with the review page at `<topic folder>/viewer.html`, and the index line in `stages/01-intake/references/records.md` from "One per storage folder's intake stage" to one per topic folder's intake stage.
 - [ ] Change `stages/02-parsing/AGENTS.md`, `references/findings.md` and `references/cases.md` to start from `<topic folder>`, add `topic.md` to parsing's Inputs, and replace the programming rule under "What to take".
 - [ ] Change the usage and error text of the three scripts and their tests, as the Scripts table says.
 - [ ] Update the root `AGENTS.md` (the storage rule, and an Actions row "Choose or add another topic": not built yet), `GOALS.md` (topics in What it does; ranking reads the topic's priorities), `docs/development.md` (stage outputs live under `<storage>/<topic>/NN-name/`), the README if a path in it changes, and `CHANGELOG.md`.
@@ -226,7 +226,7 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 | `AGENTS.md` (root map) | Storage rule names topic folders; Actions table row for topics, not built yet |
 | `GOALS.md` | Topics in "What it does"; ranking weighs the topic's priorities; procedures hold no domain knowledge |
 | `setup/AGENTS.md`, `setup/topic.example.md` | Find the topic folder; the topic file template |
-| `stages/01-intake/AGENTS.md`, `references/records.md` | Paths start from the topic folder |
+| `stages/01-intake/AGENTS.md`, `references/records.md` | Paths and the review page start from the topic folder; the index is one per topic folder |
 | `stages/02-parsing/AGENTS.md`, `references/findings.md`, `references/cases.md` | Paths start from the topic folder; `topic.md` input; "What to take" |
 | `docs/development.md` | Stage output folders live in a topic folder |
 | `docs/adr/` | New ADR amending 0009, and its index row; 0009's Status line and index row name it |
