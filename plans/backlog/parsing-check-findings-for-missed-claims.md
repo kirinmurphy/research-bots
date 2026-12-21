@@ -240,7 +240,7 @@ The stored video's findings were written before the check existed, and parsing n
 - [ ] In a temporary storage folder with an invented source, try the edge cases the acceptance criteria name: a run stopped after pass 1 starts, a run that reaches the cap (reader sections may be written by hand to force three changing passes), a parse again that writes a dated `check-<YYYY-MM-DD>.md`, and a second check of the same findings that writes `recheck-<YYYY-MM-DD>.md`
 - [ ] In each trial, record a hash of the findings file before and after each reader's pass, to show the reader changed nothing
 - [ ] Run one pass the no-subagent way: paste the prompt into a new session in a second agent tool, and confirm its section lands in `check.md` in the right shape
-- [ ] Correct the procedure where the trials showed it was unclear, and the cap if the owner changes it
+- [ ] Correct the procedure where the trials showed it was unclear
 - [ ] Before each commit, run `git status --short` and confirm no file from the storage folder is in the change
 - [ ] Run `python3 -m unittest discover -s stages/02-parsing/quote-check` and expect `OK`
 - [ ] Add the `CHANGELOG.md` line last
