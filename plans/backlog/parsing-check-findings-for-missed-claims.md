@@ -133,7 +133,7 @@ For each suggestion it gives the claim in one sentence and the exact quote that 
 
 | Suggestion | Answer |
 | --- | --- |
-| A missed claim | Add it with the number one above the highest the file has used, counting claims dropped in this run, which `check.md` records; or turn it down |
+| A missed claim | Add it with a new number, following the rule in `references/findings.md` that a number is never changed or reused; or turn it down |
 | An unsupported claim | Narrow the claim to what its quote says, add a quote, drop the claim (leaving a gap in the numbers), or turn it down |
 
 The parsing agent ends each suggestion's line in the reader's section with its outcome, such as `Added as claim 13.` or `Turned down: <reason>.`, so each reason has one home, and the next reader and the owner both find it there. The findings file holds only what was taken. After answering, the agent runs the quote check again; added quotes must pass like any other.
@@ -206,7 +206,7 @@ Step 9, the report, adds the check's first line, the number of passes, and count
 
 ### Findings parsed before this check
 
-The stored video's findings were written before the check existed, and parsing never changes an earlier findings file unless the owner asks. When the owner asks to check an earlier findings file, that request counts as asking for corrections: the agent runs the loop on that file and writes `check.md` beside it.
+The stored video's findings were written before the check existed, and parsing never changes an earlier findings file unless the owner asks. When the owner asks to check an earlier findings file, that request counts as asking for corrections: the agent runs the loop on that file and writes the check file beside it, named as "The `check.md` file" says.
 
 ### How this follows ICM
 
