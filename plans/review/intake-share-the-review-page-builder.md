@@ -323,3 +323,19 @@ Chosen while implementing (2026-12-20):
 | The index check names an unreadable index as `The check did not run. Could not read <path>: <reason>` on the error stream | The generic `OSError` text Python gives | It matches the builder's wording for the same file, so the owner reads one message for one problem |
 | Python 3.13 was not available locally; the tests ran on 3.9 and 3.15 | Install 3.13 | CI runs 3.9 and 3.13 on every push, which covers it |
 | After a pull request review (be21f71): a source folder with no `source.md` is named `Could not read …` (exit 1) instead of compared as an empty record, and a `sources` path that is a file stops the check (exit 2). These are the one exception to acceptance criterion 2: for a folder with no record the old builder printed `INDEX.md:` lines comparing its row with an empty record | Keep the old builder's lines for a folder with no record | A missing record is a record that cannot be read, so the design's exit-1 row applies; comparing with an empty record reports differences the record never had. A `sources` file is an unreadable `sources/` folder, the design's exit-2 row |
+
+## Completion summary
+
+The review page builder now lives in `_tools/viewer/`, so any stage can build or extend the review page without touching intake's folder. Building the page no longer prints index differences. Intake runs a separate index check, `stages/01-intake/check/check_index.py`, which prints the same differences with its own exit codes. Intake's step 8 runs both scripts, and `docs/development.md` and ADR 0014 say where a script that several stages use belongs. The page looks and behaves as before; its only change is the removal of the unused `recordRead` field, which the owner chose.
+
+## Verification
+
+- Landed in pull request 8. Absorbing commit: f28b1e3c6237f7089cd660a8263eae7dd5d5f914 (a merge commit whose tree equals the approved commit's)
+- Approved commit: d687a5ce93a435739aba7a3c8f43e57e480d0c35, approved by the owner on 2026-12-20; `roborepo plans approval` reports fresh
+- CI on main at f28b1e3: passed (Tests on Python 3.9 and 3.13, and Ruff)
+- Plan tests, run locally on Python 3.9 on 2026-12-20 against the landed tree: `python3 -m unittest discover -s _tools/viewer` → OK; `python3 -m unittest discover -s stages/01-intake/check` → OK
+- Docs of record checked against the landed code: root `AGENTS.md`, `stages/01-intake/AGENTS.md` step 8, `docs/development.md`, ADR 0014 with its Amends links in ADR 0009 and 0012 and `docs/adr/README.md`, and `CHANGELOG.md`. They match the code; the review's Validator passes at be21f71 and d687a5c checked the same files, and the landed tree is identical
+- A search for `01-intake/viewer` outside `archive/` finds only ADR 0012, ADR 0014 and the changelog line that describes the move
+- Implementation review: the review's Validator passes covered the whole change (at be21f71, then d687a5c). The landed tree is the same as d687a5c, so no new pass was needed
+- `roborepo plans validate`: no findings
+- Not verified: Ruff was not run locally (uvx is not installed on this machine); CI's Ruff job passed at f28b1e3
