@@ -80,20 +80,20 @@ The check becomes Process step 7 of `stages/02-parsing/AGENTS.md`, between the q
 flowchart TD
     W[5. Write findings] --> Q[6. Quote check]
     Q -->|fails| W
-    Q -->|passes| N[Pass n starts: check.md first line set to fail: pass n not yet answered]
+    Q -->|passes| N["Pass n starts: check.md first line set to fail: pass n not yet answered"]
     N --> S{Can the agent start a subagent or new session?}
     S -->|yes| R[7. Fresh reader pass n]
     S -->|no| H[Owner pastes the prompt into a new session]
     H --> R
-    H -->|owner declines or cannot| F2[check.md: fail, reader not run]
+    H -->|owner declines or cannot| F2["check.md: fail: no fresh reader could be run"]
     F2 --> I
-    R -->|suggests nothing| P[check.md: pass]
+    R -->|suggests nothing| P["check.md: pass"]
     R -->|suggests claims or corrections| A[Parsing agent adds each, or turns it down with a reason in check.md]
     A --> Q2[Quote check again]
     Q2 -->|fails| A
     Q2 -->|pass changed something, n < 3| N
     Q2 -->|pass changed nothing| P
-    Q2 -->|changed something on pass 3| F[check.md: fail, cap reached]
+    Q2 -->|changed something on pass 3| F["check.md: fail: three passes and pass 3 still changed the findings"]
     P --> I[8. Index row, 9. Report]
     F --> I
     I --> O[Owner's review]
@@ -228,7 +228,7 @@ The stored video's findings were written before the check existed, and parsing n
 
 - [ ] Confirm that the findings plan has landed on main, and that the topics plan has landed with its topic file; update this plan's paths and the reader's Inputs to their real names
 - [ ] Write `stages/02-parsing/references/coverage-check.md`: Inputs, Process, Outputs and the prompt that starts a reader
-- [ ] Add step 7 to `stages/02-parsing/AGENTS.md`, renumber the steps after it, and name `check.md` in Inputs, Outputs, `## Check` and Find findings
+- [ ] Add step 7 to `stages/02-parsing/AGENTS.md` and renumber the steps after it, including the corrections line (steps 6 and 8); add `coverage-check.md`, the topic file and `check.md` to Inputs; name `check.md` in Outputs, `## Check` and Find findings; add the verdict, pass count and counts of claims added, corrected and turned down to the report step; and add the short Coverage check section that sends a fresh reader to `references/coverage-check.md`
 - [ ] Add `check.md`'s format, with how each suggestion's outcome is written, to `stages/02-parsing/references/findings.md`
 - [ ] Add the new cases to `stages/02-parsing/references/cases.md`: a tool without subagents, the cap reached, a `check.md` with no index row from a stopped run, checking findings parsed before this check, and a later check that writes `recheck-<YYYY-MM-DD>.md`
 - [ ] Write the ADR with `scripts/new-adr.sh` and add its row to `docs/adr/README.md`; update the other docs under Documentation impact
