@@ -20,6 +20,7 @@ Each entry says what changed for someone using or developing the project, in one
 - `research init`, `research where`, `--workspace`, `RESEARCH_WORKSPACE`, and per-file workspace overrides of `runners.json` and `agents/`.
 - A GitHub Actions workflow that runs the tests on every pull request.
 - Ruff checks the Python for common mistakes, on every pull request and with the command in `docs/development.md` ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
+- `docs/workflow.html`: a one-page overview, opened in a browser, of how research-bots works and what is built, for someone deciding whether to use it.
 
 ### Changed
 
