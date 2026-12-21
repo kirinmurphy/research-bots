@@ -1,6 +1,6 @@
 ---
 id: ruqf4113
-next_action: Run /plan-review on this plan; pull request 9 is green at 75625dd and the Validation Loop has ended
+next_action: Approve pull request 9 at its reviewed commit in /plan-review, then merge it and run /plan-close
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, 49b211vz]
@@ -156,7 +156,7 @@ All of these fail:
 
 | When a pull request | It needs | Or this line in any of its commit messages |
 | --- | --- | --- |
-| Changes anything in `stages/`, `setup/`, `_tools/`, or the root map | A change to `CHANGELOG.md` | `Changelog: none needed, because <reason>` |
+| Changes anything in `stages/`, `setup/`, `_tools/`, or the root map | A new line of text under `## [Unreleased]` in `CHANGELOG.md`; rewording an entry, moving one up from a release, or adding only a heading does not count | `Changelog: none needed, because <reason>` |
 | Adds, deletes or renames a file in `stages/`, `setup/`, `_tools/` or `scripts/` | A new file `docs/adr/NNNN-*.md` | `ADR: none needed, because <reason>` |
 
 - `_tools/` does not exist yet; the review page plan adds it. Watching a folder that is missing costs nothing.
@@ -315,6 +315,13 @@ Chosen while implementing, on 2026-12-20:
 | The owner pushed the workflow commits, then the bot pushed the changelog line last (75625dd) | — | User decision, relayed 2026-12-21: the owner pushed `dcdbc97..75ff34b` |
 | Ruff run with `pipx run ruff==0.17.8 check` | `uvx ruff@0.17.8 check` | uv is not installed here; `docs/development.md` names both |
 
+Chosen in review, on 2026-12-21:
+
+| Decision | Alternatives | Reason |
+| --- | --- | --- |
+| The changelog rule needs a new line of text under `## [Unreleased]` | Any change to `CHANGELOG.md`, as first written; any added line anywhere in the file | User decision, 2026-12-21, on a review comment: "Added Unreleased line". It matches `docs/development.md`, which asks for a line under Unreleased |
+| A backtick path counts as a repository path when its first folder exists on `origin/main` too | Only folders in the current files | A change that removes the last file in a top-level folder would otherwise stop checking paths into it |
+
 ## Review
 
 ### Findings
@@ -327,8 +334,23 @@ Chosen while implementing, on 2026-12-20:
 - [x] Only the first accepted exemption reason was printed, though the docs say each is — all are printed, with a test (19681f4)
 - [x] `new-adr.sh` left the index with the temporary file's permissions — writes it back in place, with a test (19681f4)
 - [x] The plan still recorded the owner's push as a blocker after it happened — Not tested entry cleared, open question closed, tasks and next_action updated (plan record)
+- [x] Review pass 2 (blocking, fix): the changelog rule accepted a reworded Unreleased entry, and every entry is under Unreleased here — compares the section with main's, with tests (189db1d)
 
 ### Verification
+
+Review, 2026-12-21 (the first Validation Loop entries follow):
+
+- Base synchronized: main at 8fceef3, nothing new to merge (sync-base `up-to-date` at 0316364)
+- Review Validator pass 1 at 0316364 (fresh-context subagent): no blocking or actionable findings; one note, left as a note
+- Fixes from pull request review comments: 065a643 (five parsing gaps) and 03f0f21 (changelog rule, the user's decision); each has a test that failed before the fix
+- CI at 065a643 and at 03f0f21: `test (3.9)`, `test (3.13)` and `ruff` passed
+- Review Validator pass 2 at 03f0f21: one blocking finding, fixed in 189db1d (below); two notes, left as notes
+- `python3 -m unittest discover -s scripts` → 69 tests OK, `python3 scripts/check_repo.py` → passed, `pipx run ruff==0.17.8 check` → passed, at 189db1d
+- Review Validator pass 3 at 189db1d: clean, three notes; the docs note was fixed in ba41db6 (wording only)
+- CI at ba41db6 (the reviewed commit): `test (3.9)`, `test (3.13)` and `ruff` passed
+
+Validation Loop:
+
 
 - Pass 1 (fresh-context subagent) at 99725e5: two findings, both fixed
 - Main merged with the parsing branch (pull request 7, at 9a53184): fails only on the expected 0014 clash with this branch, and on a missing changelog line on that branch itself (it changes `stages/02-parsing/` and `AGENTS.md` without `CHANGELOG.md`)
@@ -339,3 +361,9 @@ Chosen while implementing, on 2026-12-20:
 - Validation: clean on pass 6 at 75625dd (fresh-context subagent)
 - CI at 75625dd (run 50829571644): `test (3.9)`, `test (3.13)` and `ruff` pass
 - Main (9255b2d) with this branch, merged with the parsing branch (9a53184): fails on that branch's ADR number (0014, now 0016) and its missing changelog line, as described under Dependencies
+
+### Result
+
+- Status: complete
+- Reviewed implementation commit: ba41db639dd046fef8a190d9c381881dc8484359
+- Base commit: 8fceef39d51d45c757efaf4f88155ff69ca47350
