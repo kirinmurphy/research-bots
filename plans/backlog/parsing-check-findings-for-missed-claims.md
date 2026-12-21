@@ -117,7 +117,8 @@ stages/02-parsing/
 
 | Reads | Why |
 | --- | --- |
-| `<storage>/01-intake/sources/<id>/<stored file>` | The whole source; a miss can be anywhere |
+| `setup/AGENTS.md` (Read the settings) | Where `<storage>` is, as parsing step 1 finds it |
+| `<storage>/01-intake/sources/<id>/<stored file>`, named on the findings file's `File` line | The whole source; a miss can be anywhere |
 | The findings file the prompt names, in `<storage>/02-parsing/findings/<id>/` | What was taken |
 | The source's topic file | What the owner cares about, to judge whether a miss matters |
 | `stages/02-parsing/references/findings.md` | The same "What to take" and quoting rules the parsing agent followed |
@@ -202,7 +203,7 @@ Who writes what:
 
 The line after the steps, which today says corrections "do steps 6 and 7 again", becomes steps 6 and 8: the quote check and the index row. Step 7 runs again only when the owner asks for a coverage check.
 
-Step 9, the report, adds the check's first line, the number of passes, the model and way each reader was started, and counts of claims added, corrected and turned down. `## Check` gains one sentence: the owner reads `check.md`, with its turned-down reasons, beside the claims. A `fail` verdict does not stop the owner's review; it tells the owner the list may be incomplete, and the owner may ask for another pass.
+Step 9, the report, keeps the quote check's last line and adds `check.md`'s first line, the number of passes, the model and way each reader was started, and counts of claims added, corrected and turned down. `## Check` gains one sentence: the owner reads `check.md`, with its turned-down reasons, beside the claims. A `fail` verdict does not stop the owner's review; it tells the owner the list may be incomplete, and the owner may ask for another pass.
 
 ### Findings parsed before this check
 
@@ -228,7 +229,7 @@ The stored video's findings were written before the check existed, and parsing n
 
 - [ ] Confirm that the findings plan has landed on main, and that the topics plan has landed with its topic file; update this plan's paths and the reader's Inputs to their real names
 - [ ] Write `stages/02-parsing/references/coverage-check.md`: Inputs, Process, Outputs and the prompt that starts a reader
-- [ ] Add step 7 to `stages/02-parsing/AGENTS.md` and renumber the steps after it, including the corrections line (steps 6 and 8); add `coverage-check.md`, the topic file and `check.md` to Inputs; name `check.md` in Outputs, `## Check` and Find findings; add the verdict, pass count, each reader's model and how it was started, and counts of claims added, corrected and turned down to the report step; and add the short Coverage check section that sends a fresh reader to `references/coverage-check.md`
+- [ ] Add step 7 to `stages/02-parsing/AGENTS.md` and renumber the steps after it, including the corrections line (steps 6 and 8); add `coverage-check.md`, the topic file and `check.md` to Inputs; name `check.md` in Outputs, `## Check` and Find findings; add `check.md`'s first line beside the quote check's last line, the pass count, each reader's model and how it was started, and counts of claims added, corrected and turned down to the report step; and add the short Coverage check section that sends a fresh reader to `references/coverage-check.md`
 - [ ] Add `check.md`'s format, with how each suggestion's outcome is written, to `stages/02-parsing/references/findings.md`
 - [ ] Add the new cases to `stages/02-parsing/references/cases.md`: a tool without subagents, the cap reached, a `check.md` with no index row from a stopped run, checking findings parsed before this check, and a later check that writes `recheck-<YYYY-MM-DD>.md`
 - [ ] Write the ADR with `scripts/new-adr.sh` and add its row to `docs/adr/README.md`; update the other docs under Documentation impact
