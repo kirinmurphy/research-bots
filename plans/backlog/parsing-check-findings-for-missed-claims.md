@@ -108,7 +108,8 @@ stages/02-parsing/
   references/
     coverage-check.md          new: the fresh reader's contract, and the prompt that starts one
     findings.md                check.md's format, and how each suggestion's outcome is written in it
-    cases.md                   new cases: no subagents, cap reached, a check.md with no index row, older findings, a recheck
+    cases.md                   new cases: no subagents, cap reached, a check.md with no index row, older findings, a recheck;
+                               "Findings already there" counts only findings*.md
 ```
 
 `coverage-check.md` is the reader's whole job in one file, with its own Inputs, Process and Outputs, so a new session in any tool can follow it from one line of prompt.
@@ -231,7 +232,7 @@ The stored video's findings were written before the check existed, and parsing n
 - [ ] Write `stages/02-parsing/references/coverage-check.md`: Inputs, Process, Outputs and the prompt that starts a reader
 - [ ] Add step 7 to `stages/02-parsing/AGENTS.md` and renumber the steps after it, including the corrections line (steps 6 and 8); add `coverage-check.md`, the topic file and `check.md` to Inputs; name `check.md` in Outputs, `## Check` and Find findings; add `check.md`'s first line beside the quote check's last line, the pass count, each reader's model and how it was started, and counts of claims added, corrected and turned down to the report step; and add the short Coverage check section that sends a fresh reader to `references/coverage-check.md`
 - [ ] Add `check.md`'s format, with how each suggestion's outcome is written, to `stages/02-parsing/references/findings.md`
-- [ ] Add the new cases to `stages/02-parsing/references/cases.md`: a tool without subagents, the cap reached, a `check.md` with no index row from a stopped run, checking findings parsed before this check, and a later check that writes `recheck-<YYYY-MM-DD>.md`
+- [ ] Add the new cases to `stages/02-parsing/references/cases.md`: a tool without subagents, the cap reached, a `check.md` with no index row from a stopped run, checking findings parsed before this check, and a later check that writes `recheck-<YYYY-MM-DD>.md`; and change "Findings already there" so it counts only `findings*.md` files, never check files, when it looks for a newer or left-over findings file
 - [ ] Write the ADR with `scripts/new-adr.sh` and add its row to `docs/adr/README.md`; update the other docs under Documentation impact
 - [ ] Commit the procedure, so each trial names a real commit
 - [ ] Seeded trial: in a temporary storage folder, copy the video's source and findings, delete two claims the owner accepted, and run the check. Record which of the two the reader finds, and in how many passes
