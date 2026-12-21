@@ -98,7 +98,7 @@ flowchart LR
     S -->|finds| I[01-intake/]
     I -->|feeds stored text to| P[02-parsing/]
     TF -->|tells what to take| P
-    TF -.->|will weigh priorities for| R[03 ranking, not built]
+    TF -.->|will give priorities to| R[03 ranking, not built]
 ```
 
 ### The subject file
@@ -156,8 +156,8 @@ The scripts keep their behavior and receive the subject folder as their argument
 
 | Script | Change |
 | --- | --- |
-| `_tools/viewer/build_viewer.py` | Argument, docstring, usage text and the refusal of a folder inside this repository ("use a storage folder elsewhere") say subject folder. Error message, with its variable kept: "No 01-intake folder in {storage}. Check the subject folder path, or take in a source first." It still writes `viewer.html` into the folder it was given, now the subject folder |
-| `stages/01-intake/check/check_index.py` | Argument, docstring, usage text and the same error message become `<subject folder>` |
+| `_tools/viewer/build_viewer.py` | Argument, docstring, usage text and the refusal of a folder inside this repository ("use a storage folder elsewhere") say subject folder. Error message: "No 01-intake folder in <the folder given>. Check the subject folder path, or take in a source first." Only the wording changes; the code that fills in the folder stays It still writes `viewer.html` into the folder it was given, now the subject folder |
+| `stages/01-intake/check/check_index.py` | Argument, docstring, usage text (`<storage folder>` becomes `<subject folder>`) and the same error message, wording only |
 | `stages/01-intake/check/check_source.py` | Docstring usage line only: `<subject folder>/01-intake/failed/<id>` |
 | `stages/02-parsing/quote-check/check_quotes.py` | None: it takes file paths and names no storage folder |
 
@@ -204,7 +204,7 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 
 - `python3 -m unittest discover -s _tools/viewer`, `python3 -m unittest discover -s stages/01-intake/check` and `python3 -m unittest discover -s stages/02-parsing/quote-check` pass, including the changed message assertions.
 - `uvx ruff@0.17.8 check` passes.
-- `grep -rn "<storage>" stages _tools` finds nothing: every path and script argument in the stages starts from the subject folder. `<storage>` stays only in `setup/`, the root `AGENTS.md` and `docs/development.md`, where it names the folder that holds subject folders; read those hits and the README's "storage folder" mentions by hand, since a search cannot tell a right use from a stale one.
+- `grep -rn "<storage>" stages _tools` finds nothing, and `grep -rn "storage folder" stages _tools` finds only the Outputs lines that say content stays in the storage folder, never in this repository: every path and script argument in the stages starts from the subject folder. `<storage>` stays only in `setup/`, the root `AGENTS.md` and `docs/development.md`, where it names the folder that holds subject folders; read those hits and the README's "storage folder" mentions by hand, since a search cannot tell a right use from a stale one.
 
 ### Acceptance criteria
 
