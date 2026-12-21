@@ -1,4 +1,4 @@
-"""Run: python3 -m unittest discover -s stages/01-intake/viewer"""
+"""Run: python3 -m unittest discover -s _tools/viewer"""
 import json
 import os
 import re
@@ -41,10 +41,10 @@ class BuildViewerTest(unittest.TestCase):
         header = "# Sources\n\n| Id | Kind | Title | Taken in |\n| --- | --- | --- | --- |\n"
         (self.storage / "01-intake" / "INDEX.md").write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
 
-    def index_lines(self):
+    def output_lines(self):
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stderr)
-        return [line for line in result.stdout.splitlines() if line.startswith("INDEX.md: ")]
+        return result.stdout.splitlines()
 
     def stored_files(self):
         return {p: p.read_bytes() for p in self.storage.rglob("*") if p.is_file()}
@@ -121,44 +121,21 @@ class BuildViewerTest(unittest.TestCase):
         _, [source] = self.build()
         self.assertEqual(source["copies"], [{"label": "Earlier copy", "id": "web-1", "stored": False}])
 
-    def test_reports_nothing_when_the_index_matches(self):
-        self.add("web-1", {"source.md": RECORD.replace("A title", "Queues | workers"), "page.md": "x"})
-        self.add("web-2", {"source.md": RECORD, "page.md": "x"}, "failed")
-        self.index(r"| web-1 | web page | Queues \| workers | 2026-12-15 |")
-        self.assertEqual(self.index_lines(), [])
-
-    def test_reports_each_difference_between_the_index_and_the_sources(self):
+    def test_leaves_comparing_the_index_to_intakes_check(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})
-        self.add("web-2", {"source.md": RECORD, "page.md": "x"})
         self.index("| web-1 | document file | Another title | 2026-12-16 |", "| web-3 | web page | Gone | 2026-12-15 |")
-        self.assertEqual(self.index_lines(), [
-            "INDEX.md: web-2 has no row",
-            'INDEX.md: web-1 has the kind "document file", but its record says "web page"',
-            'INDEX.md: web-1 has the title "Another title", but its record says "A title"',
-            'INDEX.md: web-1 has the date "2026-12-16", but its record says "2026-12-15"',
-            "INDEX.md: web-3 has a row but no folder in sources/",
-        ])
+        self.assertEqual(self.output_lines(), ["1 source(s) and 0 copy(ies) in failed/ in " + str(self.storage / "viewer.html")])
 
-    def test_reports_a_difference_the_terminal_cannot_show(self):
-        self.add("web-1", {"source.md": RECORD.replace("A title", "日本"), "page.md": "x"})
-        self.index(ROW)
+    def test_builds_in_a_storage_folder_whose_name_the_terminal_cannot_show(self):
+        self.storage = self.storage.with_name("日本")
+        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
         # Without -I, which makes Python ignore PYTHONIOENCODING.
         command = [sys.executable, str(SCRIPT), str(self.storage)]
         result = subprocess.run(command, capture_output=True, check=False,
                                 env={**os.environ, "PYTHONIOENCODING": "ascii"})
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn(b'web-1 has the title "A title"', result.stdout)
-
-    def test_reports_a_source_with_two_rows(self):
-        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
-        self.index(ROW, ROW)
-        self.assertEqual(self.index_lines(), ["INDEX.md: web-1 has 2 rows"])
-
-    def test_reports_every_source_when_there_is_no_index(self):
-        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
-        self.assertEqual(self.index_lines(), ["INDEX.md: web-1 has no row"])
-        self.index(ROW)
-        self.assertEqual(self.index_lines(), [])
+        self.assertIn(b"\\u65e5\\u672c", result.stdout)
+        self.assertTrue((self.storage / "viewer.html").is_file())
 
     def test_stored_text_cannot_break_out_of_the_script(self):
         attack = "</script><script>alert(1)</script>"
@@ -219,18 +196,28 @@ class BuildViewerTest(unittest.TestCase):
         _, sources = self.build()
         self.assertEqual({s["id"] for s in sources}, {"web-1", "web-2"})
 
-    def test_does_not_compare_the_index_with_a_record_it_cannot_read(self):
+    def test_names_a_copy_it_cannot_look_at_when_sources_can_be_listed_but_not_entered(self):
+        # Without this, newer Pythons leave such a copy off the page without a word.
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})
-        self.index(ROW)
-        self.make_unreadable("sources/web-1/source.md")
-        self.assertEqual(self.index_lines(), [])
+        sources = self.storage / "01-intake" / "sources"
+        mode = sources.stat().st_mode
+        sources.chmod(0o444)
+        self.addCleanup(sources.chmod, mode)
+        if os.access(sources / "web-1", os.R_OK):
+            self.skipTest("this user can enter every folder")
+        self.assertIn(f"Could not read {sources / 'web-1'}: Permission denied\n", self.run_script().stdout)
+        html, _ = self.build()
+        problems = json.loads(re.search(r"^const PROBLEMS = (.*);$", html, re.MULTILINE).group(1))
+        self.assertEqual(problems, [{"path": str(sources / "web-1"), "reason": "Permission denied"}])
 
-    def test_builds_the_page_without_comparing_an_index_it_cannot_read(self):
+    def test_names_an_index_it_cannot_read_on_the_page_and_in_the_output(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})
         self.index(ROW)
         path = self.make_unreadable("INDEX.md")
-        self.assertEqual(self.index_lines(), [])
-        self.assertIn(f"Could not read {path}: Permission denied\n", self.run_script().stdout)
+        self.assertEqual(self.output_lines(), [
+            "1 source(s) and 0 copy(ies) in failed/ in " + str(self.storage / "viewer.html"),
+            f"Could not read {path}: Permission denied",
+        ])
         html, [source] = self.build()
         self.assertEqual(source["id"], "web-1")
         problems = json.loads(re.search(r"^const PROBLEMS = (.*);$", html, re.MULTILINE).group(1))

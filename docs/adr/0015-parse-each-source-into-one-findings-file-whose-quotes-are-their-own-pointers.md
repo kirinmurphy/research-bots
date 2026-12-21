@@ -1,7 +1,7 @@
-# 0014. Parse each source into one findings file whose quotes are their own pointers
+# 0015. Parse each source into one findings file whose quotes are their own pointers
 
 - Status: Accepted
-- Date: 2026-12-20
+- Date: 2026-12-21
 
 ## Context
 
