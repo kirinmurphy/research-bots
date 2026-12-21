@@ -430,6 +430,8 @@ Settled with the owner on 2026-12-18:
 
 User decision, 2026-12-20: a `/plan-execute` session may read `<storage>/01-intake/` and write `<storage>/02-parsing/` to run the two trials (the owner chose "Allow an agent session" over parsing the sources in their own session). The owner still reviews each findings file.
 
+User decisions, 2026-12-21: no `## Left out` section in the findings file ("let's skip the left out section, we can just wait for a verification loop"); a separate plan covers a review loop for missed claims. Topics (domain goals and what the owner cares about) get their own plan, landing after this one; this plan keeps its current scope and the "What to take" rule as written.
+
 Made during implementation on 2026-12-20:
 
 | Decision | Chosen | Not chosen, and why |
