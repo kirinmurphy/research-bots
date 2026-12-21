@@ -23,8 +23,9 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Changed
 
+- The review page builder moved from `stages/01-intake/viewer/` to `_tools/viewer/`, so every stage can use it, and no longer compares the index with the stored sources: intake runs the new `stages/01-intake/check/check_index.py` for that ([ADR 0014](docs/adr/0014-keep-scripts-that-several-stages-use-in-tools.md)).
 - The owner reviews only the sources that fail intake's check, instead of every stored source ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
-- The review page shows each copy's check result in place of guessed gaps, and building it reports any difference between the index and the stored sources ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
+- The review page shows each copy's check result in place of guessed gaps ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
 - A source taken in again gets its own folder and index row, linked to the earlier copy, instead of dated files in the same folder ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
 - Intake never deletes a stored file without the owner's yes; before, it deleted an almost empty page without asking ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
 - The v1 engine (`bin/research`, `agents/`, `runners.json`, templates, examples, tests) moved unchanged to `archive/v1/`, where it still runs; a `research` link on `PATH` must point to `archive/v1/bin/research` ([ADR 0008](docs/adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
@@ -33,6 +34,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Fixed
 
+- The review page names a stored copy it cannot look at, such as one inside a `sources/` folder that can be listed but not entered. Before, the build stopped on Python 3.9 and left the copy off the page without a word on newer Pythons.
 - The source check no longer reports a source as failed when it was given an unknown home folder (`~name`) or its output was closed ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
 - The source check no longer slows to a crawl on a page with thousands of unclosed and stray tags ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
 - A review page build that fails partway keeps the earlier page instead of cutting it short ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).

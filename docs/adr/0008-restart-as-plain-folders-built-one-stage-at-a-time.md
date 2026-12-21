@@ -1,6 +1,6 @@
 # 0008. Restart as plain folders built one stage at a time
 
-- Status: Accepted; amended by [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md), [0014](0014-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md)
+- Status: Accepted; amended by [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md), [0015](0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md)
 - Date: 2026-12-14
 - Supersedes: [0006](archive/0006-run-agents-as-markdown-folders-through-existing-agent-clis.md), [0007](archive/0007-separate-the-engine-from-the-research-workspace.md)
 

@@ -33,7 +33,11 @@ Every new copy is stored in `failed/` and moves to `sources/` only once it passe
 5. **Write the record** `<copy>/source.md` as `stages/01-intake/references/records.md` shows. When an earlier copy of the source is stored, name it on the `Earlier copy` line.
 6. **Run the check** as `## Check` below says.
 7. **On a pass, file the copy:** move the folder to `<storage>/01-intake/sources/<id>/`, then add its row to `INDEX.md`. On a fail, leave it where it is.
-8. **Build the review page** with `python3 -I stages/01-intake/viewer/build_viewer.py <storage>`. If it fails, report the error; the copy is still stored. It prints a line for each file it could not read: give those to the owner, since the page shows those copies without that file. It also prints a line for each difference between `INDEX.md` and `sources/`: for a missing row, do what the table below says, and correct a row that differs from its record. For a row with no folder, tell the owner and change nothing until they answer.
+8. **Build the review page and check the index**: run `python3 -I _tools/viewer/build_viewer.py <storage>`, then `python3 -I stages/01-intake/check/check_index.py <storage>`.
+   - If the page builder fails, report the error; the copy is still stored.
+   - Either script prints `Could not read <path>: <reason>` for each file it could not read: give those lines to the owner, since the page shows those copies without that file.
+   - If the index check exits 1, it prints a line for each difference between `INDEX.md` and `sources/`. For a source whose record could not be read, tell the owner and change none of its rows until they answer, whatever its lines say. For every other source: for a missing row, do what the table under "When the source is already there" says, and correct a row that differs from its record. For a source in `sources/` with two or more rows, keep one, correct it if it differs from the record, and remove the others. For a row with no folder in `sources/`, tell the owner and change nothing until they answer.
+   - If the index check exits 2, report its message and carry on; the copy is still stored.
 9. **Report** to the owner the id, the folder, the size of the stored file, the check's result with any notes, and the path of `<storage>/viewer.html`, where they can read it. Say so when you finished an earlier copy instead of taking the source in anew, or changed a row of another source. On a fail the owner has not accepted, ask them to choose under "When a copy fails".
 
 ## When the source is already there

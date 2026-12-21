@@ -1,4 +1,4 @@
-# 0014. Check the repository's own conventions with a script on every pull request
+# 0015. Check the repository's own conventions with a script on every pull request
 
 - Status: Accepted
 - Date: 2026-12-20
