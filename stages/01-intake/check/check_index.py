@@ -49,10 +49,14 @@ def main(argv):
 def load_records(parent):
     """What each source's record says, and (path, reason) for each record that could not be read."""
     sources, unreadable = [], []
+    if parent.exists() and not parent.is_dir():
+        raise CannotCheck(f"{parent} is not a folder")
+    # A new storage folder has no sources/ yet.
     folders = sorted(parent.iterdir()) if parent.is_dir() else []
     for folder in [folder for folder in folders if folder.is_dir()]:
         try:
-            text = read_if_stored(folder / "source.md")
+            # A folder with no record cannot be compared, so it is unreadable, not empty.
+            text = (folder / "source.md").read_text(encoding="utf-8", errors="replace")
         except OSError as error:
             unreadable.append((folder / "source.md", error.strerror or str(error)))
             sources.append({"id": folder.name, "recordRead": False})

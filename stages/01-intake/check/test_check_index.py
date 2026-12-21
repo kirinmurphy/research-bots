@@ -95,6 +95,12 @@ class CheckIndexTest(unittest.TestCase):
         path = self.make_unreadable("sources/web-1/source.md")
         self.assertEqual(self.lines(1), [f"Could not read {path}: Permission denied", "INDEX.md: web-2 has no row"])
 
+    def test_names_a_folder_with_no_record_as_unreadable(self):
+        self.add("web-1", {"page.md": "x"})
+        self.index("| web-1 |  | web-1 |  |")
+        path = self.storage / "01-intake" / "sources" / "web-1" / "source.md"
+        self.assertEqual(self.lines(1), [f"Could not read {path}: No such file or directory"])
+
     def assert_cannot_run(self, result, message):
         self.assertEqual(result.returncode, 2, result.stdout)
         self.assertEqual(result.stdout, "")
@@ -122,6 +128,11 @@ class CheckIndexTest(unittest.TestCase):
         self.index(ROW)
         self.make_unreadable("sources")
         self.assert_cannot_run(self.run_script(), "The check did not run")
+
+    def test_cannot_run_when_sources_is_a_file(self):
+        (self.storage / "01-intake").mkdir(parents=True)
+        (self.storage / "01-intake" / "sources").write_text("x", encoding="utf-8")
+        self.assert_cannot_run(self.run_script(), "sources is not a folder")
 
     def test_cannot_run_for_a_path_that_cannot_be_resolved(self):
         self.assert_cannot_run(self.run_script("~no-such-user-for-this-test/storage"), "The check did not run")
