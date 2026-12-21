@@ -226,7 +226,7 @@ class StructureRules(RepoTestCase):
             ```markdown
             [x](missing-two.md)
             ```
-            [heading](../GOALS.md#goals) [folder](../stages/01-intake/)
+            [heading](../GOALS.md#goals) [folder](../stages/01-intake/) [root](../) [here too](./)
             """))
         self.repo.write("archive/v1/README.md", "[old](gone.md) and `stages/99-gone/`\n")
         self.assertPasses(self.repo.check())
@@ -319,6 +319,11 @@ class AdrRules(RepoTestCase):
         self.add_record(9, "Fix it", extra="- Amends: [0008](0008-use-a-b.md)\n")
         self.add_record(10, "Fix it again", extra="- Amends: [0008](0008-use-a-b.md) (the second part)\n")
         self.assertPasses(self.repo.check())
+
+    def test_an_unescaped_bar_in_a_row_says_to_escape_it(self):
+        self.repo.write("docs/adr/0008-use-a-b.md", adr(8, "Use A | B"))
+        self.repo.write("docs/adr/README.md", self.repo.read("docs/adr/README.md") + "| [0008](0008-use-a-b.md) | Use A | B | Accepted | 2026-12-14 |\n")
+        self.assertFails(self.repo.check(), "the row has 5 cells, not 4. Write a | inside a cell as \\|.")
 
     def test_amendments_joined_by_and_are_accepted(self):
         self.add_record(8, "Use it", status="Accepted; amended by [0009](0009-fix-it.md), [0010](0010-fix-more.md) and [0011](0011-fix-again.md)")

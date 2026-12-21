@@ -108,7 +108,8 @@ def read(root, name):
 
 
 def folders_of(files):
-    folders = set()
+    # "." is the repository root, which a link such as ../ from docs/ points to.
+    folders = {"."}
     for name in files:
         parent = PurePosixPath(name).parent
         while str(parent) != ".":
@@ -307,7 +308,7 @@ def index_rows(text):
         if not in_index or not line.startswith("|"):
             continue
         cells = [cell.strip().replace("\\|", "|") for cell in UNESCAPED_BAR.split(line.strip())[1:-1]]
-        if len(cells) == 4 and re.match(r"^\[\d{4}\]\(", cells[0]):
+        if cells and re.match(r"^\[\d{4}\]\(", cells[0]):
             rows.append((number, cells))
     return rows
 
@@ -322,8 +323,12 @@ def check_index(root, files, adrs, report):
         report.failures.append(f"{ADR_INDEX}: no index table found under `## Index`. Restore the table with columns #, Decision, Status, Date.")
         return
     seen, numbers = {}, []
-    for line, (link, title, status, date) in rows:
+    for line, cells in rows:
         where = f"{ADR_INDEX}:{line}"
+        if len(cells) != 4:
+            report.failures.append(f"{where}: the row has {len(cells)} cells, not 4. Write a | inside a cell as \\|.")
+            continue
+        link, title, status, date = cells
         match = re.match(r"^\[(\d{4})\]\(([^)\s]+)\)$", link)
         if not match:
             report.failures.append(f"{where}: the first cell should be a link such as [0014](0014-title.md).")
