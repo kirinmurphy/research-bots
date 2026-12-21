@@ -1,6 +1,6 @@
 ---
 id: 2ipfjk5n
-next_action: The owner answers the open questions (how many reader passes at most, whether a reader flags unsupported claims, and whether it may propose cuts); then run /plan-promote on this plan once the findings plan and the topics plan have landed
+next_action: Wait for the findings plan (p7w3kd9x) and the topics plan (e4yfezdp) to merge, then run /plan-promote on this plan
 blocked_by: []
 depends_on: [p7w3kd9x, e4yfezdp]
 related: []
@@ -127,7 +127,7 @@ stages/02-parsing/
 | The check file the prompt names, beside it, written so far | What earlier passes raised and how each was answered |
 | `<storage>/01-intake/sources/<id>/check.md`, when there is one | What the stored text lost, so it does not flag a claim the text cannot carry |
 
-It does not read the parsing agent's notes, the conversation, other sources' files or `page.html`. It writes only its own pass section in `check.md`, one line per suggestion. It never edits the findings file.
+It does not read the parsing agent's notes, the conversation, other sources' files or `page.html`. It writes only its own pass section in `check.md`, one line per suggestion. It never edits the findings file, and it never suggests cutting a claim for not being worth keeping; that is the owner's call in review.
 
 For each suggestion it gives the claim in one sentence and the exact quote that makes it, copied from the stored file, so the parsing agent can check the quote before taking it. It does not repeat a suggestion an earlier pass's section shows as turned down unless it disagrees with the reason, and then it says why.
 
@@ -257,7 +257,7 @@ No new script, so no new tests. The quote check's tests still pass: `python3 -m 
 - Every suggestion in each trial's `check.md` has an outcome, and every `Turned down` gives its reason.
 - A run stopped after pass 1 starts leaves `check.md` whose first line starts with `fail:`.
 - A run that reaches the cap stops after pass 3 and writes `fail:` with the reason.
-- The reader never changed a findings file; only the parsing agent did.
+- The reader never changed a findings file, and never suggested cutting a claim as not worth keeping; only the parsing agent changed the findings.
 - The no-subagent pass produces the same shape of section as a subagent pass.
 - Parsing a source again writes `check-<YYYY-MM-DD>.md` beside the dated findings and leaves the earlier `check.md` unchanged; a second check of the same findings writes `recheck-<YYYY-MM-DD>.md` and leaves both unchanged.
 - The owner says the reader's suggestions on the web page were worth the passes they cost.
@@ -288,18 +288,7 @@ No new script, so no new tests. The quote check's tests still pass: `python3 -m 
 
 ## Open questions
 
-The owner settles these before `/plan-promote`:
-
-- **The cap.** Recommendation: three passes. When pass 1 changes the findings, pass 2 is the first to read those changes, and pass 3 catches what pass 2's changes brought up; beyond that each pass costs ~23,000 tokens on a long source for a smaller return.
-
-  | Cap | Gains | Loses |
-  | --- | --- | --- |
-  | 1 pass | Lowest cost (~23,000 tokens on the web page) | No reader sees the answers or the new claims |
-  | 3 passes (recommended) | Answers and additions are rechecked | Up to ~69,000 tokens on the web page |
-  | 5 passes | Catches more of what late changes bring up | Up to ~115,000 tokens on the web page, for a smaller return each pass |
-
-- **Unsupported claims.** Should the reader also flag claims whose quote does not support them, or look only for missed claims? Recommendation: keep both. The reader already reads every quote beside its claim, so it costs little, and it catches overreach before the owner's review. Looking only for misses makes each pass and `check.md` simpler, and leaves support to the owner alone.
-- **Cuts.** May a reader also propose dropping a claim it thinks is not worth keeping? Recommendation: no. Unsupported claims are already in scope, worth is the owner's judgment in review, and suggestions to add and to cut can undo each other so the loop never settles.
+None. The owner settled the cap, unsupported claims and cuts on 2026-12-21; see the Decision Log.
 
 ## Decision Log
 
@@ -312,6 +301,14 @@ Settled with the owner before this plan was written:
 | Where the verdict goes | `check.md` beside the findings, first line `pass` or `fail: <why>` | The index; the report only |
 | The last check | The owner's review | The reader's verdict |
 | A `## Left out` section in the findings file (2026-12-21) | Not added; the owner chose to rely on this loop instead | A section listing what the parsing agent skipped and why |
+
+Settled with the owner on 2026-12-21, from the plan's recommendations:
+
+| Decision | Chosen | Not chosen |
+| --- | --- | --- |
+| The cap | Three passes: when pass 1 changes the findings, pass 2 is the first to read those changes, and pass 3 catches what pass 2's changes brought up | One pass (~23,000 tokens on the web page, but no reader sees the answers); five passes (up to ~115,000 tokens, for a smaller return each pass) |
+| Unsupported claims | The reader flags them as well as missed claims: it already reads every quote beside its claim, so it costs little and catches overreach before the owner's review | Missed claims only, leaving support to the owner alone |
+| Cuts | The reader never proposes dropping a claim as not worth keeping: worth is the owner's judgment, and suggestions to add and to cut can undo each other so the loop never settles | Letting the reader propose cuts |
 
 Defaults chosen while writing the plan, for the owner to change:
 
