@@ -392,7 +392,6 @@ class AdrRules(RepoTestCase):
                                "docs/adr/README.md:8: the link labelled 0008 points to 0007-start-again.md")
         self.assertNotIn("0007-start-again.md:3", out)
 
-
     def test_template_text_left_in_a_record_fails(self):
         self.add_record(8, "Draft", extra="\nWhat was chosen, stated plainly.\n")
         self.assertFails(self.repo.check(), "docs/adr/0008-draft.md:6: still has the template's text")
@@ -408,6 +407,19 @@ class ChangeRules(RepoTestCase):
         self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
         self.repo.write("CHANGELOG.md", self.repo.read("CHANGELOG.md") + "\n- Intake says more.\n")
         self.repo.commit("Edit intake")
+        self.assertPasses(self.repo.check())
+
+    def test_a_changelog_edit_that_adds_no_unreleased_line_fails(self):
+        self.repo.write("CHANGELOG.md", "# Changelog\n\nAn intro line.\n\n## [Unreleased]\n\n### Added\n\n## [0.1.0]\n\n- Old.\n")
+        self.repo.commit("Restructure the changelog\n\nChangelog: none needed, because setup")
+        self.repo.publish_main()
+        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.write("CHANGELOG.md", self.repo.read("CHANGELOG.md").replace("An intro line.", "A better intro.")
+                        .replace("### Added\n", "### Added\n\n### Fixed\n").replace("- Old.", "- Old, reworded."))
+        self.repo.commit("Edit intake")
+        self.assertFails(self.repo.check(), "but adds no changelog line")
+        self.repo.write("CHANGELOG.md", self.repo.read("CHANGELOG.md").replace("### Fixed\n", "### Fixed\n\n- Intake says more.\n"))
+        self.repo.commit("Add the line")
         self.assertPasses(self.repo.check())
 
     def test_a_root_map_change_needs_a_changelog_line(self):

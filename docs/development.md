@@ -33,7 +33,7 @@ CI runs the same command in the required `test` jobs, so a pull request that fai
 - stage folders: named `NN-name`, each with an `AGENTS.md` holding the four sections in order, and a row in the root map;
 - links in every Markdown file outside the top-level `archive/` (archived records in `docs/adr/archive/` are checked), and repository paths in backticks in the root map, `setup/AGENTS.md` and each stage's contract;
 - decision records: numbers, index rows, statuses, the links between records, and template text left in;
-- this change, compared with `origin/main`: a change to `stages/`, `setup/`, `_tools/` or the root map needs a line in `CHANGELOG.md`, and adding, deleting or renaming a file in `stages/`, `setup/`, `_tools/` or `scripts/` needs a new ADR.
+- this change, compared with `origin/main`: a change to `stages/`, `setup/`, `_tools/` or the root map needs a new line under `## [Unreleased]` in `CHANGELOG.md` (editing an old line does not count), and adding, deleting or renaming a file in `stages/`, `setup/`, `_tools/` or `scripts/` needs a new ADR.
 
 Only committed work counts for the last group. When a change rule does not apply, say why in any commit message of the pull request, on a line of its own; the check prints each reason it accepts:
 

@@ -454,7 +454,7 @@ def check_change(root, report):
     touched = {path for _, paths in changes for path in paths}
 
     product = sorted(path for path in touched if path.startswith(PRODUCT_FOLDERS) or path == ROOT_MAP)
-    if product and CHANGELOG not in touched:
+    if product and not (CHANGELOG in touched and adds_unreleased_line(root, base)):
         require_exemption(
             messages, CHANGELOG_EXEMPTION, report,
             f"{CHANGELOG}: this change touches {describe(product)} but adds no changelog line. "
@@ -473,6 +473,29 @@ def check_change(root, report):
             f"{ADR_DIR}/: this change adds, deletes or renames {describe(structural)} but adds no decision record. "
             f"If it makes a decision, start one with scripts/new-adr.sh; if not, add a commit message line `{ADR_EXEMPTION} <reason>`.",
         )
+
+
+def adds_unreleased_line(root, base):
+    """Whether the committed changelog gains a line of text, not only a heading, under ## [Unreleased]."""
+    try:
+        lines = git(root, "show", f"HEAD:{CHANGELOG}").splitlines()
+    except CannotRun:
+        return False  # the change deleted the changelog
+    start = next((n for n, line in enumerate(lines, start=1) if line.strip() == "## [Unreleased]"), None)
+    if start is None:
+        return False
+    end = next((n for n, line in enumerate(lines, start=1) if n > start and line.startswith("## ")), len(lines) + 1)
+    new_line = None  # the line number in the new file, once inside a hunk
+    for line in git(root, "diff", "--unified=0", "--no-ext-diff", base, "HEAD", "--", CHANGELOG).splitlines():
+        hunk = re.match(r"^@@ -\S+ \+(\d+)", line)
+        if hunk:
+            new_line = int(hunk.group(1))
+        elif new_line is not None and line.startswith("+"):
+            text = line[1:].strip()
+            if start < new_line < end and text and not text.startswith("#"):
+                return True
+            new_line += 1
+    return False
 
 
 def changed_files(root, base):
