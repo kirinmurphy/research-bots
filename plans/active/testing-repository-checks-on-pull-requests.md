@@ -336,5 +336,6 @@ Chosen while implementing, on 2026-12-20:
 - Pass 2 at 7ddd739: one finding, fixed. Pass 3 at b75b0ff: one finding and one note, both fixed. Pass 4 at 65f3e8a: one finding and two notes, fixed (fresh-context subagents)
 - Pull requests 8 and 10 merged into main (9255b2d) and took ADR 0014, so this branch's record became 0015 when main was merged in (75ff34b). The conflicts in the index, `docs/development.md` and the workflow were resolved by keeping both sides; after the merge `python3 scripts/check_repo.py` passes, and the `scripts`, `_tools/viewer` and `stages/01-intake/check` tests pass
 - Pass 5 at 75ff34b/75625dd: no code findings; one plan-record finding and one note, both fixed
+- Validation: clean on pass 6 at 75625dd (fresh-context subagent)
 - CI at 75625dd (run 50829571644): `test (3.9)`, `test (3.13)` and `ruff` pass
 - Main (9255b2d) with this branch, merged with the parsing branch (9a53184): fails on that branch's ADR number (0014, now 0016) and its missing changelog line, as described under Dependencies
