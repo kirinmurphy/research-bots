@@ -108,7 +108,7 @@ stages/02-parsing/
   references/
     coverage-check.md          new: the fresh reader's contract, and the prompt that starts one
     findings.md                check.md's format, and how each suggestion's outcome is written in it
-    cases.md                   new cases: no subagents, cap reached, a check.md with no index row, older findings
+    cases.md                   new cases: no subagents, cap reached, a check.md with no index row, older findings, a recheck
 ```
 
 `coverage-check.md` is the reader's whole job in one file, with its own Inputs, Process and Outputs, so a new session in any tool can follow it from one line of prompt.
@@ -118,11 +118,11 @@ stages/02-parsing/
 | Reads | Why |
 | --- | --- |
 | `<storage>/01-intake/sources/<id>/<stored file>` | The whole source; a miss can be anywhere |
-| `<storage>/02-parsing/findings/<id>/findings.md` | What was taken |
+| The findings file the prompt names, in `<storage>/02-parsing/findings/<id>/` | What was taken |
 | The source's topic file | What the owner cares about, to judge whether a miss matters |
 | `stages/02-parsing/references/findings.md` | The same "What to take" and quoting rules the parsing agent followed |
 | `stages/02-parsing/references/coverage-check.md` | Its own contract |
-| `<storage>/02-parsing/findings/<id>/check.md`, written so far | What earlier passes raised and how each was answered |
+| The check file the prompt names, beside it, written so far | What earlier passes raised and how each was answered |
 | `<storage>/01-intake/sources/<id>/check.md`, when there is one | What the stored text lost, so it does not flag a claim the text cannot carry |
 
 It does not read the parsing agent's notes, the conversation, other sources' files or `page.html`. It writes only its own pass section in `check.md`, one line per suggestion. It never edits the findings file.
@@ -145,10 +145,10 @@ The parsing agent ends each suggestion's line in the reader's section with its o
 | Start a subagent or a new session | Start one with the prompt from `coverage-check.md`, wait for its section in `check.md`, then answer it |
 | Neither | Stop and give the owner the prompt to paste into a new session, in this tool or another. Continue when the owner says the pass is written. If the owner declines or cannot, end the loop with `fail: no fresh reader could be run` |
 
-The prompt names only the contract, the source id and the pass number:
+The prompt names only the contract, the source id, the findings file, its check file and the pass number:
 
 ```text
-Follow stages/02-parsing/references/coverage-check.md in the research-bots folder for source <id>, pass <n>.
+Follow stages/02-parsing/references/coverage-check.md in the research-bots folder for source <id>, findings file <findings file>, check file <check file>, pass <n>.
 ```
 
 A pass that was not run by a fresh reader does not count. The reader names its model and how it was started at the top of its section, and the report repeats both.
@@ -202,7 +202,7 @@ Who writes what:
 
 The line after the steps, which today says corrections "do steps 6 and 7 again", becomes steps 6 and 8: the quote check and the index row. Step 7 runs again only when the owner asks for a coverage check.
 
-Step 9, the report, adds the check's first line, the number of passes, and counts of claims added, corrected and turned down. `## Check` gains one sentence: the owner reads `check.md`, with its turned-down reasons, beside the claims. A `fail` verdict does not stop the owner's review; it tells the owner the list may be incomplete, and the owner may ask for another pass.
+Step 9, the report, adds the check's first line, the number of passes, the model and way each reader was started, and counts of claims added, corrected and turned down. `## Check` gains one sentence: the owner reads `check.md`, with its turned-down reasons, beside the claims. A `fail` verdict does not stop the owner's review; it tells the owner the list may be incomplete, and the owner may ask for another pass.
 
 ### Findings parsed before this check
 
@@ -228,7 +228,7 @@ The stored video's findings were written before the check existed, and parsing n
 
 - [ ] Confirm that the findings plan has landed on main, and that the topics plan has landed with its topic file; update this plan's paths and the reader's Inputs to their real names
 - [ ] Write `stages/02-parsing/references/coverage-check.md`: Inputs, Process, Outputs and the prompt that starts a reader
-- [ ] Add step 7 to `stages/02-parsing/AGENTS.md` and renumber the steps after it, including the corrections line (steps 6 and 8); add `coverage-check.md`, the topic file and `check.md` to Inputs; name `check.md` in Outputs, `## Check` and Find findings; add the verdict, pass count and counts of claims added, corrected and turned down to the report step; and add the short Coverage check section that sends a fresh reader to `references/coverage-check.md`
+- [ ] Add step 7 to `stages/02-parsing/AGENTS.md` and renumber the steps after it, including the corrections line (steps 6 and 8); add `coverage-check.md`, the topic file and `check.md` to Inputs; name `check.md` in Outputs, `## Check` and Find findings; add the verdict, pass count, each reader's model and how it was started, and counts of claims added, corrected and turned down to the report step; and add the short Coverage check section that sends a fresh reader to `references/coverage-check.md`
 - [ ] Add `check.md`'s format, with how each suggestion's outcome is written, to `stages/02-parsing/references/findings.md`
 - [ ] Add the new cases to `stages/02-parsing/references/cases.md`: a tool without subagents, the cap reached, a `check.md` with no index row from a stopped run, checking findings parsed before this check, and a later check that writes `recheck-<YYYY-MM-DD>.md`
 - [ ] Write the ADR with `scripts/new-adr.sh` and add its row to `docs/adr/README.md`; update the other docs under Documentation impact
