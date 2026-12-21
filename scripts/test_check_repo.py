@@ -213,6 +213,11 @@ class StructureRules(RepoTestCase):
                         adr(6, "Run old things", "Superseded by [0007](../0007-start-again.md)", extra="See [x](gone.md).\n"))
         self.assertFails(self.repo.check(), "docs/adr/archive/0006-run-old-things.md:5: the link to gone.md goes nowhere")
 
+    def test_a_broken_reference_link_fails_but_a_footnote_does_not(self):
+        self.repo.write("docs/notes.md", "See [the plan][p] and a note[^1].\n\n[p]: missing.md\n[^1]: A footnote about things.\n")
+        out = self.assertFails(self.repo.check(), "docs/notes.md:3: the link to missing.md goes nowhere")
+        self.assertNotIn("the link to A goes nowhere", out)
+
     def test_web_links_code_examples_anchors_and_the_top_level_archive_are_not_flagged(self):
         self.repo.write("docs/notes.md", textwrap.dedent("""\
             [web](https://example.invalid/missing.md) [mail](mailto:x@example.invalid) [here](#top)
