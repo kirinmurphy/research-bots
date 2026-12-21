@@ -1,6 +1,6 @@
 ---
 id: p7w3kd9x
-next_action: The owner reviews both findings files in their storage folder (02-parsing/findings/); then run /plan-execute to apply their corrections, correct ADR 0015 if needed, add the CI step and the changelog line
+next_action: The owner pushes the workflow commit on the plan's branch (the bot token cannot push workflow changes); then run /plan-execute to add the changelog line, run the validation loop and submit
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [ruqf4113]
@@ -310,11 +310,11 @@ Settled now, planned separately once the owner has reviewed findings for both st
 - [x] Write `stages/02-parsing/references/findings.md` with the file shape, index shape and content rules, and `references/cases.md` with the rules for unusual cases
 - [x] Write `stages/02-parsing/AGENTS.md` with its Inputs, Process, Outputs, Check and `Find findings` sections
 - [x] Write the ADR with `scripts/new-adr.sh`, in the same pull request, and add its row to `docs/adr/README.md`. It covers the findings format, why a quote's exact words are its pointer, why a script checks them, and the two new differences from ICM: contract length and reading a whole source in one step
-- [ ] After the trials, correct the ADR before it merges if they changed any of those decisions. Waits on the web page trial
+- [x] After the trials, correct the ADR before it merges if they changed any of those decisions — neither trial changed one: both passed the quote check on the first run, and the web page used the section heading as the ADR describes
 - [x] Update the docs listed under Documentation impact — all but `CHANGELOG.md`, which its own task below adds last
 - [x] Commit the procedure, so the `Procedure` line of each trial names a real commit — ec19f29
-- [ ] Parse the stored video by following the procedure, and have the owner review the findings. Parsed 2026-12-20 at 9a53184: `02-parsing/findings/yt-gEJ26rECifc/findings.md`, 12 claims, "18 of 18 quotes found once" on the first run, index row added. Waits on the owner's review
-- [ ] Correct the procedure where the trial showed it was unclear, then do the same with the stored web page. The video trial needed no procedure change. Web page parsed 2026-12-21 at 7973c2d, before the owner's review of the video, at the owner's request: `02-parsing/findings/web-2026-12-15-interpretable-context-methodology/findings.md`, 18 claims, "28 of 28 quotes found once" on the first run, index row added; `check.md`'s losses (the example stage contract in section 3.3, Figures 3 and 5) are named in claims 6, 7 and 10. Waits on the owner's review of both files
+- [x] Parse the stored video by following the procedure, and have the owner review the findings. Parsed 2026-12-20 at 9a53184: `02-parsing/findings/yt-gEJ26rECifc/findings.md`, 12 claims, "18 of 18 quotes found once" on the first run, index row added. Owner accepted 2026-12-21 ("Both look right")
+- [x] Correct the procedure where the trial showed it was unclear, then do the same with the stored web page. The video trial needed no procedure change. Web page parsed 2026-12-21 at 7973c2d, before the owner's review of the video, at the owner's request: `02-parsing/findings/web-2026-12-15-interpretable-context-methodology/findings.md`, 18 claims, "28 of 28 quotes found once" on the first run, index row added; `check.md`'s losses (the example stage contract in section 3.3, Figures 3 and 5) are named in claims 6, 7 and 10. Owner accepted both files 2026-12-21 ("Both look right"), with no corrections
 - [x] Try the stop, parse-again and `failed/` cases in a temporary storage folder, as the acceptance criteria describe — done 2026-12-20 with invented sources; see `## Not tested`. One gap found and fixed in db449b5: naming a failed copy now also names an indexed copy of the same source
 - [ ] Add the new tests to `.github/workflows/test.yml`, inside the existing job so its name stays the same, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes
 - [ ] After the owner's push, push the `CHANGELOG.md` line as the last commit: main wants approval from someone other than the last person to push
@@ -368,7 +368,7 @@ Settled now, planned separately once the owner has reviewed findings for both st
 - [x] A source whose `check.md` lists a missing table is parsed, the report names the loss, and no quote comes from `check.md`; one whose `check.md` starts with `fail` and whose record has an `Accepted` line is parsed; one with no `check.md` is parsed. — Verified by agent 2026-12-20 at ec19f29: the invented web page's claims name the table as missing evidence and pass; a quote copied from its `## Missing` list → `Claim 2: not found`, exit 1; the accepted document and the pasted text with no `check.md` each → "1 of 1 quotes found once"
 - [x] The quote check's tests pass on Python 3.9. — Verified by agent 2026-12-20 at 693f31e: `/usr/bin/python3 -m unittest discover -s stages/02-parsing/quote-check` (Python 3.9.6) → Ran 31 tests, OK
 - [ ] The quote check's tests pass on Python 3.13. Run `python3 -m unittest discover -s stages/02-parsing/quote-check` on 3.13; expect `OK` with 31 tests. Blocked: no Python 3.13 is installed here (Homebrew has only 3.15), and `pipx run --python 3.13 --fetch-python=missing` could not fetch one ("No executable for the provided Python version … found in the python-build-standalone project"). CI's 3.13 job runs it once the workflow task adds the command
-- [ ] The owner reviews both real findings files and says the claims are the ones worth keeping. Needs a person: judging which claims matter, and whether each quote supports its claim, is the owner's judgment
+- [x] The owner reviews both real findings files and says the claims are the ones worth keeping. Needs a person: judging which claims matter, and whether each quote supports its claim, is the owner's judgment — Confirmed by the owner 2026-12-21: "Both look right"
 
 ## Review
 
