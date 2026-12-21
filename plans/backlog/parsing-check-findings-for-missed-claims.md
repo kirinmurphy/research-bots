@@ -2,7 +2,7 @@
 id: 2ipfjk5n
 next_action: The owner answers the open questions (how many reader passes at most, whether a reader flags unsupported claims, and whether it may propose cuts); then run /plan-promote on this plan once the findings plan and the topics plan have landed
 blocked_by: []
-depends_on: [p7w3kd9x]
+depends_on: [p7w3kd9x, e4yfezdp]
 related: []
 reviewed_commit:
 worktree:
@@ -12,7 +12,7 @@ worktree:
 
 ## Summary
 
-Stage 02, parsing, turns one stored source into a findings file. Today a script proves that every quote in that file is really in the source, but nothing checks what the parsing agent left out. This plan adds a second check after the quote check: a **fresh reader**, a session that did not parse the source, reads the source, the findings and the source's topic file, and lists claims it thinks were missed and claims whose quote does not support them. The parsing agent adds each suggestion or turns it down with a reason. The loop repeats until a pass changes nothing, at most three passes, and each pass is recorded in a `check.md` beside the findings. The owner's review stays the last check.
+Stage 02, parsing, turns one stored source into a findings file. Today a script proves that every quote in that file is really in the source, but nothing checks what the parsing agent left out. This plan adds a second check after the quote check: a **fresh reader**, a session that did not parse the source, reads the source, the findings and the topic file, and lists claims it thinks were missed and claims whose quote does not support them. The parsing agent adds each suggestion or turns it down with a reason. The loop repeats until a pass changes nothing, at most three passes, and each pass is recorded in a `check.md` beside the findings. The owner's review stays the last check.
 
 ## Terms
 
@@ -27,7 +27,7 @@ Stage 02, parsing, turns one stored source into a findings file. Today a script 
 | Pass | One fresh reader's read of the source and findings, and the parsing agent's answer to what it found |
 | Missed claim | A claim the source makes that meets the "What to take" rule in `stages/02-parsing/references/findings.md` but is not in the findings |
 | Unsupported claim | A claim in the findings that says more than its quote does |
-| Topic file | Per source, what the owner cares about in it; the topics plan creates it (see Dependencies) |
+| Topic file, topic folder | `<topic folder>/topic.md`: what a research topic covers, what the owner cares about, and what to skip. The topics plan (see Dependencies) puts each source's intake and parsing output in a topic folder under `<storage>` |
 | `check.md` | ICM's record of a check that is not a person: a file beside the output whose first line is `pass` or `fail: <why>` |
 | ICM | Interpretable Context Methodology, the method this repository's stages follow (`docs/adr/0009-…`) |
 
@@ -121,7 +121,7 @@ stages/02-parsing/
 | `setup/AGENTS.md` (Read the settings) | Where `<storage>` is, as parsing step 1 finds it |
 | `<storage>/01-intake/sources/<id>/<stored file>`, named on the findings file's `File` line | The whole source; a miss can be anywhere |
 | The findings file the prompt names, in `<storage>/02-parsing/findings/<id>/` | What was taken |
-| The source's topic file | What the owner cares about, to judge whether a miss matters |
+| `<topic folder>/topic.md`, its `## What it covers` and `## What to skip` | The same scope parsing takes claims by; like parsing, the reader does not judge by the owner's priorities |
 | `stages/02-parsing/references/findings.md` | The same "What to take" and quoting rules the parsing agent followed |
 | `stages/02-parsing/references/coverage-check.md` | Its own contract |
 | The check file the prompt names, beside it, written so far | What earlier passes raised and how each was answered |
@@ -172,7 +172,7 @@ pass
 ### Missed
 
 - Retrying a failed job needs a visible attempt count. Quote: "Keep an attempts column, or you will retry a poison job forever." Added as claim 3.
-- Managed queues cost more than a small team expects. Quote: "The bill was the surprise, not the latency." Turned down: the speaker gives no figure, and cost is outside the topic file.
+- Managed queues cost more than a small team expects. Quote: "The bill was the surprise, not the latency." Turned down: the speaker gives no figure, and cost is under the topic file's What to skip.
 
 ### Unsupported
 
@@ -224,13 +224,13 @@ The stored video's findings were written before the check existed, and parsing n
 | Plan | Gives this plan |
 | --- | --- |
 | "Turn one stored source into findings someone can check" (`p7w3kd9x`) | The stage, the findings format and the quote check |
-| "Topics for intake and findings" (being written; see Open questions) | A topic file per source, with what the owner cares about |
+| "Associate sources and findings with a topic" (`e4yfezdp`) | The topic folder that every `<storage>/01-intake/` and `<storage>/02-parsing/` path in this plan moves under, and `topic.md`, which parsing's "What to take" rule reads |
 
 ## Implementation plan
 
-- [ ] Confirm that the findings plan has landed on main, and that the topics plan has landed with its topic file; update this plan's paths and the reader's Inputs to their real names
+- [ ] Confirm that the findings plan and the topics plan have landed on main; move this plan's storage paths and the reader's Inputs under the topic folder, as the topics plan lays it out
 - [ ] Write `stages/02-parsing/references/coverage-check.md`: Inputs, Process, Outputs and the prompt that starts a reader
-- [ ] Add step 7 to `stages/02-parsing/AGENTS.md` and renumber the steps after it, including the corrections line (steps 6 and 8); add `coverage-check.md`, the topic file and `check.md` to Inputs; name `check.md` in Outputs, `## Check` and Find findings; add `check.md`'s first line beside the quote check's last line, the pass count, each reader's model and how it was started, and counts of claims added, corrected and turned down to the report step; and add the short Coverage check section that sends a fresh reader to `references/coverage-check.md`
+- [ ] Add step 7 to `stages/02-parsing/AGENTS.md` and renumber the steps after it, including the corrections line (steps 6 and 8); add `coverage-check.md` and `check.md` to Inputs (the topics plan adds `topic.md`); name `check.md` in Outputs, `## Check` and Find findings; add `check.md`'s first line beside the quote check's last line, the pass count, each reader's model and how it was started, and counts of claims added, corrected and turned down to the report step; and add the short Coverage check section that sends a fresh reader to `references/coverage-check.md`
 - [ ] Add `check.md`'s format, with how each suggestion's outcome is written, to `stages/02-parsing/references/findings.md`
 - [ ] Add the new cases to `stages/02-parsing/references/cases.md`: a tool without subagents, the cap reached, a `check.md` with no index row from a stopped run, checking findings parsed before this check, and a later check that writes `recheck-<YYYY-MM-DD>.md`; and change "Findings already there" so it counts only `findings*.md` files, never check files, when it looks for a newer or left-over findings file
 - [ ] Write the ADR with `scripts/new-adr.sh` and add its row to `docs/adr/README.md`; update the other docs under Documentation impact
@@ -279,7 +279,7 @@ No new script, so no new tests. The quote check's tests still pass: `python3 -m 
 | Risk | Response |
 | --- | --- |
 | The reader is the parsing agent in disguise, such as the same session asked to "look again" | The contract requires a subagent or new session; the reader names how it was started, and the owner can see it |
-| The reader suggests claims outside the "What to take" rule, so the findings grow past their limit | It reads the same rule and the topic file; the parsing agent may turn a suggestion down for that reason |
+| The reader suggests claims outside the "What to take" rule, so the findings grow past their limit | It reads the same rule and the topic file's scope and skip list; the parsing agent may turn a suggestion down for that reason |
 | The loop never settles | The cap ends it at three passes with a `fail` verdict the owner sees |
 | The parsing agent turns everything down to end the loop | The turned-down count is in the report, and each reason is in `check.md`, read first in the owner's review |
 | A suggested quote is invented or altered | It is added only after the quote check passes on it |
@@ -300,7 +300,6 @@ The owner settles these before `/plan-promote`:
 
 - **Unsupported claims.** Should the reader also flag claims whose quote does not support them, or look only for missed claims? Recommendation: keep both. The reader already reads every quote beside its claim, so it costs little, and it catches overreach before the owner's review. Looking only for misses makes each pass and `check.md` simpler, and leaves support to the owner alone.
 - **Cuts.** May a reader also propose dropping a claim it thinks is not worth keeping? Recommendation: no. Unsupported claims are already in scope, worth is the owner's judgment in review, and suggestions to add and to cut can undo each other so the loop never settles.
-- **The topics plan's id and file.** "Topics for intake and findings" was not yet in the plan store when this plan was written. Once it is saved, add its id to `depends_on`, and name its topic file's path in the reader's Inputs.
 
 ## Decision Log
 
