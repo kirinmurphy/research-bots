@@ -196,6 +196,20 @@ class BuildViewerTest(unittest.TestCase):
         _, sources = self.build()
         self.assertEqual({s["id"] for s in sources}, {"web-1", "web-2"})
 
+    def test_names_a_copy_it_cannot_look_at_when_sources_can_be_listed_but_not_entered(self):
+        # Without this, newer Pythons leave such a copy off the page without a word.
+        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
+        sources = self.storage / "01-intake" / "sources"
+        mode = sources.stat().st_mode
+        sources.chmod(0o444)
+        self.addCleanup(sources.chmod, mode)
+        if os.access(sources / "web-1", os.R_OK):
+            self.skipTest("this user can enter every folder")
+        self.assertIn(f"Could not read {sources / 'web-1'}: Permission denied\n", self.run_script().stdout)
+        html, _ = self.build()
+        problems = json.loads(re.search(r"^const PROBLEMS = (.*);$", html, re.MULTILINE).group(1))
+        self.assertEqual(problems, [{"path": str(sources / "web-1"), "reason": "Permission denied"}])
+
     def test_names_an_index_it_cannot_read_on_the_page_and_in_the_output(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})
         self.index(ROW)
