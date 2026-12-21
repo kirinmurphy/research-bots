@@ -1,6 +1,6 @@
 ---
 id: 49b211vz
-next_action: Run /plan-review to review pull request 8 (CI green at 0997cc9, validation clean on pass 4) and record approval
+next_action: The owner approves pull request 8 at 432257a in /plan-review, merges it, then runs /plan-close
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, ruqf4113]
@@ -275,6 +275,14 @@ None.
 - Validation: clean on pass 4 at 0997cc9 (fresh-context subagent); page matches the old one apart from `recordRead`, also with an unreadable index or record; Ruff and both test folders pass on 3.9 and 3.15
 - Pull request feedback: none. CodeRabbit skips draft pull requests and posted no review
 - Review pass 1 (fresh-context subagent, at be21f71, the commit made after pass 4 for CodeRabbit's three findings): page identical to the old one apart from `recordRead` in 7 invented-storage cases, including an unreadable index, an unreadable record, a folder with no `source.md` and a `sources` file; `INDEX.md:` lines identical for every kind of difference, none from the builder; two findings, fixed
+- The step 8 fix (432257a) changes prose only, so it took no further Validator pass; checked by reading it against `check_index.py`'s output
+- CI at 432257a: passed (Tests 3.9, Tests 3.13, Ruff); locally on 3.9 at be21f71, `_tools/viewer` 22 tests and `stages/01-intake/check` 60 tests OK
+- Pull request feedback at be21f71: CodeRabbit's three findings fixed in be21f71, both threads resolved. A review requested at 432257a had not answered when CI passed
+
+### Result
+- Status: complete
+- Reviewed implementation commit: 432257a7e8f3243806d14f559243a3653d837306
+- Base commit: cd46227bf253b7362e3931f302b2975bbd1235e5
 
 ## Decision Log
 
