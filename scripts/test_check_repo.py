@@ -236,6 +236,17 @@ class StructureRules(RepoTestCase):
         self.repo.write("docs/notes.md", "[x](../ignored/secret.md)\n")
         self.assertFails(self.repo.check(), "the link to ../ignored/secret.md goes nowhere")
 
+    def test_a_fence_followed_by_text_does_not_close_a_code_block(self):
+        self.repo.write("docs/notes.md", "```\n```example\n[x](missing-one.md)\n```\n[y](missing-two.md)\n")
+        out = self.assertFails(self.repo.check(), "docs/notes.md:5: the link to missing-two.md goes nowhere")
+        self.assertNotIn("missing-one.md", out)
+
+    def test_a_link_with_balanced_parentheses_resolves(self):
+        self.repo.write("docs/plan(old).md", "# Old plan\n")
+        self.repo.write("docs/notes.md", "See [the plan](plan(old).md) and [gone](gone(old).md).\n")
+        out = self.assertFails(self.repo.check(), "the link to gone(old).md goes nowhere")
+        self.assertNotIn("plan(old", out)
+
     def test_ignored_files_are_never_read(self):
         self.repo.write("ignored/broken.md", "[x](missing.md)\n")
         self.assertPasses(self.repo.check())
@@ -249,6 +260,15 @@ class StructureRules(RepoTestCase):
     def test_a_missing_repository_path_fails(self):
         self.repo.write("stages/01-intake/AGENTS.md", CONTRACT.replace("references/rules.md", "references/gone.md"))
         self.assertFails(self.repo.check(), "stages/01-intake/AGENTS.md:5: `stages/01-intake/references/gone.md` does not exist")
+
+    def test_a_path_under_a_top_folder_the_change_removed_fails(self):
+        self.repo.write("_tools/viewer/build.py", "print()\n")
+        self.repo.write("AGENTS.md", ROOT_MAP + "\nThe page builder is in `_tools/viewer/`.\n")
+        self.repo.commit("Add the builder")
+        self.repo.publish_main()
+        (self.repo.root / "_tools" / "viewer" / "build.py").unlink()
+        self.repo.commit("Remove the builder\n\nChangelog: none needed, because test\nADR: none needed, because test")
+        self.assertFails(self.repo.check(), "`_tools/viewer/` does not exist")
 
     def test_placeholders_commands_and_paths_outside_the_checked_files_are_not_flagged(self):
         self.repo.write("AGENTS.md", ROOT_MAP + "\n`stages/NN-name/` is a <placeholder>: `stages/<NN-name>/`. `docs/a b`.\n")
@@ -358,6 +378,20 @@ class AdrRules(RepoTestCase):
     def test_links_to_records_before_0006_are_skipped(self):
         self.add_record(8, "Use it", extra="- Supersedes: [0002](https://example.invalid/0002-old.md)\n")
         self.assertPasses(self.repo.check())
+
+    def test_a_link_whose_number_differs_from_its_target_fails(self):
+        self.repo.write("docs/adr/0007-start-again.md", adr(
+            7, "Start again", "Accepted; amended by [0008](0008-fix-it.md)",
+            extra="- Supersedes: [0006](archive/0006-run-old-things.md)\n"))
+        self.repo.write("docs/adr/README.md", INDEX_HEAD
+                        + row(6, "Run old things", "Superseded by [0007](0007-start-again.md)", folder="archive/")
+                        + row(7, "Start again", "Accepted; amended by [0008](0007-start-again.md)"))
+        self.add_record(8, "Fix it", extra="- Amends: [0007](0008-fix-it.md)\n")
+        out = self.assertFails(self.repo.check(),
+                               "docs/adr/0008-fix-it.md:5: the link labelled 0007 points to 0008-fix-it.md",
+                               "docs/adr/README.md:8: the link labelled 0008 points to 0007-start-again.md")
+        self.assertNotIn("0007-start-again.md:3", out)
+
 
     def test_template_text_left_in_a_record_fails(self):
         self.add_record(8, "Draft", extra="\nWhat was chosen, stated plainly.\n")
@@ -527,6 +561,12 @@ class NewAdr(RepoTestCase):
         self.assertEqual(self.new_adr("Pick a store").returncode, 0)
         lines = self.repo.read("docs/adr/README.md").splitlines()
         self.assertTrue(lines[lines.index("Text after the table.") - 2].startswith("| [0008]"))
+
+    def test_an_index_heading_with_trailing_space_is_found(self):
+        self.repo.write("docs/adr/README.md", self.repo.read("docs/adr/README.md").replace("## Index\n", "## Index \n"))
+        result = self.new_adr("Pick a store")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("| [0008](0008-pick-a-store.md) |", self.repo.read("docs/adr/README.md"))
 
     def test_it_creates_nothing_when_the_index_table_is_missing(self):
         self.repo.write("docs/adr/README.md", "# Architecture Decision Records\n\nNo table.\n")

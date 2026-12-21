@@ -37,14 +37,18 @@ STAGE_NAME = re.compile(r"^(\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*$")
 # Archived records keep their numbers, so they count too.
 ADR_FILE = re.compile(r"^docs/adr/(?:archive/)?(\d{4})-[^/]+\.md$")
 ADR_LINK = re.compile(r"\[(\d{4})\]\([^)\s]+\)")
+ADR_LINK_TARGET = re.compile(r"\[(\d{4})\]\(([^)\s]+)\)")
 LINK = r"\[\d{4}\]\([^)\s]+\)"
 STATUS = re.compile(
     # Several amendments read "[a](...), [b](...) and [c](...)" or are all separated by commas.
     rf"^(?:Proposed|Accepted|Deprecated|Superseded by {LINK})(?:; amended by {LINK}(?:(?:, | and ){LINK})*)?$"
 )
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+# Only spaces may follow a closing fence; "```example" inside a block is still code.
+CLOSING_FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})\s*$")
 CODE_SPAN = re.compile(r"(`+)(.+?)\1")
-INLINE_LINK = re.compile(r"!?\[[^\]]*\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+[\"'(][^)]*)?\)")
+# A destination may hold balanced parentheses, as in plan(old).md.
+INLINE_LINK = re.compile(r"!?\[[^\]]*\]\(\s*(<[^>]*>|(?:[^()\s]|\([^()\s]*\))+)(?:\s+[\"'(][^)]*)?\)")
 # A label starting "^" is a footnote, whose text is not a link.
 REFERENCE_LINK = re.compile(r"^\s{0,3}\[(?!\^)[^\]]+\]:\s*(<[^>]*>|\S+)")
 URL_SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
@@ -124,7 +128,8 @@ def outside_code(text):
     for line in text.splitlines():
         match = FENCE.match(line)
         if fence:
-            if match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence):
+            closing = CLOSING_FENCE.match(line)
+            if closing and closing.group(1)[0] == fence[0] and len(closing.group(1)) >= len(fence):
                 fence = None
             lines.append("")
         elif match:
@@ -223,7 +228,8 @@ def resolve_link(source, target):
 
 def check_paths(root, files, report):
     existing = set(files) | folders_of(files)
-    top_folders = {name.split("/")[0] for name in files if "/" in name}
+    # Folders on main count too, so a path into a folder this change removed is still checked.
+    top_folders = {name.split("/")[0] for name in files if "/" in name} | base_top_folders(root)
     contracts = [ROOT_MAP, "setup/AGENTS.md"] + [
         name for name in files if re.match(r"^stages/[^/]+/AGENTS\.md$", name)
     ]
@@ -237,6 +243,13 @@ def check_paths(root, files, report):
                     continue
                 if path.rstrip("/") not in existing:
                     report.failures.append(f"{name}:{number}: `{path}` does not exist. Fix the path, or write it as a <placeholder>.")
+
+
+def base_top_folders(root):
+    try:
+        return set(git(root, "ls-tree", "-d", "--name-only", BASE_REF).split())
+    except CannotRun:
+        return set()  # the rules about the change report a missing origin/main
 
 
 # ADR rules
@@ -262,7 +275,9 @@ def check_adrs(root, files, report):
 def read_adr(root, name, number, report):
     lines = read(root, name).splitlines()
     title, status, date, supersedes, amends = None, None, None, [], []
-    for line in lines:
+    for line_number, line in enumerate(lines, start=1):
+        if line.startswith(("- Status:", "- Supersedes:", "- Amends:")):
+            check_link_labels(f"{name}:{line_number}", line, report)
         if title is None and line.startswith("# "):
             heading = re.match(r"^# (\d{4})\. (.+)$", line)
             if not heading or int(heading.group(1)) != number:
@@ -347,6 +362,7 @@ def check_index(root, files, adrs, report):
             report.failures.append(f"{where}: the row links to {target}, but the record is {adr.path[len(ADR_DIR) + 1:]}. Fix the link.")
         if title != adr.title:
             report.failures.append(f"{where}: the title differs from {adr.path}. Make the row say \"{adr.title}\".")
+        check_link_labels(where, status, report)
         if normalize_links(status) != normalize_links(adr.status):
             report.failures.append(f"{where}: the status \"{status}\" differs from {adr.path}, which says \"{adr.status}\". Make them agree.")
         if date != adr.date:
@@ -356,6 +372,13 @@ def check_index(root, files, adrs, report):
             report.failures.append(f"{ADR_INDEX}: no row for {adr.path}. Add it to the end of the index table.")
     if numbers != sorted(numbers):
         report.failures.append(f"{ADR_INDEX}: the index rows are out of number order. Sort them by number.")
+
+
+def check_link_labels(where, text, report):
+    """Links are compared by their number, so the number must name the file the link opens."""
+    for label, target in ADR_LINK_TARGET.findall(text):
+        if not PurePosixPath(re.split(r"[#?]", target, maxsplit=1)[0]).name.startswith(f"{label}-"):
+            report.failures.append(f"{where}: the link labelled {label} points to {target}. Point it at record {label}'s file, or fix the number.")
 
 
 def normalize_links(text):

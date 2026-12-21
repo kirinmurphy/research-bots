@@ -46,12 +46,14 @@ sed_title=$(printf '%s' "$title" | sed 's/[\/&]/\\&/g')
 tmp=$(mktemp "$adr_dir/.new-adr.XXXXXX")
 tmp_index=$(mktemp "$adr_dir/.new-adr-index.XXXXXX")
 trap 'rm -f "$tmp" "$tmp_index"' EXIT
+# Give the new index the old one's permissions, so it can replace it by rename.
+cp -p "$index" "$tmp_index"
 
 # A bar would end the table cell, so the row escapes it; the heading keeps it.
 row="| [$next]($next-$slug.md) | ${title//|/\\|} | Proposed | $today |"
 # ENVIRON, not -v, because -v would turn the escaped bar back into a plain one.
 if ! ROW="$row" awk '
-  /^## / { in_index = ($0 == "## Index") }
+  /^## / { heading = $0; sub(/[ \t]+$/, "", heading); in_index = (heading == "## Index") }
   in_index && /^\|/ { in_table = 1; print; next }
   in_table && !done { print ENVIRON["ROW"]; done = 1 }
   { print }
@@ -68,8 +70,8 @@ sed -e "1s/.*/# $next. $sed_title/" \
     -e "s/^- Date: YYYY-MM-DD$/- Date: $today/" \
     "$template" > "$tmp"
 mv "$tmp" "$target"
-# Write back in place, so the index keeps its own permissions rather than the temporary file's.
-cat "$tmp_index" > "$index"
+# A rename never leaves a half-written index, as copying over it could.
+mv "$tmp_index" "$index"
 
 echo "$target"
 echo "Next: fill it in, and set its status in both the record and its row in docs/adr/README.md."
