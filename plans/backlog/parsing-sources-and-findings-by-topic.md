@@ -12,7 +12,7 @@ worktree:
 
 ## Summary
 
-Every stored source and every findings file will belong to a research topic. The one topic for now is `programming`. A topic is a folder in the owner's storage folder that holds that topic's own intake and parsing output, plus a `topic.md` file. That file says what the topic covers and what the owner cares about. The procedures in this repository then hold no domain knowledge, so the same stages can serve another research domain later. Choosing between several topics is not built here; the layout only leaves room for it.
+Every stored source and every findings file will belong to a research topic. The one topic for now is `programming`. A topic is a folder in the owner's storage folder that holds that topic's own intake and parsing output, plus a topic file, `topic.md`, that says what the topic covers and what the owner cares about. The procedures in this repository then hold no rule that fits only one subject, so the same stages can serve another subject later. Choosing between several topics is not built here; the layout only leaves room for it.
 
 ## Terms
 
@@ -147,7 +147,7 @@ Both stage contracts change step 1 from "Find the storage folder" to "Find the t
 
 Parsing adds one row to its Inputs table: `<topic folder>/topic.md`, kind Setting (owner content read every run, as the storage folder is). "What to take" in `references/findings.md` changes its first rule from the programming sentence to:
 
-> Take the claims about what `## What it covers` in the topic file describes, leaving out what `## What to skip` names: about 10, and up to 20 for a long source.
+> Take the claims about what `## What it covers` in the topic file describes, leaving out what `## What to skip` names: about 10, and up to 20 for a long source. Fewer is fine.
 
 The other rules under "What to take" stay, because they hold for any topic.
 
@@ -205,7 +205,7 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 
 - `python3 -m unittest discover -s _tools/viewer`, `python3 -m unittest discover -s stages/01-intake/check` and `python3 -m unittest discover -s stages/02-parsing/quote-check` pass, including the changed message assertions.
 - `uvx ruff@0.17.8 check` passes.
-- `grep -rn "<storage>/0" AGENTS.md GOALS.md README.md setup stages docs/development.md _tools` finds nothing: every stage path starts from the topic folder.
+- `grep -rnE "<storage>/(0|viewer)" AGENTS.md GOALS.md README.md setup stages docs/development.md _tools` finds nothing: every stage path and the review page start from the topic folder.
 
 ### Acceptance criteria
 
