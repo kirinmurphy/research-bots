@@ -141,7 +141,7 @@ How people build software: the tools, practices and design choices that change w
 2. The topic folder is `<storage>/programming/`. Create it if it does not exist.
 3. If `<topic folder>/topic.md` does not exist, show the owner a copy of `setup/topic.example.md`, ask them to fill in or confirm each section, and write it once they agree.
 
-Both stage contracts change step 1 from "Find the storage folder" to "Find the topic folder by following `setup/AGENTS.md` (Find the topic folder). Call it `<topic folder>`." Every path in the contracts and references then reads `<topic folder>/01-intake/…` instead of `<storage>/01-intake/…`. The stages never write outside their topic folder.
+Both stage contracts change step 1 from "Find the storage folder" to "Find the topic folder by following `setup/AGENTS.md` (Find the topic folder). Call it `<topic folder>`." In each contract's Inputs table, the "Storage folder" row becomes "Topic folder | Setting | `setup/AGENTS.md` (Find the topic folder)". Every path in the contracts and references then reads `<topic folder>/01-intake/…` instead of `<storage>/01-intake/…`, including the script arguments. The stages never write outside their topic folder.
 
 ### What parsing reads from the topic
 
@@ -157,7 +157,7 @@ The scripts keep their behavior and receive the topic folder as their argument:
 
 | Script | Change |
 | --- | --- |
-| `_tools/viewer/build_viewer.py` | Argument, docstring and usage text become `<topic folder>`. Error message: "No 01-intake folder in {folder}. Check the topic folder path, or take in a source first." It still writes `viewer.html` into the folder it was given, now the topic folder |
+| `_tools/viewer/build_viewer.py` | Argument, docstring, usage text and the refusal of a folder inside this repository ("use a storage folder elsewhere") say topic folder. Error message: "No 01-intake folder in {folder}. Check the topic folder path, or take in a source first." It still writes `viewer.html` into the folder it was given, now the topic folder |
 | `stages/01-intake/check/check_index.py` | Argument, docstring, usage text and the same error message become `<topic folder>` |
 | `stages/01-intake/check/check_source.py` | Docstring usage line only: `<topic folder>/01-intake/failed/<id>` |
 | `stages/02-parsing/quote-check/check_quotes.py` | None: it takes file paths and names no storage folder |
@@ -195,7 +195,7 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 - [ ] Change `stages/01-intake/AGENTS.md` to start from `<topic folder>`, with the review page at `<topic folder>/viewer.html`, and the index line in `stages/01-intake/references/records.md` from "One per storage folder's intake stage" to one per topic folder's intake stage.
 - [ ] Change `stages/02-parsing/AGENTS.md`, `references/findings.md` and `references/cases.md` to start from `<topic folder>`, add `topic.md` to parsing's Inputs, and replace the two programming rules ("What to take" in `findings.md`, the no-claims row in `cases.md`).
 - [ ] Change the usage and error text of the three scripts and their tests, as the Scripts table says.
-- [ ] Update the root `AGENTS.md` (the storage rule, and an Actions row "Choose or add another topic": not built yet), `GOALS.md` (topics in What it does; ranking reads the topic's priorities), `docs/development.md` (stage outputs live under `<storage>/<topic>/NN-name/`), the README if a path in it changes, and `CHANGELOG.md`.
+- [ ] Update the root `AGENTS.md` (the storage rule, and an Actions row "Choose or add another topic": not built yet), `GOALS.md` (topics in What it does; ranking reads the topic's priorities), `docs/development.md` (stage outputs live under `<storage>/<topic>/NN-name/`), the README (open `viewer.html` in the topic folder), and `CHANGELOG.md`.
 - [ ] Confirm no domain knowledge is left: search `stages/` for "software", "build", "developer" and "programming", and read each hit.
 - [ ] Run the checks under Validation, then migrate the owner's storage as "Migrating the owner's storage" says, with their yes.
 
