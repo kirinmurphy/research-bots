@@ -330,7 +330,8 @@ The review page builder now lives in `_tools/viewer/`, so any stage can build or
 
 ## Verification
 
-- Landed in pull request 8. Absorbing commit: f28b1e3c6237f7089cd660a8263eae7dd5d5f914 (a merge commit whose tree equals the approved commit's)
+- Absorbing commit: f28b1e3c6237f7089cd660a8263eae7dd5d5f914
+- Landed through pull request 8 as a merge commit whose tree equals the approved commit's
 - Approved commit: d687a5ce93a435739aba7a3c8f43e57e480d0c35, approved by the owner on 2026-12-20; `roborepo plans approval` reports fresh
 - CI on main at f28b1e3: passed (Tests on Python 3.9 and 3.13, and Ruff)
 - Plan tests, run locally on Python 3.9 on 2026-12-20 against the landed tree: `python3 -m unittest discover -s _tools/viewer` → OK; `python3 -m unittest discover -s stages/01-intake/check` → OK
