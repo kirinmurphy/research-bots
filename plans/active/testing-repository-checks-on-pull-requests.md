@@ -239,7 +239,7 @@ The existing `ruff` job also reads the new files. Calling `git` from Python trip
 
 ## Not tested
 
-- [ ] In the pull request's CI run, the new step compares the branch with main. Steps: after the owner's push, open the `Tests` run at the head commit with `gh run view --repo kirinmurphy/research-bots <run id> --log`. Expected: the `Check stage structure, changelog and decision records` step prints `All repository checks passed.` with no `origin/main was not found`, and both required `test` jobs pass. Blocked: the GitHub bot token cannot push `.github/workflows/test.yml` (commit 7ddd739), so no CI run has the step yet; the owner pushing the branch unblocks it.
+- [ ] In the pull request's CI run, the new step compares the branch with main. Steps: after the owner's push, open the `Tests` run at the head commit with `gh run view --repo kirinmurphy/research-bots <run id> --log`. Expected: the `Check stage structure, changelog and decision records` step prints `All repository checks passed.` with no `origin/main was not found`, and both required `test` jobs pass. Blocked: the GitHub bot token cannot push `.github/workflows/test.yml` (commit 7ddd739; the push was refused for lacking the `workflow` scope), so no CI run has the step yet; the owner pushing the branch unblocks it.
 
 ## Post-merge checks
 
@@ -272,7 +272,7 @@ A script cannot see whether a fact is written in two places, whether a map has s
 
 ## Open questions
 
-- **The owner pushes the workflow commit.** Commit 7ddd739 adds the check and its tests to the required `test` jobs. The GitHub bot token cannot push workflow changes, so the owner runs `git push origin claude/silly-montalcini-8a089d` from the worktree. External blocker, not a decision. Blocks: the changelog line as the last push, and reading the CI output.
+- **The owner pushes the workflow commit.** Commit 7ddd739 (with the later merge of main) adds the check and its tests to the required `test` jobs. The GitHub bot token cannot push workflow changes, so the owner runs `git push origin claude/silly-montalcini-8a089d` from the worktree. External blocker, not a decision. Blocks: the changelog line as the last push, and reading the CI output.
 
 ## Decision Log
 
@@ -311,6 +311,7 @@ Chosen while implementing, on 2026-12-20:
 | ADR 0014 amends 0008 | A plain link to 0008 | It narrows 0008's limit on scripts to the workflow's stages, which is an amendment, so the back-link rule applies |
 | Two changelog lines, Added and Changed | One line | The new check and the `new-adr.sh` change are different kinds of change under Keep a Changelog |
 | Link targets resolve against Git's file list, so a link to an ignored file fails | Resolve against the disk | The result then matches CI, which has no ignored files |
+| This branch's record is ADR 0015 | Keep 0014 and renumber main's | Main's 0014 merged first; the index conflict did its job, and the later record takes the next number |
 | Ruff run with `pipx run ruff==0.17.8 check` | `uvx ruff@0.17.8 check` | uv is not installed here; `docs/development.md` names both |
 
 ## Review
@@ -319,9 +320,16 @@ Chosen while implementing, on 2026-12-20:
 
 - [x] Workflow change missing from the branch — committed on its own (7ddd739); the owner pushes it
 - [x] Review page branch's `amended by [a] and [b]` statuses rejected — accepted `and` (dcdbc97)
+- [x] A footnote definition was read as a broken link — skipped `[^...]:` definitions, with a test (b75b0ff)
+- [x] A link to the repository root (`../` from `docs/`) was reported as going nowhere — the root counts as a folder, with a test (65f3e8a)
+- [x] A row with an unescaped `|` in its title was dropped silently, giving a misleading "no row" message — named, with a test (65f3e8a)
+- [x] Only the first accepted exemption reason was printed, though the docs say each is — all are printed, with a test (19681f4)
+- [x] `new-adr.sh` left the index with the temporary file's permissions — writes it back in place, with a test (19681f4)
 
 ### Verification
 
 - Pass 1 (fresh-context subagent) at 99725e5: two findings, both fixed
 - Main merged with the parsing branch (pull request 7, at 9a53184): fails only on the expected 0014 clash with this branch, and on a missing changelog line on that branch itself (it changes `stages/02-parsing/` and `AGENTS.md` without `CHANGELOG.md`)
 - Main merged with the review page branch (pull request 8, at 0997cc9): passes at dcdbc97
+- Pass 2 at 7ddd739: one finding, fixed. Pass 3 at b75b0ff: one finding and one note, both fixed. Pass 4 at 65f3e8a: one finding and two notes, fixed (fresh-context subagents)
+- Pull requests 8 and 10 merged into main (9255b2d) and took ADR 0014, so this branch's record became 0015 when main was merged in (75ff34b). The conflicts in the index, `docs/development.md` and the workflow were resolved by keeping both sides; after the merge `python3 scripts/check_repo.py` passes, and the `scripts`, `_tools/viewer` and `stages/01-intake/check` tests pass
