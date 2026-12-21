@@ -35,7 +35,7 @@ The owner wants to run research-bots for several research domains in time, start
 
 These points hold at commit `7973c2d`, on the parsing plan's branch (pull request kirinmurphy/research-bots#7, not yet merged into `main`), so they include stage 02:
 
-- **Almost everything in the stages is procedure.** The only domain knowledge in `stages/01-intake/` and `stages/02-parsing/` is the first rule under "What to take" in `stages/02-parsing/references/findings.md`: "Take the claims that would change how someone builds software: about 10, and up to 20 for a long source." The rest of that list (keep a claim's hedges, skip greetings, sponsor segments and calls to subscribe, write a short summary) holds for any domain.
+- **Almost everything in the stages is procedure.** Domain knowledge in `stages/01-intake/` and `stages/02-parsing/` sits in two places, both in parsing's references. The first rule under "What to take" in `stages/02-parsing/references/findings.md` reads: "Take the claims that would change how someone builds software: about 10, and up to 20 for a long source." A row in `stages/02-parsing/references/cases.md` ("When a file cannot be used") reads: "Reading the whole text, nothing in it would change how someone builds software". The rest of the "What to take" list (keep a claim's hedges, skip greetings, sponsor segments and calls to subscribe, write a short summary) holds for any domain.
 - **The owner's priorities are written nowhere.** `GOALS.md` says stage 03, ranking, decides what to research next "against the owner's goals", but no file holds those goals. The owner's priorities include self-hosting, cost and setup traps. Popularity numbers are something they want left out.
 - **Storage has one level per stage.** ADR 0009 decided "one subfolder per stage named like the stage (`<storage>/01-intake/`)". Both stage contracts, `stages/02-parsing/references/cases.md` and `findings.md`, and the root `AGENTS.md` write paths as `<storage>/01-intake/…` and `<storage>/02-parsing/…`. `docs/development.md` describes stage output as `<storage>/NN-name/`, and `stages/01-intake/references/records.md` calls intake's index "One per storage folder's intake stage".
 - **The scripts take one folder and add the stage name.** `_tools/viewer/build_viewer.py <storage folder>` reads `<arg>/01-intake/` and writes `<arg>/viewer.html`. `stages/01-intake/check/check_index.py <storage folder>` reads `<arg>/01-intake/`. Both stop with "No 01-intake folder in …" when it is missing. `check_source.py` and `check_quotes.py` take file and folder paths directly and never build a storage path.
@@ -94,9 +94,9 @@ Inside a topic folder nothing changes: intake, parsing and the scripts see the s
 ```mermaid
 flowchart LR
     S[setup/AGENTS.md] -->|locates| T["&lt;storage&gt;/programming/"]
-    T --> TF[topic.md]
-    T --> I[01-intake/]
-    T --> P[02-parsing/]
+    T -->|holds| TF[topic.md]
+    T -->|holds| I[01-intake/]
+    T -->|holds| P[02-parsing/]
     I -->|feeds stored text to| P
     TF -->|tells what to take| P
     TF -.->|will weigh priorities for| R[03 ranking, not built]
@@ -149,7 +149,7 @@ Parsing adds one row to its Inputs table: `<topic folder>/topic.md`, kind Settin
 
 > Take the claims about what `## What it covers` in the topic file describes, leaving out what `## What to skip` names: about 10, and up to 20 for a long source. Fewer is fine.
 
-The other rules under "What to take" stay, because they hold for any topic.
+The row in `references/cases.md` changes the same way, to "Reading the whole text, nothing in it is about what the topic file's `## What it covers` describes". The other rules under "What to take" stay, because they hold for any topic.
 
 ### Scripts
 
@@ -193,7 +193,7 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 - [ ] Write the ADR: start it with `scripts/new-adr.sh "Keep each research topic in its own folder in storage"`, record the folder-per-topic decision and the alternatives in the Decision Log, and set it to amend ADR 0009. Add its row to `docs/adr/README.md`, and add the new ADR to the "amended by" list in ADR 0009's Status line and in 0009's index row.
 - [ ] Add `setup/topic.example.md` with the four sections, and "Find the topic folder" to `setup/AGENTS.md`.
 - [ ] Change `stages/01-intake/AGENTS.md` to start from `<topic folder>`, with the review page at `<topic folder>/viewer.html`, and the index line in `stages/01-intake/references/records.md` from "One per storage folder's intake stage" to one per topic folder's intake stage.
-- [ ] Change `stages/02-parsing/AGENTS.md`, `references/findings.md` and `references/cases.md` to start from `<topic folder>`, add `topic.md` to parsing's Inputs, and replace the programming rule under "What to take".
+- [ ] Change `stages/02-parsing/AGENTS.md`, `references/findings.md` and `references/cases.md` to start from `<topic folder>`, add `topic.md` to parsing's Inputs, and replace the two programming rules ("What to take" in `findings.md`, the no-claims row in `cases.md`).
 - [ ] Change the usage and error text of the three scripts and their tests, as the Scripts table says.
 - [ ] Update the root `AGENTS.md` (the storage rule, and an Actions row "Choose or add another topic": not built yet), `GOALS.md` (topics in What it does; ranking reads the topic's priorities), `docs/development.md` (stage outputs live under `<storage>/<topic>/NN-name/`), the README if a path in it changes, and `CHANGELOG.md`.
 - [ ] Confirm no domain knowledge is left: search `stages/` for "software", "build", "developer" and "programming", and read each hit.
@@ -205,7 +205,7 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 
 - `python3 -m unittest discover -s _tools/viewer`, `python3 -m unittest discover -s stages/01-intake/check` and `python3 -m unittest discover -s stages/02-parsing/quote-check` pass, including the changed message assertions.
 - `uvx ruff@0.17.8 check` passes.
-- `grep -rnE "<storage>/(0|viewer)" AGENTS.md GOALS.md README.md setup stages docs/development.md _tools` finds nothing: every stage path and the review page start from the topic folder.
+- `grep -rn "<storage>" stages _tools` finds nothing: every path and script argument in the stages starts from the topic folder. `<storage>` stays only in `setup/`, the root `AGENTS.md` and `docs/development.md`, where it names the folder that holds topic folders; read those hits and the README's "storage folder" mentions by hand, since a search cannot tell a right use from a stale one.
 
 ### Acceptance criteria
 
@@ -213,7 +213,6 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 - `check_index.py <storage>/programming` exits 0, and the rebuilt `viewer.html` shows both stored sources.
 - Asking to take in a new source stores it under `<storage>/programming/01-intake/` without asking about a topic.
 - Asking to parse a stored source reads `<storage>/programming/topic.md` and writes under `<storage>/programming/02-parsing/`, and its quote check passes.
-- No file under `stages/` names programming or software as the subject to take claims about.
 
 ## Not tested
 
@@ -227,7 +226,7 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 | `GOALS.md` | Topics in "What it does"; ranking weighs the topic's priorities; procedures hold no domain knowledge |
 | `setup/AGENTS.md`, `setup/topic.example.md` | Find the topic folder; the topic file template |
 | `stages/01-intake/AGENTS.md`, `references/records.md` | Paths and the review page start from the topic folder; the index is one per topic folder |
-| `stages/02-parsing/AGENTS.md`, `references/findings.md`, `references/cases.md` | Paths start from the topic folder; `topic.md` input; "What to take" |
+| `stages/02-parsing/AGENTS.md`, `references/findings.md`, `references/cases.md` | Paths start from the topic folder; `topic.md` input; "What to take" and the no-claims row read the topic file |
 | `docs/development.md` | Stage output folders live in a topic folder |
 | `docs/adr/` | New ADR amending 0009, and its index row; 0009's Status line and index row name it |
 | `CHANGELOG.md` | Changed: content is stored per topic; parsing reads the topic file |
