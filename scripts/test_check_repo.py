@@ -393,6 +393,14 @@ class ChangeRules(RepoTestCase):
         self.repo.commit("Changelog: none needed, because it changes no behavior")
         self.assertPasses(self.repo.check())
 
+    def test_every_accepted_reason_is_printed(self):
+        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.commit("Edit intake\n\nChangelog: none needed, because the first reason")
+        self.repo.commit("Changelog: none needed, because the second reason")
+        out = self.assertPasses(self.repo.check())
+        self.assertIn("because the first reason", out)
+        self.assertIn("because the second reason", out)
+
     def test_an_exemption_line_without_a_reason_is_refused(self):
         self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
         self.repo.commit("Edit intake\n\nChangelog: none needed, because")
@@ -500,6 +508,12 @@ class NewAdr(RepoTestCase):
         body = "\n".join(line for line in record.splitlines() if line.startswith("#") or line not in template)
         self.repo.write("docs/adr/0008-pick-a-store.md", body + "\n")
         self.assertPasses(self.repo.check())
+
+    def test_the_index_keeps_its_permissions(self):
+        index = self.repo.root / "docs/adr/README.md"
+        index.chmod(0o644)
+        self.assertEqual(self.new_adr("Pick a store").returncode, 0)
+        self.assertEqual(index.stat().st_mode & 0o777, 0o644)
 
     def test_it_handles_a_bar_and_a_slash_in_the_title(self):
         result = self.new_adr("Use A/B | C")

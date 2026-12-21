@@ -68,7 +68,8 @@ sed -e "1s/.*/# $next. $sed_title/" \
     -e "s/^- Date: YYYY-MM-DD$/- Date: $today/" \
     "$template" > "$tmp"
 mv "$tmp" "$target"
-mv "$tmp_index" "$index"
+# Write back in place, so the index keeps its own permissions rather than the temporary file's.
+cat "$tmp_index" > "$index"
 
 echo "$target"
 echo "Next: fill it in, and set its status in both the record and its row in docs/adr/README.md."

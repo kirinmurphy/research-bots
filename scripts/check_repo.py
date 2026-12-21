@@ -468,7 +468,7 @@ def require_exemption(messages, prefix, report, failure):
     reasons = [line.strip()[len(prefix):].strip() for line in messages if line.strip().startswith(prefix)]
     given = [reason for reason in reasons if reason]
     if given:
-        report.accepted.append(f"{prefix} {given[0]}")
+        report.accepted.extend(f"{prefix} {reason}" for reason in given)
     elif reasons:
         report.failures.append(f"{failure} The line `{prefix}` in a commit message gives no reason after \"because\".")
     else:
