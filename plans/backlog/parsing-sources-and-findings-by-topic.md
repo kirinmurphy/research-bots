@@ -25,7 +25,7 @@ Every stored source and every findings file will belong to a research topic. The
 | Domain knowledge | A rule that only makes sense for one research domain, such as "claims that would change how someone builds software". The opposite is procedure: a rule that holds for any domain, such as "skip sponsor segments" |
 | Old layout | Today's storage shape, with `01-intake/` and `02-parsing/` directly under `<storage>` |
 | Parsing plan | "Turn one stored source into findings someone can check" (`p7w3kd9x`), which adds stage 02 and must merge first |
-| Umbrella | A form from Interpretable Context Methodology (ICM), the method this repository follows (ADR 0009): several pipelines that share only their procedures. Here each topic is one pipeline |
+| Umbrella | A form in Interpretable Context Methodology (ICM), the folder method ADR 0009 adopted: several pipelines that share only their procedures and keep their own content. Here each topic is one pipeline |
 
 ## Context
 
@@ -93,13 +93,13 @@ Inside a topic folder nothing changes: intake, parsing and the scripts see the s
 
 ```mermaid
 flowchart LR
-    S[setup/AGENTS.md] -->|storage_folder + topic programming| T["&lt;storage&gt;/programming/"]
+    S[setup/AGENTS.md] -->|locates| T["&lt;storage&gt;/programming/"]
     T --> TF[topic.md]
     T --> I[01-intake/]
     T --> P[02-parsing/]
-    I -->|stored text| P
-    TF -->|scope and skip list| P
-    TF -.->|priorities, later| R[03 ranking, not built]
+    I -->|feeds stored text to| P
+    TF -->|tells what to take| P
+    TF -.->|will weigh priorities for| R[03 ranking, not built]
 ```
 
 ### The topic file
@@ -149,7 +149,7 @@ Parsing adds one row to its Inputs table: `<topic folder>/topic.md`, kind Settin
 
 > Take the claims about what `## What it covers` in the topic file describes, leaving out what `## What to skip` names: about 10, and up to 20 for a long source.
 
-The other rules under "What to take" stay, because they hold for any topic. Parsing does not favor claims that touch the owner's priorities. It captures what the source says on the subject, and ranking decides what matters, so findings stay useful when priorities change and a missed-claim check has one clear rule to check against.
+The other rules under "What to take" stay, because they hold for any topic.
 
 ### Scripts
 
@@ -190,7 +190,7 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 
 ## Implementation plan
 
-- [ ] Write the ADR: start it with `scripts/new-adr.sh "Keep each research topic in its own folder in storage"`, record the folder-per-topic decision and the alternatives in the Decision Log, set it to amend ADR 0009, and add its row to `docs/adr/README.md`.
+- [ ] Write the ADR: start it with `scripts/new-adr.sh "Keep each research topic in its own folder in storage"`, record the folder-per-topic decision and the alternatives in the Decision Log, and set it to amend ADR 0009. Add its row to `docs/adr/README.md`, and add the new ADR to the "amended by" list in ADR 0009's Status line and in 0009's index row.
 - [ ] Add `setup/topic.example.md` with the four sections, and "Find the topic folder" to `setup/AGENTS.md`.
 - [ ] Change `stages/01-intake/AGENTS.md` and `stages/01-intake/references/records.md` to start from `<topic folder>`; the review page path becomes `<topic folder>/viewer.html`.
 - [ ] Change `stages/02-parsing/AGENTS.md`, `references/findings.md` and `references/cases.md` to start from `<topic folder>`, add `topic.md` to parsing's Inputs, and replace the programming rule under "What to take".
@@ -229,7 +229,7 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 | `stages/01-intake/AGENTS.md`, `references/records.md` | Paths start from the topic folder |
 | `stages/02-parsing/AGENTS.md`, `references/findings.md`, `references/cases.md` | Paths start from the topic folder; `topic.md` input; "What to take" |
 | `docs/development.md` | Stage output folders live in a topic folder |
-| `docs/adr/` | New ADR amending 0009, and its index row |
+| `docs/adr/` | New ADR amending 0009, and its index row; 0009's Status line and index row name it |
 | `CHANGELOG.md` | Changed: content is stored per topic; parsing reads the topic file |
 | `README.md` | "Get started" says to open `viewer.html` in the storage folder; it becomes the topic folder |
 
