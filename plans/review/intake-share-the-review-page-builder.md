@@ -1,6 +1,6 @@
 ---
 id: 49b211vz
-next_action: The owner approves pull request 8 at 432257a in /plan-review, merges it, then runs /plan-close
+next_action: The owner approves pull request 8 at d687a5c in /plan-review, merges it, then runs /plan-close
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, ruqf4113]
@@ -279,9 +279,13 @@ None.
 - CI at 432257a: passed (Tests 3.9, Tests 3.13, Ruff); locally on 3.9 at be21f71, `_tools/viewer` 22 tests and `stages/01-intake/check` 60 tests OK
 - Pull request feedback at be21f71: CodeRabbit's three findings fixed in be21f71, both threads resolved. A review requested at 432257a had not answered when CI passed
 
+- Approval of 432257a (the owner, 2026-12-20: "approved") went stale: d687a5c landed after that review, stopping the index check when it can list `sources/` but not enter a source folder
+- Review pass 2 (fresh-context subagent, at d687a5c): clean, two notes. A broken symlink in `sources/` now exits 2 instead of being skipped, which the design's exit-2 row allows; the new test catches the regression only on Python 3.14 and later, which CI does not run
+- CI at d687a5c: passed (Tests 3.9, Tests 3.13, Ruff); locally on 3.9, `stages/01-intake/check` 61 tests OK
+
 ### Result
 - Status: complete
-- Reviewed implementation commit: 432257a7e8f3243806d14f559243a3653d837306
+- Reviewed implementation commit: d687a5ce93a435739aba7a3c8f43e57e480d0c35
 - Base commit: cd46227bf253b7362e3931f302b2975bbd1235e5
 
 ### Approval
