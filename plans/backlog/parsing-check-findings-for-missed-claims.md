@@ -296,7 +296,7 @@ The owner settles these before `/plan-promote`:
   | --- | --- | --- |
   | 1 pass | Lowest cost (~23,000 tokens on the web page) | No reader sees the answers or the new claims |
   | 3 passes (recommended) | Answers and additions are rechecked | Up to ~69,000 tokens on the web page |
-  | No cap, until a pass changes nothing | Most complete | Cost has no bound |
+  | 5 passes | Catches more of what late changes bring up | Up to ~115,000 tokens on the web page, for a smaller return each pass |
 
 - **Unsupported claims.** Should the reader also flag claims whose quote does not support them, or look only for missed claims? Recommendation: keep both. The reader already reads every quote beside its claim, so it costs little, and it catches overreach before the owner's review. Looking only for misses makes each pass and `check.md` simpler, and leaves support to the owner alone.
 - **Cuts.** May a reader also propose dropping a claim it thinks is not worth keeping? Recommendation: no. Unsupported claims are already in scope, worth is the owner's judgment in review, and suggestions to add and to cut can undo each other so the loop never settles.
