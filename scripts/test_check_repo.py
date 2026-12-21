@@ -420,6 +420,9 @@ class ChangeRules(RepoTestCase):
             "a heading only": base.replace("### Added\n", "### Added\n\n### Fixed\n"),
             "an entry moved up from a release": base.replace("- Recent.\n", "- Recent.\n- Old.\n").replace("\n\n- Old.\n", "\n"),
             "an entry under a release": base + "- Also old.\n",
+            "an entry reworded and another moved up": base.replace("- Recent.\n", "- Recent, reworded.\n- Old.\n").replace("\n\n- Old.\n", "\n"),
+            "a comment, a code block and an empty bullet": base.replace(
+                "- Recent.\n", "- Recent.\n<!-- to do -->\n<!--\nlater\n-->\n```\nexample\n```\n- \n"),
         }
         for case, text in cases.items():
             with self.subTest(case):
@@ -428,6 +431,15 @@ class ChangeRules(RepoTestCase):
                 self.assertFails(self.repo.check(), "but adds no changelog line")
         self.repo.write("CHANGELOG.md", base.replace("- Recent.\n", "- Recent.\n- Intake says more.\n"))
         self.repo.commit("Add the entry")
+        self.assertPasses(self.repo.check())
+
+    def test_a_new_entry_counts_when_an_older_one_moves_into_a_release(self):
+        self.repo.write("CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n\n- Recent.\n\n## [0.1.0]\n\n- Old.\n")
+        self.repo.commit("Restructure the changelog\n\nChangelog: none needed, because setup")
+        self.repo.publish_main()
+        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.write("CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n\n- Intake says more.\n\n## [0.2.0]\n\n- Recent.\n\n## [0.1.0]\n\n- Old.\n")
+        self.repo.commit("Edit intake and cut a release")
         self.assertPasses(self.repo.check())
 
     def test_a_root_map_change_needs_a_changelog_line(self):
@@ -581,6 +593,16 @@ class NewAdr(RepoTestCase):
         self.assertEqual(self.new_adr("Pick a store").returncode, 0)
         lines = self.repo.read("docs/adr/README.md").splitlines()
         self.assertTrue(lines[lines.index("Text after the table.") - 2].startswith("| [0008]"))
+
+    def test_an_index_table_in_a_code_example_is_left_alone(self):
+        example = ("## How\n\n```markdown\n## Index\n\n| # | Decision | Status | Date |\n| --- | --- | --- | --- |\n"
+                   "| [0001](0001-x.md) | X | Accepted | 2026-01-01 |\n```\n\n")
+        self.repo.write("docs/adr/README.md", self.repo.read("docs/adr/README.md").replace("## Index\n", example + "## Index\n", 1))
+        result = self.new_adr("Pick a store")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        text = self.repo.read("docs/adr/README.md")
+        self.assertIn(example, text)
+        self.assertTrue(text.rstrip("\n").endswith("| Pick a store | Proposed | " + date.today().isoformat() + " |"))
 
     def test_an_index_heading_with_trailing_space_is_found(self):
         self.repo.write("docs/adr/README.md", self.repo.read("docs/adr/README.md").replace("## Index\n", "## Index \n"))

@@ -479,16 +479,19 @@ def adds_unreleased_line(root, base):
     """Whether the committed changelog gains an entry under ## [Unreleased] that main never had.
 
     Every entry sits under Unreleased until a release is cut, so a reworded entry or one moved
-    up from a release must not count: the section needs more lines than on main, and one of
-    them must be text the changelog on main does not contain anywhere.
+    up from a release must not count. Entries with text main's changelog lacks must outnumber
+    main's Unreleased entries whose text is gone from the changelog altogether. An entry moved
+    down into a release is still in the file, so it does not count against a new one.
     """
     head = changelog_at(root, "HEAD")
     if head is None:
         return False
     old = changelog_at(root, base) or ""
-    added = unreleased_entries(head)
-    known = {line.strip() for line in old.splitlines()}
-    return len(added) > len(unreleased_entries(old)) and any(line not in known for line in added)
+    in_old = {line.strip() for line in old.splitlines()}
+    in_head = {line.strip() for line in head.splitlines()}
+    new = [entry for entry in unreleased_entries(head) if entry not in in_old]
+    gone = [entry for entry in unreleased_entries(old) if entry not in in_head]
+    return len(new) > len(gone)
 
 
 def changelog_at(root, commit):
@@ -499,14 +502,34 @@ def changelog_at(root, commit):
 
 
 def unreleased_entries(text):
-    """The non-blank lines under ## [Unreleased] that are not headings."""
-    entries, inside = [], False
-    for line in text.splitlines():
+    """The lines of text under ## [Unreleased], leaving out headings, code, comments and empty bullets."""
+    entries, inside, in_comment = [], False, False
+    for line in outside_code(text):
         if line.startswith("## "):
             inside = line.strip() == "## [Unreleased]"
-        elif inside and line.strip() and not line.lstrip().startswith("#"):
-            entries.append(line.strip())
+            continue
+        visible, in_comment = without_comments(line, in_comment)
+        visible = visible.strip()
+        if inside and not visible.startswith("#") and re.sub(r"^[-*+]\s*", "", visible):
+            entries.append(visible)
     return entries
+
+
+def without_comments(line, in_comment):
+    """The line with HTML comments removed, and whether a comment is still open at its end."""
+    visible = ""
+    while line:
+        if in_comment:
+            close = line.find("-->")
+            if close < 0:
+                return visible, True
+            line, in_comment = line[close + 3:], False
+        else:
+            opening = line.find("<!--")
+            if opening < 0:
+                return visible + line, False
+            visible, line, in_comment = visible + line[:opening], line[opening + 4:], True
+    return visible, in_comment
 
 
 def changed_files(root, base):
