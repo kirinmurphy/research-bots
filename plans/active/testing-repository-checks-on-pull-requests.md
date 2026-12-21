@@ -1,6 +1,6 @@
 ---
 id: ruqf4113
-next_action: The owner pushes branch claude/silly-montalcini-8a089d, which holds the workflow commit the GitHub bot cannot push; then rerun /plan-execute to add the changelog line as the last push, read the CI output and submit the plan for review
+next_action: Run /plan-review on this plan; pull request 9 is green at 75625dd and the Validation Loop has ended
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, 49b211vz]
@@ -79,7 +79,7 @@ So the rules can start strict with nothing to clean up. The one exception is the
 ## Dependencies
 
 - **The intake check plan (`m4t8zq2v`) has landed** (pull request 5). `stages/01-intake/AGENTS.md` on main has `## Check` after `## Outputs`, and `docs/development.md` names the four sections.
-- **The parsing plan (`p7w3kd9x`) is affected, not required.** It is being built in pull request 7. Its `stages/02-parsing/AGENTS.md` has all four sections, a row in the root map, and its own ADR (0014), so the new checks pass on it whichever plan lands first.
+- **The parsing plan (`p7w3kd9x`) is affected, not required.** It is being built in pull request 7. Its `stages/02-parsing/AGENTS.md` has all four sections and a row in the root map. Checked on 2026-12-21 against main with this branch merged, its branch (at 9a53184) fails twice: its record must be renumbered from 0014 (taken on main) to 0016, and it changes `stages/02-parsing/` and `AGENTS.md` without a `CHANGELOG.md` line or exemption line. Both are real gaps on that branch, not false alarms.
 - **The review page plan (`49b211vz`, "Every stage can build the review page without depending on intake's folder") is affected, not required.** It moves the page builder to a new top-level folder, `_tools/viewer/`, for scripts that several stages use. The rules about the change below watch `_tools/` too, and the path rule reads the list of top-level folders from Git, so it covers `_tools/` without a change. Either order works.
 
 All three plans add a row at the end of the ADR index and edit the script bullets in `docs/development.md`, so whichever lands later merges main in and renumbers its record, as described under Two open pull requests with the same number.
@@ -208,9 +208,9 @@ The existing `ruff` job also reads the new files. Calling `git` from Python trip
 - [x] Run Ruff on the new files with the version CI uses, `uvx ruff@0.17.8 check`, and give each `noqa` its reason
 - [x] Record the decision with `scripts/new-adr.sh`: conventions are enforced by a script in this repository, and exemptions are lines in commit messages. Say that ADR 0008's limit on scripts covers the workflow's stages, not upkeep
 - [x] Update `docs/development.md` and `docs/adr/README.md` as listed under Documentation impact
-- [ ] Commit the `.github/workflows/test.yml` change on its own, and ask the owner to push the branch, because the GitHub bot token cannot push workflow changes
-- [ ] After the owner's push, add the changelog line and push it as the bot. Main's ruleset wants approval from someone other than the last person to push, so the owner's push should not be the last one
-- [ ] Read the CI output and confirm the checks compared this branch with main
+- [x] Commit the `.github/workflows/test.yml` change on its own, and ask the owner to push the branch, because the GitHub bot token cannot push workflow changes
+- [x] After the owner's push, add the changelog line and push it as the bot. Main's ruleset wants approval from someone other than the last person to push, so the owner's push should not be the last one
+- [x] Read the CI output and confirm the checks compared this branch with main
 
 ## Validation
 
@@ -239,7 +239,7 @@ The existing `ruff` job also reads the new files. Calling `git` from Python trip
 
 ## Not tested
 
-- [ ] In the pull request's CI run, the new step compares the branch with main. Steps: after the owner's push, open the `Tests` run at the head commit with `gh run view --repo kirinmurphy/research-bots <run id> --log`. Expected: the `Check stage structure, changelog and decision records` step prints `All repository checks passed.` with no `origin/main was not found`, and both required `test` jobs pass. Blocked: the GitHub bot token cannot push `.github/workflows/test.yml` (commit 7ddd739; the push was refused for lacking the `workflow` scope), so no CI run has the step yet; the owner pushing the branch unblocks it.
+- [x] In the pull request's CI run, the new step compares the branch with main — Verified by agent 2026-12-21 at 75625dd: `gh run view --repo kirinmurphy/research-bots 50829571644 --log` → in `test (3.9)` and `test (3.13)` checkout fetched `main -> origin/main`, `discover -s scripts` ran 63 tests, and the check step printed `All repository checks passed.`; all three jobs passed (run 50829483419 at 75ff34b passed the same way)
 
 ## Post-merge checks
 
@@ -272,7 +272,7 @@ A script cannot see whether a fact is written in two places, whether a map has s
 
 ## Open questions
 
-- **The owner pushes the workflow commit.** Commit 7ddd739 (with the later merge of main) adds the check and its tests to the required `test` jobs. The GitHub bot token cannot push workflow changes, so the owner runs `git push origin claude/silly-montalcini-8a089d` from the worktree. External blocker, not a decision. Blocks: the changelog line as the last push, and reading the CI output.
+None.
 
 ## Decision Log
 
@@ -312,6 +312,7 @@ Chosen while implementing, on 2026-12-20:
 | Two changelog lines, Added and Changed | One line | The new check and the `new-adr.sh` change are different kinds of change under Keep a Changelog |
 | Link targets resolve against Git's file list, so a link to an ignored file fails | Resolve against the disk | The result then matches CI, which has no ignored files |
 | This branch's record is ADR 0015 | Keep 0014 and renumber main's | Main's 0014 merged first; the index conflict did its job, and the later record takes the next number |
+| The owner pushed the workflow commits, then the bot pushed the changelog line last (75625dd) | — | User decision, relayed 2026-12-21: the owner pushed `dcdbc97..75ff34b` |
 | Ruff run with `pipx run ruff==0.17.8 check` | `uvx ruff@0.17.8 check` | uv is not installed here; `docs/development.md` names both |
 
 ## Review
@@ -325,6 +326,7 @@ Chosen while implementing, on 2026-12-20:
 - [x] A row with an unescaped `|` in its title was dropped silently, giving a misleading "no row" message — named, with a test (65f3e8a)
 - [x] Only the first accepted exemption reason was printed, though the docs say each is — all are printed, with a test (19681f4)
 - [x] `new-adr.sh` left the index with the temporary file's permissions — writes it back in place, with a test (19681f4)
+- [x] The plan still recorded the owner's push as a blocker after it happened — Not tested entry cleared, open question closed, tasks and next_action updated (plan record)
 
 ### Verification
 
@@ -333,3 +335,6 @@ Chosen while implementing, on 2026-12-20:
 - Main merged with the review page branch (pull request 8, at 0997cc9): passes at dcdbc97
 - Pass 2 at 7ddd739: one finding, fixed. Pass 3 at b75b0ff: one finding and one note, both fixed. Pass 4 at 65f3e8a: one finding and two notes, fixed (fresh-context subagents)
 - Pull requests 8 and 10 merged into main (9255b2d) and took ADR 0014, so this branch's record became 0015 when main was merged in (75ff34b). The conflicts in the index, `docs/development.md` and the workflow were resolved by keeping both sides; after the merge `python3 scripts/check_repo.py` passes, and the `scripts`, `_tools/viewer` and `stages/01-intake/check` tests pass
+- Pass 5 at 75ff34b/75625dd: no code findings; one plan-record finding and one note, both fixed
+- CI at 75625dd (run 50829571644): `test (3.9)`, `test (3.13)` and `ruff` pass
+- Main (9255b2d) with this branch, merged with the parsing branch (9a53184): fails on that branch's ADR number (0014, now 0016) and its missing changelog line, as described under Dependencies
