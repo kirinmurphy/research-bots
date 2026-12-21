@@ -83,7 +83,7 @@ flowchart TD
     S -->|yes| R[7. Fresh reader pass n]
     S -->|no| H[Owner pastes the prompt into a new session]
     H --> R
-    S -->|no reader can be run| F2[check.md: fail, reader not run]
+    H -->|owner declines or cannot| F2[check.md: fail, reader not run]
     F2 --> I
     R -->|suggests nothing| P[check.md: pass]
     R -->|suggests claims or corrections| A[Parsing agent adds each, or turns it down with a reason in check.md]
@@ -101,7 +101,8 @@ flowchart TD
 
 ```text
 stages/02-parsing/
-  AGENTS.md                    new step 7; steps after it renumbered; Inputs, Outputs, ## Check and Find findings name check.md
+  AGENTS.md                    new step 7; steps after it renumbered; Inputs, Outputs, ## Check and Find findings name check.md;
+                               a short Coverage check section that sends a fresh reader to references/coverage-check.md
   references/
     coverage-check.md          new: the fresh reader's contract, and the prompt that starts one
     findings.md                check.md's format, and how each suggestion's outcome is written in it
@@ -140,7 +141,7 @@ The parsing agent ends each suggestion's line in the reader's section with its o
 | The agent's tool can | Then |
 | --- | --- |
 | Start a subagent or a new session | Start one with the prompt from `coverage-check.md`, wait for its section in `check.md`, then answer it |
-| Neither | Stop and give the owner the prompt to paste into a new session, in this tool or another. Continue when the owner says the pass is written |
+| Neither | Stop and give the owner the prompt to paste into a new session, in this tool or another. Continue when the owner says the pass is written. If the owner declines or cannot, end the loop with `fail: no fresh reader could be run` |
 
 The prompt names only the contract, the source id and the pass number:
 
@@ -152,7 +153,7 @@ A pass that was not run by a fresh reader does not count. The reader names its m
 
 ### The `check.md` file
 
-It sits beside the findings file it checks: `check.md` for `findings.md`, `check-<YYYY-MM-DD>.md` for `findings-<YYYY-MM-DD>.md`, so a parse again never overwrites an earlier check. This example is invented:
+It sits beside the findings file it checks: `check.md` for `findings.md`, `check-<YYYY-MM-DD>.md` for `findings-<YYYY-MM-DD>.md`, so a parse again never overwrites an earlier check. A later check of the same findings file, which the owner asks for, never changes the earlier check either: it writes `recheck-<YYYY-MM-DD>.md` beside it, whose `Findings` line names the file it checks. This example is invented:
 
 ```markdown
 pass
@@ -188,7 +189,7 @@ Who writes what:
 
 | Line | Rule |
 | --- | --- |
-| First line | Written when pass 1 starts as `fail: pass 1 not yet answered`, so a stopped run leaves a fail. When the loop ends: `pass` if the last pass changed nothing in the findings; `fail: three passes and pass 3 still changed the findings` if the cap ended it; `fail: <why>` if a reader could not be run |
+| First line | Rewritten when each pass starts, as `fail: pass <n> not yet answered`, so a stopped run leaves a fail naming the pass it stopped in. When the loop ends: `pass` if the last pass changed nothing in the findings; `fail: three passes and pass 3 still changed the findings` if the cap ended it; `fail: no fresh reader could be run` if the tool has no subagents and the owner declines or cannot start a new session |
 | `Passes` | How many ran, of the cap |
 | Pass heading | Number, model, and `as a subagent` or `as a new session` |
 | Each suggestion | The claim, its quote, and its outcome |
@@ -227,12 +228,12 @@ The stored video's findings were written before the check existed, and parsing n
 - [ ] Write `stages/02-parsing/references/coverage-check.md`: Inputs, Process, Outputs and the prompt that starts a reader
 - [ ] Add step 7 to `stages/02-parsing/AGENTS.md`, renumber the steps after it, and name `check.md` in Inputs, Outputs, `## Check` and Find findings
 - [ ] Add `check.md`'s format, with how each suggestion's outcome is written, to `stages/02-parsing/references/findings.md`
-- [ ] Add the new cases to `stages/02-parsing/references/cases.md`: a tool without subagents, the cap reached, a `check.md` with no index row from a stopped run, and checking findings parsed before this check
+- [ ] Add the new cases to `stages/02-parsing/references/cases.md`: a tool without subagents, the cap reached, a `check.md` with no index row from a stopped run, checking findings parsed before this check, and a later check that writes `recheck-<YYYY-MM-DD>.md`
 - [ ] Write the ADR with `scripts/new-adr.sh` and add its row to `docs/adr/README.md`; update the other docs under Documentation impact
 - [ ] Commit the procedure, so each trial names a real commit
 - [ ] Seeded trial: in a temporary storage folder, copy the video's source and findings, delete two claims the owner accepted, and run the check. Record which of the two the reader finds, and in how many passes
 - [ ] Run the check on the stored web page's findings once they exist, record the passes and the tokens each used, and have the owner review the result
-- [ ] In a temporary storage folder with an invented source, try the edge cases the acceptance criteria name: a run stopped after pass 1 starts, a run that reaches the cap (reader sections may be written by hand to force three changing passes), and a parse again that writes a dated `check-<YYYY-MM-DD>.md`
+- [ ] In a temporary storage folder with an invented source, try the edge cases the acceptance criteria name: a run stopped after pass 1 starts, a run that reaches the cap (reader sections may be written by hand to force three changing passes), a parse again that writes a dated `check-<YYYY-MM-DD>.md`, and a second check of the same findings that writes `recheck-<YYYY-MM-DD>.md`
 - [ ] In each trial, record a hash of the findings file before and after each reader's pass, to show the reader changed nothing
 - [ ] Run one pass the no-subagent way: paste the prompt into a new session in a second agent tool, and confirm its section lands in `check.md` in the right shape
 - [ ] Correct the procedure where the trials showed it was unclear, and the cap if the owner changes it
@@ -253,7 +254,7 @@ No new script, so no new tests. The quote check's tests still pass: `python3 -m 
 - A run that reaches the cap stops after pass 3 and writes `fail:` with the reason.
 - The reader never changed a findings file; only the parsing agent did.
 - The no-subagent pass produces the same shape of section as a subagent pass.
-- Parsing a source again writes `check-<YYYY-MM-DD>.md` beside the dated findings and leaves the earlier `check.md` unchanged.
+- Parsing a source again writes `check-<YYYY-MM-DD>.md` beside the dated findings and leaves the earlier `check.md` unchanged; a second check of the same findings writes `recheck-<YYYY-MM-DD>.md` and leaves both unchanged.
 - The owner says the reader's suggestions on the web page were worth the passes they cost.
 - No text from a stored source appears in this repository.
 
@@ -261,7 +262,7 @@ No new script, so no new tests. The quote check's tests still pass: `python3 -m 
 
 | Document | Update |
 | --- | --- |
-| `AGENTS.md` | Add a row for running a coverage check pass, pointing at `stages/02-parsing/references/coverage-check.md`, so a new session routes to it |
+| `AGENTS.md` | Add a row for running a coverage check pass: folder `stages/02-parsing/`, start with `stages/02-parsing/AGENTS.md` (Coverage check), so a new session routes to it as every other row does |
 | `GOALS.md` | Parsing's line: a fresh reader checks for missed claims before the owner reviews |
 | `stages/02-parsing/AGENTS.md`, `references/` | As the Files section lists |
 | `docs/adr/` | One new record: a fresh reader checks coverage in a capped loop, and parsing now writes `check.md` |
@@ -314,7 +315,7 @@ Defaults chosen while writing the plan, for the owner to change:
 | --- | --- |
 | The check is a Process step inside parsing, not a new stage | It checks parsing's output before the owner sees it, as the quote check does |
 | `check.md` is named after the findings file it checks | A parse again must not overwrite an earlier check |
-| `check.md` starts as `fail: pass 1 not yet answered` | A stopped run leaves a fail, never a stale pass |
+| Each pass starts by setting the first line to `fail: pass <n> not yet answered` | A stopped run leaves a fail, never a stale pass |
 | Turned-down suggestions and their reasons are recorded only in `check.md` | One home per reason, and each later reader and the owner read `check.md` anyway |
 | The index row is added once the loop ends, whatever its verdict | The row still means only that the quotes passed; the verdict is in `check.md` and the report |
 | No new script | Coverage is judgment, and `check.md` is short enough to read |
