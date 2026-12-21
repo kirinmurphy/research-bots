@@ -34,6 +34,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Fixed
 
+- The review page names a stored copy it cannot look at, such as one inside a `sources/` folder that can be listed but not entered. Before, the build stopped on Python 3.9 and left the copy off the page without a word on newer Pythons.
 - The source check no longer reports a source as failed when it was given an unknown home folder (`~name`) or its output was closed ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
 - The source check no longer slows to a crawl on a page with thousands of unclosed and stray tags ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
 - A review page build that fails partway keeps the earlier page instead of cutting it short ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).

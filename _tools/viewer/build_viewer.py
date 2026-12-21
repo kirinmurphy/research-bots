@@ -46,11 +46,11 @@ def main(argv):
     storage = Path(argv[0]).expanduser().resolve()
     check_storage(storage)
     intake = storage / "01-intake"
-    filed, failed = load_copies(intake / "sources"), load_copies(intake / "failed")
-    link_copies(filed + failed)
-    newest_first = sorted(filed + failed, key=lambda s: s["fields"].get("Taken in", ""), reverse=True)
     # A file outside any copy, such as INDEX.md, that cannot be read is named at the top of the page.
     problems = []
+    filed, failed = load_copies(intake / "sources", problems), load_copies(intake / "failed", problems)
+    link_copies(filed + failed)
+    newest_first = sorted(filed + failed, key=lambda s: s["fields"].get("Taken in", ""), reverse=True)
     read_or_note(read_if_stored, intake / "INDEX.md", problems)
     output = storage / "viewer.html"
     write_page(output, render(newest_first, problems))
@@ -97,10 +97,18 @@ def check_storage(storage):
             )
 
 
-def load_copies(parent):
+def load_copies(parent, problems):
+    """Each copy in parent. An entry that cannot be looked at is added to problems."""
     if not parent.is_dir():
         return []
-    return [load_copy(folder) for folder in sorted(parent.iterdir()) if folder.is_dir()]
+    copies = []
+    for entry in sorted(parent.iterdir()):
+        # stat() rather than is_dir(): Python 3.9 raises from is_dir() when it cannot look,
+        # stopping the build, and newer Pythons answer False, leaving the copy off the page.
+        mode = read_or_note(lambda path: path.stat().st_mode, entry, problems)
+        if mode is not None and stat.S_ISDIR(mode):
+            copies.append(load_copy(entry))
+    return copies
 
 
 def load_copy(folder):
