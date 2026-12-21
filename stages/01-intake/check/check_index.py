@@ -9,6 +9,7 @@ row could not be compared; 2 the check could not run, and the message says why.
 """
 import os
 import re
+import stat
 import sys
 from collections import Counter
 from pathlib import Path
@@ -53,7 +54,9 @@ def load_records(parent):
         raise CannotCheck(f"{parent} is not a folder")
     # A new storage folder has no sources/ yet.
     folders = sorted(parent.iterdir()) if parent.is_dir() else []
-    for folder in [folder for folder in folders if folder.is_dir()]:
+    # stat() rather than is_dir(): from Python 3.14, is_dir() answers False when it cannot look,
+    # which would skip a source folder and could report a match without having seen it.
+    for folder in [folder for folder in folders if stat.S_ISDIR(folder.stat().st_mode)]:
         try:
             # A folder with no record cannot be compared, so it is unreadable, not empty.
             text = (folder / "source.md").read_text(encoding="utf-8", errors="replace")

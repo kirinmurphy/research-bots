@@ -129,6 +129,19 @@ class CheckIndexTest(unittest.TestCase):
         self.make_unreadable("sources")
         self.assert_cannot_run(self.run_script(), "The check did not run")
 
+    def test_cannot_run_when_the_sources_folder_can_be_listed_but_not_entered(self):
+        # Without this, a source folder the check cannot look inside would be skipped, and a
+        # source with no row yet would pass as a match.
+        self.add("web-1", {"source.md": RECORD})
+        self.index()
+        sources = self.storage / "01-intake" / "sources"
+        mode = sources.stat().st_mode
+        sources.chmod(0o444)
+        self.addCleanup(sources.chmod, mode)
+        if os.access(sources / "web-1", os.R_OK):
+            self.skipTest("this user can enter every folder")
+        self.assert_cannot_run(self.run_script(), "The check did not run")
+
     def test_cannot_run_when_sources_is_a_file(self):
         (self.storage / "01-intake").mkdir(parents=True)
         (self.storage / "01-intake" / "sources").write_text("x", encoding="utf-8")
