@@ -1,6 +1,6 @@
 ---
 id: p7w3kd9x
-next_action: The owner reviews the video's findings in their storage folder (02-parsing/findings/yt-gEJ26rECifc/findings.md); then run /plan-execute to apply their corrections and parse the stored web page
+next_action: The owner reviews both findings files in their storage folder (02-parsing/findings/); then run /plan-execute to apply their corrections, correct ADR 0015 if needed, add the CI step and the changelog line
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [ruqf4113]
@@ -314,7 +314,7 @@ Settled now, planned separately once the owner has reviewed findings for both st
 - [x] Update the docs listed under Documentation impact — all but `CHANGELOG.md`, which its own task below adds last
 - [x] Commit the procedure, so the `Procedure` line of each trial names a real commit — ec19f29
 - [ ] Parse the stored video by following the procedure, and have the owner review the findings. Parsed 2026-12-20 at 9a53184: `02-parsing/findings/yt-gEJ26rECifc/findings.md`, 12 claims, "18 of 18 quotes found once" on the first run, index row added. Waits on the owner's review
-- [ ] Correct the procedure where the trial showed it was unclear, then do the same with the stored web page. The video trial needed no procedure change; waits on the owner's review of the video findings
+- [ ] Correct the procedure where the trial showed it was unclear, then do the same with the stored web page. The video trial needed no procedure change. Web page parsed 2026-12-21 at 7973c2d, before the owner's review of the video, at the owner's request: `02-parsing/findings/web-2026-12-15-interpretable-context-methodology/findings.md`, 18 claims, "28 of 28 quotes found once" on the first run, index row added; `check.md`'s losses (the example stage contract in section 3.3, Figures 3 and 5) are named in claims 6, 7 and 10. Waits on the owner's review of both files
 - [x] Try the stop, parse-again and `failed/` cases in a temporary storage folder, as the acceptance criteria describe — done 2026-12-20 with invented sources; see `## Not tested`. One gap found and fixed in db449b5: naming a failed copy now also names an indexed copy of the same source
 - [ ] Add the new tests to `.github/workflows/test.yml`, inside the existing job so its name stays the same, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes
 - [ ] After the owner's push, push the `CHANGELOG.md` line as the last commit: main wants approval from someone other than the last person to push
