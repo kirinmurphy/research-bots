@@ -476,26 +476,37 @@ def check_change(root, report):
 
 
 def adds_unreleased_line(root, base):
-    """Whether the committed changelog gains a line of text, not only a heading, under ## [Unreleased]."""
-    try:
-        lines = git(root, "show", f"HEAD:{CHANGELOG}").splitlines()
-    except CannotRun:
-        return False  # the change deleted the changelog
-    start = next((n for n, line in enumerate(lines, start=1) if line.strip() == "## [Unreleased]"), None)
-    if start is None:
+    """Whether the committed changelog gains an entry under ## [Unreleased] that main never had.
+
+    Every entry sits under Unreleased until a release is cut, so a reworded entry or one moved
+    up from a release must not count: the section needs more lines than on main, and one of
+    them must be text the changelog on main does not contain anywhere.
+    """
+    head = changelog_at(root, "HEAD")
+    if head is None:
         return False
-    end = next((n for n, line in enumerate(lines, start=1) if n > start and line.startswith("## ")), len(lines) + 1)
-    new_line = None  # the line number in the new file, once inside a hunk
-    for line in git(root, "diff", "--unified=0", "--no-ext-diff", base, "HEAD", "--", CHANGELOG).splitlines():
-        hunk = re.match(r"^@@ -\S+ \+(\d+)", line)
-        if hunk:
-            new_line = int(hunk.group(1))
-        elif new_line is not None and line.startswith("+"):
-            text = line[1:].strip()
-            if start < new_line < end and text and not text.startswith("#"):
-                return True
-            new_line += 1
-    return False
+    old = changelog_at(root, base) or ""
+    added = unreleased_entries(head)
+    known = {line.strip() for line in old.splitlines()}
+    return len(added) > len(unreleased_entries(old)) and any(line not in known for line in added)
+
+
+def changelog_at(root, commit):
+    try:
+        return git(root, "show", f"{commit}:{CHANGELOG}")
+    except CannotRun:
+        return None  # no changelog at that commit
+
+
+def unreleased_entries(text):
+    """The non-blank lines under ## [Unreleased] that are not headings."""
+    entries, inside = [], False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            inside = line.strip() == "## [Unreleased]"
+        elif inside and line.strip() and not line.lstrip().startswith("#"):
+            entries.append(line.strip())
+    return entries
 
 
 def changed_files(root, base):

@@ -409,17 +409,25 @@ class ChangeRules(RepoTestCase):
         self.repo.commit("Edit intake")
         self.assertPasses(self.repo.check())
 
-    def test_a_changelog_edit_that_adds_no_unreleased_line_fails(self):
-        self.repo.write("CHANGELOG.md", "# Changelog\n\nAn intro line.\n\n## [Unreleased]\n\n### Added\n\n## [0.1.0]\n\n- Old.\n")
+    def test_a_changelog_edit_that_adds_no_new_unreleased_entry_fails(self):
+        self.repo.write("CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n\n### Added\n\n- Recent.\n\n## [0.1.0]\n\n- Old.\n")
         self.repo.commit("Restructure the changelog\n\nChangelog: none needed, because setup")
         self.repo.publish_main()
+        base = self.repo.read("CHANGELOG.md")
         self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
-        self.repo.write("CHANGELOG.md", self.repo.read("CHANGELOG.md").replace("An intro line.", "A better intro.")
-                        .replace("### Added\n", "### Added\n\n### Fixed\n").replace("- Old.", "- Old, reworded."))
-        self.repo.commit("Edit intake")
-        self.assertFails(self.repo.check(), "but adds no changelog line")
-        self.repo.write("CHANGELOG.md", self.repo.read("CHANGELOG.md").replace("### Fixed\n", "### Fixed\n\n- Intake says more.\n"))
-        self.repo.commit("Add the line")
+        cases = {
+            "a reworded entry": base.replace("- Recent.", "- Recent, reworded."),
+            "a heading only": base.replace("### Added\n", "### Added\n\n### Fixed\n"),
+            "an entry moved up from a release": base.replace("- Recent.\n", "- Recent.\n- Old.\n").replace("\n\n- Old.\n", "\n"),
+            "an entry under a release": base + "- Also old.\n",
+        }
+        for case, text in cases.items():
+            with self.subTest(case):
+                self.repo.write("CHANGELOG.md", text)
+                self.repo.commit(f"Edit intake with {case}")
+                self.assertFails(self.repo.check(), "but adds no changelog line")
+        self.repo.write("CHANGELOG.md", base.replace("- Recent.\n", "- Recent.\n- Intake says more.\n"))
+        self.repo.commit("Add the entry")
         self.assertPasses(self.repo.check())
 
     def test_a_root_map_change_needs_a_changelog_line(self):
