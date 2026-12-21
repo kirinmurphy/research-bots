@@ -1,6 +1,6 @@
 ---
 id: 49b211vz
-next_action: Approved at d687a5c; the owner merges pull request 8, then runs /plan-close
+next_action:
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, ruqf4113]
