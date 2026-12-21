@@ -37,7 +37,7 @@ The owner wants to run research-bots for several research domains in time, start
 These points hold at commit `7973c2d`, on the parsing plan's branch (pull request kirinmurphy/research-bots#7, not yet merged into `main`), so they include stage 02:
 
 - **Almost everything in the stages is procedure.** Domain knowledge in `stages/01-intake/` and `stages/02-parsing/` sits in two places, both in parsing's references. The first rule under "What to take" in `stages/02-parsing/references/findings.md` reads: "Take the claims that would change how someone builds software: about 10, and up to 20 for a long source." A row in `stages/02-parsing/references/cases.md` ("When a file cannot be used") reads: "Reading the whole text, nothing in it would change how someone builds software". The rest of the "What to take" list (keep a claim's hedges, skip greetings, sponsor segments and calls to subscribe, write a short summary) holds for any domain.
-- **The owner's priorities are written nowhere.** `GOALS.md` says stage 03, ranking, decides what to research next "against the owner's goals", but no file holds those goals. The owner's priorities include self-hosting, cost and setup traps. Popularity numbers are something they want left out.
+- **The owner's priorities are in no file.** `GOALS.md` says stage 03, ranking, decides what to research next "against the owner's goals", but no repository or storage file holds them. The owner has named self-hosting, cost and setup traps as priorities, and popularity numbers as something to leave out.
 - **Storage has one level per stage.** ADR 0009 decided "one subfolder per stage named like the stage (`<storage>/01-intake/`)". Both stage contracts, `stages/02-parsing/references/cases.md` and `findings.md`, and the root `AGENTS.md` write paths as `<storage>/01-intake/…` and `<storage>/02-parsing/…`. `docs/development.md` describes stage output as `<storage>/NN-name/`, and `stages/01-intake/references/records.md` calls intake's index "One per storage folder's intake stage".
 - **The scripts take one folder and add the stage name.** `_tools/viewer/build_viewer.py <storage folder>` reads `<arg>/01-intake/` and writes `<arg>/viewer.html`. `stages/01-intake/check/check_index.py <storage folder>` reads `<arg>/01-intake/`. Both stop with "No 01-intake folder in …" when it is missing. `check_source.py` and `check_quotes.py` take file and folder paths directly and never build a storage path.
 - **Setup has one setting.** `setup/AGENTS.md` reads `storage_folder` and nothing else, and step 3 of "Create the settings" adds `viewer.html` to a Git storage folder's `.gitignore`.
@@ -94,11 +94,9 @@ Inside a subject folder nothing changes: intake, parsing and the scripts see the
 
 ```mermaid
 flowchart LR
-    S[setup/AGENTS.md] -->|locates| T["&lt;storage&gt;/programming/"]
-    T -->|holds| TF[subject.md]
-    T -->|holds| I[01-intake/]
-    T -->|holds| P[02-parsing/]
-    I -->|feeds stored text to| P
+    S[setup/AGENTS.md] -->|finds| TF[subject.md]
+    S -->|finds| I[01-intake/]
+    I -->|feeds stored text to| P[02-parsing/]
     TF -->|tells what to take| P
     TF -.->|will weigh priorities for| R[03 ranking, not built]
 ```
@@ -158,7 +156,7 @@ The scripts keep their behavior and receive the subject folder as their argument
 
 | Script | Change |
 | --- | --- |
-| `_tools/viewer/build_viewer.py` | Argument, docstring, usage text and the refusal of a folder inside this repository ("use a storage folder elsewhere") say subject folder. Error message: "No 01-intake folder in {folder}. Check the subject folder path, or take in a source first." It still writes `viewer.html` into the folder it was given, now the subject folder |
+| `_tools/viewer/build_viewer.py` | Argument, docstring, usage text and the refusal of a folder inside this repository ("use a storage folder elsewhere") say subject folder. Error message, with its variable kept: "No 01-intake folder in {storage}. Check the subject folder path, or take in a source first." It still writes `viewer.html` into the folder it was given, now the subject folder |
 | `stages/01-intake/check/check_index.py` | Argument, docstring, usage text and the same error message become `<subject folder>` |
 | `stages/01-intake/check/check_source.py` | Docstring usage line only: `<subject folder>/01-intake/failed/<id>` |
 | `stages/02-parsing/quote-check/check_quotes.py` | None: it takes file paths and names no storage folder |
