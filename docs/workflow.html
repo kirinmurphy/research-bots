@@ -23,6 +23,7 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;margin:0 0 18
 h3{font-size:19px;margin:0 0 6px;font-weight:800}
 p{margin:0 0 12px;max-width:62ch}
 .lede{color:var(--mute);font-size:19px}
+.icm{color:var(--mute);font-size:15px}
 .map{overflow-x:auto;margin-top:28px}
 .map svg{display:block;width:100%;min-width:860px;height:auto}
 svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:currentColor}
@@ -52,8 +53,9 @@ footer{color:var(--mute);font-size:15px}
 
 <section class="band">
 <div class="wrap">
-<h1>Turn videos and docs into findings you can check</h1>
-<p class="lede">research-bots is a set of plain instructions your AI agent follows. You hand it a talk, an article or a document; it keeps a faithful copy, and builds toward findings you can trace back to the exact words. Every call that needs judgment comes back to you.</p>
+<h1>research-bot</h1>
+<p class="lede">Give your AI agent a video, web page or document. It keeps an exact copy, pulls out findings traced to the original words, ranks the topics worth pursuing, and researches them.</p>
+<p class="icm">Built using the <a href="https://arxiv.org/html/2603.16021v2">ICM (Interpretable Context Methodology)</a> convention.</p>
 
 <div class="map">
 <svg viewBox="0 0 1200 430" role="img" aria-label="A transit map of the research-bots journey. A source enters on the left and travels through four stations: Take in, Parse, Rank and Research. Only Take in is built; the others are faded. Above the line, your storage folder collects exact copies, then findings, ranked topics and research notes. Below it, the you-decide line marks where you review each stage.">
@@ -79,11 +81,6 @@ footer{color:var(--mute);font-size:15px}
  <path d="M132 220H150" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>
  <path d="M150 220H390" stroke="var(--red)" stroke-width="16" stroke-linecap="round" fill="none"/>
  <path d="M390 220H1100" stroke="var(--red)" stroke-width="16" stroke-linecap="round" stroke-dasharray="26 18" opacity=".4" fill="none"/>
-
- <!-- check loop on take in -->
- <path d="M318 268A26 26 0 1 1 296 282" stroke="var(--amber)" stroke-width="4" fill="none"/>
- <path d="M296 282l-1 -12l10 7z" fill="var(--amber)"/>
- <text x="340" y="318" font-size="14" class="m">checked by a script</text>
 
  <!-- you decide -->
  <path d="M150 380H390" stroke="var(--green)" stroke-width="10" stroke-linecap="round" fill="none"/>
@@ -114,7 +111,6 @@ footer{color:var(--mute);font-size:15px}
 <ul class="key">
  <li><i style="background:var(--red)"></i>The journey your agent runs</li>
  <li><i style="background:var(--blue)"></i>Your storage folder</li>
- <li><i style="background:var(--amber)"></i>Checked automatically</li>
  <li><i style="background:var(--green)"></i>Where you decide</li>
  <li><i style="background:var(--grey)"></i>Faded: not built yet</li>
 </ul>
