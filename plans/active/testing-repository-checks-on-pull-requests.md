@@ -1,6 +1,6 @@
 ---
 id: ruqf4113
-next_action: Run /plan-execute on this plan to add the script that checks stage structure, changelog lines and decision records on every pull request; the parsing and review page plans may land first, and nothing needs to wait for them
+next_action: The owner pushes branch claude/silly-montalcini-8a089d, which holds the workflow commit the GitHub bot cannot push; then rerun /plan-execute to add the changelog line as the last push, read the CI output and submit the plan for review
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, 49b211vz]
@@ -202,12 +202,12 @@ The existing `ruff` job also reads the new files. Calling `git` from Python trip
 
 ## Implementation plan
 
-- [ ] Confirm the Current state still matches main, and note whether the parsing plan (pull request 7) or the review page plan has landed. Run the script on main merged with each open branch once it exists
-- [ ] Write `scripts/check_repo.py` and `scripts/test_check_repo.py`, test first for each rule
-- [ ] Make `scripts/new-adr.sh` add the index row, with tests
-- [ ] Run Ruff on the new files with the version CI uses, `uvx ruff@0.17.8 check`, and give each `noqa` its reason
-- [ ] Record the decision with `scripts/new-adr.sh`: conventions are enforced by a script in this repository, and exemptions are lines in commit messages. Say that ADR 0008's limit on scripts covers the workflow's stages, not upkeep
-- [ ] Update `docs/development.md` and `docs/adr/README.md` as listed under Documentation impact
+- [x] Confirm the Current state still matches main, and note whether the parsing plan (pull request 7) or the review page plan has landed. Run the script on main merged with each open branch once it exists
+- [x] Write `scripts/check_repo.py` and `scripts/test_check_repo.py`, test first for each rule
+- [x] Make `scripts/new-adr.sh` add the index row, with tests
+- [x] Run Ruff on the new files with the version CI uses, `uvx ruff@0.17.8 check`, and give each `noqa` its reason
+- [x] Record the decision with `scripts/new-adr.sh`: conventions are enforced by a script in this repository, and exemptions are lines in commit messages. Say that ADR 0008's limit on scripts covers the workflow's stages, not upkeep
+- [x] Update `docs/development.md` and `docs/adr/README.md` as listed under Documentation impact
 - [ ] Commit the `.github/workflows/test.yml` change on its own, and ask the owner to push the branch, because the GitHub bot token cannot push workflow changes
 - [ ] After the owner's push, add the changelog line and push it as the bot. Main's ruleset wants approval from someone other than the last person to push, so the owner's push should not be the last one
 - [ ] Read the CI output and confirm the checks compared this branch with main
@@ -236,6 +236,10 @@ The existing `ruff` job also reads the new files. Calling `git` from Python trip
 - Run on main merged with the parsing branch, and with the review page branch once it exists, the script passes, apart from the ADR number clash between open branches that the index conflict already catches.
 - Each failure message names the file and what to change.
 - The script never writes a file or goes online.
+
+## Not tested
+
+- [ ] In the pull request's CI run, the new step compares the branch with main. Steps: after the owner's push, open the `Tests` run at the head commit with `gh run view --repo kirinmurphy/research-bots <run id> --log`. Expected: the `Check stage structure, changelog and decision records` step prints `All repository checks passed.` with no `origin/main was not found`, and both required `test` jobs pass. Blocked: the GitHub bot token cannot push `.github/workflows/test.yml` (commit 7ddd739), so no CI run has the step yet; the owner pushing the branch unblocks it.
 
 ## Post-merge checks
 
@@ -268,7 +272,7 @@ A script cannot see whether a fact is written in two places, whether a map has s
 
 ## Open questions
 
-None.
+- **The owner pushes the workflow commit.** Commit 7ddd739 adds the check and its tests to the required `test` jobs. The GitHub bot token cannot push workflow changes, so the owner runs `git push origin claude/silly-montalcini-8a089d` from the worktree. External blocker, not a decision. Blocks: the changelog line as the last push, and reading the CI output.
 
 ## Decision Log
 
@@ -297,3 +301,27 @@ Chosen while promoting, on 2026-12-20:
 | --- | --- |
 | Warn on a stage contract over 2,000 words, not 1,500 | Intake's contract grew to 1,748 words when its Check section and the cases for failed copies were added. At 1,500 the warning would show on every run from the first, and a warning that always shows is ignored |
 | Watch `_tools/` in both rules about the change | The review page plan makes it the home of scripts several stages run, which are part of the product |
+
+Chosen while implementing, on 2026-12-20:
+
+| Decision | Alternatives | Reason |
+| --- | --- | --- |
+| Check that a contract's four sections come in order, not only that they exist | Presence only | `docs/development.md` already requires the order, both stages keep it, and the message says how to fix it |
+| Accept `and` before the last of several amendment links, as well as commas | Commas only, and ask the review page branch to change | The review page branch (pull request 8) writes `[0013](...) and [0014](...)`, as plain English and 0013's own Amends line do. Editing another plan's branch is out of scope, and accepting both forms loses nothing |
+| ADR 0014 amends 0008 | A plain link to 0008 | It narrows 0008's limit on scripts to the workflow's stages, which is an amendment, so the back-link rule applies |
+| Two changelog lines, Added and Changed | One line | The new check and the `new-adr.sh` change are different kinds of change under Keep a Changelog |
+| Link targets resolve against Git's file list, so a link to an ignored file fails | Resolve against the disk | The result then matches CI, which has no ignored files |
+| Ruff run with `pipx run ruff==0.17.8 check` | `uvx ruff@0.17.8 check` | uv is not installed here; `docs/development.md` names both |
+
+## Review
+
+### Findings
+
+- [x] Workflow change missing from the branch — committed on its own (7ddd739); the owner pushes it
+- [x] Review page branch's `amended by [a] and [b]` statuses rejected — accepted `and` (dcdbc97)
+
+### Verification
+
+- Pass 1 (fresh-context subagent) at 99725e5: two findings, both fixed
+- Main merged with the parsing branch (pull request 7, at 9a53184): fails only on the expected 0014 clash with this branch, and on a missing changelog line on that branch itself (it changes `stages/02-parsing/` and `AGENTS.md` without `CHANGELOG.md`)
+- Main merged with the review page branch (pull request 8, at 0997cc9): passes at dcdbc97
