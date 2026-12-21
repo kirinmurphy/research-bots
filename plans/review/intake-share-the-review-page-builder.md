@@ -263,6 +263,8 @@ None.
 - [x] `## Not tested` claimed every check ran, though CI (acceptance criterion 4) has not passed — added an open entry for it
 - [x] A `noqa: BLE001` looked unused — not a defect: Ruff 0.17.8 enables BLE001 and flags the line without it; the edit was reverted (5f24e58)
 - [x] Pass 3: the CI entry in `## Not tested` still named the workflow push as its blocker after the owner pushed — cleared with the CI result at 0997cc9
+- [x] Review pass 1: intake's step 8 left a `has no row` line for a source whose record could not be read to the "add the row" instruction, though the row is built from that record — every row of such a source now waits for the owner (432257a)
+- [x] Review pass 1: be21f71 changed the index check's output for a folder with no `source.md`, and the plan did not record it against acceptance criterion 2 — added a Decision Log row
 
 ### Verification
 - Pass 1 (fresh-context subagent, at fef5a9d): page byte-identical old vs. new, also with an unreadable index; index lines identical; 22 and 58 tests pass on 3.9
@@ -272,6 +274,7 @@ None.
 - CI at 0997cc9: passed (Tests 3.9, Tests 3.13, Ruff)
 - Validation: clean on pass 4 at 0997cc9 (fresh-context subagent); page matches the old one apart from `recordRead`, also with an unreadable index or record; Ruff and both test folders pass on 3.9 and 3.15
 - Pull request feedback: none. CodeRabbit skips draft pull requests and posted no review
+- Review pass 1 (fresh-context subagent, at be21f71, the commit made after pass 4 for CodeRabbit's three findings): page identical to the old one apart from `recordRead` in 7 invented-storage cases, including an unreadable index, an unreadable record, a folder with no `source.md` and a `sources` file; `INDEX.md:` lines identical for every kind of difference, none from the builder; two findings, fixed
 
 ## Decision Log
 
@@ -300,3 +303,4 @@ Chosen while implementing (2026-12-20):
 | The script rule in `docs/development.md` is one sentence, not the table the plan sketched | A table inside the bullet list | The file is one bullet list; a sentence carries the same three cases |
 | The index check names an unreadable index as `The check did not run. Could not read <path>: <reason>` on the error stream | The generic `OSError` text Python gives | It matches the builder's wording for the same file, so the owner reads one message for one problem |
 | Python 3.13 was not available locally; the tests ran on 3.9 and 3.15 | Install 3.13 | CI runs 3.9 and 3.13 on every push, which covers it |
+| After a pull request review (be21f71): a source folder with no `source.md` is named `Could not read …` (exit 1) instead of compared as an empty record, and a `sources` path that is a file stops the check (exit 2). These are the one exception to acceptance criterion 2: for a folder with no record the old builder printed `INDEX.md:` lines comparing its row with an empty record | Keep the old builder's lines for a folder with no record | A missing record is a record that cannot be read, so the design's exit-1 row applies; comparing with an empty record reports differences the record never had. A `sources` file is an unreadable `sources/` folder, the design's exit-2 row |
