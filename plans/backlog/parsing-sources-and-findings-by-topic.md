@@ -74,7 +74,7 @@ It also holds `.DS_Store` files, which macOS writes. There is no `failed/` folde
 - Sharing one stored source between subjects. A source wanted by two subjects is taken in twice.
 - A review page across subjects. Each subject folder has its own `viewer.html`.
 - Detecting the old layout in the procedures. The owner's storage is moved once; others with old storage move it by hand (see Decision Log).
-- Building ranking (stage 03), or the missed-claim review loop that another plan will add on top of this one.
+- Building ranking (stage 03), or a later review that looks for claims parsing missed, which another plan will add on top of this one.
 
 ## Proposed design
 
@@ -83,11 +83,11 @@ It also holds `.DS_Store` files, which macOS writes. There is no `failed/` folde
 ```text
 <storage>/
   programming/                 the subject folder; the only subject for now
-    subject.md                   what it covers, what the owner cares about, what to skip
+    subject.md                 what it covers, what the owner cares about, what to skip
     viewer.html                intake's review page for this subject
     01-intake/                 unchanged inside: INDEX.md, sources/, failed/
     02-parsing/                unchanged inside: INDEX.md, findings/
-  <another-subject>/             later, same shape
+  <another-subject>/           later, same shape
 ```
 
 Inside a subject folder nothing changes: intake, parsing and the scripts see the same `01-intake/` and `02-parsing/` they see today. Only the folder they start from moves one level down.
@@ -148,9 +148,9 @@ Both stage contracts change step 1 from "Find the storage folder" to "Find the s
 
 Parsing adds one row to its Inputs table: `<subject folder>/subject.md`, kind Setting (owner content read every run, as the storage folder is). "What to take" in `references/findings.md` changes its first rule from the programming sentence to:
 
-> Take the claims about what `## What it covers` in the subject file describes, leaving out what `## What to skip` names: about 10, and up to 20 for a long source. Fewer is fine.
+> Take the claims that fall within the subject file's `## What it covers`, leaving out what its `## What to skip` names: about 10, and up to 20 for a long source. Fewer is fine.
 
-The row in `references/cases.md` changes the same way, to "Reading the whole text, nothing in it is about what the subject file's `## What it covers` describes". The other rules under "What to take" stay, because they hold for any subject.
+The row in `references/cases.md` changes the same way, to "Reading the whole text, nothing in it falls within the subject file's `## What it covers`". The other rules under "What to take" stay, because they hold for any subject.
 
 ### Scripts
 
@@ -163,7 +163,7 @@ The scripts keep their behavior and receive the subject folder as their argument
 | `stages/01-intake/check/check_source.py` | Docstring usage line only: `<subject folder>/01-intake/failed/<id>` |
 | `stages/02-parsing/quote-check/check_quotes.py` | None: it takes file paths and names no storage folder |
 
-Each script's test that asserts a usage or "No 01-intake folder" message changes with it. The viewer's refusal of a folder inside a copy of this repository walks the given folder's parents, so it covers a subject folder without change.
+`stages/01-intake/check/test_check_index.py` asserts the usage and "No 01-intake folder" messages, so it changes with them. `_tools/viewer/test_build_viewer.py` asserts only the "inside a copy of the research-bots repository" part of the refusal, which keeps its wording. The viewer's refusal of a folder inside a copy of this repository walks the given folder's parents, so it covers a subject folder without change.
 
 `viewer.html` in a Git storage folder's `.gitignore` already matches the file at any depth, so setup step 3 stays as it is.
 
@@ -246,7 +246,7 @@ None. The owner settled the four material choices on 2026-12-21; see the Decisio
 ## Decision Log
 
 - 2026-12-21, owner: **a folder per subject** (`<storage>/<subject>/01-intake/…`, ICM's Umbrella form). Rejected: one store with a `Subject:` line in each record and index row. That stores a shared source once, but intake's index, both scripts and the review page would all have to learn subjects, and findings would still need a subject in their path. The folder form leaves the scripts' behavior unchanged and keeps each subject's content apart.
-- 2026-12-21, owner: **parsing captures every claim on the subject; ranking prioritizes later.** Parsing reads the subject file's scope and skip list, not its priorities. Rejected: favoring claims that touch the owner's priorities, which merges parsing with ranking, loses claims when priorities change, and gives a missed-claim check no clear rule.
+- 2026-12-21, owner: **parsing captures every claim on the subject; ranking prioritizes later.** Parsing reads the subject file's scope and skip list, not its priorities. Rejected: favoring claims that touch the owner's priorities, which merges parsing with ranking, loses claims when priorities change, and gives a later check for missed claims no clear rule.
 - 2026-12-21, owner: **the default subject is written in `setup/AGENTS.md`.** Rejected: a `subject:` key in `settings.yml`, which starts managing subjects before that is planned.
 - 2026-12-21, owner: **a one-time move of the owner's storage**, done by the implementing session with their yes. Rejected: a setup step that detects the old layout on every run, which is more procedure for a case only this owner has today.
 - 2026-12-21, owner: **the domain-level idea is called a subject**, because "topic" already names a thing to research in the root `AGENTS.md` and `GOALS.md`. Rejected: keeping "topic" and renaming ranking's topics, or calling it a research area.
