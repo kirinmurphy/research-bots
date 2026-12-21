@@ -387,6 +387,7 @@ Settled now, planned separately once the owner has reviewed findings for both st
 - Validation pass 2 at 693f31e (fresh-context subagent): 1 actionable fix finding, fixed in 9a53184; its notes (the never-change rule read as forbidding step 6's fixes; this record's test count had no commit) also fixed
 - CI at 9a53184: Tests / test (3.9), test (3.13) and ruff passed
 - Validation: clean on pass 3 at 9a53184 (fresh-context subagent)
+- Merged main at 7973c2d: main had taken ADR 0014 (scripts several stages use go in `_tools/`), so this plan's ADR is now 0015; quote-check, intake check and viewer tests and Ruff passed locally, and CI passed at 7973c2d
 
 ## Risks
 
