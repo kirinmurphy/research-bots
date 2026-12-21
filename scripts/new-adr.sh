@@ -53,10 +53,18 @@ cp -p "$index" "$tmp_index"
 row="| [$next]($next-$slug.md) | ${title//|/\\|} | Proposed | $today |"
 # ENVIRON, not -v, because -v would turn the escaped bar back into a plain one.
 if ! ROW="$row" awk '
-  # Skip fenced code, as the check does, so an example index is never the one written to.
-  /^ ? ? ?(```|~~~)/ { in_fence = !in_fence }
-  !in_fence && /^## / { heading = $0; sub(/[ \t]+$/, "", heading); in_index = (heading == "## Index") }
-  !in_fence && in_index && /^\|/ { in_table = 1; print; next }
+  # Skip fenced code as the check does, so an example index is never the one written to: a
+  # block closes only on a run of its own character, at least as long, with nothing after it.
+  match($0, /^ ? ? ?(```+|~~~+)/) {
+    run = substr($0, RSTART, RLENGTH); sub(/^ +/, "", run)
+    if (fence == "") {
+      fence = run
+    } else if (substr(run, 1, 1) == substr(fence, 1, 1) && length(run) >= length(fence) && substr($0, RSTART + RLENGTH) ~ /^[ \t]*$/) {
+      fence = ""
+    }
+  }
+  fence == "" && /^## / { heading = $0; sub(/[ \t]+$/, "", heading); in_index = (heading == "## Index") }
+  fence == "" && in_index && /^\|/ { in_table = 1; print; next }
   in_table && !done { print ENVIRON["ROW"]; done = 1 }
   { print }
   END {

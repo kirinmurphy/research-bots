@@ -487,8 +487,7 @@ def adds_unreleased_line(root, base):
     if head is None:
         return False
     old = changelog_at(root, base) or ""
-    in_old = {line.strip() for line in old.splitlines()}
-    in_head = {line.strip() for line in head.splitlines()}
+    in_old, in_head = set(visible_lines(old)), set(visible_lines(head))
     new = [entry for entry in unreleased_entries(head) if entry not in in_old]
     gone = [entry for entry in unreleased_entries(old) if entry not in in_head]
     return len(new) > len(gone)
@@ -502,17 +501,22 @@ def changelog_at(root, commit):
 
 
 def unreleased_entries(text):
-    """The lines of text under ## [Unreleased], leaving out headings, code, comments and empty bullets."""
-    entries, inside, in_comment = [], False, False
-    for line in outside_code(text):
+    """The lines of text under ## [Unreleased], leaving out headings, empty bullets and rules like ---."""
+    entries, inside = [], False
+    for line in visible_lines(text):
         if line.startswith("## "):
-            inside = line.strip() == "## [Unreleased]"
-            continue
-        visible, in_comment = without_comments(line, in_comment)
-        visible = visible.strip()
-        if inside and not visible.startswith("#") and re.sub(r"^[-*+]\s*", "", visible):
-            entries.append(visible)
+            inside = line == "## [Unreleased]"
+        elif inside and not line.startswith("#") and re.sub(r"^[-*+]\s*", "", line) and not re.fullmatch(r"[-*_\s]+", line):
+            entries.append(line)
     return entries
+
+
+def visible_lines(text):
+    """Each line as a reader sees it: code blocks blanked, HTML comments removed, spaces trimmed."""
+    in_comment = False
+    for line in outside_code(text):
+        visible, in_comment = without_comments(line, in_comment)
+        yield visible.strip()
 
 
 def without_comments(line, in_comment):
