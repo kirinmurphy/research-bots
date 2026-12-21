@@ -23,6 +23,7 @@ Stage 02, parsing, turns one stored source into a findings file. Today a script 
 | `<storage>` | The owner's content folder outside this repository; `setup/AGENTS.md` says how to find it |
 | Parsing agent | The agent that wrote the findings file in this run |
 | Fresh reader | A subagent or new session that starts with none of the parsing agent's context and reads only the files this plan names |
+| Coverage check | The new step 7 of parsing: the loop of passes, recorded in `check.md`; also the name of the short section in `stages/02-parsing/AGENTS.md` that sends a fresh reader to its contract |
 | Pass | One fresh reader's read of the source and findings, and the parsing agent's answer to what it found |
 | Missed claim | A claim the source makes that meets the "What to take" rule in `stages/02-parsing/references/findings.md` but is not in the findings |
 | Unsupported claim | A claim in the findings that says more than its quote does |
@@ -79,7 +80,8 @@ The check becomes Process step 7 of `stages/02-parsing/AGENTS.md`, between the q
 flowchart TD
     W[5. Write findings] --> Q[6. Quote check]
     Q -->|fails| W
-    Q -->|passes| S{Can the agent start a subagent or new session?}
+    Q -->|passes| N[Pass n starts: check.md first line set to fail: pass n not yet answered]
+    N --> S{Can the agent start a subagent or new session?}
     S -->|yes| R[7. Fresh reader pass n]
     S -->|no| H[Owner pastes the prompt into a new session]
     H --> R
@@ -89,7 +91,7 @@ flowchart TD
     R -->|suggests claims or corrections| A[Parsing agent adds each, or turns it down with a reason in check.md]
     A --> Q2[Quote check again]
     Q2 -->|fails| A
-    Q2 -->|pass changed something, n < 3| R
+    Q2 -->|pass changed something, n < 3| N
     Q2 -->|pass changed nothing| P
     Q2 -->|changed something on pass 3| F[check.md: fail, cap reached]
     P --> I[8. Index row, 9. Report]
@@ -131,7 +133,7 @@ For each suggestion it gives the claim in one sentence and the exact quote that 
 
 | Suggestion | Answer |
 | --- | --- |
-| A missed claim | Add it as the next claim number, or turn it down |
+| A missed claim | Add it with the number one above the highest the file has used, counting claims dropped in this run, which `check.md` records; or turn it down |
 | An unsupported claim | Narrow the claim to what its quote says, add a quote, drop the claim (leaving a gap in the numbers), or turn it down |
 
 The parsing agent ends each suggestion's line in the reader's section with its outcome, such as `Added as claim 13.` or `Turned down: <reason>.`, so each reason has one home, and the next reader and the owner both find it there. The findings file holds only what was taken. After answering, the agent runs the quote check again; added quotes must pass like any other.
@@ -153,7 +155,7 @@ A pass that was not run by a fresh reader does not count. The reader names its m
 
 ### The `check.md` file
 
-It sits beside the findings file it checks: `check.md` for `findings.md`, `check-<YYYY-MM-DD>.md` for `findings-<YYYY-MM-DD>.md`, so a parse again never overwrites an earlier check. A later check of the same findings file, which the owner asks for, never changes the earlier check either: it writes `recheck-<YYYY-MM-DD>.md` beside it, whose `Findings` line names the file it checks. This example is invented:
+It sits beside the findings file it checks and takes that file's name with `findings` replaced by `check`: `check.md` for `findings.md`, `check-<YYYY-MM-DD>-2.md` for `findings-<YYYY-MM-DD>-2.md`, so a parse again never overwrites an earlier check. A later check of the same findings file, which the owner asks for, never changes the earlier check either: it writes `recheck-<YYYY-MM-DD>.md` beside it, with `-2`, `-3` added if that name is taken, as findings files are named, and its `Findings` line names the file it checks. This example is invented:
 
 ```markdown
 pass
@@ -238,6 +240,7 @@ The stored video's findings were written before the check existed, and parsing n
 - [ ] Run one pass the no-subagent way: paste the prompt into a new session in a second agent tool, and confirm its section lands in `check.md` in the right shape
 - [ ] Correct the procedure where the trials showed it was unclear, and the cap if the owner changes it
 - [ ] Before each commit, run `git status --short` and confirm no file from the storage folder is in the change
+- [ ] Run `python3 -m unittest discover -s stages/02-parsing/quote-check` and expect `OK`
 - [ ] Add the `CHANGELOG.md` line last
 
 ## Validation
