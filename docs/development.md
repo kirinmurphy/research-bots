@@ -30,7 +30,7 @@ python3 scripts/check_repo.py
 CI runs the same command in the required `test` jobs, so a pull request that fails it cannot merge. It checks:
 
 - stage folders: named `NN-name`, each with an `AGENTS.md` holding the four sections in order, and a row in the root map;
-- links in every Markdown file outside `archive/`, and repository paths in backticks in the root map, `setup/AGENTS.md` and each stage's contract;
+- links in every Markdown file outside the top-level `archive/` (archived records in `docs/adr/archive/` are checked), and repository paths in backticks in the root map, `setup/AGENTS.md` and each stage's contract;
 - decision records: numbers, index rows, statuses, the links between records, and template text left in;
 - this change, compared with `origin/main`: a change to `stages/`, `setup/`, `_tools/` or the root map needs a line in `CHANGELOG.md`, and adding, deleting or renaming a file in `stages/`, `setup/`, `_tools/` or `scripts/` needs a new ADR.
 

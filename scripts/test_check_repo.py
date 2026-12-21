@@ -315,6 +315,18 @@ class AdrRules(RepoTestCase):
         self.add_record(10, "Fix it again", extra="- Amends: [0008](0008-use-a-b.md) (the second part)\n")
         self.assertPasses(self.repo.check())
 
+    def test_amendments_joined_by_and_are_accepted(self):
+        self.add_record(8, "Use it", status="Accepted; amended by [0009](0009-fix-it.md), [0010](0010-fix-more.md) and [0011](0011-fix-again.md)")
+        for number, title in ((9, "Fix it"), (10, "Fix more"), (11, "Fix again")):
+            self.add_record(number, title, extra="- Amends: [0008](0008-use-it.md)\n")
+        self.assertPasses(self.repo.check())
+
+    def test_amendments_joined_any_other_way_fail(self):
+        self.add_record(8, "Use it", status="Accepted; amended by [0009](0009-fix-it.md) & [0010](0010-fix-more.md)")
+        self.add_record(9, "Fix it", extra="- Amends: [0008](0008-use-it.md)\n")
+        self.add_record(10, "Fix more", extra="- Amends: [0008](0008-use-it.md)\n")
+        self.assertFails(self.repo.check(), "is not valid")
+
     def test_a_supersedes_link_without_its_pair_fails(self):
         self.repo.write("docs/adr/archive/0006-run-old-things.md", adr(6, "Run old things", "Deprecated"))
         self.repo.write("docs/adr/README.md", INDEX_HEAD + row(6, "Run old things", "Deprecated", folder="archive/") + row(7, "Start again"))

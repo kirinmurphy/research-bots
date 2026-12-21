@@ -39,7 +39,8 @@ ADR_FILE = re.compile(r"^docs/adr/(?:archive/)?(\d{4})-[^/]+\.md$")
 ADR_LINK = re.compile(r"\[(\d{4})\]\([^)\s]+\)")
 LINK = r"\[\d{4}\]\([^)\s]+\)"
 STATUS = re.compile(
-    rf"^(?:Proposed|Accepted|Deprecated|Superseded by {LINK})(?:; amended by {LINK}(?:, {LINK})*)?$"
+    # Several amendments read "[a](...), [b](...) and [c](...)" or are all separated by commas.
+    rf"^(?:Proposed|Accepted|Deprecated|Superseded by {LINK})(?:; amended by {LINK}(?:(?:, | and ){LINK})*)?$"
 )
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 CODE_SPAN = re.compile(r"(`+)(.+?)\1")
@@ -278,7 +279,7 @@ def read_adr(root, name, number, report):
     elif not STATUS.match(status):
         report.failures.append(
             f"{name}: the status `{status}` is not valid. Use Proposed, Accepted, Deprecated or Superseded by [NNNN](...), "
-            "optionally followed by `; amended by [NNNN](...)`, with more links separated by commas."
+            "optionally followed by `; amended by [NNNN](...)`, with more links separated by commas or \"and\"."
         )
     if date is None:
         report.failures.append(f"{name}: no `- Date:` line. Add one below the status.")

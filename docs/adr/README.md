@@ -26,7 +26,7 @@ The script copies [the template](template.md) to the next free number, adds its 
 - Keep it to one page. Link to plans, PRs, or docs for detail.
 - Write the context as it was at the time, including the options that were rejected and why.
 - Never rewrite an accepted ADR's decision. To change course, write a new ADR with a `- Supersedes: [NNNN](...)` line, and set the old one's status to `Superseded by [NNNN](NNNN-title.md)`.
-- To change part of a decision, write a new ADR with an `- Amends: [NNNN](...)` line, and add `; amended by [NNNN](...)` to the old one's status, separating several links with commas. Each `Supersedes` and `Amends` line needs that link back.
+- To change part of a decision, write a new ADR with an `- Amends: [NNNN](...)` line, and add `; amended by [NNNN](...)` to the old one's status, separating several links with commas or a last "and". Each `Supersedes` and `Amends` line needs that link back.
 - Small corrections (typos, broken links) are fine at any time.
 
 ## Statuses
