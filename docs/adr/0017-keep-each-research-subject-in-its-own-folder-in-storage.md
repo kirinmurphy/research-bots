@@ -42,7 +42,7 @@ What happens to content stored before this:
 ## Consequences
 
 - Storage paths written in [0012](0012-add-a-script-that-builds-a-page-for-reviewing-sources.md), [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md) and [0016](0016-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md) as `<storage>/…` now start from the subject folder.
-- Anyone with content stored earlier must move `01-intake/` and `02-parsing/` into `<storage>/programming/` by hand. Until they do, a run finds nothing there and starts afresh beside the old content, without an error.
+- Anyone with content stored earlier must move `01-intake/` and `02-parsing/` into `<storage>/programming/` by hand. Until they do, a run finds nothing there and starts afresh beside the old content, without an error. The old `<storage>/viewer.html` is not rebuilt any more, so it keeps full copies of sources even after they are deleted; the owner should delete it once the new page is built.
 - A source two subjects want is taken in twice, and each subject has its own review page.
 - `subject.md` has no history of its own. Editing it changes what parsing takes, and a findings file does not record which version it was parsed with.
 

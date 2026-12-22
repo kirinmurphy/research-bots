@@ -42,7 +42,7 @@ Corrections from the owner's review are different: make them in the findings fil
 | --- | --- |
 | The `File` line of `source.md` names a file that is not `.md` or `.txt`, such as a PDF | Say so and stop. Parsing reads only text |
 | The file it names is not in the folder | Say so and stop |
-| Reading the whole text, nothing in it falls within the subject file's `## What it covers` | Tell the owner why and stop. Write no findings file and no row |
+| Reading the whole text, no claim is left once the subject file's `## What it covers` and `## What to skip` are both applied | Tell the owner why and stop. Write no findings file and no row |
 
 ## When a quote fails
 
