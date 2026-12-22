@@ -1,6 +1,6 @@
 ---
 id: p7w3kd9x
-next_action: The owner pushes merge commit 18fa97d (it changes the workflow file, which the bot token cannot push); then the bot pushes the last commit, CI runs, and the plan is submitted
+next_action: Run /plan-review for the human review. Main asks for approval from someone other than the last pusher, and the owner pushed 18fa97d last
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [ruqf4113]
@@ -390,6 +390,7 @@ Settled now, planned separately once the owner has reviewed findings for both st
 - Owner accepted both real findings files 2026-12-21; the workflow step (565ddfc, pushed by the owner) and the changelog line (ba98548) followed, and CI passed at ba98548 with the quote-check tests running on 3.9 and 3.13
 - Merged main at 18fa97d: main had taken ADR 0015 (a script checks the repository's own conventions), so this plan's ADR is now 0016, and its workflow, ADR index and development guide conflicts kept both sides. All five test suites (`archive/v1/tests`, `stages/01-intake/check`, `_tools/viewer`, `stages/02-parsing/quote-check`, `scripts`) passed, `python3 scripts/check_repo.py` → "All repository checks passed.", and Ruff passed. The bot's push was refused for the workflow file, so the owner pushes it
 - Validation: clean on pass 4 at 18fa97d (fresh-context subagent), after the second merge of main; its one note (the `failed/` entry's evidence named the setup but not the report's last line) fixed in this record
+- CI at 18fa97d (pushed by the owner): Tests / test (3.9), test (3.13) and ruff passed, including the quote-check tests and main's repository check
 
 ## Risks
 
