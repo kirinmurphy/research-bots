@@ -13,6 +13,8 @@ case_study: write
 
 ## Summary
 
+**Completed 2026-12-22.** Pull request #7 merged into main at 776bf37. Stage 02, parsing, is built: `stages/02-parsing/AGENTS.md` turns one stored source into a findings file, `check_quotes.py` checks every quote is found once in the stored text, and ADR 0016 records why. Both real sources were parsed and accepted by the owner. The Findings tab in the review page is the next, separate step.
+
 Stage 02, parsing, reads one source that intake stored and writes one findings file about it: a short summary, the claims the source makes, and the questions it leaves open. Each claim carries the exact words that make it, so anyone can search the stored file and see where it came from. A small script checks those quotes before the owner reviews the file.
 
 Once the stage has been tried on real sources, the review page gains a tab that shows findings beside the source. That second step gets its own plan and pull request.
@@ -396,6 +398,14 @@ Settled now, planned separately once the owner has reviewed findings for both st
 - Review Validator pass at 18fa97d (fresh-context subagent): clean, one note (ADR 0016 wording) fixed in 5a770c7
 - CI at 5a770c7 (bot's commit): Tests / test (3.9), test (3.13) and ruff passed; `python3 scripts/check_repo.py` passed locally
 - Approval: the owner replied "Approve 5a770c7" in the /plan-review session, 2026-12-22
+- Close, 2026-12-22: pull request #7 merged; local main fast-forwarded from 81855cc to 776bf3764515f569e36b6aae110a3cac2432ef1e
+- Absorbing commit: 776bf3764515f569e36b6aae110a3cac2432ef1e
+- CI at 776bf37 on main: Tests passed (https://github.com/kirinmurphy/research-bots/actions/runs/51124038856)
+- At 776bf37: `python3 -m unittest discover -s stages/02-parsing/quote-check` → 31 tests OK; `python3 scripts/check_repo.py` → "All repository checks passed."; `git diff 5a770c7 776bf37` is empty, so main holds exactly the approved tree
+- Approval check at close: fresh, branch tip is the approved commit 5a770c7, no authored commits after it
+- Docs of record checked against main at 776bf37: `AGENTS.md` (parsing and Find findings rows), `GOALS.md` (parsing marked built), `docs/development.md` (quote-check test command), `docs/adr/README.md` (row 0016), `CHANGELOG.md` (stage line), `README.md` (Get started step 4); `stages/02-parsing/AGENTS.md` has `## Inputs`, `## Process`, `## Outputs` and `## Check`
+- Implementation review at close: no findings; the landed tree is the approved one, which had clean validation passes at 9a53184 and 18fa97d and a clean review pass at 18fa97d
+- Not verified at close: nothing beyond what `## Not tested` already records
 
 ### Result
 
