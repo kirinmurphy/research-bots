@@ -1,6 +1,6 @@
 ---
 id: e4yfezdp
-next_action: Run /plan-execute to give each research subject its own storage folder; near the end it asks for your yes before moving your stored sources and findings into programming/
+next_action: Ask the owner for a yes to move their stored sources and findings into programming/, then do the move from the worktree and finish the pull request
 blocked_by: []
 depends_on: [p7w3kd9x]
 related: []
@@ -203,15 +203,15 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 
 ## Implementation plan
 
-- [ ] Write the decision record (ADR): start it with `scripts/new-adr.sh "Keep each research subject in its own folder in storage"`, record the folder-per-subject decision and the alternatives in the Decision Log, and set it to amend ADR 0009. Set its status to Accepted in the record and in the index row the script adds to `docs/adr/README.md`, and add the new ADR to the "amended by" list in ADR 0009's Status line and in 0009's index row. Its Consequences say that storage paths written in ADRs 0012, 0013 and 0016 now start from the subject folder, and that anyone else with old storage moves it by hand.
-- [ ] Add `setup/subject.example.md` with the four sections, and "Find the subject folder" to `setup/AGENTS.md`.
-- [ ] Change `stages/01-intake/AGENTS.md` to start from `<subject folder>`, with the review page at `<subject folder>/viewer.html`, and the index line in `stages/01-intake/references/records.md` from "One per storage folder's intake stage" to one per subject folder's intake stage.
-- [ ] Change `stages/02-parsing/AGENTS.md`, `references/findings.md` and `references/cases.md` to start from `<subject folder>`, add `subject.md` to parsing's Inputs, and replace the two programming rules ("What to take" in `findings.md`, the no-claims row in `cases.md`).
-- [ ] Change the usage and error text of the three scripts and their tests, as the Scripts table says.
-- [ ] Update the root `AGENTS.md` (the storage rule, and an Actions row "Choose or add another subject": not built yet), `GOALS.md` (subjects in What it does; ranking reads the subject's priorities), `docs/development.md` (stage outputs live under `<storage>/<subject>/NN-name/`), the README (open `viewer.html` in the subject folder), and `CHANGELOG.md`.
-- [ ] Confirm no domain knowledge is left: search `stages/` for "software", "build", "developer" and "programming", and read each hit.
-- [ ] Commit, then run the checks under Automated, since `check_repo.py` compares committed work. Commit any fix before the trials, so they name a real commit.
-- [ ] Rehearse the move and run the trials in a temporary storage folder, as "Migrating the owner's storage" and Acceptance criteria say. Correct the procedure where a trial shows it is unclear.
+- [x] Write the decision record (ADR): start it with `scripts/new-adr.sh "Keep each research subject in its own folder in storage"`, record the folder-per-subject decision and the alternatives in the Decision Log, and set it to amend ADR 0009. Set its status to Accepted in the record and in the index row the script adds to `docs/adr/README.md`, and add the new ADR to the "amended by" list in ADR 0009's Status line and in 0009's index row. Its Consequences say that storage paths written in ADRs 0012, 0013 and 0016 now start from the subject folder, and that anyone else with old storage moves it by hand.
+- [x] Add `setup/subject.example.md` with the four sections, and "Find the subject folder" to `setup/AGENTS.md`.
+- [x] Change `stages/01-intake/AGENTS.md` to start from `<subject folder>`, with the review page at `<subject folder>/viewer.html`, and the index line in `stages/01-intake/references/records.md` from "One per storage folder's intake stage" to one per subject folder's intake stage.
+- [x] Change `stages/02-parsing/AGENTS.md`, `references/findings.md` and `references/cases.md` to start from `<subject folder>`, add `subject.md` to parsing's Inputs, and replace the two programming rules ("What to take" in `findings.md`, the no-claims row in `cases.md`).
+- [x] Change the usage and error text of the three scripts and their tests, as the Scripts table says.
+- [x] Update the root `AGENTS.md` (the storage rule, and an Actions row "Choose or add another subject": not built yet), `GOALS.md` (subjects in What it does; ranking reads the subject's priorities), `docs/development.md` (stage outputs live under `<storage>/<subject>/NN-name/`), the README (open `viewer.html` in the subject folder), and `CHANGELOG.md`.
+- [x] Confirm no domain knowledge is left: search `stages/` for "software", "build", "developer" and "programming", and read each hit.
+- [x] Commit, then run the checks under Automated, since `check_repo.py` compares committed work. Commit any fix before the trials, so they name a real commit.
+- [x] Rehearse the move and run the trials in a temporary storage folder, as "Migrating the owner's storage" and Acceptance criteria say. Correct the procedure where a trial shows it is unclear.
 - [ ] Last: move the owner's storage, with their yes, as "Migrating the owner's storage" says. When the pull request is opened, its description says that it must not merge until the move is done, and that nothing runs from `main` between the move and the merge.
 
 ## Validation
@@ -241,7 +241,7 @@ In the owner's storage, after the move:
 
 ## Not tested
 
-- [ ] Parsing under the subject-file rule still picks the claims the owner wants. Steps: in the temporary storage folder, parse `web-2026-12-15-interpretable-context-methodology` again and give the owner its claims beside the 18 they accepted. Expected: claims about building software, none about popularity numbers, and no accepted claim missing that the owner would want back. Needs a person: whether the claims are the right ones is the owner's judgment.
+- [ ] Parsing under the subject-file rule still picks the claims the owner wants. Steps: in the temporary storage folder, parse `web-2026-12-15-interpretable-context-methodology` again and give the owner its claims beside the 18 they accepted. Expected: claims about building software, none about popularity numbers, and no accepted claim missing that the owner would want back. The agent's part is done: a trial on 2026-12-22 at 70521ab, without sight of the accepted findings, took 20 claims, all quotes passing; none is a popularity number. Needs a person: whether the claims are the right ones is the owner's judgment.
 
 ## Documentation impact
 
@@ -289,3 +289,5 @@ None. The owner settled the material choices on 2026-12-21 and 2026-12-22; see t
 - 2026-12-22, owner: **the storage move happens before this plan's pull request merges**, done by the implementing session. Rejected: moving it after the merge during `/plan-close`, which was recommended because the procedures on `main` and the storage would then change together. The cost is a pause: nothing runs from `main` between the move and the merge.
 - 2026-12-22: the move is rehearsed on a temporary copy, and trial intake and parsing runs use that copy, so no test content reaches the owner's storage and the findings the owner accepted keep their index rows.
 - 2026-12-22: `.DS_Store` files are left out of the before-and-after comparison, because macOS can rewrite them at any time and a changed one would stop a sound move.
+- 2026-12-22, during implementation: **setup checks the subject before it looks for the storage folder**, the reverse of the order in "How a run finds its subject folder". A trial showed that an owner with no settings who names another subject would otherwise be taken through settings first. A refused subject also leaves out the stage's closing line, because no subject folder was found to list.
+- 2026-12-22, during implementation: setup may suggest wording for `subject.md` from what the owner has said, writes only what they agree to, and drops the template's guidance. Alternatives were showing blank sections only, or letting the agent fill them in; the first leaves the owner more work, the second answers for them.
