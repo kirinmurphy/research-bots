@@ -140,7 +140,7 @@ Reading a subject must tell three cases apart, for the subject folder, `01-intak
 | --- | --- |
 | The folder is missing | Empty, and not a problem. A subject often has no `failed/` |
 | Access is denied, when looking the folder up or when listing it | Added to that subject's `problems`, and the build goes on. The count for `sources/` or `failed/` is `null`, not 0 |
-| It can be listed | Read as today |
+| It can be listed | Read as today. If no copy loaded and at least one entry could not be looked up, the count is `null` here too |
 
 Both the lookup and the listing need the guard, because an unreadable folder can often be looked up and then fails to list. For the lookup use `stat()`, not `is_dir()`: when access is denied, Python 3.9 raises an error from `is_dir()` and newer versions return False, which would drop the subject silently. When the subject folder or its `01-intake/` is unreadable, name that folder once rather than each thing inside it.
 
@@ -148,7 +148,8 @@ The builder prints one line per subject, then the page's path, then the unread f
 
 ```text
 programming: 2 source(s) and 0 copy(ies) in failed/
-cooking: sources not read
+cooking: sources not read and 1 copy(ies) in failed/
+gardening: 3 source(s) and failed/ not read
 Built <storage>/viewer.html
 Could not read <path>: <reason>
 ```
@@ -208,6 +209,7 @@ New tests, each run through the script as the existing ones are:
 | `01-intake/` and no `subject.md` | Listed with its sources |
 | Other folders, dot folders and loose files | Ignored |
 | An unreadable subject folder, `01-intake/`, `sources/` or `failed/` | Named once in that subject and in the output, with its count not shown as 0; the other subject is complete |
+| `sources/` can be listed but not entered | Each copy named, and the count not shown as 0 |
 | No `failed/` folder | No problem reported |
 | An unreadable file inside one copy | Named on that copy; the subject's `problems` stays empty |
 | A subject folder given as the argument | Refused, message names the storage folder, nothing written |
@@ -245,7 +247,7 @@ Repeat with a subject whose `sources/` is unreadable and another with one unread
 | `stages/01-intake/AGENTS.md` | Inputs: add the storage folder. Steps 1, 8 and 9, Outputs and Review sources: the page's new path. Step 8: the builder's argument. Review sources: the page opens on the list, and sharing it shares every subject |
 | `setup/AGENTS.md` | Find the subject folder: the page sits at the top of `<storage>`, the one file a stage writes outside its subject folder. The `.gitignore` step needs no change: its patterns match at any depth |
 | `README.md` | Get started, step 3: open `viewer.html` in the storage folder and choose the subject |
-| `CHANGELOG.md` | New line under Changed. Correct the unreleased line on subject folders, which says the page is per subject and the old one is no longer rebuilt. Say that a page left in a subject folder is not updated and still holds full copies |
+| `CHANGELOG.md` | New line under Changed. Correct the unreleased line on subject folders, which says the page is per subject and the old one is no longer rebuilt. New line under Fixed: an unreadable `sources/` or `failed/` no longer stops the build. Say that a page left in a subject folder is not updated and still holds full copies |
 | `docs/adr/` | New record, "Build one review page for all subjects", started with `scripts/new-adr.sh`. It amends 0017 (each subject has its own page; every script takes the subject folder) and 0012 (where the page is built and what it holds). Add the link back to both records' statuses and their index rows |
 | `docs/development.md` | No change: its test command and its advice to open the built page still hold |
 | `GOALS.md`, root `AGENTS.md`, `stages/02-parsing/` | No change: none names the page's path or the builder's argument |
