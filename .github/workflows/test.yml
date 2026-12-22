@@ -18,6 +18,9 @@ jobs:
         python-version: ["3.9", "3.13"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history, so scripts/check_repo.py can compare the branch with origin/main.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -25,6 +28,9 @@ jobs:
       - run: python3 -m unittest discover -s stages/01-intake/check
       - run: python3 -m unittest discover -s _tools/viewer
       - run: python3 -m unittest discover -s stages/02-parsing/quote-check
+      - run: python3 -m unittest discover -s scripts
+      - name: Check stage structure, changelog and decision records
+        run: python3 scripts/check_repo.py
 
   ruff:
     runs-on: ubuntu-24.04

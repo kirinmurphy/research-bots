@@ -8,7 +8,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Added
 
-- A parsing stage (`stages/02-parsing/`) that turns one stored source into a findings file of claims, each with the source's exact words as its quote, and a script that checks every quote is found once in the stored text ([ADR 0015](docs/adr/0015-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md), [#7](https://github.com/kirinmurphy/research-bots/pull/7)).
+- A parsing stage (`stages/02-parsing/`) that turns one stored source into a findings file of claims, each with the source's exact words as its quote, and a script that checks every quote is found once in the stored text ([ADR 0016](docs/adr/0016-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md), [#7](https://github.com/kirinmurphy/research-bots/pull/7)).
 - A root map (`AGENTS.md`) and product goals (`GOALS.md`) that an agent tool follows directly, and an `intake/` procedure that stores YouTube transcripts, web pages, documents and pasted text unchanged in a storage folder outside the repository ([ADR 0008](docs/adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
 - Stages are numbered folders under `stages/` (intake is `stages/01-intake/`), each with an Inputs / Process / Outputs / Check contract and a `references/` folder; content is stored per stage in the storage folder (`<storage>/01-intake/`) ([ADR 0009](docs/adr/0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md)).
 - A `setup/` procedure that finds the storage folder in `~/.config/research-bots/settings.yml`, and asks for it the first time ([ADR 0009](docs/adr/0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md)).
@@ -21,9 +21,12 @@ Each entry says what changed for someone using or developing the project, in one
 - `research init`, `research where`, `--workspace`, `RESEARCH_WORKSPACE`, and per-file workspace overrides of `runners.json` and `agents/`.
 - A GitHub Actions workflow that runs the tests on every pull request.
 - Ruff checks the Python for common mistakes, on every pull request and with the command in `docs/development.md` ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
+- Every pull request is checked for stage structure, working links, a changelog line and sound decision records, with the same command locally (`python3 scripts/check_repo.py`); a commit message line with a reason skips a rule that does not apply ([ADR 0015](docs/adr/0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md)).
 
 ### Changed
 
+- `scripts/new-adr.sh` also adds the record's row to the ADR index ([ADR 0015](docs/adr/0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md)).
+- The root map tells an agent to read `docs/development.md` before planning or making a change to the repository, and that guide has it use the ICM architect skill, when available, for new stages, new top-level folders and moves across folder boundaries.
 - The review page builder moved from `stages/01-intake/viewer/` to `_tools/viewer/`, so every stage can use it, and no longer compares the index with the stored sources: intake runs the new `stages/01-intake/check/check_index.py` for that ([ADR 0014](docs/adr/0014-keep-scripts-that-several-stages-use-in-tools.md)).
 - The owner reviews only the sources that fail intake's check, instead of every stored source ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
 - The review page shows each copy's check result in place of guessed gaps ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
