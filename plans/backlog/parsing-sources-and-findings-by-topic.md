@@ -1,11 +1,12 @@
 ---
 id: e4yfezdp
-next_action: Wait for the parsing plan "Turn one stored source into findings someone can check" (p7w3kd9x) to merge, then run /plan-promote on this plan
+next_action: Wait for the parsing plan "Turn one stored source into findings someone can check" (p7w3kd9x, pull request #7) to merge and have the owner answer the open question on when storage moves, then run /plan-promote on this plan
 blocked_by: []
 depends_on: [p7w3kd9x]
 related: []
-reviewed_commit: 7973c2d3e43c9e2bb1a874050f07669d26cca34f
+reviewed_commit: ba98548932f7b5d73d1c9dc9fb2505f940550f2f
 worktree:
+case_study: write
 ---
 
 # Associate sources and findings with a subject
@@ -34,7 +35,7 @@ The owner wants to run research-bots for several research domains in time, start
 
 ### Current state
 
-These points hold at commit `7973c2d`, on the parsing plan's branch (pull request kirinmurphy/research-bots#7, not yet merged into `main`), so they include stage 02:
+These points hold at commit `ba98548`, on the parsing plan's branch (pull request kirinmurphy/research-bots#7, not yet merged into `main`), so they include stage 02:
 
 - **Almost everything in the stages is procedure.** Domain knowledge in `stages/01-intake/` and `stages/02-parsing/` sits in two places, both in parsing's references. The first rule under "What to take" in `stages/02-parsing/references/findings.md` reads: "Take the claims that would change how someone builds software: about 10, and up to 20 for a long source." A row in `stages/02-parsing/references/cases.md` ("When a file cannot be used") reads: "Reading the whole text, nothing in it would change how someone builds software". The rest of the "What to take" list (keep a claim's hedges, skip greetings, sponsor segments and calls to subscribe, write a short summary) holds for any domain.
 - **The owner's priorities are in no file.** `GOALS.md` says stage 03, ranking, decides what to research next "against the owner's goals", but no repository or storage file holds them. The owner has named self-hosting, cost and setup traps as priorities, and popularity numbers as something to leave out.
@@ -156,14 +157,14 @@ The scripts keep their behavior and receive the subject folder as their argument
 
 | Script | Change |
 | --- | --- |
-| `_tools/viewer/build_viewer.py` | Argument, docstring, usage text and the refusal of a folder inside this repository ("use a storage folder elsewhere") say subject folder. Error message: "No 01-intake folder in <the folder given>. Check the subject folder path, or take in a source first." Only the wording changes; the code that fills in the folder stays It still writes `viewer.html` into the folder it was given, now the subject folder |
-| `stages/01-intake/check/check_index.py` | Argument, docstring, usage text (`<storage folder>` becomes `<subject folder>`) and the same error message, wording only |
-| `stages/01-intake/check/check_source.py` | Docstring usage line only: `<subject folder>/01-intake/failed/<id>` |
+| `_tools/viewer/build_viewer.py` | Argument, docstring, usage text and the refusal of a folder inside this repository ("use a storage folder elsewhere") say subject folder. Error message: "No 01-intake folder in <the folder given>. Check the subject folder path, or take in a source first." The module docstring's line about refusing "a storage folder inside a copy of this" repository changes the same way. Only the wording changes; the code that fills in the folder stays. It still writes `viewer.html` into the folder it was given, now the subject folder |
+| `stages/01-intake/check/check_index.py` | Argument, docstring (including "Reads <storage>/01-intake/INDEX.md"), the `CannotRun` docstring, the comment "A new storage folder has no sources/ yet", usage text (`<storage folder>` becomes `<subject folder>`) and the same error message, wording only |
+| `stages/01-intake/check/check_source.py` | Docstring usage line only: `<storage>/01-intake/failed/<id>` becomes `<subject folder>/01-intake/failed/<id>` |
 | `stages/02-parsing/quote-check/check_quotes.py` | None: it takes file paths and names no storage folder |
 
 `stages/01-intake/check/test_check_index.py` asserts the usage and "No 01-intake folder" messages, so it changes with them. `_tools/viewer/test_build_viewer.py` asserts only the "inside a copy of the research-bots repository" part of the refusal, which keeps its wording. The viewer's refusal of a folder inside a copy of this repository walks the given folder's parents, so it covers a subject folder without change.
 
-`viewer.html` in a Git storage folder's `.gitignore` already matches the file at any depth, so setup step 3 stays as it is.
+The two lines setup step 3 adds to a Git storage folder's `.gitignore`, `viewer.html` and `.viewer.html.*.partial`, have no slash, so they already match those files at any depth, and step 3 stays as it is.
 
 ### Migrating the owner's storage
 
@@ -239,7 +240,9 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 
 ## Open questions
 
-None. The owner settled the four material choices on 2026-12-21; see the Decision Log.
+- **When does the owner's storage move: before or after this plan's pull request merges?** The owner runs intake and parsing from `main`, which reads `<storage>/01-intake/` until this change merges. If the implementing session moves storage before the merge, as "Migrating the owner's storage" now says, a run from `main` in between finds no `01-intake/` and starts an empty one beside `programming/`, without error. Options: (a) move it after the merge, as a `## Post-merge checks` entry that `/plan-close` settles with the owner's yes, together with the acceptance criteria that read `<storage>/programming/`; (b) keep the move in implementation and ask the owner to run nothing from `main` until the merge. Recommended: (a), since it leaves no window in which the procedures and storage disagree. The decision that the move happens once, with the owner's yes, is settled and unchanged.
+
+The owner settled the other material choices on 2026-12-21; see the Decision Log.
 
 ## Decision Log
 
