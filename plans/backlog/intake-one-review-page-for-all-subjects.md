@@ -1,11 +1,12 @@
 ---
 id: pwa0pwyz
-next_action: Wait for pull request 13 (Associate sources and findings with a subject) to merge, then run /plan-promote on this plan
+next_action: Wait for pull request 13 (Associate sources and findings with a subject) to merge, then run /plan-execute on this plan
 blocked_by: []
 depends_on: [e4yfezdp]
 related: [49b211vz]
-reviewed_commit: b1bcddc0466f7e7e697a47f3c9883a15a6bd579b
+reviewed_commit: d7339f6e1e732ade2293198c9e51a7b4d7ab2c6c
 worktree:
+case_study: skip
 ---
 
 # One review page for all subjects
@@ -32,14 +33,21 @@ The owner asked for "a viewer.html that starts off with the list of subjects and
 
 ## Context
 
-This plan depends on the subjects plan, which creates subject folders. Build it only after that pull request merges. The completed plan "Every stage can build the review page without depending on intake's folder" (`49b211vz`) put the builder where it is now. The subjects plan listed "A review page across subjects" as a non-goal, so the work is separate.
+This plan depends on the subjects plan, which creates subject folders. **Do not start it, not even its worktree, until that pull request merges:** a worktree starts from `main`, which has none of the code this plan changes. The completed plan "Every stage can build the review page without depending on intake's folder" (`49b211vz`) put the builder where it is now. The subjects plan listed "A review page across subjects" as a non-goal, so the work is separate.
+
+This plan replaces two things the subjects plan delivers, and changes nothing else in it:
+
+| The subjects plan delivers | This plan changes it to |
+| --- | --- |
+| Each subject folder has its own `viewer.html` | One page at `<storage>/viewer.html` |
+| The old `<storage>/viewer.html` is never rebuilt, and its owner should delete it (`CHANGELOG.md`, ADR 0017) | That path is the review page again, rebuilt on every intake run |
 
 ### Current state
 
-Read from `feat/research-subjects` at `b1bcddc`. `main` has no subject folders yet.
+Read from `feat/research-subjects` at `d7339f6`, the head of the open pull request. `main` has no subject folders yet.
 
 - **The builder reads one subject.** `build_viewer.py <subject folder>` reads `01-intake/sources/`, `01-intake/failed/` and `01-intake/INDEX.md`, and writes `<subject folder>/viewer.html`. It stops when there is no `01-intake/`, or when the folder is inside a copy of this repository.
-- **One unreadable file does not stop a build.** The page and the output name it. An unreadable `sources/` or `failed/` folder is different: `load_copies` lists it without a guard, so it stops the build.
+- **One unreadable file does not stop a build.** The page and the output name it. An unreadable `sources/` or `failed/` folder is different: `load_copies` lists it without a guard, so it stops the build with a traceback and no page.
 - **The page holds one flat list.** The template has two data slots, `SOURCES` and `PROBLEMS`. A link between copies of a source looks its id up in the whole of `SOURCES`.
 - **Ids are unique only within a subject.** Intake checks a new id against that subject's own folders and index.
 - **Only intake builds the page.** Step 8 of `stages/01-intake/AGENTS.md` runs the builder, then the index check, with the same argument. Step 1 limits the stage to writing in `<subject folder>/01-intake/`, apart from the review page. Parsing does not mention the page.
@@ -93,15 +101,16 @@ The list fills the window. Each row shows:
 
 Opening a subject shows today's layout, with an "All subjects" button and the subject's name above its sources. Unread folders and `INDEX.md` are listed there, where `PROBLEMS` appears today; a file unread inside a copy is named on that copy, also as today. With no copies to show, the page says "No sources stored yet", or "This subject's sources could not be read" when that is the reason.
 
-Three details of the template need care:
+Four details of the template need care:
 
 - The empty message sets only the title today. It must also clear the details, copy links, tabs and content left by the subject opened before.
-- `body` is a fixed two-column grid and `main` sets `display:flex`, which overrides the `hidden` attribute. The two views need their own containers and a `[hidden]{display:none!important}` rule.
+- `body` is a fixed two-column grid and `main` sets `display:flex`, which overrides the `hidden` attribute. The two views need their own containers and a `[hidden]{display:none!important}` rule. The narrow-screen rule for `body` moves to the subject view with the grid.
+- `show` marks the open source in the list by its position in `SOURCES`. It must use the open subject's `copies`, as the copy links do.
 - Switching views moves keyboard focus to the new view's heading, which needs `tabindex="-1"` to accept it.
 
 ### How the builder finds subjects
 
-`build_viewer.py <storage>` looks at each folder directly inside `<storage>`, in name order, skipping names that start with a dot:
+`build_viewer.py <storage>` looks at each folder directly inside `<storage>`, in name order, skipping names that start with a dot and anything that is not a folder, such as `viewer.html` itself. Check that first: looking for `subject.md` inside a file raises an error that must not be taken for an unreadable folder.
 
 | What the folder holds | Result |
 | --- | --- |
@@ -169,7 +178,7 @@ Intake's report may now name an unread file from another subject. That is intend
 
 ### The owner's existing pages
 
-Each page is settled by its own question, with the file's size and date shown:
+The subjects plan's changelog line already tells the owner to delete the out-of-date page, so look first: a page that is gone needs no question. Each page still there is settled by its own question, with the file's size and date shown:
 
 | Page | When to ask | On a yes to deleting it | On a no |
 | --- | --- | --- | --- |
@@ -180,14 +189,14 @@ The new page is first built in the owner's storage after the merge. Until then t
 
 ## Implementation plan
 
-- [ ] Confirm pull request 13 has merged, and reread the files under "Current state" on `main` for changes since `b1bcddc`
+- [ ] Reread the files under "Current state" on `main` for changes since `d7339f6`, and correct this plan where they differ
 - [ ] Update `_tools/viewer/test_build_viewer.py` for the storage-folder argument and `SUBJECTS`, and add the new tests under Validation; see them fail
 - [ ] Change `_tools/viewer/build_viewer.py`: find subjects, `load_subject`, per-subject problems, the refusal, the output lines and the docstring
 - [ ] Change `_tools/viewer/template.html`: subject list, "All subjects" button, and source list and copy links limited to the open subject
 - [ ] Update `stages/01-intake/AGENTS.md`, `setup/AGENTS.md` and `README.md` as "Documentation impact" says
 - [ ] Write the decision record and the `CHANGELOG.md` entries
 - [ ] Run the tests, Ruff, the repository check and the browser check
-- [ ] Ask the owner about the out-of-date `<storage>/viewer.html`, as "The owner's existing pages" says, and act on the answer
+- [ ] Ask the owner about the out-of-date `<storage>/viewer.html`, as "The owner's existing pages" says, and act on the answer. This comes last, so waiting for it holds up nothing else; the plan does not go to review without it
 
 ## Validation
 
@@ -207,7 +216,7 @@ New tests, each run through the script as the existing ones are:
 | The same id in both subjects, with a later copy in one | The link appears only in that subject |
 | `subject.md` and no `01-intake/` | Listed with 0 sources |
 | `01-intake/` and no `subject.md` | Listed with its sources |
-| Other folders, dot folders and loose files | Ignored |
+| Other folders, dot folders and loose files | Ignored, and not reported as unreadable |
 | An unreadable subject folder, `01-intake/`, `sources/` or `failed/` | Named once in that subject and in the output, with its count not shown as 0; the other subject is complete |
 | `sources/` can be listed but not entered | Each copy named, and the count not shown as 0 |
 | No `failed/` folder | No problem reported |
@@ -234,6 +243,7 @@ Repeat with a subject whose `sources/` is unreadable and another with one unread
 
 - Every goal above holds in the tests or the browser check.
 - `git grep "subject folder>/viewer.html"` finds nothing outside `docs/adr/` and `CHANGELOG.md`.
+- `README.md` no longer sends the reader to the `programming/` folder for the page.
 
 ## Post-merge checks
 
@@ -244,11 +254,11 @@ Repeat with a subject whose `sources/` is unreadable and another with one unread
 
 | File | Update |
 | --- | --- |
-| `stages/01-intake/AGENTS.md` | Inputs: add the storage folder. Steps 1, 8 and 9, Outputs and Review sources: the page's new path. Step 8: the builder's argument. Review sources: the page opens on the list, and sharing it shares every subject |
+| `stages/01-intake/AGENTS.md` | Inputs: add the storage folder. Steps 1, 8 and 9, Outputs and Review sources: the page's new path. Step 8: the builder's argument. Review sources: the page opens on the list, and sharing it shares every subject. Keep the file under 2,000 words, where the repository check starts to warn; it has 1,871 |
 | `setup/AGENTS.md` | Find the subject folder: the page sits at the top of `<storage>`, the one file a stage writes outside its subject folder. The `.gitignore` step needs no change: its patterns match at any depth |
 | `README.md` | Get started, step 3: open `viewer.html` in the storage folder and choose the subject |
 | `CHANGELOG.md` | New line under Changed. Correct the unreleased line on subject folders, which says the page is per subject and the old one is no longer rebuilt. New line under Fixed: an unreadable `sources/` or `failed/` no longer stops the build. Say that a page left in a subject folder is not updated and still holds full copies |
-| `docs/adr/` | New record, "Build one review page for all subjects", started with `scripts/new-adr.sh`. It amends 0017 (each subject has its own page; every script takes the subject folder) and 0012 (where the page is built and what it holds). Add the link back to both records' statuses and their index rows |
+| `docs/adr/` | New record, "Build one review page for all subjects", started with `scripts/new-adr.sh`. It amends 0017 (each subject has its own page; every script takes the subject folder; the page at the top of storage is not rebuilt) and 0012 (where the page is built and what it holds). Add the link back to both records' statuses and their index rows |
 | `docs/development.md` | No change: its test command and its advice to open the built page still hold |
 | `GOALS.md`, root `AGENTS.md`, `stages/02-parsing/` | No change: none names the page's path or the builder's argument |
 
@@ -267,6 +277,7 @@ None. The two questions about old pages under "The owner's existing pages" are a
 
 ## Decision Log
 
+- 2026-12-22, promotion: **ready while pull request 13 is still open.** The owner asked to promote now. That pull request's remaining review is about which claims parsing picks, which this plan does not touch, so no decision here waits on it. Building does wait, as Context says.
 - 2026-12-22, owner: **one page with a subject list replaces the per-subject pages.** The page embeds every subject. The alternative was a small page linking to one page per subject: smaller files and subjects that can be shared separately, but it keeps the pages the owner wants gone.
 - 2026-12-22: a subject is recognised by `subject.md` or `01-intake/`. Requiring `subject.md` alone would hide stored sources when it is missing; requiring `01-intake/` alone would hide a new subject.
 - 2026-12-22: the list shows first even with one subject, as the owner described. Opening a lone subject directly would save a click but change behavior when a second is added.
