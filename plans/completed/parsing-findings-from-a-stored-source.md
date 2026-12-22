@@ -1,6 +1,6 @@
 ---
 id: p7w3kd9x
-next_action: Approved at commit 5a770c7; the owner merges pull request #7 on GitHub, then runs /plan-close on this plan
+next_action:
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [ruqf4113]
