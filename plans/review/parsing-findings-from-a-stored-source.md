@@ -1,6 +1,6 @@
 ---
 id: p7w3kd9x
-next_action: Run /plan-review for the human review. Main asks for approval from someone other than the last pusher, and the owner pushed 18fa97d last
+next_action: The review is complete; the owner approves commit 5a770c7 in /plan-review, merges pull request #7, then runs /plan-close
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [ruqf4113]
@@ -375,6 +375,7 @@ Settled now, planned separately once the owner has reviewed findings for both st
 
 - [x] `## Not tested` called Python 3.9 unavailable, though `/usr/bin/python3` is 3.9.6 — ran the tests there and recorded the result (693f31e)
 - [x] After a source is parsed again, "Findings already there" would call the older file one a stopped run left — rows now tell an earlier parse (older than the file the row names) from a stopped run (newer, or no row), and Find findings says the same (9a53184)
+- [x] ADR 0016's Consequences still said the trials would come before it merged and correct it; it now says they ran and changed no decision — fixed in review (5a770c7)
 
 ### Verification
 
@@ -391,6 +392,15 @@ Settled now, planned separately once the owner has reviewed findings for both st
 - Merged main at 18fa97d: main had taken ADR 0015 (a script checks the repository's own conventions), so this plan's ADR is now 0016, and its workflow, ADR index and development guide conflicts kept both sides. All five test suites (`archive/v1/tests`, `stages/01-intake/check`, `_tools/viewer`, `stages/02-parsing/quote-check`, `scripts`) passed, `python3 scripts/check_repo.py` → "All repository checks passed.", and Ruff passed. The bot's push was refused for the workflow file, so the owner pushes it
 - Validation: clean on pass 4 at 18fa97d (fresh-context subagent), after the second merge of main; its one note (the `failed/` entry's evidence named the setup but not the report's last line) fixed in this record
 - CI at 18fa97d (pushed by the owner): Tests / test (3.9), test (3.13) and ruff passed, including the quote-check tests and main's repository check
+- Review at 18fa97d: base main at 81855cc, already merged (sync-base: up to date); CI at 18fa97d passed test (3.9), test (3.13) and ruff; `python3 -m unittest discover -s stages/02-parsing/quote-check` → 31 tests OK; `python3 scripts/check_repo.py` → "All repository checks passed."
+- Review Validator pass at 18fa97d (fresh-context subagent): clean, one note (ADR 0016 wording) fixed in 5a770c7
+- CI at 5a770c7 (bot's commit): Tests / test (3.9), test (3.13) and ruff passed; `python3 scripts/check_repo.py` passed locally
+
+### Result
+
+- Status: complete
+- Reviewed implementation commit: 5a770c7d7d84240b0d8fb940c675ae9b7000d214
+- Base commit: 81855cc9627e2d1814d85ef3a0f68075cd34a546
 
 ## Risks
 
