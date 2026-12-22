@@ -1,6 +1,6 @@
 ---
 id: ruqf4113
-next_action: Approve pull request 9 at its reviewed commit in /plan-review, then merge it and run /plan-close
+next_action:
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [p7w3kd9x, 49b211vz]
