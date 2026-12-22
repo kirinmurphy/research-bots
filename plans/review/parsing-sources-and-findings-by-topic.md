@@ -241,7 +241,7 @@ In the owner's storage, after the move:
 
 ## Not tested
 
-- [ ] Parsing under the subject-file rule still picks the claims the owner wants. Steps: in the temporary storage folder, parse `web-2026-12-15-interpretable-context-methodology` again and give the owner its claims beside the 18 they accepted. Expected: claims about building software, none about popularity numbers, and no accepted claim missing that the owner would want back. The agent's part is done: a trial on 2026-12-22 at 70521ab, without sight of the accepted findings, took 20 claims, all quotes passing; none is a popularity number. Accepted claims 3, 9, 12 and 16 have no counterpart in it, and 17 only a partial one, so ask about those by name. The review also found 4 and 18 partial: the trial drops 4's advice that each stage load only its own tools, and 18's advice to turn a repeated correction into a source change. The rule for what to take is unchanged since 70521ab. Needs a person: whether the claims are the right ones is the owner's judgment.
+- [ ] Parsing under the subject-file rule still picks the claims the owner wants. Steps: in the temporary storage folder, parse `web-2026-12-15-interpretable-context-methodology` again and give the owner its claims beside the 18 they accepted. Expected: claims about building software, none about popularity numbers, and no accepted claim missing that the owner would want back. The agent's part is done. A first trial at 70521ab took no recommendation, and the owner asked on 2026-12-22 to keep advice too. Two blind trials at 7509165, with the advice rule, each took 20 claims, 4 of them recommendations, all quotes passing and no popularity number. Against the 18 accepted: 3, 9 and 18 are back in both; 6, 8 and 12 are missing from both, 16 is only an open question in both, and 14 only in one; 4 and 17 are partial in both. Needs a person: whether the claims are the right ones is the owner's judgment.
 
 ## Documentation impact
 
@@ -291,6 +291,7 @@ None.
 - 2026-12-22: `.DS_Store` files are left out of the before-and-after comparison, because macOS can rewrite them at any time and a changed one would stop a sound move.
 - 2026-12-22, during implementation: **setup checks the subject before it looks for the storage folder**, the reverse of the order in "How a run finds its subject folder". A trial showed that an owner with no settings who names another subject would otherwise be taken through settings first. A refused subject also leaves out the stage's closing line, because no subject folder was found to list.
 - 2026-12-22, during implementation: setup may suggest wording for `subject.md` from what the owner has said, writes only what they agree to, and drops the template's guidance. Alternatives were showing blank sections only, or letting the agent fill them in; the first leaves the owner more work, the second answers for them.
+- 2026-12-22, owner, in review: **parsing keeps a source's advice as well as its facts.** The first trial kept the facts and dropped the advice. A description of the source's own method is not advice unless the source recommends it, because a trial without that limit reworded descriptions as recommendations.
 - 2026-12-22, owner: **yes to moving the stored content now**, with the drafted `subject.md` text unchanged.
 
 ## Review
@@ -300,6 +301,9 @@ None.
 - [x] The script for the storage move could overwrite its own before-list on a rerun — rewritten; it checks everything, the lists included, before it writes, and a rerun on a copy kept the list
 - [x] The file listing passed over a file it could not read — an unreadable file now stops the move before anything changes, tried on a copy
 - [x] The move could stop halfway when one of the two folders was missing — both are now required first, tried on a copy
+- [x] Parsing kept no recommendation from the re-parsed source — fixed in review (d7339f6)
+- [x] The advice rule let descriptions of a method be reworded as advice — fixed in review (7509165)
+- [x] The changelog's setup clause was cut off from the file it names — fixed in review (5ed7346)
 
 ### Verification
 
@@ -313,9 +317,11 @@ None.
 - CI passed at b1bcddc on Python 3.9 and 3.13 and Ruff; the four unit test suites and `python3 scripts/check_repo.py` also pass locally there (2026-12-22)
 - Owner's storage read again on 2026-12-22: the 11 files match the list taken before the move, and `check_index.py` exits 0
 - The trial findings pass their quote check at b1bcddc: 25 of 25 quotes found once
+- Review validation of the three fixes at 7509165 (fresh-context subagent): clean
+- CI passed at 7509165; the quote-check tests and `python3 scripts/check_repo.py` also pass locally there (2026-12-22)
 
 ### Result
 
 - Status: pending
-- Reviewed implementation commit: b1bcddc0466f7e7e697a47f3c9883a15a6bd579b
+- Reviewed implementation commit: 7509165df62306a9e8dc74f4f3593b208b329990
 - Base commit: 776bf3764515f569e36b6aae110a3cac2432ef1e
