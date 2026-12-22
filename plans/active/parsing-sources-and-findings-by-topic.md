@@ -241,7 +241,7 @@ In the owner's storage, after the move:
 
 ## Not tested
 
-- [ ] Parsing under the subject-file rule still picks the claims the owner wants. Steps: in the temporary storage folder, parse `web-2026-12-15-interpretable-context-methodology` again and give the owner its claims beside the 18 they accepted. Expected: claims about building software, none about popularity numbers, and no accepted claim missing that the owner would want back. The agent's part is done: a trial on 2026-12-22 at 70521ab, without sight of the accepted findings, took 20 claims, all quotes passing; none is a popularity number. Needs a person: whether the claims are the right ones is the owner's judgment.
+- [ ] Parsing under the subject-file rule still picks the claims the owner wants. Steps: in the temporary storage folder, parse `web-2026-12-15-interpretable-context-methodology` again and give the owner its claims beside the 18 they accepted. Expected: claims about building software, none about popularity numbers, and no accepted claim missing that the owner would want back. The agent's part is done: a trial on 2026-12-22 at 70521ab, without sight of the accepted findings, took 20 claims, all quotes passing; none is a popularity number. Accepted claims 3, 9, 12 and 16 have no counterpart in it, and 17 only a partial one, so ask about those by name. Needs a person: whether the claims are the right ones is the owner's judgment.
 
 ## Documentation impact
 
@@ -276,7 +276,7 @@ The unmerged branch `docs/workflow-diagram` also edits `CHANGELOG.md`, `README.m
 
 ## Open questions
 
-None. The owner settled the material choices on 2026-12-21 and 2026-12-22; see the Decision Log.
+- **May the owner's stored content move into `<storage>/programming/` now, with the drafted `subject.md`?** The plan requires their yes first. Everything before it is done and rehearsed: 11 files moved on a copy with the same paths, sizes and hashes, and both scripts exit 0. Saying yes also means running no intake or parsing from `main` until the pull request merges. Blocks: the last implementation task, the acceptance criteria for the owner's storage, and the merge.
 
 ## Decision Log
 
@@ -291,3 +291,18 @@ None. The owner settled the material choices on 2026-12-21 and 2026-12-22; see t
 - 2026-12-22: `.DS_Store` files are left out of the before-and-after comparison, because macOS can rewrite them at any time and a changed one would stop a sound move.
 - 2026-12-22, during implementation: **setup checks the subject before it looks for the storage folder**, the reverse of the order in "How a run finds its subject folder". A trial showed that an owner with no settings who names another subject would otherwise be taken through settings first. A refused subject also leaves out the stage's closing line, because no subject folder was found to list.
 - 2026-12-22, during implementation: setup may suggest wording for `subject.md` from what the owner has said, writes only what they agree to, and drops the template's guidance. Alternatives were showing blank sections only, or letting the agent fill them in; the first leaves the owner more work, the second answers for them.
+
+## Review
+
+### Findings
+
+- [x] The script for the storage move could overwrite its own before-list on a rerun — rewritten; it checks everything, the lists included, before it writes, and a rerun on a copy kept the list
+- [x] The file listing passed over a file it could not read — an unreadable file now stops the move before anything changes, tried on a copy
+- [x] The move could stop halfway when one of the two folders was missing — both are now required first, tried on a copy
+
+### Verification
+
+- Unit tests pass: `_tools/viewer` 23, `stages/01-intake/check` 61, `stages/02-parsing/quote-check` 31, `scripts` 77; `python3 scripts/check_repo.py` and `pipx run ruff==0.17.8 check` pass (2026-12-22, c9369c7; Ruff at 70521ab, no Python changed since)
+- Trials in temporary storage, each run by a fresh agent: pasted text was stored under `programming/` with no question about a subject; parsing took 7 claims, 7 of 7 quotes found once, and left out the planted star and download counts; a missing `subject.md` led to the template and a question before anything was written; naming another subject stopped intake and parsing with nothing written. The last two were run again after setup's wording changed (c9369c7)
+- The owner's storage was only read: its file list with hashes is the same before and after the trials
+- Validation pass 1 at c9369c7 (fresh-context subagent): no finding in the change itself, three in the move script, all fixed
