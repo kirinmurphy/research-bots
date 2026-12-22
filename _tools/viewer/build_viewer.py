@@ -1,13 +1,13 @@
-"""Build viewer.html in a storage folder: one page for reviewing every stored source.
+"""Build viewer.html in a subject folder: one page for reviewing the sources stored there.
 
-Usage: python3 -I _tools/viewer/build_viewer.py <storage folder>
+Usage: python3 -I _tools/viewer/build_viewer.py <subject folder>
 
-Reads <storage>/01-intake/ (sources/ and failed/) and writes only <storage>/viewer.html,
-which can be deleted and rebuilt at any time. It reads INDEX.md only to check that it can
-be read; stages/01-intake/check/check_index.py compares it with sources/. It also prints a
-line for each file it could not read, which the page names too. The page holds full
-copies of the sources, so the script refuses a storage folder inside a copy of this
-repository.
+Reads <subject folder>/01-intake/ (sources/ and failed/) and writes only
+<subject folder>/viewer.html, which can be deleted and rebuilt at any time. It reads
+INDEX.md only to check that it can be read; stages/01-intake/check/check_index.py compares
+it with sources/. It also prints a line for each file it could not read, which the page
+names too. The page holds full copies of the sources, so the script refuses a subject
+folder inside a copy of this repository.
 """
 import json
 import os
@@ -40,7 +40,7 @@ PAGE_PREFIX = (
 
 def main(argv):
     if len(argv) != 1:
-        sys.exit("Usage: build_viewer.py <storage folder>")
+        sys.exit("Usage: build_viewer.py <subject folder>")
     # A title the terminal cannot show must not stop the build.
     sys.stdout.reconfigure(errors="backslashreplace")
     storage = Path(argv[0]).expanduser().resolve()
@@ -88,12 +88,12 @@ def page_mode(path):
 
 def check_storage(storage):
     if not (storage / "01-intake").is_dir():
-        sys.exit(f"No 01-intake folder in {storage}. Check the storage folder path, or take in a source first.")
+        sys.exit(f"No 01-intake folder in {storage}. Check the subject folder path, or take in a source first.")
     for folder in (storage, *storage.parents):
         if (folder / "stages" / "01-intake" / "AGENTS.md").is_file():
             sys.exit(
                 f"{storage} is inside a copy of the research-bots repository ({folder}). "
-                "Content must stay outside it; use a storage folder elsewhere."
+                "Content must stay outside it; use a subject folder elsewhere."
             )
 
 

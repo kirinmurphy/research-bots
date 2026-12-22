@@ -16,6 +16,15 @@ All settings are in one file, `~/.config/research-bots/settings.yml`, shaped lik
 2. Expand a leading `~` to the home folder. Check that the folder exists.
 3. If no path was found, or the folder does not exist, stop and run **Create the settings** below. Do not pick a folder yourself.
 
+## Find the subject folder
+
+A subject is one research domain. Each has its own folder in the storage folder, holding its stored sources, its findings and a subject file, `subject.md`, that says what the subject covers. Every stage starts from that folder.
+
+1. Find the storage folder as **Read the settings** says. Call it `<storage>`.
+2. The subject is `programming`. Choosing or adding another is not built yet: if the owner names another subject, say so and stop.
+3. The subject folder is `<storage>/programming/`. Create it if it does not exist.
+4. If its `subject.md` does not exist, show the owner a copy of `setup/subject.example.md` with the subject's name filled in, and ask them to fill in or confirm each section. Write it to `subject.md` once they agree; do not answer for them. If it exists, use it as it is and ask nothing.
+
 ## Create the settings
 
 Ask the owner one question at a time, and write nothing until they answer.

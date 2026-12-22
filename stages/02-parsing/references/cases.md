@@ -6,16 +6,16 @@ What to do when a request is not the plain case: one indexed source, never parse
 
 | What you find | What to do |
 | --- | --- |
-| The request matches one row of `<storage>/01-intake/INDEX.md` | Parse that source |
+| The request matches one row of `<subject folder>/01-intake/INDEX.md` | Parse that source |
 | It matches several rows, such as a video taken in again under its own id | Parse the newest, by `Taken in` and then by id, unless the owner names another. Tell the owner which copy was read, and whether another copy already has findings. Each id has its own findings |
-| It matches no row, but a folder in `<storage>/01-intake/failed/` | If its `check.md` starts with `fail` and its `source.md` has no `Accepted` line, give the reason from `check.md` and say that intake can accept it, try again or delete it. Otherwise say that intake has not finished with it, and to ask intake for that source again. If another copy of the same source has a row, its `Earlier copy` line or the same URL or video id shows it: name it as one that can be parsed. Write nothing |
+| It matches no row, but a folder in `<subject folder>/01-intake/failed/` | If its `check.md` starts with `fail` and its `source.md` has no `Accepted` line, give the reason from `check.md` and say that intake can accept it, try again or delete it. Otherwise say that intake has not finished with it, and to ask intake for that source again. If another copy of the same source has a row, its `Earlier copy` line or the same URL or video id shows it: name it as one that can be parsed. Write nothing |
 | It matches nothing | Say so and stop |
 
 A row in intake's `INDEX.md` is the only mark that a source is ready. Look for no other, and parse only a source the owner names. A copy in `failed/` never stops an indexed copy of the same source from being parsed.
 
 ## Findings already there
 
-Look in `<storage>/02-parsing/findings/<source id>/`, not only in the index. `findings.md` is the first file; a dated one is later by its date, then by its `-2`, `-3`.
+Look in `<subject folder>/02-parsing/findings/<source id>/`, not only in the index. `findings.md` is the first file; a dated one is later by its date, then by its `-2`, `-3`.
 
 | What you find | What to do |
 | --- | --- |
@@ -42,7 +42,7 @@ Corrections from the owner's review are different: make them in the findings fil
 | --- | --- |
 | The `File` line of `source.md` names a file that is not `.md` or `.txt`, such as a PDF | Say so and stop. Parsing reads only text |
 | The file it names is not in the folder | Say so and stop |
-| Reading the whole text, nothing in it would change how someone builds software | Tell the owner why and stop. Write no findings file and no row |
+| Reading the whole text, nothing in it falls within the subject file's `## What it covers` | Tell the owner why and stop. Write no findings file and no row |
 
 ## When a quote fails
 
