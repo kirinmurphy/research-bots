@@ -241,7 +241,7 @@ In the owner's storage, after the move:
 
 ## Not tested
 
-- [ ] Parsing under the subject-file rule still picks the claims the owner wants. Steps: in the temporary storage folder, parse `web-2026-12-15-interpretable-context-methodology` again and give the owner its claims beside the 18 they accepted. Expected: claims about building software, none about popularity numbers, and no accepted claim missing that the owner would want back. The agent's part is done: a trial on 2026-12-22 at 70521ab, without sight of the accepted findings, took 20 claims, all quotes passing; none is a popularity number. Accepted claims 3, 9, 12 and 16 have no counterpart in it, and 17 only a partial one, so ask about those by name. Needs a person: whether the claims are the right ones is the owner's judgment.
+- [ ] Parsing under the subject-file rule still picks the claims the owner wants. Steps: in the temporary storage folder, parse `web-2026-12-15-interpretable-context-methodology` again and give the owner its claims beside the 18 they accepted. Expected: claims about building software, none about popularity numbers, and no accepted claim missing that the owner would want back. The agent's part is done: a trial on 2026-12-22 at 70521ab, without sight of the accepted findings, took 20 claims, all quotes passing; none is a popularity number. Accepted claims 3, 9, 12 and 16 have no counterpart in it, and 17 only a partial one, so ask about those by name. The review also found 4 and 18 partial: the trial drops 4's advice that each stage load only its own tools, and 18's advice to turn a repeated correction into a source change. The rule for what to take is unchanged since 70521ab. Needs a person: whether the claims are the right ones is the owner's judgment.
 
 ## Documentation impact
 
@@ -309,3 +309,13 @@ None.
 - Validation pass 1 at c9369c7 (fresh-context subagent): no finding in the change itself, three in the move script, all fixed
 - Validation: clean on pass 2 at c9369c7, the move script included (fresh-context subagent)
 - Owner's storage moved 2026-12-22 with their yes: 11 files with the same paths, sizes and hashes as before; `programming/` holds `subject.md`, `viewer.html`, `01-intake/` and `02-parsing/`; the old `01-intake/` and `02-parsing/` are gone; `check_index.py` exits 0 and the new review page holds both sources. The old `viewer.html` was left in place
+- Review validation at b1bcddc (fresh-context subagent, whole change): clean, with one optional note about private review pages that does not affect the owner, whose old and new pages are both 0644
+- CI passed at b1bcddc on Python 3.9 and 3.13 and Ruff; the four unit test suites and `python3 scripts/check_repo.py` also pass locally there (2026-12-22)
+- Owner's storage read again on 2026-12-22: the 11 files match the list taken before the move, and `check_index.py` exits 0
+- The trial findings pass their quote check at b1bcddc: 25 of 25 quotes found once
+
+### Result
+
+- Status: pending
+- Reviewed implementation commit: b1bcddc0466f7e7e697a47f3c9883a15a6bd579b
+- Base commit: 776bf3764515f569e36b6aae110a3cac2432ef1e
