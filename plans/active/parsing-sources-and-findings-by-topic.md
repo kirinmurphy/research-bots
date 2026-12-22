@@ -306,3 +306,4 @@ The unmerged branch `docs/workflow-diagram` also edits `CHANGELOG.md`, `README.m
 - Trials in temporary storage, each run by a fresh agent: pasted text was stored under `programming/` with no question about a subject; parsing took 7 claims, 7 of 7 quotes found once, and left out the planted star and download counts; a missing `subject.md` led to the template and a question before anything was written; naming another subject stopped intake and parsing with nothing written. The last two were run again after setup's wording changed (c9369c7)
 - The owner's storage was only read: its file list with hashes is the same before and after the trials
 - Validation pass 1 at c9369c7 (fresh-context subagent): no finding in the change itself, three in the move script, all fixed
+- Validation: clean on pass 2 at c9369c7, the move script included (fresh-context subagent)
