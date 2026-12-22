@@ -1,6 +1,6 @@
 ---
 id: p7w3kd9x
-next_action: The review is complete; the owner approves commit 5a770c7 in /plan-review, merges pull request #7, then runs /plan-close
+next_action: Approved at commit 5a770c7; the owner merges pull request #7 on GitHub, then runs /plan-close on this plan
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [ruqf4113]
@@ -395,6 +395,7 @@ Settled now, planned separately once the owner has reviewed findings for both st
 - Review at 18fa97d: base main at 81855cc, already merged (sync-base: up to date); CI at 18fa97d passed test (3.9), test (3.13) and ruff; `python3 -m unittest discover -s stages/02-parsing/quote-check` → 31 tests OK; `python3 scripts/check_repo.py` → "All repository checks passed."
 - Review Validator pass at 18fa97d (fresh-context subagent): clean, one note (ADR 0016 wording) fixed in 5a770c7
 - CI at 5a770c7 (bot's commit): Tests / test (3.9), test (3.13) and ruff passed; `python3 scripts/check_repo.py` passed locally
+- Approval: the owner replied "Approve 5a770c7" in the /plan-review session, 2026-12-22
 
 ### Result
 
