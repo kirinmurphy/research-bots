@@ -1,10 +1,10 @@
 ---
 id: e4yfezdp
-next_action: Wait for the parsing plan "Turn one stored source into findings someone can check" (p7w3kd9x, pull request #7) to merge and have the owner answer the open question on when storage moves, then run /plan-promote on this plan
+next_action: Run /plan-execute to give each research subject its own storage folder; near the end it asks for your yes before moving your stored sources and findings into programming/
 blocked_by: []
 depends_on: [p7w3kd9x]
 related: []
-reviewed_commit: ba98548932f7b5d73d1c9dc9fb2505f940550f2f
+reviewed_commit: 776bf3764515f569e36b6aae110a3cac2432ef1e
 worktree:
 case_study: write
 ---
@@ -26,7 +26,7 @@ Every stored source and every findings file will belong to a research subject. T
 | Subject file | `<subject folder>/subject.md`: what the subject covers, what the owner cares about, and what to skip. Owner content, so it lives in storage; the repository ships only a template |
 | Domain knowledge | A rule that only makes sense for one research domain, such as "claims that would change how someone builds software". The opposite is procedure: a rule that holds for any domain, such as "skip sponsor segments" |
 | Old layout | Today's storage shape, with `01-intake/` and `02-parsing/` directly under `<storage>` |
-| Parsing plan | "Turn one stored source into findings someone can check" (`p7w3kd9x`), which adds stage 02 and must merge first |
+| Parsing plan | "Turn one stored source into findings someone can check" (`p7w3kd9x`), which added stage 02; completed, and merged in pull request kirinmurphy/research-bots#7 |
 | Umbrella | A form in Interpretable Context Methodology (ICM), the folder method ADR 0009 adopted: several pipelines that share only their procedures and keep their own content. Here each subject is one pipeline |
 
 ## Context
@@ -35,17 +35,18 @@ The owner wants to run research-bots for several research domains in time, start
 
 ### Current state
 
-These points hold at commit `ba98548`, on the parsing plan's branch (pull request kirinmurphy/research-bots#7, not yet merged into `main`), so they include stage 02:
+These points hold on `main` at commit `776bf37`, which includes stage 02:
 
 - **Almost everything in the stages is procedure.** Domain knowledge in `stages/01-intake/` and `stages/02-parsing/` sits in two places, both in parsing's references. The first rule under "What to take" in `stages/02-parsing/references/findings.md` reads: "Take the claims that would change how someone builds software: about 10, and up to 20 for a long source." A row in `stages/02-parsing/references/cases.md` ("When a file cannot be used") reads: "Reading the whole text, nothing in it would change how someone builds software". The rest of the "What to take" list (keep a claim's hedges, skip greetings, sponsor segments and calls to subscribe, write a short summary) holds for any domain.
 - **The owner's priorities are in no file.** `GOALS.md` says stage 03, ranking, decides what to research next "against the owner's goals", but no repository or storage file holds them. The owner has named self-hosting, cost and setup traps as priorities, and popularity numbers as something to leave out.
-- **Storage has one level per stage.** ADR 0009 decided "one subfolder per stage named like the stage (`<storage>/01-intake/`)". Both stage contracts, `stages/02-parsing/references/cases.md` and `findings.md`, and the root `AGENTS.md` write paths as `<storage>/01-intake/…` and `<storage>/02-parsing/…`. `docs/development.md` describes stage output as `<storage>/NN-name/`, and `stages/01-intake/references/records.md` calls intake's index "One per storage folder's intake stage".
+- **Storage has one level per stage.** ADR 0009 decided "one subfolder per stage named like the stage (`<storage>/01-intake/`)". The intake contract and the root `AGENTS.md` write paths as `<storage>/01-intake/…`; the parsing contract and its `references/cases.md` and `references/findings.md` also write `<storage>/02-parsing/…`. `docs/development.md` describes stage output as `<storage>/NN-name/`, and `stages/01-intake/references/records.md` calls intake's index "One per storage folder's intake stage".
 - **The scripts take one folder and add the stage name.** `_tools/viewer/build_viewer.py <storage folder>` reads `<arg>/01-intake/` and writes `<arg>/viewer.html`. `stages/01-intake/check/check_index.py <storage folder>` reads `<arg>/01-intake/`. Both stop with "No 01-intake folder in …" when it is missing. `check_source.py` and `check_quotes.py` take file and folder paths directly and never build a storage path.
 - **Setup has one setting.** `setup/AGENTS.md` reads `storage_folder` and nothing else, and step 3 of "Create the settings" adds `viewer.html` to a Git storage folder's `.gitignore`.
+- **CI checks the repository's own rules.** `scripts/check_repo.py` fails a pull request whose change to `stages/`, `setup/` or `_tools/` adds no `CHANGELOG.md` line, that adds a file there without a new decision record, or whose decision-record statuses and links disagree. This plan's changelog line and decision record satisfy it.
 
 ### The owner's storage today
 
-Read on 2026-12-21 from the folder the owner's settings name. It is a Dropbox folder, not a Git repository:
+Read on 2026-12-22 from the folder the owner's settings name. It is a Dropbox folder, not a Git repository:
 
 ```text
 <storage>/
@@ -55,18 +56,19 @@ Read on 2026-12-21 from the folder the owner's settings name. It is a Dropbox fo
     sources/web-2026-12-15-interpretable-context-methodology/   source.md, check.md, page.md, page.html
     sources/yt-gEJ26rECifc/                                     source.md, check.md, transcript_gEJ26rECifc.txt
   02-parsing/
-    INDEX.md                                  1 row
+    INDEX.md                                  2 rows
     findings/yt-gEJ26rECifc/findings.md       12 claims
+    findings/web-2026-12-15-interpretable-context-methodology/findings.md   18 claims
 ```
 
-It also holds `.DS_Store` files, which macOS writes. There is no `failed/` folder.
+The owner has accepted both findings files. The folder also holds `.DS_Store` files, which macOS writes and rewrites on its own. There is no `failed/` folder.
 
 ## Goals
 
 - Every stored source and findings file sits in exactly one subject's folder, and its path says which.
 - `subject.md` is the one home for what a subject covers and what the owner cares about. Parsing reads its scope and skip list; ranking, once built, reads its priorities.
 - The repository's stages and references contain no domain knowledge.
-- With one subject, the owner uses intake and parsing exactly as before: no new question, no new setting.
+- With one subject, the owner uses intake and parsing as before: no new setting, and no new question once `subject.md` exists.
 - The owner's existing sources and findings move into `<storage>/programming/` unchanged, with nothing deleted.
 
 ## Non-goals
@@ -75,6 +77,7 @@ It also holds `.DS_Store` files, which macOS writes. There is no `failed/` folde
 - Sharing one stored source between subjects. A source wanted by two subjects is taken in twice.
 - A review page across subjects. Each subject folder has its own `viewer.html`.
 - Detecting the old layout in the procedures. The owner's storage is moved once; others with old storage move it by hand (see Decision Log).
+- Rewording "software videos and documentation" in the root `AGENTS.md`, `GOALS.md` and `README.md`. It describes what the project is used for while programming is the only subject; no procedure reads it as a rule.
 - Building ranking (stage 03), or a later review that looks for claims parsing missed, which another plan will add on top of this one.
 
 ## Proposed design
@@ -158,7 +161,7 @@ The scripts keep their behavior and receive the subject folder as their argument
 | Script | Change |
 | --- | --- |
 | `_tools/viewer/build_viewer.py` | Argument, docstring, usage text and the refusal of a folder inside this repository ("use a storage folder elsewhere") say subject folder. Error message: "No 01-intake folder in <the folder given>. Check the subject folder path, or take in a source first." The module docstring's line about refusing "a storage folder inside a copy of this" repository changes the same way. Only the wording changes; the code that fills in the folder stays. It still writes `viewer.html` into the folder it was given, now the subject folder |
-| `stages/01-intake/check/check_index.py` | Argument, docstring (including "Reads <storage>/01-intake/INDEX.md"), the `CannotRun` docstring, the comment "A new storage folder has no sources/ yet", usage text (`<storage folder>` becomes `<subject folder>`) and the same error message, wording only |
+| `stages/01-intake/check/check_index.py` | Argument, docstring (including "Reads <storage>/01-intake/INDEX.md"), the `CannotCheck` docstring, the comment "A new storage folder has no sources/ yet", usage text (`<storage folder>` becomes `<subject folder>`) and the same error message, wording only |
 | `stages/01-intake/check/check_source.py` | Docstring usage line only: `<storage>/01-intake/failed/<id>` becomes `<subject folder>/01-intake/failed/<id>` |
 | `stages/02-parsing/quote-check/check_quotes.py` | None: it takes file paths and names no storage folder |
 
@@ -168,16 +171,26 @@ The two lines setup step 3 adds to a Git storage folder's `.gitignore`, `viewer.
 
 ### Migrating the owner's storage
 
-This is done once, by the session that implements this plan, after the procedure changes pass their checks. **The owner says yes before anything in storage moves.** Nothing is deleted.
+The session that implements this plan does this once, from its worktree, as the last implementation step: the procedure changes are committed, every automated check passes, and the rehearsal below has worked. **The owner says yes before anything in storage moves.** Nothing is deleted.
 
-1. Show the owner the moves below and ask for a yes.
-2. Write a list of every file under `<storage>/01-intake/` and `<storage>/02-parsing/`, with each file's size and SHA-256, to a scratch folder (`roborepo scratch subjects-migration`).
-3. Stop if `<storage>/programming/` already holds `01-intake/` or `02-parsing/`.
+**From the move until the pull request merges and the owner's checkout is updated, the owner runs no intake or parsing from `main`.** `main` still reads `<storage>/01-intake/`, so a run there would start an empty one beside `programming/`, without an error. Work on stored content in that time runs from this plan's worktree. **The pull request does not merge until the move is done:** after a merge without it, `main` would look in an empty `programming/` and find none of the old content.
+
+**Rehearsal.** Copy `01-intake/` and `02-parsing/` from `<storage>` into a temporary storage folder, `roborepo scratch subjects-migration`. Do steps 2 to 7 there, with the drafted `subject.md` text above, then the trials under Acceptance criteria. The real storage is only read.
+
+The settings file names the real storage, so every rehearsal and trial uses the scratch folder's absolute path as `<storage>` in place of the value from "Read the settings", and says so in any prompt that starts one. Never edit `~/.config/research-bots/settings.yml` for a trial. List the real storage's files with hashes, except `.DS_Store`, before and after the trials; the two lists must match.
+
+**The move:**
+
+1. Show the owner the moves below, the `subject.md` text and the pause on runs from `main`, and ask for a yes.
+2. List every file under `<storage>/01-intake/` and `<storage>/02-parsing/` except `.DS_Store`, with its path, size and SHA-256, into the scratch folder.
+3. Stop if `<storage>/programming/` already holds `01-intake/`, `02-parsing/` or `subject.md`, and show the owner what is there.
 4. Create `<storage>/programming/` and rename `01-intake/` and `02-parsing/` into it with `mv`, on the same disk, so no file is copied.
-5. List the files again and compare names, sizes and hashes with step 2. Any difference: stop and report; move nothing back without the owner.
+5. List the files again, relative to `<storage>/programming/`, and compare paths, sizes and hashes with step 2. Any difference: stop and report; move nothing back without the owner.
 6. Write `<storage>/programming/subject.md` from the owner's confirmed text.
-7. Build the review page and check the index in their new place: `python3 -I _tools/viewer/build_viewer.py <storage>/programming`, then `python3 -I stages/01-intake/check/check_index.py <storage>/programming`. Both must pass.
+7. Build the review page and check the index in their new place: `python3 -I _tools/viewer/build_viewer.py <storage>/programming`, then `python3 -I stages/01-intake/check/check_index.py <storage>/programming`. Both must exit 0.
 8. Tell the owner the old `<storage>/viewer.html` is now out of date and safe to delete, and leave it unless they say to delete it.
+
+**Going back.** If the pull request is abandoned, ask the owner, then rename `<storage>/programming/01-intake/` and `<storage>/programming/02-parsing/` back to `<storage>/` and compare the files again. Leave `subject.md` where it is. If a run from `main` has already created a new `<storage>/01-intake/` or `<storage>/02-parsing/`, stop and show the owner what each holds; never merge or replace them without their answer.
 
 | Before | After |
 | --- | --- |
@@ -190,33 +203,45 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 
 ## Implementation plan
 
-- [ ] Write the ADR: start it with `scripts/new-adr.sh "Keep each research subject in its own folder in storage"`, record the folder-per-subject decision and the alternatives in the Decision Log, and set it to amend ADR 0009. Add its row to `docs/adr/README.md`, and add the new ADR to the "amended by" list in ADR 0009's Status line and in 0009's index row.
+- [ ] Write the decision record (ADR): start it with `scripts/new-adr.sh "Keep each research subject in its own folder in storage"`, record the folder-per-subject decision and the alternatives in the Decision Log, and set it to amend ADR 0009. Set its status to Accepted in the record and in the index row the script adds to `docs/adr/README.md`, and add the new ADR to the "amended by" list in ADR 0009's Status line and in 0009's index row. Its Consequences say that storage paths written in ADRs 0012, 0013 and 0016 now start from the subject folder, and that anyone else with old storage moves it by hand.
 - [ ] Add `setup/subject.example.md` with the four sections, and "Find the subject folder" to `setup/AGENTS.md`.
 - [ ] Change `stages/01-intake/AGENTS.md` to start from `<subject folder>`, with the review page at `<subject folder>/viewer.html`, and the index line in `stages/01-intake/references/records.md` from "One per storage folder's intake stage" to one per subject folder's intake stage.
 - [ ] Change `stages/02-parsing/AGENTS.md`, `references/findings.md` and `references/cases.md` to start from `<subject folder>`, add `subject.md` to parsing's Inputs, and replace the two programming rules ("What to take" in `findings.md`, the no-claims row in `cases.md`).
 - [ ] Change the usage and error text of the three scripts and their tests, as the Scripts table says.
 - [ ] Update the root `AGENTS.md` (the storage rule, and an Actions row "Choose or add another subject": not built yet), `GOALS.md` (subjects in What it does; ranking reads the subject's priorities), `docs/development.md` (stage outputs live under `<storage>/<subject>/NN-name/`), the README (open `viewer.html` in the subject folder), and `CHANGELOG.md`.
 - [ ] Confirm no domain knowledge is left: search `stages/` for "software", "build", "developer" and "programming", and read each hit.
-- [ ] Run the checks under Validation, then migrate the owner's storage as "Migrating the owner's storage" says, with their yes.
+- [ ] Commit, then run the checks under Automated, since `check_repo.py` compares committed work. Commit any fix before the trials, so they name a real commit.
+- [ ] Rehearse the move and run the trials in a temporary storage folder, as "Migrating the owner's storage" and Acceptance criteria say. Correct the procedure where a trial shows it is unclear.
+- [ ] Last: move the owner's storage, with their yes, as "Migrating the owner's storage" says. Put the pause on runs from `main` in the pull request description.
 
 ## Validation
 
 ### Automated
 
 - `python3 -m unittest discover -s _tools/viewer`, `python3 -m unittest discover -s stages/01-intake/check` and `python3 -m unittest discover -s stages/02-parsing/quote-check` pass, including the changed message assertions.
-- `uvx ruff@0.17.8 check` passes.
+- `python3 -m unittest discover -s scripts` passes, and so does `python3 scripts/check_repo.py` on the committed work after `git fetch origin`.
+- `pipx run ruff==0.17.8 check` passes (or `uvx ruff@0.17.8 check`; `docs/development.md` allows either).
 - `grep -rn "<storage>" stages _tools` finds nothing, and `grep -rn "storage folder" stages _tools` finds only the Outputs lines that say content stays in the storage folder, never in this repository: every path and script argument in the stages starts from the subject folder. `<storage>` stays only in `setup/`, the root `AGENTS.md` and `docs/development.md`, where it names the folder that holds subject folders; read those hits and the README's "storage folder" mentions by hand, since a search cannot tell a right use from a stale one.
 
 ### Acceptance criteria
 
-- After the migration, `<storage>/programming/` holds `subject.md`, `viewer.html`, `01-intake/` and `02-parsing/`, and the file list with hashes matches the one taken before the move.
+In the temporary storage folder, before the owner's storage moves:
+
+- The rehearsed move ends with the same files and hashes, and both scripts in step 7 exit 0.
+- Taking in invented pasted text stores it under `programming/01-intake/`, without asking about a subject.
+- Parsing that text reads `programming/subject.md`, writes under `programming/02-parsing/`, and passes its quote check. A popularity number planted in the text is not among the claims.
+- With `subject.md` missing, the run shows the template and asks the owner before writing it. The implementing agent may answer for the owner here, since the content is invented.
+- Naming another subject stops the run, saying that choosing a subject is not built yet.
+
+In the owner's storage, after the move:
+
+- `<storage>/programming/` holds `subject.md`, `viewer.html`, `01-intake/` and `02-parsing/`, and the file list with hashes matches the one taken before the move.
 - `check_index.py <storage>/programming` exits 0, and the rebuilt `viewer.html` shows both stored sources.
-- Asking to take in a new source stores it under `<storage>/programming/01-intake/` without asking about a subject.
-- Asking to parse a stored source reads `<storage>/programming/subject.md` and writes under `<storage>/programming/02-parsing/`, and its quote check passes.
+- `<storage>/01-intake/` and `<storage>/02-parsing/` no longer exist.
 
 ## Not tested
 
-- [ ] Parsing a source under the subject-file rule keeps the same kind of claims as before. Steps: after the migration, parse `web-2026-12-15-interpretable-context-methodology` and read its claims against `subject.md`. Expected: claims about building software, none about popularity numbers. Needs a person: whether the claims are the right ones is the owner's judgment.
+- [ ] Parsing under the subject-file rule still picks the claims the owner wants. Steps: in the temporary storage folder, parse `web-2026-12-15-interpretable-context-methodology` again and give the owner its claims beside the 18 they accepted. Expected: claims about building software, none about popularity numbers, and no accepted claim missing that the owner would want back. Needs a person: whether the claims are the right ones is the owner's judgment.
 
 ## Documentation impact
 
@@ -234,15 +259,24 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 
 ## Risks
 
+- **A run from `main` between the move and the merge.** It starts an empty `<storage>/01-intake/` beside `programming/`, without an error. The move is the last step, so the gap is only the review; the owner is told to pause when asked for the yes, and the pull request says so. Accepted by the owner on 2026-12-22.
 - **A run against the old layout.** Another person's storage, or a stale clone, finds no `programming/` folder; setup creates an empty one and intake starts afresh beside the old content, without error. The ADR and changelog say to move old content by hand. Accepted, per the owner's choice of a one-time move.
 - **Dropbox sync during the move.** Renaming folders while Dropbox syncs can briefly show both paths on other devices. The hash comparison in step 5 checks this machine only; the owner checks other devices.
 - **Subject file drift.** `subject.md` is not versioned, so an edit later changes what parsing takes without a trace in the findings. Accepted for now; the findings' `Procedure:` line records only the repository's commit.
 
+## Related plans
+
+| Plan | Relationship |
+| --- | --- |
+| "Turn one stored source into findings someone can check" (`p7w3kd9x`) | Landed dependency: completed 2026-12-22, merged at `776bf37`. This plan replaces two of its rules, the storage path and "claims that would change how someone builds software" |
+| "Check findings for claims that were missed" (`2ipfjk5n`) | Waits for this plan. It was written before "topic" became "subject", so its `topic.md`, topic file and topic folder mean this plan's `subject.md`, subject file and subject folder. Its own promotion renames them; this plan does not edit it |
+| A Findings tab in the review page (not written yet) | Waits for this plan, so that it reads the new storage layout |
+
+The unmerged branch `docs/workflow-diagram` also edits `CHANGELOG.md`, `README.md` and `docs/development.md`. It changes no behavior this plan relies on; whichever lands second may have small text conflicts there.
+
 ## Open questions
 
-- **When does the owner's storage move: before or after this plan's pull request merges?** The owner runs intake and parsing from `main`, which reads `<storage>/01-intake/` until this change merges. If the implementing session moves storage before the merge, as "Migrating the owner's storage" now says, a run from `main` in between finds no `01-intake/` and starts an empty one beside `programming/`, without error. Options: (a) move it after the merge, as a `## Post-merge checks` entry that `/plan-close` settles with the owner's yes, together with the acceptance criteria that read `<storage>/programming/`; (b) keep the move in implementation and ask the owner to run nothing from `main` until the merge. Recommended: (a), since it leaves no window in which the procedures and storage disagree. The decision that the move happens once, with the owner's yes, is settled and unchanged.
-
-The owner settled the other material choices on 2026-12-21; see the Decision Log.
+None. The owner settled the material choices on 2026-12-21 and 2026-12-22; see the Decision Log.
 
 ## Decision Log
 
@@ -252,3 +286,6 @@ The owner settled the other material choices on 2026-12-21; see the Decision Log
 - 2026-12-21, owner: **a one-time move of the owner's storage**, done by the implementing session with their yes. Rejected: a setup step that detects the old layout on every run, which is more procedure for a case only this owner has today.
 - 2026-12-21, owner: **the domain-level idea is called a subject**, because "topic" already names a thing to research in the root `AGENTS.md` and `GOALS.md`. Rejected: keeping "topic" and renaming ranking's topics, or calling it a research area.
 - 2026-12-21: the subject folder sits directly under `<storage>` rather than under `<storage>/subjects/`, since nothing but subject folders needs to live at the storage root.
+- 2026-12-22, owner: **the storage move happens before this plan's pull request merges**, done by the implementing session. Rejected: moving it after the merge during `/plan-close`, which was recommended because the procedures on `main` and the storage would then change together. The cost is a pause: nothing runs from `main` between the move and the merge.
+- 2026-12-22: the move is rehearsed on a temporary copy, and trial intake and parsing runs use that copy, so no test content reaches the owner's storage and the findings the owner accepted keep their index rows.
+- 2026-12-22: `.DS_Store` files are left out of the before-and-after comparison, because macOS can rewrite them at any time and a changed one would stop a sound move.
