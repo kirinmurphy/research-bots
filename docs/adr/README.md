@@ -60,3 +60,4 @@ Records 0001–0005 predate this repository and stay in [codethings-research](ht
 | [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md) | Check each source with a script before it counts as stored | Accepted | 2026-12-18 |
 | [0014](0014-keep-scripts-that-several-stages-use-in-tools.md) | Keep scripts that several stages use in _tools | Accepted | 2026-12-20 |
 | [0015](0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md) | Check the repository's own conventions with a script on every pull request | Accepted | 2026-12-20 |
+| [0016](0016-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md) | Parse each source into one findings file whose quotes are their own pointers | Accepted | 2026-12-21 |

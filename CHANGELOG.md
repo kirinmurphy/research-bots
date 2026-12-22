@@ -8,6 +8,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Added
 
+- A parsing stage (`stages/02-parsing/`) that turns one stored source into a findings file of claims, each with the source's exact words as its quote, and a script that checks every quote is found once in the stored text ([ADR 0016](docs/adr/0016-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md), [#7](https://github.com/kirinmurphy/research-bots/pull/7)).
 - A root map (`AGENTS.md`) and product goals (`GOALS.md`) that an agent tool follows directly, and an `intake/` procedure that stores YouTube transcripts, web pages, documents and pasted text unchanged in a storage folder outside the repository ([ADR 0008](docs/adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
 - Stages are numbered folders under `stages/` (intake is `stages/01-intake/`), each with an Inputs / Process / Outputs / Check contract and a `references/` folder; content is stored per stage in the storage folder (`<storage>/01-intake/`) ([ADR 0009](docs/adr/0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md)).
 - A `setup/` procedure that finds the storage folder in `~/.config/research-bots/settings.yml`, and asks for it the first time ([ADR 0009](docs/adr/0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md)).

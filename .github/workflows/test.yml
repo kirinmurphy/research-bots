@@ -27,6 +27,7 @@ jobs:
       - run: python3 -m unittest discover -s archive/v1/tests
       - run: python3 -m unittest discover -s stages/01-intake/check
       - run: python3 -m unittest discover -s _tools/viewer
+      - run: python3 -m unittest discover -s stages/02-parsing/quote-check
       - run: python3 -m unittest discover -s scripts
       - name: Check stage structure, changelog and decision records
         run: python3 scripts/check_repo.py
