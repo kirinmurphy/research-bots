@@ -1,6 +1,6 @@
 ---
 id: e4yfezdp
-next_action: Ask the owner for a yes to move their stored sources and findings into programming/, then do the move from the worktree and finish the pull request
+next_action: Run /plan-review to judge the claims parsing now picks and approve the pull request; until it merges, run no intake or parsing from main
 blocked_by: []
 depends_on: [p7w3kd9x]
 related: []
@@ -212,7 +212,7 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 - [x] Confirm no domain knowledge is left: search `stages/` for "software", "build", "developer" and "programming", and read each hit.
 - [x] Commit, then run the checks under Automated, since `check_repo.py` compares committed work. Commit any fix before the trials, so they name a real commit.
 - [x] Rehearse the move and run the trials in a temporary storage folder, as "Migrating the owner's storage" and Acceptance criteria say. Correct the procedure where a trial shows it is unclear.
-- [ ] Last: move the owner's storage, with their yes, as "Migrating the owner's storage" says. When the pull request is opened, its description says that it must not merge until the move is done, and that nothing runs from `main` between the move and the merge.
+- [x] Last: move the owner's storage, with their yes, as "Migrating the owner's storage" says. When the pull request is opened, its description says that it must not merge until the move is done, and that nothing runs from `main` between the move and the merge.
 
 ## Validation
 
@@ -276,7 +276,7 @@ The unmerged branch `docs/workflow-diagram` also edits `CHANGELOG.md`, `README.m
 
 ## Open questions
 
-- **May the owner's stored content move into `<storage>/programming/` now, with the drafted `subject.md`?** The plan requires their yes first. Everything before it is done and rehearsed: 11 files moved on a copy with the same paths, sizes and hashes, and both scripts exit 0. Saying yes also means running no intake or parsing from `main` until the pull request merges. Blocks: the last implementation task, the acceptance criteria for the owner's storage, and the merge.
+None.
 
 ## Decision Log
 
@@ -291,6 +291,7 @@ The unmerged branch `docs/workflow-diagram` also edits `CHANGELOG.md`, `README.m
 - 2026-12-22: `.DS_Store` files are left out of the before-and-after comparison, because macOS can rewrite them at any time and a changed one would stop a sound move.
 - 2026-12-22, during implementation: **setup checks the subject before it looks for the storage folder**, the reverse of the order in "How a run finds its subject folder". A trial showed that an owner with no settings who names another subject would otherwise be taken through settings first. A refused subject also leaves out the stage's closing line, because no subject folder was found to list.
 - 2026-12-22, during implementation: setup may suggest wording for `subject.md` from what the owner has said, writes only what they agree to, and drops the template's guidance. Alternatives were showing blank sections only, or letting the agent fill them in; the first leaves the owner more work, the second answers for them.
+- 2026-12-22, owner: **yes to moving the stored content now**, with the drafted `subject.md` text unchanged.
 
 ## Review
 
@@ -307,3 +308,4 @@ The unmerged branch `docs/workflow-diagram` also edits `CHANGELOG.md`, `README.m
 - The owner's storage was only read: its file list with hashes is the same before and after the trials
 - Validation pass 1 at c9369c7 (fresh-context subagent): no finding in the change itself, three in the move script, all fixed
 - Validation: clean on pass 2 at c9369c7, the move script included (fresh-context subagent)
+- Owner's storage moved 2026-12-22 with their yes: 11 files with the same paths, sizes and hashes as before; `programming/` holds `subject.md`, `viewer.html`, `01-intake/` and `02-parsing/`; the old `01-intake/` and `02-parsing/` are gone; `check_index.py` exits 0 and the new review page holds both sources. The old `viewer.html` was left in place
