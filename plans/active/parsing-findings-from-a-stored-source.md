@@ -1,6 +1,6 @@
 ---
 id: p7w3kd9x
-next_action: The owner decides whether the Findings tab plan task moves out of this plan; then run /plan-execute to run the validation loop and submit
+next_action: Merge main into the plan's branch and resolve the conflict, then run the validation loop and submit
 blocked_by: []
 depends_on: [m4t8zq2v]
 related: [ruqf4113]
@@ -318,7 +318,6 @@ Settled now, planned separately once the owner has reviewed findings for both st
 - [x] Try the stop, parse-again and `failed/` cases in a temporary storage folder, as the acceptance criteria describe — done 2026-12-20 with invented sources; see `## Not tested`. One gap found and fixed in db449b5: naming a failed copy now also names an indexed copy of the same source
 - [x] Add the new tests to `.github/workflows/test.yml`, inside the existing job so its name stays the same, in a commit of its own that the owner pushes: the GitHub bot token cannot push workflow changes. Committed 2026-12-21 as 565ddfc, with the tests passing locally (31, OK). The bot's push was refused: "refusing to allow a Personal Access Token to create or update workflow `.github/workflows/test.yml` without `workflow` scope". The owner pushed it 2026-12-21
 - [x] After the owner's push, push the `CHANGELOG.md` line as the last commit: main wants approval from someone other than the last person to push — ba98548, CI passed (test 3.9, test 3.13, ruff)
-- [ ] Write the plan for the Findings tab with `/plan-write`, once the owner has reviewed both findings files
 
 ## Validation
 
@@ -429,6 +428,8 @@ Settled with the owner on 2026-12-18:
 | Build order | The intake check plan lands first | Either order; both at once |
 
 User decision, 2026-12-20: a `/plan-execute` session may read `<storage>/01-intake/` and write `<storage>/02-parsing/` to run the two trials (the owner chose "Allow an agent session" over parsing the sources in their own session). The owner still reviews each findings file.
+
+User decision, 2026-12-22: the Findings tab plan is no longer a task of this plan ("Move it out"). It is written with `/plan-write` after the subject plan (`e4yfezdp`) lands, so the tab reads the new storage layout; the 2026-12-18 decision that the tab is a second step in its own pull request stands.
 
 User decisions, 2026-12-21: no `## Left out` section in the findings file ("let's skip the left out section, we can just wait for a verification loop"); a separate plan covers a review loop for missed claims. Topics (domain goals and what the owner cares about) get their own plan, landing after this one; this plan keeps its current scope and the "What to take" rule as written.
 
