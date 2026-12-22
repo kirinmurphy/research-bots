@@ -20,9 +20,11 @@ Each entry says what changed for someone using or developing the project, in one
 - `research init`, `research where`, `--workspace`, `RESEARCH_WORKSPACE`, and per-file workspace overrides of `runners.json` and `agents/`.
 - A GitHub Actions workflow that runs the tests on every pull request.
 - Ruff checks the Python for common mistakes, on every pull request and with the command in `docs/development.md` ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
+- Every pull request is checked for stage structure, working links, a changelog line and sound decision records, with the same command locally (`python3 scripts/check_repo.py`); a commit message line with a reason skips a rule that does not apply ([ADR 0015](docs/adr/0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md)).
 
 ### Changed
 
+- `scripts/new-adr.sh` also adds the record's row to the ADR index ([ADR 0015](docs/adr/0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md)).
 - The root map tells an agent to read `docs/development.md` before planning or making a change to the repository, and that guide has it use the ICM architect skill, when available, for new stages, new top-level folders and moves across folder boundaries.
 - The review page builder moved from `stages/01-intake/viewer/` to `_tools/viewer/`, so every stage can use it, and no longer compares the index with the stored sources: intake runs the new `stages/01-intake/check/check_index.py` for that ([ADR 0014](docs/adr/0014-keep-scripts-that-several-stages-use-in-tools.md)).
 - The owner reviews only the sources that fail intake's check, instead of every stored source ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
