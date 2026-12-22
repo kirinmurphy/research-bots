@@ -359,6 +359,7 @@ Review, 2026-12-21 (the first Validation Loop entries follow):
 - `python3 -m unittest discover -s scripts` → 77 tests OK, `python3 scripts/check_repo.py` → passed, `pipx run ruff==0.17.8 check` → passed, at ac28e32
 - CI at ac28e32 (the reviewed commit): `test (3.9)`, `test (3.13)` and `ruff` passed
 - Base re-synchronized before the Result: main still at 8fceef3 (sync-base `up-to-date`)
+- Approval: the user replied "Approve ac28e32" in the /plan-review session on 2026-12-21, after the review packet for that commit; merge readiness passed
 
 Validation Loop:
 
