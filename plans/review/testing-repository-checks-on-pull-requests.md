@@ -156,7 +156,7 @@ All of these fail:
 
 | When a pull request | It needs | Or this line in any of its commit messages |
 | --- | --- | --- |
-| Changes anything in `stages/`, `setup/`, `_tools/`, or the root map | A new line of text under `## [Unreleased]` in `CHANGELOG.md`; rewording an entry, moving one up from a release, or adding only a heading does not count | `Changelog: none needed, because <reason>` |
+| Changes anything in `stages/`, `setup/`, `_tools/`, or the root map | A new line of text under `## [Unreleased]` in `CHANGELOG.md`; rewording an entry, moving one up from a release, or adding only a heading, comment, code block, empty marker or `---` rule does not count. A new entry still counts when an older one moves down into a release | `Changelog: none needed, because <reason>` |
 | Adds, deletes or renames a file in `stages/`, `setup/`, `_tools/` or `scripts/` | A new file `docs/adr/NNNN-*.md` | `ADR: none needed, because <reason>` |
 
 - `_tools/` does not exist yet; the review page plan adds it. Watching a folder that is missing costs nothing.
@@ -320,6 +320,8 @@ Chosen in review, on 2026-12-21:
 | Decision | Alternatives | Reason |
 | --- | --- | --- |
 | The changelog rule needs a new line of text under `## [Unreleased]` | Any change to `CHANGELOG.md`, as first written; any added line anywhere in the file | User decision, 2026-12-21, on a review comment: "Added Unreleased line". It matches `docs/development.md`, which asks for a line under Unreleased |
+| New entries are counted against main's Unreleased entries whose text left the changelog, with comments and code removed | Require more Unreleased lines than main; read the diff for added lines | A diff or a line count lets a reworded entry pass, or fails a new entry when an older one moves into a release. Removing one entry and adding another nets zero, and the exemption line covers it |
+| `new-adr.sh` reads code blocks exactly as `check_repo.py` does | Any fence line toggles a block | Otherwise it can write the row into an example index table that the check ignores |
 | A backtick path counts as a repository path when its first folder exists on `origin/main` too | Only folders in the current files | A change that removes the last file in a top-level folder would otherwise stop checking paths into it |
 
 ## Review
@@ -335,6 +337,9 @@ Chosen in review, on 2026-12-21:
 - [x] `new-adr.sh` left the index with the temporary file's permissions — writes it back in place, with a test (19681f4)
 - [x] The plan still recorded the owner's push as a blocker after it happened — Not tested entry cleared, open question closed, tasks and next_action updated (plan record)
 - [x] Review pass 2 (blocking, fix): the changelog rule accepted a reworded Unreleased entry, and every entry is under Unreleased here — compares the section with main's, with tests (189db1d)
+- [x] Review pass 4 (actionable, fix): deleting a comment from an old entry counted as a new entry, and `new-adr.sh` closed a code block on any fence line — compares text with comments removed; fences read as the check does, with tests (b486f98)
+- [x] Review pass 5 (actionable, fix): the check opened a code block after a tab, `new-adr.sh` did not — spaces only, as in CommonMark, with a test (21add64)
+- [x] Review pass 6 (actionable, fix): a closing fence accepted any Unicode space, `new-adr.sh` failed on CRLF, and stacked empty markers counted as entries — spaces or tabs only, `\r` tolerated, markers stripped repeatedly, with tests (ac28e32)
 
 ### Verification
 
@@ -347,7 +352,13 @@ Review, 2026-12-21 (the first Validation Loop entries follow):
 - Review Validator pass 2 at 03f0f21: one blocking finding, fixed in 189db1d (below); two notes, left as notes
 - `python3 -m unittest discover -s scripts` → 69 tests OK, `python3 scripts/check_repo.py` → passed, `pipx run ruff==0.17.8 check` → passed, at 189db1d
 - Review Validator pass 3 at 189db1d: clean, three notes; the docs note was fixed in ba41db6 (wording only)
-- CI at ba41db6 (the reviewed commit): `test (3.9)`, `test (3.13)` and `ruff` passed
+- CI at ba41db6: `test (3.9)`, `test (3.13)` and `ruff` passed
+- CodeRabbit's second review, at ba41db6: three comments fixed in 753536e (comments and code are not entries; a new entry counts when an older one moves into a release; `new-adr.sh` skips fenced examples); `## \[Unreleased\]` with escaped brackets skipped, since this repository never writes it and the rule fails rather than passing
+- Review Validator passes 4 at 753536e, 5 at b486f98 and 6 at 21add64: findings fixed, as listed under Findings
+- Review Validator pass 7 at ac28e32 (fresh-context subagent): clean
+- `python3 -m unittest discover -s scripts` → 77 tests OK, `python3 scripts/check_repo.py` → passed, `pipx run ruff==0.17.8 check` → passed, at ac28e32
+- CI at ac28e32 (the reviewed commit): `test (3.9)`, `test (3.13)` and `ruff` passed
+- Base re-synchronized before the Result: main still at 8fceef3 (sync-base `up-to-date`)
 
 Validation Loop:
 
@@ -365,5 +376,5 @@ Validation Loop:
 ### Result
 
 - Status: complete
-- Reviewed implementation commit: ba41db639dd046fef8a190d9c381881dc8484359
+- Reviewed implementation commit: ac28e3203532a7fcea209d412f8bbfc93e36d74c
 - Base commit: 8fceef39d51d45c757efaf4f88155ff69ca47350
