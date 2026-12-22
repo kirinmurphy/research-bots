@@ -212,7 +212,7 @@ Findings files keep their `Procedure:` line, which names the commit that wrote t
 - [ ] Confirm no domain knowledge is left: search `stages/` for "software", "build", "developer" and "programming", and read each hit.
 - [ ] Commit, then run the checks under Automated, since `check_repo.py` compares committed work. Commit any fix before the trials, so they name a real commit.
 - [ ] Rehearse the move and run the trials in a temporary storage folder, as "Migrating the owner's storage" and Acceptance criteria say. Correct the procedure where a trial shows it is unclear.
-- [ ] Last: move the owner's storage, with their yes, as "Migrating the owner's storage" says. Put the pause on runs from `main` in the pull request description.
+- [ ] Last: move the owner's storage, with their yes, as "Migrating the owner's storage" says. When the pull request is opened, its description says that it must not merge until the move is done, and that nothing runs from `main` between the move and the merge.
 
 ## Validation
 
