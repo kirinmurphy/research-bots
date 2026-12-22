@@ -57,7 +57,7 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 ### What to take
 
 - Take the claims that fall within the subject file's `## What it covers`, leaving out what its `## What to skip` names: about 10, and up to 20 for a long source. Fewer is fine.
-- Take what the source advises as well as what it reports. State advice as advice, with the kind `recommendation`, instead of keeping only the fact or reason behind it.
+- Take what the source advises as well as what it reports. State advice as advice, with the kind `recommendation`, instead of keeping only the fact or reason behind it. A description of how the source's own tool or method works is not advice unless the source recommends doing it.
 - A claim says no more than its quote does. Keep the source's own limits and hedges, such as "for small teams".
 - Skip greetings, sponsor segments and calls to subscribe.
 - The summary is two or three sentences on what the source argues, in our words.
