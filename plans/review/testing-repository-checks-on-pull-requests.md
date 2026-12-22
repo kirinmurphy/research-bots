@@ -243,7 +243,7 @@ The existing `ruff` job also reads the new files. Calling `git` from Python trip
 
 ## Post-merge checks
 
-- [ ] The `Tests` run that the merge starts on main passes, including the new check step. Run `gh run list --repo kirinmurphy/research-bots --branch main --limit 1`. Expected: `completed` and `success`. Needs the merge: it checks the run on main itself, where there is no difference to compare.
+- [x] The `Tests` run that the merge starts on main passes, including the new check step. Run `gh run list --repo kirinmurphy/research-bots --branch main --limit 1`. Expected: `completed` and `success`. Needs the merge: it checks the run on main itself, where there is no difference to compare. — Verified by agent 2026-12-21 at 81855cc9627e2d1814d85ef3a0f68075cd34a546: `gh run list --repo kirinmurphy/research-bots --branch main --limit 1` → run 50960538965 (`Tests`) at 81855cc, `completed` and `success`
 
 ## Documentation impact
 
@@ -324,6 +324,10 @@ Chosen in review, on 2026-12-21:
 | `new-adr.sh` reads code blocks exactly as `check_repo.py` does | Any fence line toggles a block | Otherwise it can write the row into an example index table that the check ignores |
 | A backtick path counts as a repository path when its first folder exists on `origin/main` too | Only folders in the current files | A change that removes the last file in a top-level folder would otherwise stop checking paths into it |
 
+## Completion
+
+Closed on 2026-12-21. Pull request 9 merged into main as 81855cc, whose tree is identical to the approved commit ac28e32. Every pull request now runs `python3 scripts/check_repo.py` in the required `test` jobs: it checks stage structure, links and paths, the ADR index, a changelog line under Unreleased, and the ADR question when files are added, deleted or renamed, with exemption lines for the last two. `scripts/new-adr.sh` adds the index row, and ADR 0015 records the decision. The `Tests` run on main after the merge passed with the new check step.
+
 ## Review
 
 ### Findings
@@ -373,6 +377,17 @@ Validation Loop:
 - Validation: clean on pass 6 at 75625dd (fresh-context subagent)
 - CI at 75625dd (run 50829571644): `test (3.9)`, `test (3.13)` and `ruff` pass
 - Main (9255b2d) with this branch, merged with the parsing branch (9a53184): fails on that branch's ADR number (0014, now 0016) and its missing changelog line, as described under Dependencies
+
+Closure, 2026-12-21:
+
+- Main fast-forwarded from 8fceef3 to 81855cc9627e2d1814d85ef3a0f68075cd34a546 (`roborepo delivery update-main`)
+- Absorbing commit: 81855cc9627e2d1814d85ef3a0f68075cd34a546
+- `git diff ac28e32 81855cc` is empty: the merged tree is the approved commit's tree
+- CI at 81855cc (run 50960538965, `Tests`): passed; this stands in for the completion gate
+- Approval: `roborepo plans approval` → `fresh`, branch tip ac28e32 equals the approved commit, no authored commits after it
+- Docs of record checked on main at 81855cc: `docs/development.md` gives the check command, both exemption lines, the `scripts` test command and the read-through; `docs/adr/README.md` says the script adds the row, describes `amended by` and back-links, and lists 0015; `CHANGELOG.md` has the Added and Changed lines under Unreleased
+- Plan validator: no findings
+- Not verified: nothing outstanding
 
 ### Result
 
