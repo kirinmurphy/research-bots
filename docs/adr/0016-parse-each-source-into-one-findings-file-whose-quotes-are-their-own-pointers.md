@@ -51,7 +51,7 @@ Parsing a source again:
 - The comparison must stay the same for every later reader: a viewer that highlights a quote has to match it the way the script does.
 - A claim number never changes once written, so other files can refer to `<source id>` claim `<n>`.
 - Reading a whole long source needs a model with a large enough context. A source too long for one would need a new decision.
-- The format was settled before any real findings were written. The trials on the two stored sources come before this record merges and correct it; a change after that needs a new record.
+- The format was settled before any real findings were written. The trials on the two stored sources ran before this record merged and changed none of its decisions; a change now needs a new record.
 
 ## Links
 
