@@ -87,7 +87,7 @@ The list fills the window. Each row shows:
 | Part of the row | Example |
 | --- | --- |
 | Name, which is the folder's name | `programming` |
-| Count of filed copies | `2 sources`, or `Sources not read` when `sources/` could not be listed |
+| Count of filed copies | `2 sources`, or `Sources not read` when its copies could not be read |
 | Failed copies, only when there are some, in the warning color | `1 copy not ready` |
 | Anything not read, in the subject's own folders or inside one of its copies, in the warning color | `Not fully read` |
 
