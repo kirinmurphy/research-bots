@@ -32,7 +32,7 @@ The owner asked for "a viewer.html that starts off with the list of subjects and
 
 ## Context
 
-This plan depends on the subjects plan, which creates subject folders. Build it only after that pull request merges. The subjects plan listed "A review page across subjects" as a non-goal, so the work is separate.
+This plan depends on the subjects plan, which creates subject folders. Build it only after that pull request merges. The completed plan "Every stage can build the review page without depending on intake's folder" (`49b211vz`) put the builder where it is now. The subjects plan listed "A review page across subjects" as a non-goal, so the work is separate.
 
 ### Current state
 
@@ -65,7 +65,7 @@ The owner's storage folder, read on 2026-12-22, is a Dropbox folder, not a Git r
 ## Non-goals
 
 - Choosing, adding or renaming subjects. Until that is built the list shows one item.
-- Showing findings. A later plan can add a Findings tab; see "Room for findings".
+- Showing findings. A later plan can add a Findings tab to the ones the page builds for each source; keeping each subject's data together leaves room for it, since findings use the same ids as sources.
 - Searching or comparing sources across subjects.
 - Loading subjects on demand, or making the page smaller.
 - Remembering the open subject across a reload, or making the browser's Back button return to the list.
@@ -87,11 +87,17 @@ The list fills the window. Each row shows:
 | Part of the row | Example |
 | --- | --- |
 | Name, which is the folder's name | `programming` |
-| Count of filed copies | `2 sources` |
+| Count of filed copies | `2 sources`, or `Sources not read` when `sources/` could not be listed |
 | Failed copies, only when there are some, in the warning color | `1 copy not ready` |
-| Files or folders not read, only when there are some, in the warning color | `Not fully read` |
+| Anything not read, in the subject's own folders or inside one of its copies, in the warning color | `Not fully read` |
 
-Opening a subject shows today's layout, with an "All subjects" button and the subject's name above its sources. The subject's unread files are listed there, where `PROBLEMS` appears today. A subject with nothing stored shows today's "No sources stored yet".
+Opening a subject shows today's layout, with an "All subjects" button and the subject's name above its sources. Unread folders and `INDEX.md` are listed there, where `PROBLEMS` appears today; a file unread inside a copy is named on that copy, also as today. With no copies to show, the page says "No sources stored yet", or "This subject's sources could not be read" when that is the reason.
+
+Three details of the template need care:
+
+- The empty message sets only the title today. It must also clear the details, copy links, tabs and content left by the subject opened before.
+- `body` is a fixed two-column grid and `main` sets `display:flex`, which overrides the `hidden` attribute. The two views need their own containers and a `[hidden]{display:none!important}` rule.
+- Switching views moves keyboard focus to the new view's heading, which needs `tabindex="-1"` to accept it.
 
 ### How the builder finds subjects
 
@@ -128,12 +134,21 @@ One data slot, `SUBJECTS`, replaces `SOURCES` and `PROBLEMS`:
 
 A new `load_subject` holds what `main` does for one folder today: load the copies, link them, sort them newest first and check that `INDEX.md` can be read. `link_copies` therefore only ever sees one subject. In the template, a copy link looks its id up in the open subject's `copies`.
 
-An unreadable `01-intake/`, `sources/` or `failed/` goes into that subject's `problems` instead of stopping the build. The check for each must use `stat()`, not `is_dir()`: Python 3.9 raises an error from `is_dir()` when access is denied, and newer versions return False, which would drop the subject silently.
+Reading a subject must tell three cases apart, for the subject folder, `01-intake/`, `sources/` and `failed/`:
+
+| Case | Result |
+| --- | --- |
+| The folder is missing | Empty, and not a problem. A subject often has no `failed/` |
+| Access is denied, when looking the folder up or when listing it | Added to that subject's `problems`, and the build goes on. The count for `sources/` or `failed/` is `null`, not 0 |
+| It can be listed | Read as today |
+
+Both the lookup and the listing need the guard, because an unreadable folder can often be looked up and then fails to list. For the lookup use `stat()`, not `is_dir()`: when access is denied, Python 3.9 raises an error from `is_dir()` and newer versions return False, which would drop the subject silently. When the subject folder or its `01-intake/` is unreadable, name that folder once rather than each thing inside it.
 
 The builder prints one line per subject, then the page's path, then the unread files as today:
 
 ```text
 programming: 2 source(s) and 0 copy(ies) in failed/
+cooking: sources not read
 Built <storage>/viewer.html
 Could not read <path>: <reason>
 ```
@@ -151,29 +166,27 @@ The page is the one file a stage writes outside its subject folder. `setup/AGENT
 
 Intake's report may now name an unread file from another subject. That is intended: the page is incomplete whichever subject it belongs to.
 
-### Room for findings
-
-Findings live at `<subject folder>/02-parsing/findings/<id>/`, keyed by the same id as the source. A later plan can have `load_subject` attach them to each copy, and add a tab to the ones the page builds per source. This plan adds no field or placeholder for them.
-
 ### The owner's existing pages
 
-The first real build writes to the path of the out-of-date page, so it replaces that file. The builder cannot tell an old page from its own earlier output, so the question belongs to the person running the first build:
+Each page is settled by its own question, with the file's size and date shown:
 
-1. Show the owner both files with their sizes and dates.
-2. Ask whether to build now, which replaces `<storage>/viewer.html`. Build only on a yes.
-3. Once the owner has opened the new page, ask whether to delete `<storage>/programming/viewer.html`. Delete it only on a yes. If they keep it, tell them it will not be updated and still holds full copies of sources, including any deleted later.
+| Page | When to ask | On a yes to deleting it | On a no |
+| --- | --- | --- | --- |
+| `<storage>/viewer.html`, out of date | Before the pull request merges, because the first build afterwards replaces it | Delete it. `<storage>/programming/viewer.html` still shows every source | Offer to rename it, so the new page does not replace it. The pull request does not merge until the owner has chosen: delete, rename or let it be replaced |
+| `<storage>/programming/viewer.html`, current until the merge | After the merge, once the owner has opened the new page | Delete it | Leave it, and tell them it will not be updated and still holds full copies of sources, including any deleted later |
 
-This waits for the merge, because until then the procedures on `main` build the per-subject page. No intake or parsing runs from `main` between the merge and step 2, since an intake run would build the page without asking.
+The new page is first built in the owner's storage after the merge. Until then the procedures on `main` build the per-subject page.
 
 ## Implementation plan
 
 - [ ] Confirm pull request 13 has merged, and reread the files under "Current state" on `main` for changes since `b1bcddc`
 - [ ] Update `_tools/viewer/test_build_viewer.py` for the storage-folder argument and `SUBJECTS`, and add the new tests under Validation; see them fail
 - [ ] Change `_tools/viewer/build_viewer.py`: find subjects, `load_subject`, per-subject problems, the refusal, the output lines and the docstring
-- [ ] Change `_tools/viewer/template.html`: subject list, "All subjects" button, and source list and copy links limited to the open subject. Move keyboard focus to the new view's heading when switching
+- [ ] Change `_tools/viewer/template.html`: subject list, "All subjects" button, and source list and copy links limited to the open subject
 - [ ] Update `stages/01-intake/AGENTS.md`, `setup/AGENTS.md` and `README.md` as "Documentation impact" says
 - [ ] Write the decision record and the `CHANGELOG.md` entries
 - [ ] Run the tests, Ruff, the repository check and the browser check
+- [ ] Ask the owner about the out-of-date `<storage>/viewer.html`, as "The owner's existing pages" says, and act on the answer
 
 ## Validation
 
@@ -194,10 +207,12 @@ New tests, each run through the script as the existing ones are:
 | `subject.md` and no `01-intake/` | Listed with 0 sources |
 | `01-intake/` and no `subject.md` | Listed with its sources |
 | Other folders, dot folders and loose files | Ignored |
-| An unreadable subject folder, `01-intake/`, `sources/` or `failed/` | Named in that subject and in the output; the other subject is complete |
+| An unreadable subject folder, `01-intake/`, `sources/` or `failed/` | Named once in that subject and in the output, with its count not shown as 0; the other subject is complete |
+| No `failed/` folder | No problem reported |
+| An unreadable file inside one copy | Named on that copy; the subject's `problems` stays empty |
 | A subject folder given as the argument | Refused, message names the storage folder, nothing written |
 
-The existing tests keep their assertions, with their sources placed in a subject.
+The existing tests keep the behavior they cover, with their sources placed in a subject. Those that read `SOURCES` or `PROBLEMS`, or compare the exact output lines, change to the new forms.
 
 ### Browser check
 
@@ -207,11 +222,11 @@ The unit tests cannot see the page's JavaScript. Build a page in a temporary sto
 2. Choosing a subject shows only its sources, with every tab working.
 3. A copy link opens the copy in the same subject, not the one with the same id elsewhere.
 4. "All subjects" returns to the list, and another subject opens cleanly after it.
-5. The empty subject says "No sources stored yet" and can be left.
+5. The empty subject, opened after a full one, says "No sources stored yet", shows nothing from the earlier subject, and can be left.
 6. The list and a subject both work with the keyboard alone, at 375 pixels wide and in dark mode.
 7. The console shows no errors.
 
-Repeat with an unreadable subject and see it named on the list. `roborepo browser probe` reported no Playwright on 2026-12-22 and installing it needs the owner's yes; a session's built-in browser, with the temporary folder served on localhost, also works.
+Repeat with a subject whose `sources/` is unreadable and another with one unreadable file in a copy. The list marks both, and the first does not claim to have 0 sources. `roborepo browser probe` reported no Playwright on 2026-12-22 and installing it needs the owner's yes; a session's built-in browser, with the temporary folder served on localhost, also works.
 
 ### Acceptance
 
@@ -220,7 +235,7 @@ Repeat with an unreadable subject and see it named on the list. `roborepo browse
 
 ## Post-merge checks
 
-- [ ] The owner's page shows every subject. Ask as "The owner's existing pages" says, then run `python3 -I _tools/viewer/build_viewer.py <storage>` from the updated `main`. Expected: the output reports 2 filed copies in `programming`, or the current number if more were taken in, and the page opens on the list. Needs the merge: until then the procedures on `main` build a page in the subject folder.
+- [ ] The owner's page shows every subject. The out-of-date page was settled before the merge. Run `python3 -I _tools/viewer/build_viewer.py <storage>` from the updated `main`. Expected: the output reports 2 filed copies in `programming`, or the current number if more were taken in, and the page opens on the list. Needs the merge: until then the procedures on `main` build a page in the subject folder.
 - [ ] `<storage>/programming/viewer.html` is deleted or deliberately kept. Ask after the owner has opened the new page. Expected: their answer is recorded and followed. Needs the merge: the page it duplicates is first built after landing.
 
 ## Documentation impact
@@ -246,7 +261,7 @@ Repeat with an unreadable subject and see it named on the list. `roborepo browse
 
 ## Open questions
 
-None. The replacement and deletion questions under "The owner's existing pages" are asked when that step is reached.
+None. The two questions about old pages under "The owner's existing pages" are asked when each step is reached.
 
 ## Decision Log
 
@@ -254,4 +269,5 @@ None. The replacement and deletion questions under "The owner's existing pages" 
 - 2026-12-22: a subject is recognised by `subject.md` or `01-intake/`. Requiring `subject.md` alone would hide stored sources when it is missing; requiring `01-intake/` alone would hide a new subject.
 - 2026-12-22: the list shows first even with one subject, as the owner described. Opening a lone subject directly would save a click but change behavior when a second is added.
 - 2026-12-22: moving between views uses buttons only. Keeping the open subject in the page's address would survive reloads and support the Back button, but the owner did not ask for it and it can be added without changing the data.
-- 2026-12-22: the builder does not warn about old per-subject pages. They exist in one person's storage, so one question after the merge settles it.
+- 2026-12-22: the owner is asked about the out-of-date page before the merge. Asking just before the first build would need everyone to avoid running intake in between, since intake builds the page itself.
+- 2026-12-22: the builder does not warn about old per-subject pages. They exist in one person's storage, so asking once settles it.
