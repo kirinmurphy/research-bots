@@ -46,7 +46,7 @@ STATUS = re.compile(
 # Up to three spaces, not tabs, as in CommonMark and new-adr.sh.
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 # Only spaces may follow a closing fence; "```example" inside a block is still code.
-CLOSING_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})\s*$")
+CLOSING_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
 CODE_SPAN = re.compile(r"(`+)(.+?)\1")
 # A destination may hold balanced parentheses, as in plan(old).md.
 INLINE_LINK = re.compile(r"!?\[[^\]]*\]\(\s*(<[^>]*>|(?:[^()\s]|\([^()\s]*\))+)(?:\s+[\"'(][^)]*)?\)")
@@ -502,12 +502,12 @@ def changelog_at(root, commit):
 
 
 def unreleased_entries(text):
-    """The lines of text under ## [Unreleased], leaving out headings, empty bullets or quotes, and rules like ---."""
+    """The lines of text under ## [Unreleased], leaving out headings, empty or nested markers, and rules like ---."""
     entries, inside = [], False
     for line in visible_lines(text):
         if line.startswith("## "):
             inside = line == "## [Unreleased]"
-        elif inside and not line.startswith("#") and re.sub(r"^(?:[-*+>]|\d+[.)])\s*", "", line) and not re.fullmatch(r"[-*_\s]+", line):
+        elif inside and not line.startswith("#") and re.sub(r"^(?:(?:[-*+>]|\d+[.)]|\[[ xX]?\])\s*)+", "", line) and not re.fullmatch(r"[-*_\s]+", line):
             entries.append(line)
     return entries
 

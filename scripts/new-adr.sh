@@ -59,11 +59,11 @@ if ! ROW="$row" awk '
     run = substr($0, RSTART, RLENGTH); sub(/^ +/, "", run)
     if (fence == "") {
       fence = run
-    } else if (substr(run, 1, 1) == substr(fence, 1, 1) && length(run) >= length(fence) && substr($0, RSTART + RLENGTH) ~ /^[ \t]*$/) {
+    } else if (substr(run, 1, 1) == substr(fence, 1, 1) && length(run) >= length(fence) && substr($0, RSTART + RLENGTH) ~ /^[ \t\r]*$/) {
       fence = ""
     }
   }
-  fence == "" && /^## / { heading = $0; sub(/[ \t]+$/, "", heading); in_index = (heading == "## Index") }
+  fence == "" && /^## / { heading = $0; sub(/[ \t\r]+$/, "", heading); in_index = (heading == "## Index") }
   fence == "" && in_index && /^\|/ { in_table = 1; print; next }
   in_table && !done { print ENVIRON["ROW"]; done = 1 }
   { print }

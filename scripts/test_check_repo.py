@@ -241,6 +241,10 @@ class StructureRules(RepoTestCase):
         out = self.assertFails(self.repo.check(), "docs/notes.md:5: the link to missing-two.md goes nowhere")
         self.assertNotIn("missing-one.md", out)
 
+    def test_only_spaces_or_tabs_may_follow_a_closing_fence(self):
+        self.repo.write("docs/notes.md", "```\n[x](missing.md)\n```\u00a0\n[y](gone.md)\n```\n")
+        self.assertPasses(self.repo.check())
+
     def test_a_tab_before_backticks_does_not_open_a_code_block(self):
         self.repo.write("docs/notes.md", "\t```\n[x](missing.md)\n\t```\n")
         self.assertFails(self.repo.check(), "docs/notes.md:2: the link to missing.md goes nowhere")
@@ -426,7 +430,7 @@ class ChangeRules(RepoTestCase):
             "an entry under a release": base + "- Also old.\n",
             "an entry reworded and another moved up": base.replace("- Recent.\n", "- Recent, reworded.\n- Old.\n").replace("\n\n- Old.\n", "\n"),
             "a comment, a code block, an empty bullet and a rule": base.replace(
-                "- Recent.\n", "- Recent.\n<!-- to do -->\n<!--\nlater\n-->\n```\nexample\n```\n- \n1.\n>\n\n---\n"),
+                "- Recent.\n", "- Recent.\n<!-- to do -->\n<!--\nlater\n-->\n```\nexample\n```\n- \n1.\n>\n>>\n> -\n1. -\n- [ ]\n\n---\n"),
         }
         for case, text in cases.items():
             with self.subTest(case):
@@ -625,6 +629,13 @@ class NewAdr(RepoTestCase):
         text = self.repo.read("docs/adr/README.md")
         self.assertIn(example, text)
         self.assertTrue(text.rstrip("\n").endswith("| Pick a store | Proposed | " + date.today().isoformat() + " |"))
+
+    def test_an_index_with_windows_line_endings_is_found(self):
+        index = self.repo.root / "docs/adr/README.md"
+        index.write_bytes(self.repo.read("docs/adr/README.md").replace("\n", "\r\n").encode("utf-8"))
+        result = self.new_adr("Pick a store")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("| [0008](0008-pick-a-store.md) |", self.repo.read("docs/adr/README.md"))
 
     def test_an_index_heading_with_trailing_space_is_found(self):
         self.repo.write("docs/adr/README.md", self.repo.read("docs/adr/README.md").replace("## Index\n", "## Index \n"))
