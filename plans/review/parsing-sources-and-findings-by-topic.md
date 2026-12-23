@@ -1,6 +1,6 @@
 ---
 id: e4yfezdp
-next_action: Run /plan-review to judge the claims parsing now picks and approve the pull request; until it merges, run no intake or parsing from main
+next_action: The review is complete and waits only on the owner's approval; run /plan-review to give it, then merge the pull request. Until it merges, run no intake or parsing from main
 blocked_by: []
 depends_on: [p7w3kd9x]
 related: []
@@ -241,7 +241,7 @@ In the owner's storage, after the move:
 
 ## Not tested
 
-- [ ] Parsing under the subject-file rule still picks the claims the owner wants. Steps: in the temporary storage folder, parse `web-2026-12-15-interpretable-context-methodology` again and give the owner its claims beside the 18 they accepted. Expected: claims about building software, none about popularity numbers, and no accepted claim missing that the owner would want back. The agent's part is done. A first trial at 70521ab took no recommendation, and the owner asked on 2026-12-22 to keep advice too. Two blind trials at 7509165, with the advice rule, each took 20 claims, 4 of them recommendations, all quotes passing and no popularity number. Against the 18 accepted: 3, 9 and 18 are back in both; 6, 8 and 12 are missing from both, 16 is only an open question in both, and 14 only in one; 4 and 17 are partial in both. Needs a person: whether the claims are the right ones is the owner's judgment.
+- [x] Parsing under the subject-file rule still picks the claims the owner wants. Steps: in the temporary storage folder, parse `web-2026-12-15-interpretable-context-methodology` again and give the owner its claims beside the 18 they accepted. Expected: claims about building software, none about popularity numbers, and no accepted claim missing that the owner would want back. The agent's part is done. A first trial at 70521ab took no recommendation, and the owner asked on 2026-12-22 to keep advice too. Two blind trials at 7509165, with the advice rule, each took 20 claims, 4 of them recommendations, all quotes passing and no popularity number. Against the 18 accepted: 3, 9 and 18 are back in both; 6, 8 and 12 are missing from both, 16 is only an open question in both, and 14 only in one; 4 and 17 are partial in both. Needs a person: whether the claims are the right ones is the owner's judgment. — Confirmed by the user 2026-12-23: "Claims are fine"
 
 ## Documentation impact
 
@@ -322,6 +322,6 @@ None.
 
 ### Result
 
-- Status: pending
+- Status: complete
 - Reviewed implementation commit: 7509165df62306a9e8dc74f4f3593b208b329990
 - Base commit: 776bf3764515f569e36b6aae110a3cac2432ef1e
