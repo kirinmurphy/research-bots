@@ -25,7 +25,8 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Changed
 
-- Sources, findings and the review page are stored per research subject, in `<storage>/programming/` for now, instead of directly in the storage folder. If you have earlier content, move `01-intake/` and `02-parsing/` into `programming/` by hand; the procedures do not look for them in the old place. The old `viewer.html` is no longer rebuilt and still holds full copies of your sources, so delete it once the new one is built ([ADR 0017](docs/adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md)).
+- The review page is one `viewer.html` at the top of the storage folder. It opens on a list of your research subjects, and choosing one shows its sources. A `viewer.html` left in a subject's folder is no longer updated and still holds full copies of your sources, so delete it once the new page is built ([ADR 0018](docs/adr/0018-build-one-review-page-for-all-subjects.md)).
+- Sources and findings are stored per research subject, in `<storage>/programming/` for now, instead of directly in the storage folder. If you have earlier content, move `01-intake/` and `02-parsing/` into `programming/` by hand; the procedures do not look for them in the old place ([ADR 0017](docs/adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md)).
 - Parsing takes the claims that fall within the subject's own `subject.md`, and leaves out what it says to skip, instead of a fixed rule about building software; setup asks for that file the first time. It takes the source's advice as well as its facts ([ADR 0017](docs/adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md)).
 - `scripts/new-adr.sh` also adds the record's row to the ADR index ([ADR 0015](docs/adr/0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md)).
 - The root map tells an agent to read `docs/development.md` before planning or making a change to the repository, and that guide has it use the ICM architect skill, when available, for new stages, new top-level folders and moves across folder boundaries.
@@ -40,6 +41,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Fixed
 
+- A `sources/` or `failed/` folder that cannot be read no longer stops the review page: the page and the script's output name it, and the page does not count it as empty ([ADR 0018](docs/adr/0018-build-one-review-page-for-all-subjects.md)).
 - The review page names a stored copy it cannot look at, such as one inside a `sources/` folder that can be listed but not entered. Before, the build stopped on Python 3.9 and left the copy off the page without a word on newer Pythons.
 - The source check no longer reports a source as failed when it was given an unknown home folder (`~name`) or its output was closed ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).
 - The source check no longer slows to a crawl on a page with thousands of unclosed and stray tags ([PR 6](https://github.com/kirinmurphy/research-bots/pull/6)).

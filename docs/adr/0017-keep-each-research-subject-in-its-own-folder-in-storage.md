@@ -1,6 +1,6 @@
 # 0017. Keep each research subject in its own folder in storage
 
-- Status: Accepted
+- Status: Accepted; amended by [0018](0018-build-one-review-page-for-all-subjects.md)
 - Date: 2026-12-22
 - Amends: [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md) (where stage folders sit in the storage folder)
 

@@ -1,12 +1,13 @@
-"""Build viewer.html in a subject folder: one page for reviewing the sources stored there.
+"""Build viewer.html in the storage folder: one page for reviewing every subject's sources.
 
-Usage: python3 -I _tools/viewer/build_viewer.py <subject folder>
+Usage: python3 -I _tools/viewer/build_viewer.py <storage>
 
-Reads <subject folder>/01-intake/ (sources/ and failed/) and writes only
-<subject folder>/viewer.html, which can be deleted and rebuilt at any time. It reads
-INDEX.md only to check that it can be read; stages/01-intake/check/check_index.py compares
-it with sources/. It also prints a line for each file it could not read, which the page
-names too. The page holds full copies of the sources, so the script refuses a subject
+<storage> is the folder that holds a folder for each subject, not a subject folder. Reads
+<storage>/<subject>/01-intake/ (sources/ and failed/) for every subject and writes only
+<storage>/viewer.html, which can be deleted and rebuilt at any time. It reads INDEX.md only
+to check that it can be read; stages/01-intake/check/check_index.py compares it with
+sources/. It also prints a line for each file or folder it could not read, which the page
+names too. The page holds full copies of the sources, so the script refuses a storage
 folder inside a copy of this repository.
 """
 import json
@@ -19,8 +20,7 @@ import unicodedata
 from pathlib import Path
 
 TEMPLATE = Path(__file__).with_name("template.html")
-DATA_SLOT = "/*SOURCES*/[]"
-PROBLEMS_SLOT = "/*PROBLEMS*/[]"
+DATA_SLOT = "/*SUBJECTS*/[]"
 TEXT_SUFFIXES = {".md", ".txt", ".html", ".htm"}
 PAGE_SUFFIXES = {".html", ".htm"}
 OWN_FILES = {"source.md", "check.md"}
@@ -40,23 +40,21 @@ PAGE_PREFIX = (
 
 def main(argv):
     if len(argv) != 1:
-        sys.exit("Usage: build_viewer.py <subject folder>")
+        sys.exit("Usage: build_viewer.py <storage>")
     # A title the terminal cannot show must not stop the build.
     sys.stdout.reconfigure(errors="backslashreplace")
     storage = Path(argv[0]).expanduser().resolve()
-    check_storage(storage)
-    intake = storage / "01-intake"
-    # A file outside any copy, such as INDEX.md, that cannot be read is named at the top of the page.
-    problems = []
-    filed, failed = load_copies(intake / "sources", problems), load_copies(intake / "failed", problems)
-    link_copies(filed + failed)
-    newest_first = sorted(filed + failed, key=lambda s: s["fields"].get("Taken in", ""), reverse=True)
-    read_or_note(read_if_stored, intake / "INDEX.md", problems)
+    subjects = [load_subject(folder) for folder in find_subjects(storage)]
     output = storage / "viewer.html"
-    write_page(output, render(newest_first, problems))
-    print(f"{len(filed)} source(s) and {len(failed)} copy(ies) in failed/ in {output}")
-    for file in [file for copy in newest_first for file in copy["unreadable"]] + problems:
-        print(f"Could not read {file['path']}: {file['reason']}")
+    write_page(output, render(subjects))
+    for subject in subjects:
+        filed = "sources not read" if subject["filed"] is None else f"{subject['filed']} source(s)"
+        failed = "failed/ not read" if subject["failed"] is None else f"{subject['failed']} copy(ies) in failed/"
+        print(f"{subject['name']}: {filed} and {failed}")
+    print(f"Built {output}")
+    for subject in subjects:
+        for file in [file for copy in subject["copies"] for file in copy["unreadable"]] + subject["problems"]:
+            print(f"Could not read {file['path']}: {file['reason']}")
 
 
 def write_page(path, html):
@@ -86,29 +84,90 @@ def page_mode(path):
         return 0o666 & ~umask
 
 
-def check_storage(storage):
-    if not (storage / "01-intake").is_dir():
-        sys.exit(f"No 01-intake folder in {storage}. Check the subject folder path, or take in a source first.")
+def find_subjects(storage):
+    """The subject folders in storage, in name order. Stops the script when there is nothing to build from."""
+    try:
+        entries = sorted(storage.iterdir())
+        is_folder(storage)  # raises when it can be listed but not entered
+    except OSError as error:
+        sys.exit(f"Could not look into {storage}: {error.strerror or error}")
     for folder in (storage, *storage.parents):
         if (folder / "stages" / "01-intake" / "AGENTS.md").is_file():
             sys.exit(
                 f"{storage} is inside a copy of the research-bots repository ({folder}). "
-                "Content must stay outside it; use a subject folder elsewhere."
+                "Content must stay outside it; use a storage folder elsewhere."
             )
+    subjects = [entry for entry in entries if not entry.name.startswith(".") and may_be_subject(entry)]
+    if not subjects:
+        sys.exit(
+            f"No subject folder in {storage}. Give the storage folder, which holds a folder for each subject, "
+            "not a subject folder. If nothing is stored yet, take in a source first."
+        )
+    return subjects
+
+
+def may_be_subject(entry):
+    """Whether entry is a subject folder, or a folder that cannot be looked into and so might be one."""
+    try:
+        return is_folder(entry) and (exists(entry / "subject.md") or exists(entry / "01-intake"))
+    except OSError:
+        return True
+
+
+def exists(path):
+    """Whether something is at path. Unlike Path.exists(), raises on every Python when it cannot look."""
+    try:
+        os.stat(path)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    return True
+
+
+def is_folder(path):
+    """Whether path is a folder. Raises when what is in it cannot be looked at."""
+    # Looking up "." needs permission to enter the folder, so it fails here, once,
+    # rather than for each thing inside.
+    return exists(os.path.join(path, "."))
+
+
+def load_subject(folder):
+    """One subject. A count is None when those copies could not be read.
+
+    "problems" names what could not be read outside any one copy, such as INDEX.md.
+    """
+    problems = []
+    intake = folder / "01-intake"
+    filed = failed = None
+    if read_or_note(is_folder, folder, problems) is not None and read_or_note(is_folder, intake, problems) is not None:
+        filed = load_copies(intake / "sources", problems)
+        failed = load_copies(intake / "failed", problems)
+        read_or_note(read_if_stored, intake / "INDEX.md", problems)
+    copies = (filed or []) + (failed or [])
+    link_copies(copies)
+    return {
+        "name": folder.name,
+        "filed": None if filed is None else len(filed),
+        "failed": None if failed is None else len(failed),
+        "copies": sorted(copies, key=lambda copy: copy["fields"].get("Taken in", ""), reverse=True),
+        "problems": problems,
+    }
 
 
 def load_copies(parent, problems):
-    """Each copy in parent. An entry that cannot be looked at is added to problems."""
-    if not parent.is_dir():
-        return []
-    copies = []
-    for entry in sorted(parent.iterdir()):
+    """Each copy in parent, or None when none could be read. What could not be looked at is added to problems."""
+    entries = read_or_note(list_if_stored, parent, problems)
+    if entries is None:
+        return None
+    copies, unseen = [], False
+    for entry in entries:
         # stat() rather than is_dir(): Python 3.9 raises from is_dir() when it cannot look,
         # stopping the build, and newer Pythons answer False, leaving the copy off the page.
         mode = read_or_note(lambda path: path.stat().st_mode, entry, problems)
-        if mode is not None and stat.S_ISDIR(mode):
+        if mode is None:
+            unseen = True
+        elif stat.S_ISDIR(mode):
             copies.append(load_copy(entry))
-    return copies
+    return None if unseen and not copies else copies
 
 
 def load_copy(folder):
@@ -198,6 +257,13 @@ def load_page(path):
     return load_file(path, PAGE_PREFIX)
 
 
+def list_if_stored(folder):
+    try:
+        return sorted(folder.iterdir())
+    except (FileNotFoundError, NotADirectoryError):
+        return []
+
+
 def read_if_stored(path):
     try:
         return read(path)
@@ -209,13 +275,10 @@ def read(path):
     return path.read_text(encoding="utf-8", errors="replace")
 
 
-def render(sources, problems):
+def render(subjects):
     # Escaping "<" keeps stored text from closing the script element that holds it.
-    def data(value):
-        return json.dumps(value).replace("<", "\\u003c")
-
-    template = TEMPLATE.read_text(encoding="utf-8")
-    return template.replace(DATA_SLOT, data(sources)).replace(PROBLEMS_SLOT, data(problems))
+    data = json.dumps(subjects).replace("<", "\\u003c")
+    return TEMPLATE.read_text(encoding="utf-8").replace(DATA_SLOT, data)
 
 
 if __name__ == "__main__":
