@@ -1,6 +1,6 @@
 ---
 id: e4yfezdp
-next_action: The review is complete and waits only on the owner's approval; run /plan-review to give it, then merge the pull request. Until it merges, run no intake or parsing from main
+next_action: Approved; the owner merges pull request 13 on GitHub, then runs /plan-close. Until it merges, run no intake or parsing from main
 blocked_by: []
 depends_on: [p7w3kd9x]
 related: []
@@ -319,6 +319,7 @@ None.
 - The trial findings pass their quote check at b1bcddc: 25 of 25 quotes found once
 - Review validation of the three fixes at 7509165 (fresh-context subagent): clean
 - CI passed at 7509165; the quote-check tests and `python3 scripts/check_repo.py` also pass locally there (2026-12-22)
+- Owner approved on 2026-12-23 in the review session, when asked about commit 7509165 with the top-level viewer to follow in its own plan: "Approve"
 
 ### Result
 
