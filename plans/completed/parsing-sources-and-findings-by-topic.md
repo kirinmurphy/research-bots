@@ -1,6 +1,6 @@
 ---
 id: e4yfezdp
-next_action: Approved; the owner merges pull request 13 on GitHub, then runs /plan-close. Until it merges, run no intake or parsing from main
+next_action:
 blocked_by: []
 depends_on: [p7w3kd9x]
 related: []
