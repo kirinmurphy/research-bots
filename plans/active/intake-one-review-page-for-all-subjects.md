@@ -1,6 +1,6 @@
 ---
 id: pwa0pwyz
-next_action: Wait for pull request 13 (Associate sources and findings with a subject) to merge, then run /plan-execute on this plan
+next_action: Ask the owner whether to delete, rename or let the new page replace the out-of-date viewer.html at the top of the storage folder; then run /plan-execute to finish the plan
 blocked_by: []
 depends_on: [e4yfezdp]
 related: [49b211vz]
@@ -189,13 +189,13 @@ The new page is first built in the owner's storage after the merge. Until then t
 
 ## Implementation plan
 
-- [ ] Reread the files under "Current state" on `main` for changes since `d7339f6`, and correct this plan where they differ
-- [ ] Update `_tools/viewer/test_build_viewer.py` for the storage-folder argument and `SUBJECTS`, and add the new tests under Validation; see them fail
-- [ ] Change `_tools/viewer/build_viewer.py`: find subjects, `load_subject`, per-subject problems, the refusal, the output lines and the docstring
-- [ ] Change `_tools/viewer/template.html`: subject list, "All subjects" button, and source list and copy links limited to the open subject
-- [ ] Update `stages/01-intake/AGENTS.md`, `setup/AGENTS.md` and `README.md` as "Documentation impact" says
-- [ ] Write the decision record and the `CHANGELOG.md` entries
-- [ ] Run the tests, Ruff, the repository check and the browser check
+- [x] Reread the files under "Current state" on `main` for changes since `d7339f6`, and correct this plan where they differ
+- [x] Update `_tools/viewer/test_build_viewer.py` for the storage-folder argument and `SUBJECTS`, and add the new tests under Validation; see them fail
+- [x] Change `_tools/viewer/build_viewer.py`: find subjects, `load_subject`, per-subject problems, the refusal, the output lines and the docstring
+- [x] Change `_tools/viewer/template.html`: subject list, "All subjects" button, and source list and copy links limited to the open subject
+- [x] Update `stages/01-intake/AGENTS.md`, `setup/AGENTS.md` and `README.md` as "Documentation impact" says
+- [x] Write the decision record and the `CHANGELOG.md` entries
+- [x] Run the tests, Ruff, the repository check and the browser check
 - [ ] Ask the owner about the out-of-date `<storage>/viewer.html`, as "The owner's existing pages" says, and act on the answer. This comes last, so waiting for it holds up nothing else; the plan does not go to review without it
 
 ## Validation
@@ -284,3 +284,7 @@ None. The two questions about old pages under "The owner's existing pages" are a
 - 2026-12-22: moving between views uses buttons only. Keeping the open subject in the page's address would survive reloads and support the Back button, but the owner did not ask for it and it can be added without changing the data.
 - 2026-12-22: the owner is asked about the out-of-date page before the merge. Asking just before the first build would need everyone to avoid running intake in between, since intake builds the page itself.
 - 2026-12-22: the builder does not warn about old per-subject pages. They exist in one person's storage, so asking once settles it.
+- 2026-12-23, execution: the files under "Current state" were reread at `dd35f09`. Since `d7339f6` only one line each of `CHANGELOG.md` and `stages/02-parsing/references/findings.md` changed, so the plan needed no correction.
+- 2026-12-23, execution: the builder tests a folder by looking up `.` inside it, for the subject folder and `01-intake/`. That fails exactly when the folder cannot be entered, so the folder is named once. A plain `stat()` succeeds on a locked folder, and listing it would refuse a folder that can be entered but not listed.
+- 2026-12-23, execution: with nothing to show, the page says "This subject's sources could not be read" when either `sources/` or `failed/` was unread, not only `sources/`. "No sources stored yet" would be a guess when `failed/` is unread.
+- 2026-12-23, execution: a link to an earlier copy that is not on the page says "not found, but not everything was read" when the subject has unread folders, instead of "no longer stored". A build used to stop in that case; now that it goes on, the old wording could be false.
