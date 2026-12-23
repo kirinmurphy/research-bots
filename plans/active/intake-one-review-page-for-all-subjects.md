@@ -288,3 +288,10 @@ None. The two questions about old pages under "The owner's existing pages" are a
 - 2026-12-23, execution: the builder tests a folder by looking up `.` inside it, for the subject folder and `01-intake/`. That fails exactly when the folder cannot be entered, so the folder is named once. A plain `stat()` succeeds on a locked folder, and listing it would refuse a folder that can be entered but not listed.
 - 2026-12-23, execution: with nothing to show, the page says "This subject's sources could not be read" when either `sources/` or `failed/` was unread, not only `sources/`. "No sources stored yet" would be a guess when `failed/` is unread.
 - 2026-12-23, execution: a link to an earlier copy that is not on the page says "not found, but not everything was read" when the subject has unread folders, instead of "no longer stored". A build used to stop in that case; now that it goes on, the old wording could be false.
+
+## Review
+
+### Verification
+- Validation: clean on pass 1 at 735d12b (fresh-context subagent), with two optional notes. One, the wording for an earlier copy in an unread folder, was then checked in the browser and is right. The other was left: given a subject folder whose own `01-intake/` cannot be entered, the builder writes a page there instead of refusing. It takes both a wrong argument and a locked folder, and the page holds no source content.
+- Page builder tests: 29 passed on Python 3.9.6 and 3.15. Ruff 0.17.8 and `scripts/check_repo.py` passed.
+- Browser check, in the built-in browser with pages from temporary storage folders: items 1 to 5 passed as 16 scripted assertions. Item 6 was run with the keyboard alone at 375 by 812 pixels in dark mode, with no sideways overflow. Light mode was seen in screenshots. No console messages. With an unreadable `sources/` the list says "Sources not read" and "Not fully read"; with an unreadable file in a copy it says "1 source" and "Not fully read".
