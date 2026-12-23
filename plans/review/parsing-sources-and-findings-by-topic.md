@@ -294,6 +294,23 @@ None.
 - 2026-12-22, owner, in review: **parsing keeps a source's advice as well as its facts.** The first trial kept the facts and dropped the advice. A description of the source's own method is not advice unless the source recommends it, because a trial without that limit reworded descriptions as recommendations.
 - 2026-12-22, owner: **yes to moving the stored content now**, with the drafted `subject.md` text unchanged.
 
+## Completion
+
+Closed on 2026-12-23. Stored sources, findings and the review page now live in one folder per research subject, `<storage>/programming/` for now. That folder's `subject.md` says what parsing takes and skips, so the stages hold no rule that fits only programming. The owner's stored content was moved into `programming/` before the merge. Pull request 13 merged the work into main unchanged from the approved commit.
+
+## Verification
+
+- Approved commit: 7509165df62306a9e8dc74f4f3593b208b329990, which is also the branch tip, so no work landed after approval
+- Absorbing commit: dd35f0988a065c52f05a59f351bfdd80925fba13
+- CI: the Tests workflow passed for the absorbing commit dd35f09
+- Focused tests on main at dd35f09, run on 2026-12-23: `python3 -m unittest discover -s _tools/viewer` → 23 passed; `-s stages/01-intake/check` → 61 passed; `-s stages/02-parsing/quote-check` → 31 passed; `-s scripts` → 77 passed
+- Wording searches at dd35f09: no `<storage>` in `stages/` or `_tools/`; "storage folder" there only in the two Outputs lines; no programming-only rule left in the Markdown under `stages/`
+- Implementation review of `776bf37..dd35f09` against the acceptance criteria: no findings
+- Docs of record checked against main at dd35f09: every doc named under Documentation impact
+- Owner's storage, read only, on 2026-12-23: `programming/` holds `subject.md`, `viewer.html`, `01-intake/` and `02-parsing/`; the two old folders are gone; `check_index.py` exits 0; the review page names both sources
+- Plan validator: no findings
+- Not verified here: the trials in temporary storage and the file-by-file hash comparison of the move were not rerun at close; their evidence is under Review
+
 ## Review
 
 ### Findings
