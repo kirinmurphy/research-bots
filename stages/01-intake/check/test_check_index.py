@@ -106,16 +106,16 @@ class CheckIndexTest(unittest.TestCase):
         self.assertEqual(result.stdout, "")
         self.assertIn(message, result.stderr)
 
-    def test_cannot_run_without_exactly_one_storage_folder(self):
+    def test_cannot_run_without_exactly_one_subject_folder(self):
         self.add("web-1", {"source.md": RECORD})
         command = [sys.executable, "-I", str(SCRIPT)]
         result = subprocess.run(command, capture_output=True, check=False, text=True)
-        self.assert_cannot_run(result, "Usage: check_index.py <storage folder>")
+        self.assert_cannot_run(result, "Usage: check_index.py <subject folder>")
         self.assert_cannot_run(self.run_script(str(self.storage), str(self.storage)), "Usage:")
 
     def test_cannot_run_without_an_intake_folder(self):
         self.storage.mkdir()
-        self.assert_cannot_run(self.run_script(), f"No 01-intake folder in {self.storage}")
+        self.assert_cannot_run(self.run_script(), f"No 01-intake folder in {self.storage}. Check the subject folder path")
 
     def test_cannot_run_when_the_index_cannot_be_read(self):
         self.add("web-1", {"source.md": RECORD})

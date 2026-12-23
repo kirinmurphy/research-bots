@@ -25,6 +25,8 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Changed
 
+- Sources, findings and the review page are stored per research subject, in `<storage>/programming/` for now, instead of directly in the storage folder. If you have earlier content, move `01-intake/` and `02-parsing/` into `programming/` by hand; the procedures do not look for them in the old place. The old `viewer.html` is no longer rebuilt and still holds full copies of your sources, so delete it once the new one is built ([ADR 0017](docs/adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md)).
+- Parsing takes the claims that fall within the subject's own `subject.md`, and leaves out what it says to skip, instead of a fixed rule about building software; setup asks for that file the first time. It takes the source's advice as well as its facts ([ADR 0017](docs/adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md)).
 - `scripts/new-adr.sh` also adds the record's row to the ADR index ([ADR 0015](docs/adr/0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md)).
 - The root map tells an agent to read `docs/development.md` before planning or making a change to the repository, and that guide has it use the ICM architect skill, when available, for new stages, new top-level folders and moves across folder boundaries.
 - The review page builder moved from `stages/01-intake/viewer/` to `_tools/viewer/`, so every stage can use it, and no longer compares the index with the stored sources: intake runs the new `stages/01-intake/check/check_index.py` for that ([ADR 0014](docs/adr/0014-keep-scripts-that-several-stages-use-in-tools.md)).

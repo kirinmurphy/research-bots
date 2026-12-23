@@ -4,7 +4,7 @@ What parsing writes for each source: one findings file, and a row in the index o
 
 ## The findings file
 
-`<storage>/02-parsing/findings/<source id>/findings.md`, or `findings-<YYYY-MM-DD>.md` beside it when the source is parsed again. This example is invented:
+`<subject folder>/02-parsing/findings/<source id>/findings.md`, or `findings-<YYYY-MM-DD>.md` beside it when the source is parsed again. This example is invented:
 
 ```markdown
 # Findings: Queues for small teams
@@ -56,7 +56,8 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 
 ### What to take
 
-- Take the claims that would change how someone builds software: about 10, and up to 20 for a long source. Fewer is fine.
+- Take the claims that fall within the subject file's `## What it covers`, leaving out what its `## What to skip` names: about 10, and up to 20 for a long source. Fewer is fine.
+- Take what the source advises as well as what it reports. State advice as advice, with the kind `recommendation`, instead of keeping only the fact or reason behind it. A description of how the source's own tool or method works is not advice unless the source recommends doing it.
 - A claim says no more than its quote does. Keep the source's own limits and hedges, such as "for small teams".
 - Skip greetings, sponsor segments and calls to subscribe.
 - The summary is two or three sentences on what the source argues, in our words.
@@ -71,7 +72,7 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 
 ## The index
 
-`<storage>/02-parsing/INDEX.md`, one row per source. `Findings` names the one file later stages read, relative to `02-parsing/`; `Claims` counts its claim headings. Create it with this header when it does not exist. Write a `|` in a title as `\|`, as intake does:
+`<subject folder>/02-parsing/INDEX.md`, one row per source. `Findings` names the one file later stages read, relative to `02-parsing/`; `Claims` counts its claim headings. Create it with this header when it does not exist. Write a `|` in a title as `\|`, as intake does:
 
 ```markdown
 # Findings

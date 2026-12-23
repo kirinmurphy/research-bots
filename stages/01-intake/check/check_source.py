@@ -1,6 +1,6 @@
 """Check one stored source: did intake finish properly?
 
-Usage: python3 -I stages/01-intake/check/check_source.py <storage>/01-intake/failed/<id>
+Usage: python3 -I stages/01-intake/check/check_source.py <subject folder>/01-intake/failed/<id>
 
 Reads the folder it is given, writes only check.md in it, and never goes online.
 Exit codes: 0 pass, with or without notes; 1 fail, and check.md says why; 2 the check

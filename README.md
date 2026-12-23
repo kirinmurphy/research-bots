@@ -9,9 +9,9 @@ research-bots is a folder of plain Markdown procedures that an agent tool (Claud
 You need an agent tool that can read files and run commands, and [pipx](https://pipx.pypa.io) to install the tools intake uses: [yt-transcript-cli](https://github.com/kirinmurphy/youtube-transcript-cli) for YouTube videos and [trafilatura](https://github.com/adbar/trafilatura) for web pages. The agent checks for each and asks before installing it.
 
 1. Choose a storage folder for your content, outside this repository: a Git repository, a Google Drive or Dropbox folder synced to your computer, or a plain folder.
-2. Open this repository (not the storage folder) in your agent tool and ask, for example: "Take in https://www.youtube.com/watch?v=VIDEO_ID". The first time, it asks for your storage folder and remembers it.
-3. Open `viewer.html` in your storage folder to read what was stored.
-4. Ask to parse a stored source, for example: "Parse yt-VIDEO_ID into findings". The agent writes its claims, each with the exact words that make it, to your storage folder for you to review.
+2. Open this repository (not the storage folder) in your agent tool and ask, for example: "Take in https://www.youtube.com/watch?v=VIDEO_ID". The first time, it asks for your storage folder and what your research subject covers, and remembers both.
+3. Open `viewer.html` in your storage folder's `programming/` folder, the one research subject for now, to read what was stored.
+4. Ask to parse a stored source, for example: "Parse yt-VIDEO_ID into findings". The agent writes its claims, each with the exact words that make it, to the same folder for you to review.
 
 Your content stays in your storage folder; this repository holds only the workflow.
 

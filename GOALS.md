@@ -10,13 +10,15 @@ It works in stages, each with its own numbered folder under `stages/`. A stage r
 
 1. **Intake:** take in a source (a YouTube video's transcript, a web page's readable content, a document) and store it as a pinned tool produced it, never edited by an agent, with a record of where it came from and how. A script checks each copy, and the owner decides about the ones that fail. Built.
 2. **Parsing:** pull claims, quotes and open questions out of a stored source into one findings file. A script checks that every quote is found exactly once in the stored text, and the owner reviews the claims. Built.
-3. **Ranking:** decide which topics to research next, against the owner's goals. Not built yet.
+3. **Ranking:** decide which topics to research next, against the priorities in the subject file. Not built yet.
 4. **Research:** dig into one topic and record what primary sources say. Not built yet.
+
+Sources and findings belong to a research subject, such as programming. Each subject has its own folder in the storage folder, with a subject file that says what it covers, what the owner cares about and what to skip. The one subject for now is `programming`; choosing between several is not built yet.
 
 ## What matters
 
 - **Plain files.** Procedures are Markdown files an agent reads; there is no platform to run or maintain.
-- **Workflow apart from content.** The repository holds only the procedures, so anyone can reuse them; each person's sources and findings stay in their own storage folder.
+- **Workflow apart from content.** The repository holds only the procedures, so anyone can reuse them; each person's sources and findings stay in their own storage folder. What fits only one research subject goes in that subject's file, never in a procedure.
 - **Any agent tool or model.** Nothing depends on one vendor; low-cost models should be usable for bulk work.
 - **Findings you can trust.** Claims stay apart from evidence, and every quote can be traced back to a stored source.
 - **A person decides.** A script checks what a script can; the owner decides about whatever fails, and reviews what needs judgment.

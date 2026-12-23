@@ -126,7 +126,7 @@ class BuildViewerTest(unittest.TestCase):
         self.index("| web-1 | document file | Another title | 2026-12-16 |", "| web-3 | web page | Gone | 2026-12-15 |")
         self.assertEqual(self.output_lines(), ["1 source(s) and 0 copy(ies) in failed/ in " + str(self.storage / "viewer.html")])
 
-    def test_builds_in_a_storage_folder_whose_name_the_terminal_cannot_show(self):
+    def test_builds_in_a_subject_folder_whose_name_the_terminal_cannot_show(self):
         self.storage = self.storage.with_name("日本")
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})
         # Without -I, which makes Python ignore PYTHONIOENCODING.
@@ -265,7 +265,7 @@ class BuildViewerTest(unittest.TestCase):
         self.assertEqual(first.keys() - before.keys(), {self.storage / "viewer.html"})
         self.assertEqual(before, {path: first[path] for path in before})
 
-    def test_refuses_a_storage_folder_inside_the_repository(self):
+    def test_refuses_a_subject_folder_inside_the_repository(self):
         repo = self.storage.parent / "repo"
         (repo / "stages" / "01-intake").mkdir(parents=True)
         (repo / "stages" / "01-intake" / "AGENTS.md").write_text("procedure")
