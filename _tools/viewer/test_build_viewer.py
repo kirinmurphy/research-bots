@@ -168,7 +168,7 @@ class BuildViewerTest(unittest.TestCase):
         mode = path.stat().st_mode
         path.chmod(left)
         self.addCleanup(path.chmod, mode)
-        if os.access(path, os.R_OK | os.X_OK):
+        if os.access(path, os.X_OK if path.is_dir() else os.R_OK):
             self.skipTest("this user can read every file")
         return path
 
@@ -355,9 +355,15 @@ class BuildViewerTest(unittest.TestCase):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})
         (self.storage / "programming" / "subject.md").write_text("# Programming\n")
         before = self.stored_files()
-        result = self.run_script(self.storage / "programming")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Give the storage folder", result.stderr)
+        for locked in (False, True):
+            with self.subTest(locked=locked):
+                if locked:
+                    self.make_unreadable(self.intake)
+                result = self.run_script(self.storage / "programming")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Give the storage folder", result.stderr)
+                self.assertFalse((self.storage / "programming" / "viewer.html").exists())
+        self.intake.chmod(0o755)
         self.assertEqual(self.stored_files(), before)
 
     def test_refuses_a_folder_without_subjects_or_that_it_cannot_look_into(self):

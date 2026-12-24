@@ -89,6 +89,7 @@ def find_subjects(storage):
     try:
         entries = sorted(storage.iterdir())
         is_folder(storage)  # raises when it can be listed but not entered
+        is_subject = exists(storage / "subject.md")
     except OSError as error:
         sys.exit(f"Could not look into {storage}: {error.strerror or error}")
     for folder in (storage, *storage.parents):
@@ -97,7 +98,9 @@ def find_subjects(storage):
                 f"{storage} is inside a copy of the research-bots repository ({folder}). "
                 "Content must stay outside it; use a storage folder elsewhere."
             )
-    subjects = [entry for entry in entries if not entry.name.startswith(".") and may_be_subject(entry)]
+    # Checked by itself because a locked folder inside a subject folder would pass for a subject.
+    subjects = [] if is_subject else [
+        entry for entry in entries if not entry.name.startswith(".") and may_be_subject(entry)]
     if not subjects:
         sys.exit(
             f"No subject folder in {storage}. Give the storage folder, which holds a folder for each subject, "
