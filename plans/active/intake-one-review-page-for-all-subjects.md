@@ -1,6 +1,6 @@
 ---
 id: pwa0pwyz
-next_action: Ask the owner whether to delete, rename or let the new page replace the out-of-date viewer.html at the top of the storage folder; then run /plan-execute to finish the plan
+next_action: Run /plan-review to check the finished review page and decide whether new pages should be readable only by their owner
 blocked_by: []
 depends_on: [e4yfezdp]
 related: [49b211vz]
@@ -196,7 +196,7 @@ The new page is first built in the owner's storage after the merge. Until then t
 - [x] Update `stages/01-intake/AGENTS.md`, `setup/AGENTS.md` and `README.md` as "Documentation impact" says
 - [x] Write the decision record and the `CHANGELOG.md` entries
 - [x] Run the tests, Ruff, the repository check and the browser check
-- [ ] Ask the owner about the out-of-date `<storage>/viewer.html`, as "The owner's existing pages" says, and act on the answer. This comes last, so waiting for it holds up nothing else; the plan does not go to review without it
+- [x] Ask the owner about the out-of-date `<storage>/viewer.html`, as "The owner's existing pages" says, and act on the answer. This comes last, so waiting for it holds up nothing else; the plan does not go to review without it
 
 ## Validation
 
@@ -288,10 +288,13 @@ None. The two questions about old pages under "The owner's existing pages" are a
 - 2026-12-23, execution: the builder tests a folder by looking up `.` inside it, for the subject folder and `01-intake/`. That fails exactly when the folder cannot be entered, so the folder is named once. A plain `stat()` succeeds on a locked folder, and listing it would refuse a folder that can be entered but not listed.
 - 2026-12-23, execution: with nothing to show, the page says "This subject's sources could not be read" when either `sources/` or `failed/` was unread, not only `sources/`. "No sources stored yet" would be a guess when `failed/` is unread.
 - 2026-12-23, execution: a link to an earlier copy that is not on the page says "not found, but not everything was read" when the subject has unread folders, instead of "no longer stored". A build used to stop in that case; now that it goes on, the old wording could be false.
+- 2026-12-23, owner: **delete the out-of-date `<storage>/viewer.html`.** Asked with its size and date shown. It was still that same file when deleted on 2026-12-24, and `<storage>/programming/viewer.html` was left untouched.
+- 2026-12-24, execution: a folder that holds `subject.md` is refused as the storage folder before looking for subjects. Without this, a subject folder with a locked `01-intake/` got a page of its own. An `01-intake/` at the top of storage is not refused, because content from before subjects may still sit there.
+- 2026-12-24, execution: two points from the automated review were left as they are. A subject folder that is a link to somewhere else is followed, since only the owner puts links in their storage folder. Two builds that overlap can leave the older one's page in place; that could already happen within one subject, and the next build corrects it.
 
 ## Review
 
 ### Verification
-- Validation: clean on pass 1 at 735d12b (fresh-context subagent), with two optional notes. One, the wording for an earlier copy in an unread folder, was then checked in the browser and is right. The other was left: given a subject folder whose own `01-intake/` cannot be entered, the builder writes a page there instead of refusing. It takes both a wrong argument and a locked folder, and the page holds no source content.
+- Validation: clean on pass 1 at 735d12b (fresh-context subagent), with two optional notes. One, the wording for an earlier copy in an unread folder, was then checked in the browser and is right. The other, a subject folder with a locked `01-intake/` not being refused, was fixed afterwards in 97b346b with a test; that commit was not revalidated.
 - Page builder tests: 29 passed on Python 3.9.6 and 3.15. Ruff 0.17.8 and `scripts/check_repo.py` passed.
 - Browser check, in the built-in browser with pages from temporary storage folders: items 1 to 5 passed as 16 scripted assertions. Item 6 was run with the keyboard alone at 375 by 812 pixels in dark mode, with no sideways overflow. Light mode was seen in screenshots. No console messages. With an unreadable `sources/` the list says "Sources not read" and "Not fully read"; with an unreadable file in a copy it says "1 source" and "Not fully read".
