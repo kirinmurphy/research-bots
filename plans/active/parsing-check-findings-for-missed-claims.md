@@ -5,7 +5,7 @@ blocked_by: []
 depends_on: [p7w3kd9x, e4yfezdp]
 related: []
 reviewed_commit: 3c6543c52f2f7c056e2f3f1855548e03e66e14fb
-worktree:
+worktree: parsing-coverage-check
 case_study: write
 ---
 
