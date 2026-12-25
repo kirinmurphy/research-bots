@@ -35,7 +35,7 @@ When the owner wants the newest findings file finished, read the source as step 
 | The same line, and that pass says `Nothing to add.` or has an outcome on every suggestion | Going on from the quote check in the loop. The pass changed the findings if any outcome is not `Turned down` |
 | `pass`, or any other `fail:` | Nothing more: the loop has ended |
 
-Then add or update the index row and report, as Process says. Leave the findings file's `Parsed` and `Procedure` lines as the first run wrote them, and give the row that `Parsed` date. The report's counts cover the whole check, not only what this run did.
+Then add or update the index row and report, as Process says; for a file that is not the newest, treat the row as step 3 of "Checking findings already there" says. Leave the findings file's `Parsed` and `Procedure` lines as the first run wrote them, and give the row that `Parsed` date. The report's counts cover the whole check, not only what this run did.
 
 ## No way to start a fresh reader
 
@@ -53,7 +53,7 @@ When the owner asks to check findings that are already there, such as ones parse
 
 1. Run the quote check on the findings file. If it fails, tell the owner and correct it as "When a quote fails" says.
 2. Run the Coverage check loop in `stages/02-parsing/AGENTS.md`, writing a new check file named as "The check file" in `references/findings.md` says. Never change an earlier check file.
-3. Update the row's `Claims` if the count changed, and report as Process says.
+3. If the index row names this file, update its `Claims` when the count changed. If it names another file, leave it alone and say so in the report. Then report as Process says.
 
 Findings written under older rules can draw suggestions those rules never asked for. Answer them by today's rules.
 
