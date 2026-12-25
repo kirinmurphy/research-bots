@@ -49,11 +49,11 @@ The loop ends with a `fail` line all the same. Never start a fourth pass. Go on 
 
 ## Checking findings already there
 
-When the owner asks to check findings that are already there, such as ones parsed before this check existed, that request also allows you to correct that file. Use the file the index row names unless they name another. If its newest check file starts with `fail: pass`, a run stopped partway: finish that one instead, as "Finishing a run that stopped" says.
+When the owner asks to check findings that are already there, such as ones parsed before this check existed, that request also allows you to correct that file. Use the file the index row names, or the newest findings file when there is no row, unless they name another. If its newest check file starts with `fail: pass`, a run stopped partway: finish that one instead, as "Finishing a run that stopped" says.
 
 1. Run the quote check on the findings file. If it fails, tell the owner and correct it as "When a quote fails" says.
 2. Run the Coverage check loop in `stages/02-parsing/AGENTS.md`, writing a new check file named as "The check file" in `references/findings.md` says. Never change an earlier check file.
-3. If the index row names this file, update its `Claims` when the count changed. If it names another file, leave it alone and say so in the report. If the source has no row, add one. Then report as Process says.
+3. If the index row names this file, update its `Claims` when the count changed. If it names another file, leave it alone and say so in the report. If the source has no row, add one, dated by the findings file's `Parsed` line. Then report as Process says.
 
 Findings written under older rules can draw suggestions those rules never asked for. Answer them by today's rules.
 
