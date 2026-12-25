@@ -319,11 +319,14 @@ class BuildViewerTest(unittest.TestCase):
         self.add("web-1", {"source.md": RECORD, "page.md": "text"})
         self.assertEqual(self.build_with_umask(0o022), 0o600)
 
-    def test_keeps_permissions_the_owner_opened_up(self):
+    def test_keeps_the_permissions_the_owner_gave_the_page(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "text"})
         self.build()
-        (self.storage / "viewer.html").chmod(0o644)
-        self.assertEqual(self.build_with_umask(0o077), 0o644)
+        # Each umask would give a new file the opposite of what the owner chose.
+        for mode, umask in ((0o600, 0o022), (0o644, 0o077)):
+            with self.subTest(oct(mode)):
+                (self.storage / "viewer.html").chmod(mode)
+                self.assertEqual(self.build_with_umask(umask), mode)
 
     def test_leaves_another_build_its_own_staging_file(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "text"})

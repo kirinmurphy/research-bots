@@ -29,7 +29,7 @@ How the script recognises a subject:
 - The page opens on the list of subjects, even when there is only one.
 - Each subject's copies, counts and unread files are kept together in the page's data, and copies are linked only within their subject.
 - A folder that cannot be read is named on the page, never counted as empty, and does not stop the build.
-- A new page can be read only by the account that built it, because it copies every subject, including any whose folder is private. A rebuild keeps the page's read, write and execute permissions, so the owner can open it to others that way. It does not keep an access list (ACL) set on the page: the new file takes whatever list the storage folder passes on.
+- A new page can be read only by the account that built it, because it copies every subject, including any whose folder is private. A rebuild keeps the page's read, write and execute permissions, so the owner can open it to others that way. Access lists (ACLs) are not handled: a list set on the page is lost on a rebuild, and one the storage folder passes on applies to the page, new or rebuilt, and can let other accounts in.
 
 ## Consequences
 
