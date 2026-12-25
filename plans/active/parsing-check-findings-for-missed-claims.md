@@ -1,6 +1,6 @@
 ---
 id: 2ipfjk5n
-next_action: Run /plan-execute on this plan to add the check for missed claims to parsing and try it on copies of the stored video and web page
+next_action: Finish the seeded trial on the video, whose reader waits on a permission prompt, then fill in its Trial results and run the validation loop
 blocked_by: []
 depends_on: [p7w3kd9x, e4yfezdp]
 related: []
@@ -275,22 +275,22 @@ Checked against `main` at `3c6543c` on 2026-12-24.
 
 Build the procedure:
 
-- [ ] Write `stages/02-parsing/references/coverage-check.md`: Inputs, Process, Outputs and the prompt that starts a reader
-- [ ] In `stages/02-parsing/AGENTS.md`, add step 7 and renumber the two steps after it; change the corrections line from steps 6 and 7 to steps 6 and 8; add the Coverage check section, for the parsing agent, a fresh reader and an owner who asks to check existing findings
-- [ ] In the same file, add `coverage-check.md` and `check.md` to Inputs; name `check.md` in Outputs, `## Check` and Find findings; and add to the report step what "The report and the owner's review" lists
-- [ ] In `stages/02-parsing/references/findings.md`, add `check.md`'s format, with how each suggestion's outcome is written, and the line in "What to take" that lets claims added by the coverage check go over 20
-- [ ] In `stages/02-parsing/references/cases.md`, add the new cases: a tool without subagents, the cap reached, finishing a stopped run, checking findings parsed before this check, and a later check that writes `recheck-<YYYY-MM-DD>.md`. Change "Findings already there" so it counts only `findings*.md` files, never check files
-- [ ] Write the ADR with `scripts/new-adr.sh "Have a fresh reader look for missed claims before the owner's review"`: amend 0016, link back from 0016's Status line and index row, and set the new record and its row to Accepted
-- [ ] Update `AGENTS.md`, `GOALS.md` and `CHANGELOG.md` as Documentation impact lists
-- [ ] Commit, then run the commands under Checks. Commit any fix before the trials, so each trial names a real commit
+- [x] Write `stages/02-parsing/references/coverage-check.md`: Inputs, Process, Outputs and the prompt that starts a reader
+- [x] In `stages/02-parsing/AGENTS.md`, add step 7 and renumber the two steps after it; change the corrections line from steps 6 and 7 to steps 6 and 8; add the Coverage check section, for the parsing agent, a fresh reader and an owner who asks to check existing findings
+- [x] In the same file, add `coverage-check.md` and `check.md` to Inputs; name `check.md` in Outputs, `## Check` and Find findings; and add to the report step what "The report and the owner's review" lists
+- [x] In `stages/02-parsing/references/findings.md`, add `check.md`'s format, with how each suggestion's outcome is written, and the line in "What to take" that lets claims added by the coverage check go over 20
+- [x] In `stages/02-parsing/references/cases.md`, add the new cases: a tool without subagents, the cap reached, finishing a stopped run, checking findings parsed before this check, and a later check that writes `recheck-<YYYY-MM-DD>.md`. Change "Findings already there" so it counts only `findings*.md` files, never check files
+- [x] Write the ADR with `scripts/new-adr.sh "Have a fresh reader look for missed claims before the owner's review"`: amend 0016, link back from 0016's Status line and index row, and set the new record and its row to Accepted
+- [x] Update `AGENTS.md`, `GOALS.md` and `CHANGELOG.md` as Documentation impact lists
+- [x] Commit, then run the commands under Checks. Commit any fix before the trials, so each trial names a real commit
 
 Try it, as "How the trials run" says:
 
 - [ ] Seeded trial on the video
-- [ ] Web page trial
-- [ ] Limit trial on an invented source
-- [ ] Edge cases on an invented source: a run stopped after pass 1 starts and then finished; a run that reaches the cap (reader sections may be written by hand to force three changing passes); a parse again that writes a dated `check-<YYYY-MM-DD>.md`; and a second check of the same findings that writes `recheck-<YYYY-MM-DD>.md`
-- [ ] One pass the no-subagent way: paste the prompt into a new session in a second agent tool
+- [x] Web page trial
+- [x] Limit trial on an invented source
+- [x] Edge cases on an invented source: a run stopped after pass 1 starts and then finished; a run that reaches the cap (reader sections may be written by hand to force three changing passes); a parse again that writes a dated `check-<YYYY-MM-DD>.md`; and a second check of the same findings that writes `recheck-<YYYY-MM-DD>.md`
+- [x] One pass the no-subagent way: paste the prompt into a new session in a second agent tool
 - [ ] Fill in the Trial results tables below
 - [ ] Correct the procedure where a trial showed it was unclear, commit, run Checks again, and repeat only the trials the correction affects
 - [ ] Give the owner the web page trial's claims, `check.md` and the Trial results, and ask whether the suggestions were worth their cost
@@ -330,6 +330,17 @@ Filled in during the trials, one row per pass that ran:
 
 | Trial, pass | Reader's model | Tokens, and whether reported or estimated | Real misses | Missing advice | Newer rule only | Unsupported claims | Added or corrected | Turned down |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Web page, pass 1 | claude-opus-5-6 | 110,956, reported | 5 | 1 | 2 | 9 | 14 | 3 |
+| Web page, pass 2 | claude-opus-5-6 | 113,603, reported | 3 | 0 | 1 | 2 | 5 | 1 |
+| Web page, pass 3 | claude-opus-5-6 | 114,190, reported | 2 | 0 | 0 | 1 | 3 | 0 |
+
+**Web page:** three passes, 338,749 tokens reported, against the estimate of ~75,000. Each reader's count includes about 63,800 tokens that this agent tool loads before the reader opens a file; without them the three passes used about 147,400, twice the estimate. The loop did not settle: it ended with `fail: three passes and pass 3 still changed the findings`. The findings went from 18 claims to 28 (19 to 28 are new), 12 suggestions about unsupported claims each changed one, and 4 suggestions were turned down, all as less significant than the claims taken. The parsing agent's own tokens are not in these figures, and the tool did not report them apart from the rest of its session. The parsing agent that answered the suggestions also sorted them into the groups.
+
+**Limit:** pass 1 raised only the claim left out, which was added as claim 21; pass 2 raised nothing. 81,388 and 81,685 tokens reported.
+
+**Edge cases:** a run stopped after pass 1 opened was finished by a separate agent, which counted pass 1 once and added the row. A run brought to pass 3 with hand-written sections ended with the cap's `fail` line. Parsing again and a second check wrote `findings-2026-12-25.md`, `check-2026-12-25.md` and `recheck-2026-12-25.md`, and the earlier files kept their hashes.
+
+**No-subagent way:** a new session of Codex (it names itself GPT-6), started with the prompt and the trial's folders, wrote a section of the same shape and raised the same two missed claims and one unsupported claim as the subagent did on the same files. 28,808 tokens reported.
 
 Tokens are the count the agent tool reports for that reader. When the tool reports none, estimate from the characters it read and wrote, at four to a token, and mark the row as estimated. Under the table, give each trial's passes, total tokens, and how the total compares with the estimate under "What one pass costs". Say too that the parsing agent's own tokens are not in it, or give them when the tool reports them.
 
@@ -424,6 +435,15 @@ Defaults chosen while preparing the plan on 2026-12-24, for the owner to change:
 | The reader suggests only claims as significant as those already taken | With the limit lifted, something must stop the list growing; most of a long source falls within the subject |
 | All trials run on copies, the web page included | The owner accepted those findings, and a trial of an unmerged procedure should not change them. After the merge, the owner can ask for a check of the real file |
 | `check.md` names the commit it ran at | Findings can be older than the rules they are checked by |
+
+Decided while building it on 2026-12-25:
+
+| Decision | Alternatives | Why |
+| --- | --- | --- |
+| The seeded trial leaves out claims 9 and 11 | Claims 3 or 10, on compression and dynamic context | The summary names both of those, which would tell the reader that something was missing |
+| The trial folders have the neutral names a to e | Names that say what each trial tests | A reader sees the path |
+| The no-subagent pass uses invented content | The stored video | It sends nothing of the owner's to a second provider |
+| After the trials, `cases.md` says that finishing a stopped run reads the source, keeps the file's `Parsed` and `Procedure` lines and counts the whole check, and that parsing again moves the index row once the check has ended | Leaving each to the agent | The agents running the edge cases named these as unclear. They had already done what the text now says, so no trial was repeated |
 
 Defaults chosen while writing the plan, for the owner to change:
 
