@@ -43,8 +43,9 @@ Do not read other findings or check files of this source, other sources, `page.h
    - whether a claim is worth keeping. Never suggest cutting one for that; the owner decides it;
    - anything the stored text lost, which it cannot support;
    - a suggestion an earlier pass shows as turned down, unless you disagree with the reason. Then say why.
-5. **Write your pass** at the end of the check file, as Outputs says. Search the stored file for each quote you give, to be sure it is exact and there once.
-6. **Stop.** Reply only with the pass number and how many missed and unsupported claims you listed.
+5. **Check your quotes.** Search the stored file for each one, to be sure it is exact and there once.
+6. **Write your whole pass in one edit** at the end of the check file, as Outputs says, and only once every suggestion is decided. The parsing agent takes a section with anything in it as complete, so never write part of one.
+7. **Stop.** Reply only with the pass number and how many missed and unsupported claims you listed.
 
 ## Outputs
 
