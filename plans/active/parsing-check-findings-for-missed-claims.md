@@ -1,6 +1,6 @@
 ---
 id: 2ipfjk5n
-next_action: Finish the seeded trial on the video, whose reader waits on a permission prompt, then fill in its Trial results and run the validation loop
+next_action: Run the second validation pass, read CI and submit the plan for review
 blocked_by: []
 depends_on: [p7w3kd9x, e4yfezdp]
 related: []
@@ -286,14 +286,14 @@ Build the procedure:
 
 Try it, as "How the trials run" says:
 
-- [ ] Seeded trial on the video
+- [x] Seeded trial on the video
 - [x] Web page trial
 - [x] Limit trial on an invented source
 - [x] Edge cases on an invented source: a run stopped after pass 1 starts and then finished; a run that reaches the cap (reader sections may be written by hand to force three changing passes); a parse again that writes a dated `check-<YYYY-MM-DD>.md`; and a second check of the same findings that writes `recheck-<YYYY-MM-DD>.md`
 - [x] One pass the no-subagent way: paste the prompt into a new session in a second agent tool
-- [ ] Fill in the Trial results tables below
-- [ ] Correct the procedure where a trial showed it was unclear, commit, run Checks again, and repeat only the trials the correction affects
-- [ ] Give the owner the web page trial's claims, `check.md` and the Trial results, and ask whether the suggestions were worth their cost
+- [x] Fill in the Trial results tables below
+- [x] Correct the procedure where a trial showed it was unclear, commit, run Checks again, and repeat only the trials the correction affects
+- [x] Give the owner the web page trial's claims, `check.md` and the Trial results, and ask whether the suggestions were worth their cost
 
 ## Validation
 
@@ -330,9 +330,16 @@ Filled in during the trials, one row per pass that ran:
 
 | Trial, pass | Reader's model | Tokens, and whether reported or estimated | Real misses | Missing advice | Newer rule only | Unsupported claims | Added or corrected | Turned down |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Seeded, pass 1 | claude-opus-5-6 | 84,968, reported | 1, and both deleted claims | 1 | 1 | 4 | 8 | 1 |
+| Seeded, pass 2 | claude-opus-5-6 | 87,074, reported | 2 | 0 | 0 | 2 | 4 | 0 |
+| Seeded, pass 3 | claude-opus-5-6 | 85,929, reported | 1 | 0 | 0 | 0 | 1 | 0 |
 | Web page, pass 1 | claude-opus-5-6 | 110,956, reported | 5 | 1 | 2 | 9 | 14 | 3 |
 | Web page, pass 2 | claude-opus-5-6 | 113,603, reported | 3 | 0 | 1 | 2 | 5 | 1 |
 | Web page, pass 3 | claude-opus-5-6 | 114,190, reported | 2 | 0 | 0 | 1 | 3 | 0 |
+
+**Seeded:** pass 1 named both deleted claims, the first two on its list, and both went back in as claims 11 and 12 with quotes that pass. Three passes, 257,971 tokens reported, against the estimate of ~22,500; about 66,600 without what the agent tool loads first, three times the estimate. This loop did not settle either: it ended with the cap's `fail` line. The findings went from the 10 claims left after the deletion to 17, 6 suggestions about unsupported claims each changed one, and 1 suggestion was turned down.
+
+**What each pass changed:** 8, 4 and 1 on the video; 14, 5 and 3 on the web page. Neither real source reached a pass that changed nothing.
 
 **Web page:** three passes, 338,749 tokens reported, against the estimate of ~75,000. Each reader's count includes about 63,800 tokens that this agent tool loads before the reader opens a file; without them the three passes used about 147,400, twice the estimate. The loop did not settle: it ended with `fail: three passes and pass 3 still changed the findings`. The findings went from 18 claims to 28 (19 to 28 are new), 12 suggestions about unsupported claims each changed one, and 4 suggestions were turned down, all as less significant than the claims taken. The parsing agent's own tokens are not in these figures, and the tool did not report them apart from the rest of its session. The parsing agent that answered the suggestions also sorted them into the groups.
 
@@ -342,7 +349,7 @@ Filled in during the trials, one row per pass that ran:
 
 **No-subagent way:** a new session of Codex (it names itself GPT-6), started with the prompt and the trial's folders, wrote a section of the same shape and raised the same two missed claims and one unsupported claim as the subagent did on the same files. 28,808 tokens reported.
 
-**Readers changed no findings:** the findings file had the same hash before and after the reader in all three web page passes, both limit passes, the Codex pass and the second check. The readers started by the agents that ran the stopped-run and parse-again cases were not hashed around their pass.
+**Readers changed no findings:** the findings file had the same hash before and after the reader in all three web page passes, all three seeded passes, both limit passes, the Codex pass and the second check. The readers started by the agents that ran the stopped-run and parse-again cases were not hashed around their pass.
 
 Tokens are the count the agent tool reports for that reader. When the tool reports none, estimate from the characters it read and wrote, at four to a token, and mark the row as estimated. Under the table, give each trial's passes, total tokens, and how the total compares with the estimate under "What one pass costs". Say too that the parsing agent's own tokens are not in it, or give them when the tool reports them.
 
@@ -458,6 +465,10 @@ Defaults chosen while writing the plan, for the owner to change:
 | The index row is added once the loop ends, whatever its verdict | The row still means only that the quotes passed; the verdict is in `check.md` and the report |
 | No new script | Coverage is judgment, and `check.md` is short enough to read |
 | The reader may be any model, and names it | `GOALS.md` asks that low-cost models be usable; the trials show whether one is good enough |
+
+## Not tested
+
+- [ ] The suggestions on the web page were worth what they cost. Read the web page trial's `check.md` and the Trial results, then say yes or no; on a no, the number of passes or when the check runs changes before the pull request merges. The files are in `~/.roborepo/scratch/coverage-check/b/programming/02-parsing/findings/`, kept until 14 days after their last change. Needs a person: only the owner can judge what a suggestion is worth to them.
 
 ## Review
 
