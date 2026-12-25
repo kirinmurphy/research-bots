@@ -29,6 +29,7 @@ How the script recognises a subject:
 - The page opens on the list of subjects, even when there is only one.
 - Each subject's copies, counts and unread files are kept together in the page's data, and copies are linked only within their subject.
 - A folder that cannot be read is named on the page, never counted as empty, and does not stop the build.
+- A new page can be read only by the account that built it, because it copies every subject, including any whose folder is private. A rebuild keeps the permissions the page already has, so the owner can open it to others.
 
 ## Consequences
 

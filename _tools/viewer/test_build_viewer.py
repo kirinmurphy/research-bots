@@ -321,9 +321,15 @@ class BuildViewerTest(unittest.TestCase):
         (self.storage / "viewer.html").chmod(0o600)
         self.assertEqual(self.build_with_umask(0o022), 0o600)
 
-    def test_gives_a_new_page_the_usual_permissions(self):
+    def test_makes_a_new_page_private(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "text"})
-        self.assertEqual(self.build_with_umask(0o027), 0o640)
+        self.assertEqual(self.build_with_umask(0o022), 0o600)
+
+    def test_keeps_permissions_the_owner_opened_up(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "text"})
+        self.build()
+        (self.storage / "viewer.html").chmod(0o644)
+        self.assertEqual(self.build_with_umask(0o077), 0o644)
 
     def test_leaves_another_build_its_own_staging_file(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "text"})

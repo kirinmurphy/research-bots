@@ -61,7 +61,7 @@ def write_page(path, html):
     """Write the whole page or nothing, so a failed write cannot cut the earlier page short.
 
     Each build writes its own private file, so builds that overlap cannot replace or remove
-    each other's, and gives it the earlier page's mode, so a page the owner made private stays so.
+    each other's, and gives it the earlier page's mode, so permissions the owner chose are kept.
     """
     handle, name = tempfile.mkstemp(prefix=".viewer.html.", suffix=".partial", dir=path.parent)
     partial = Path(name)
@@ -75,13 +75,14 @@ def write_page(path, html):
 
 
 def page_mode(path):
-    """The earlier page's mode, or the mode a plain write would give a new file."""
+    """The earlier page's mode, or readable only by the owner for a new page.
+
+    The page copies every subject, including any whose folder the owner made private.
+    """
     try:
         return stat.S_IMODE(path.stat().st_mode)
     except FileNotFoundError:
-        umask = os.umask(0)
-        os.umask(umask)
-        return 0o666 & ~umask
+        return 0o600
 
 
 def find_subjects(storage):
