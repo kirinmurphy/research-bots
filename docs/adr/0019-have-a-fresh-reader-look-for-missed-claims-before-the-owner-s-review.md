@@ -45,7 +45,7 @@ Room for what it finds:
 ## Consequences
 
 - The owner starts from a list of what a second reader raised, reasons for turning suggestions down included.
-- Every pass rereads the whole source, so the check costs at least as many tokens again as reading it once, and up to three times that.
+- Every pass rereads the whole source, the findings and the rules, so three passes cost many times one read of the source, besides whatever the agent tool loads for each reader. In the trials, three passes took about 147,000 tokens on a long web page and 67,000 on a short transcript, without that load, and neither reached a pass that changed nothing.
 - `pass` means the last pass changed nothing, not that nothing is missing or that the reader agreed with every answer.
 - An agent tool that can start neither a subagent nor a new session hands the owner a prompt to paste. If nobody can run it, the check ends with a `fail` line and the findings still go to review.
 - Findings can hold more than 20 claims, so later stages must not count on that limit.

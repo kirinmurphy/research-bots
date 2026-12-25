@@ -41,11 +41,11 @@ Then add or update the index row and report, as Process says; for a file that is
 
 When your tool can start neither a subagent nor a new session, stop after opening the pass. Give the owner the prompt from `references/coverage-check.md`, filled in, and ask them to paste it into a new session, in this tool or another, and to say when the pass is written. Then answer it.
 
-If the owner declines or cannot, set the check file's first line to `fail: no fresh reader could be run`, and take the pass that did not run off its `Passes` line. The loop has ended: add the index row and report. A pass you do yourself does not count.
+If the owner declines or cannot, set the check file's first line to `fail: no fresh reader could be run`, and take the pass that did not run off its `Passes` line. The loop has ended: go on to the index row and the report. A pass you do yourself does not count.
 
 ## When the third pass still changed the findings
 
-The loop ends with a `fail` line all the same. Never start a fourth pass. Add the index row, and say in the report that the last changes were not read by a fresh reader. The owner may ask for another check, which is a new check file with its own three passes.
+The loop ends with a `fail` line all the same. Never start a fourth pass. Go on to the index row, and say in the report that the last changes were not read by a fresh reader. The owner may ask for another check, which is a new check file with its own three passes.
 
 ## Checking findings already there
 
@@ -53,7 +53,7 @@ When the owner asks to check findings that are already there, such as ones parse
 
 1. Run the quote check on the findings file. If it fails, tell the owner and correct it as "When a quote fails" says.
 2. Run the Coverage check loop in `stages/02-parsing/AGENTS.md`, writing a new check file named as "The check file" in `references/findings.md` says. Never change an earlier check file.
-3. If the index row names this file, update its `Claims` when the count changed. If it names another file, leave it alone and say so in the report. Then report as Process says.
+3. If the index row names this file, update its `Claims` when the count changed. If it names another file, leave it alone and say so in the report. If the source has no row, add one. Then report as Process says.
 
 Findings written under older rules can draw suggestions those rules never asked for. Answer them by today's rules.
 

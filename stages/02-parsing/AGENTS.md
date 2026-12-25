@@ -56,7 +56,7 @@ When the owner asks for corrections, make them in the findings file under review
 1. **Create the check file** beside the findings file, as "The check file" in `references/findings.md` shows.
 2. **Open the pass:** set the check file's first line to `fail: pass <n> not yet answered`, and count the pass on its `Passes` line.
 3. **Start a fresh reader,** a subagent or a new session with none of this conversation, with the prompt in `references/coverage-check.md` and nothing more. Do not say what you left out or expect. If your tool can start neither, follow "No way to start a fresh reader" in `references/cases.md`. Never do the pass yourself.
-4. **Answer every suggestion** once the reader's section is there. If the reader ended without writing one, or wrote only its heading, that is not `Nothing to add.`: remove the empty heading and start the same pass again with a new reader, counting it once. Judge each one against the source and "What to take":
+4. **Answer every suggestion** once the reader's section is there. If the reader ended without writing one, or wrote only its heading, that is not `Nothing to add.`: remove the empty heading and start the same pass again with a new reader, counting it once. If that reader writes nothing either, tell the owner and follow "No way to start a fresh reader" in `references/cases.md`. Judge each one against the source and "What to take":
    - **A missed claim:** add it to the findings with the next new number, or turn it down with a reason. Being less significant than the claims already taken is a reason; how many claims there are never is.
    - **An unsupported claim:** narrow it to what its quote says, add a quote, drop it, or turn the suggestion down with a reason.
 
