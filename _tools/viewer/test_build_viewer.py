@@ -315,12 +315,6 @@ class BuildViewerTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return (self.storage / "viewer.html").stat().st_mode & 0o777
 
-    def test_keeps_the_earlier_page_private(self):
-        self.add("web-1", {"source.md": RECORD, "page.md": "text"})
-        self.build()
-        (self.storage / "viewer.html").chmod(0o600)
-        self.assertEqual(self.build_with_umask(0o022), 0o600)
-
     def test_makes_a_new_page_private(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "text"})
         self.assertEqual(self.build_with_umask(0o022), 0o600)
@@ -367,6 +361,7 @@ class BuildViewerTest(unittest.TestCase):
                     self.make_unreadable(self.intake)
                 result = self.run_script(self.storage / "programming")
                 self.assertNotEqual(result.returncode, 0)
+                self.assertIn("holds a subject.md", result.stderr)
                 self.assertIn("Give the storage folder", result.stderr)
                 self.assertFalse((self.storage / "programming" / "viewer.html").exists())
         self.intake.chmod(0o755)

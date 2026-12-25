@@ -100,8 +100,12 @@ def find_subjects(storage):
                 "Content must stay outside it; use a storage folder elsewhere."
             )
     # Checked by itself because a locked folder inside a subject folder would pass for a subject.
-    subjects = [] if is_subject else [
-        entry for entry in entries if not entry.name.startswith(".") and may_be_subject(entry)]
+    if is_subject:
+        sys.exit(
+            f"{storage} holds a subject.md, so it is taken for a subject folder. Give the storage folder, which "
+            "holds a folder for each subject. If this is the storage folder, move that file into its subject's folder."
+        )
+    subjects = [entry for entry in entries if not entry.name.startswith(".") and may_be_subject(entry)]
     if not subjects:
         sys.exit(
             f"No subject folder in {storage}. Give the storage folder, which holds a folder for each subject, "

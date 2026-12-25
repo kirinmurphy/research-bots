@@ -25,11 +25,11 @@ How the script recognises a subject:
 ## Decision
 
 - `_tools/viewer/build_viewer.py` takes the storage folder and writes `<storage>/viewer.html`. No subject folder gets a page of its own. `stages/01-intake/check/check_index.py` still takes the subject folder.
-- Each folder directly inside storage that holds `subject.md` or `01-intake/` is a subject, named after its folder. Others are ignored, except one that cannot be looked into: it is listed as not read, because leaving it out could hide a subject.
+- Each folder directly inside storage that holds `subject.md` or `01-intake/` is a subject, named after its folder. Others are ignored, except one that cannot be looked into: it is listed as not read, because leaving it out could hide a subject. A folder that itself holds `subject.md` is refused as the storage folder, so a subject folder given by mistake does not get a page.
 - The page opens on the list of subjects, even when there is only one.
 - Each subject's copies, counts and unread files are kept together in the page's data, and copies are linked only within their subject.
 - A folder that cannot be read is named on the page, never counted as empty, and does not stop the build.
-- A new page can be read only by the account that built it, because it copies every subject, including any whose folder is private. A rebuild keeps the permissions the page already has, so the owner can open it to others.
+- A new page can be read only by the account that built it, because it copies every subject, including any whose folder is private. A rebuild keeps the page's read, write and execute permissions, so the owner can open it to others that way. It does not keep an access list (ACL) set on the page: the new file takes whatever list the storage folder passes on.
 
 ## Consequences
 
