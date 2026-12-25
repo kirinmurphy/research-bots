@@ -1,6 +1,6 @@
 ---
 id: pwa0pwyz
-next_action: Run /plan-review to check the finished review page, including the two commits made after its validation
+next_action: The review found nothing left to fix; approve the review page in /plan-review, then merge pull request 14 and run /plan-close
 blocked_by: []
 depends_on: [e4yfezdp]
 related: [49b211vz]
@@ -295,8 +295,21 @@ None. The two questions about old pages under "The owner's existing pages" are a
 
 ## Review
 
+### Findings
+- [x] A stray `subject.md` at the top of storage stopped the build with a message telling the owner to give the folder they had already given: fixed in review (6c154af)
+- [x] ADR 0018 did not record that a folder holding `subject.md` is refused, or that access lists are not kept: fixed in review (6c154af, 5113c14)
+- [x] The review's first fix commit dropped the only test that caught a rebuild opening a private page to other accounts: fixed in review (5113c14)
+
 ### Verification
 - Validation: clean on pass 1 at 735d12b (fresh-context subagent), with two optional notes. One, the wording for an earlier copy in an unread folder, was then checked in the browser and is right. The other, a subject folder with a locked `01-intake/` not being refused, was fixed afterwards in 97b346b with a test; that commit was not revalidated.
 - The change to a new page's permissions, 5650c6c, also came after the validation and was not revalidated. Its test failed before the change and passes after it.
 - Page builder tests: 30 passed on Python 3.9.6 and 3.15. Ruff 0.17.8 and `scripts/check_repo.py` passed.
 - Browser check, in the built-in browser with pages from temporary storage folders: items 1 to 5 passed as 16 scripted assertions. Item 6 was run with the keyboard alone at 375 by 812 pixels in dark mode, with no sideways overflow. Light mode was seen in screenshots. No console messages. With an unreadable `sources/` the list says "Sources not read" and "Not fully read"; with an unreadable file in a copy it says "1 source" and "Not fully read".
+- Review, 2026-12-24: fresh-context validation of the whole branch was clean at 5650c6c, which covers 97b346b and 5650c6c. A second pass at 6c154af found the lost test coverage, and a third was clean at 5113c14.
+- CI passed at 5113c14: tests on Python 3.9 and 3.13, and Ruff. Page builder tests (29) and `scripts/check_repo.py` also passed there locally.
+- Browser check repeated in review at 5650c6c with five sample subjects: list, counts, tabs, copy links between subjects that share an id, an empty subject after a full one, an unreadable `sources/`, focus and script escaping were all as expected, with no console messages. The template has not changed since.
+
+### Result
+- Status: complete
+- Reviewed implementation commit: 5113c140b956d6d75272220f656f4c274e72669f
+- Base commit: dd35f0988a065c52f05a59f351bfdd80925fba13
