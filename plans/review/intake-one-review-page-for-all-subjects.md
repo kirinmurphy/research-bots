@@ -313,3 +313,8 @@ None. The two questions about old pages under "The owner's existing pages" are a
 - Status: complete
 - Reviewed implementation commit: 5113c140b956d6d75272220f656f4c274e72669f
 - Base commit: dd35f0988a065c52f05a59f351bfdd80925fba13
+
+### Approval
+- Decision: approved
+- Reviewed implementation commit: 5113c140b956d6d75272220f656f4c274e72669f
+- Confirmed by: human
