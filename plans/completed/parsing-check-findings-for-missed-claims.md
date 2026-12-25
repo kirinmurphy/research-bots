@@ -1,6 +1,6 @@
 ---
 id: 2ipfjk5n
-next_action: The check for missed claims is approved; merge its pull request, then run /plan-close on this plan
+next_action:
 blocked_by: []
 depends_on: [p7w3kd9x, e4yfezdp]
 related: []
