@@ -482,6 +482,16 @@ Defaults chosen while writing the plan, for the owner to change:
 
 - [x] The suggestions on the web page were worth what they cost. Read the web page trial's `check.md` and the Trial results, then say yes or no; on a no, the number of passes or when the check runs changes before the pull request merges. The files are in `~/.roborepo/scratch/coverage-check/b/programming/02-parsing/findings/`, kept until 14 days after their last change. — Confirmed by the user 2026-12-25: asked whether the web page suggestions were worth their cost, they answered "Yes, keep three passes".
 
+## Verification
+
+- Absorbing commit: 3c099dca1af419dc7657e9239035b4c3a60de57b
+- Outcome: parsing now has a fresh reader look for missed and unsupported claims after the quote check, in at most three passes, and records each suggestion and its answer in a check file beside the findings. The owner's review stays the last check.
+- Approved commit: d3dd6fa793e70d4ded292f943e7be49b7d5a17e4. The approval was fresh at closing, and the merged files are identical to it.
+- Tests: CI passed on the absorbing commit. `python3 scripts/check_repo.py` → passed; `python3 -m unittest discover -s stages/02-parsing/quote-check` → 31 passed. Both ran locally on 2026-12-25 at the absorbing commit.
+- Docs of record: `AGENTS.md`, `GOALS.md`, `CHANGELOG.md`, `stages/02-parsing/AGENTS.md` and its `references/`, ADR 0019, ADR 0016's Status line and both index rows were read as landed and agree with this plan.
+- Not repeated at closing: the trials, whose counts are under Trial results; the merged files are the ones review approved.
+- Not shown by the trials: a check of a real source that ends in `pass`. Both real sources stopped at the three-pass cap with a `fail` line. The two rules Trial results lists as checked by reading only were not tried either.
+
 ## Review
 
 ### Findings
