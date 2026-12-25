@@ -18,7 +18,7 @@ All settings are in one file, `~/.config/research-bots/settings.yml`, shaped lik
 
 ## Find the subject folder
 
-A subject is one research domain. Each has its own folder in the storage folder, holding its stored sources, its findings and a subject file, `subject.md`, that says what the subject covers. Every stage starts from that folder.
+A subject is one research domain. Each has its own folder in the storage folder, holding its stored sources, its findings and a subject file, `subject.md`, that says what the subject covers. Every stage starts from that folder and writes only inside it, with one exception: the review page, `viewer.html`, sits at the top of the storage folder because it shows every subject.
 
 1. The subject is `programming`. Choosing or adding another is not built yet: if the owner names another subject, say so and stop, and leave out any line the stage ends its reports with.
 2. Find the storage folder as **Read the settings** says. Call it `<storage>`.

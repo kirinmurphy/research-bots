@@ -10,16 +10,28 @@
 :root{--bg:#f6f7f8;--panel:#fff;--ink:#1c1f23;--dim:#5d6670;--line:#dde1e5;--accent:#0b6b5d;--code:#eef1f3;--warn:#8a5200;--warnbg:#fff4df}
 @media (prefers-color-scheme:dark){:root{--bg:#15181b;--panel:#1d2125;--ink:#e6e9ec;--dim:#9aa4ae;--line:#32383e;--accent:#5ec9b5;--code:#272c31;--warn:#f0bd6b;--warnbg:#35290f}}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:grid;grid-template-columns:280px minmax(0,1fr)}
+/* Without this, a display set below would show a hidden view. */
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,a:focus-visible,h1:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#subjects,#subject{height:100vh}
+#subjects{overflow:auto;padding:24px 16px}
+#subjects h1,#subject-list{max-width:46rem;margin:0 auto}
+#subjects h1{font-size:20px;line-height:1.3;padding-bottom:16px}
+#subject-list{list-style:none;padding:0;display:grid;gap:8px}
+#subject-list button{display:block;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600;overflow-wrap:anywhere}
+#subject-list button:hover{background:var(--code)}
+#subject-list small{display:block;color:var(--dim);font-weight:400;margin-top:2px}
+#subject{display:grid;grid-template-columns:280px minmax(0,1fr)}
 nav{border-right:1px solid var(--line);overflow:auto;padding:16px 12px}
-nav h1{font-size:15px;margin:0 8px 12px}
+nav h1{font-size:15px;margin:8px 8px 12px;overflow-wrap:anywhere}
 nav button{display:block;width:100%;text-align:left;padding:10px;border-radius:8px;line-height:1.35}
+nav #back{color:var(--accent)}
 nav button:hover{background:var(--code)}
 nav button[aria-current=true]{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
 nav small{display:block;color:var(--dim);margin-top:4px}
-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#subject main{display:flex;flex-direction:column;min-width:0;min-height:0}
 header{padding:16px 24px 0;border-bottom:1px solid var(--line);background:var(--panel)}
 header h2{margin:0;font-size:20px;line-height:1.3;text-wrap:balance}
 header p{margin:4px 0 0;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
@@ -42,17 +54,21 @@ td,th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-ali
 .note{background:var(--code);padding:8px 12px;border-radius:6px;font-size:14px;margin-bottom:16px}
 #copies button{color:var(--accent);text-decoration:underline;padding:0}
 .note ul{margin:4px 0;padding-left:20px;overflow-wrap:anywhere}
-.note.warn{background:var(--warnbg)}nav .warn,header .warn,.note.warn{color:var(--warn)}
+.note.warn{background:var(--warnbg)}nav .warn,header .warn,#subject-list .warn,.note.warn{color:var(--warn)}
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}
-@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--line);max-height:30vh}#view{grid-auto-flow:row;grid-auto-rows:minmax(0,1fr)}.pane,header{padding-left:16px;padding-right:16px}}
+@media(max-width:760px){#subject{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--line);max-height:30vh}#view{grid-auto-flow:row;grid-auto-rows:minmax(0,1fr)}.pane,header{padding-left:16px;padding-right:16px}}
 </style>
 </head>
 <body>
-<nav aria-label="Sources"><h1>Stored sources</h1><div id="problems"></div><div id="list"></div></nav>
+<main id="subjects"><h1 id="subjects-title" tabindex="-1">Research subjects</h1><ul id="subject-list"></ul></main>
+<div id="subject" hidden>
+<nav aria-label="Sources"><button id="back">All subjects</button><h1 id="subject-name" tabindex="-1"></h1><div id="problems"></div><div id="list"></div></nav>
 <main><header><h2 id="title"></h2><p id="meta"></p><p id="copies"></p><div class="tabs" role="tablist" id="tabs"></div></header><div id="view"></div></main>
+</div>
 <script>
-const SOURCES = /*SOURCES*/[];
-const PROBLEMS = /*PROBLEMS*/[];
+const SUBJECTS = /*SUBJECTS*/[];
+// The open subject. Ids are unique only within a subject, so look a copy up here and nowhere else.
+let current = null;
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -139,15 +155,15 @@ function recordPane(s) {
 }
 
 function show(s, tabName) {
-  [...$('list').children].forEach((b, i) => b.setAttribute('aria-current', SOURCES[i] === s));
+  [...$('list').children].forEach((b, i) => b.setAttribute('aria-current', current.copies[i] === s));
   $('title').textContent = s.title;
   const url = s.fields.Source || '';
   $('meta').replaceChildren(`${s.fields.Kind || 'source'}, taken in ${s.fields['Taken in'] || 'unknown'}. `,
     /^https?:/.test(url) ? el('a', {href: url, textContent: url, target: '_blank', rel: 'noreferrer noopener'}) : url,
     el('span', {className: warnIf(s), textContent: ` Check: ${stateOf(s)}.`}));
   $('copies').replaceChildren(...s.copies.flatMap(c => [`${c.label}: `, c.stored
-    ? el('button', {textContent: c.id, onclick: () => show(SOURCES.find(o => o.id === c.id))})
-    : `${c.id} (no longer stored)`, '. ']));
+    ? el('button', {textContent: c.id, onclick: () => show(current.copies.find(o => o.id === c.id))})
+    : `${c.id} (${current.problems.length ? 'not found, but not everything was read' : 'no longer stored'})`, '. ']));
   const {text, page} = s, tabs = {};
   if (text) tabs['Stored text'] = () => [textPane(s)];
   if (text && page) tabs['Side by side'] = () => [textPane(s), framePane(page)];
@@ -161,12 +177,40 @@ function show(s, tabName) {
   }));
   $('view').replaceChildren(...tabs[active]());
 }
-$('list').append(...SOURCES.map(s => el('button', {onclick: () => show(s)}, s.title,
-  el('small', {textContent: `${s.fields.Kind || 'source'}, ${s.fields['Taken in'] || ''}`}),
-  el('small', {className: warnIf(s), textContent: stateOf(s)}))));
-if (PROBLEMS.length) $('problems').append(el('div', {className: 'note warn'}, 'Not every file was read',
-  el('ul', {}, ...PROBLEMS.map(f => el('li', {textContent: `Could not read ${f.path}: ${f.reason}`})))));
-if (SOURCES.length) show(SOURCES[0]); else $('title').textContent = 'No sources stored yet';
+function openSubject(subject) {
+  current = subject;
+  const {name, filed, failed, copies, problems} = subject;
+  $('subjects').hidden = true;
+  $('subject').hidden = false;
+  $('subject-name').textContent = name;
+  $('problems').replaceChildren(...(problems.length ? [el('div', {className: 'note warn'}, 'Not every file was read',
+    el('ul', {}, ...problems.map(f => el('li', {textContent: `Could not read ${f.path}: ${f.reason}`}))))] : []));
+  $('list').replaceChildren(...copies.map(s => el('button', {onclick: () => show(s)}, s.title,
+    el('small', {textContent: `${s.fields.Kind || 'source'}, ${s.fields['Taken in'] || ''}`}),
+    el('small', {className: warnIf(s), textContent: stateOf(s)}))));
+  if (copies.length) show(copies[0]);
+  else {
+    for (const id of ['meta', 'copies', 'tabs', 'view']) $(id).replaceChildren();
+    $('title').textContent = filed === null || failed === null ? "This subject's sources could not be read" : 'No sources stored yet';
+  }
+  $('subject-name').focus();
+}
+function showSubjects() {
+  $('subject').hidden = true;
+  $('subjects').hidden = false;
+  $('subjects-title').focus();
+}
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+function subjectRow(subject) {
+  const {name, filed, failed, copies, problems} = subject;
+  const row = el('button', {onclick: () => openSubject(subject)}, name,
+    el('small', {textContent: filed === null ? 'Sources not read' : count(filed, 'source', 'sources')}));
+  if (failed) row.append(el('small', {className: 'warn', textContent: count(failed, 'copy', 'copies') + ' not ready'}));
+  if (problems.length || copies.some(s => s.unreadable.length)) row.append(el('small', {className: 'warn', textContent: 'Not fully read'}));
+  return el('li', {}, row);
+}
+$('back').onclick = showSubjects;
+$('subject-list').append(...SUBJECTS.map(subjectRow));
 </script>
 </body>
 </html>
