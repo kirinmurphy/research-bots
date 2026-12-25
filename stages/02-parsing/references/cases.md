@@ -19,7 +19,7 @@ Look in `<subject folder>/02-parsing/findings/<source id>/`, not only in the ind
 
 | What you find | What to do |
 | --- | --- |
-| A row naming the newest file there, and the owner did not ask to parse again | Say so, give the path the row names, and stop. Any older file is an earlier parse: leave it alone |
+| A row naming the newest file there, and the owner did not ask to parse again | Say so, give the path the row names, and stop. When the newest check of that file starts with `fail: pass`, say too that it stopped partway, and ask whether to finish it, as "Finishing a run that stopped" says. Any older file is an earlier parse: leave it alone |
 | Files, but no row for the source, or a file newer than the one the row names | The newest is left from a run that stopped early. Tell the owner, and never write over it. Ask whether to finish it, as "Finishing a run that stopped" says, or parse again |
 | The owner asked to parse again | Write a new file, as "Parsing a source again" says |
 
