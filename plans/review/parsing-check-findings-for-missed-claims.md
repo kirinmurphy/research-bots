@@ -1,6 +1,6 @@
 ---
 id: 2ipfjk5n
-next_action: Decide whether the web page trial's suggestions were worth their cost, then run /plan-review on this plan; the pull request stays a draft until you have decided
+next_action: Run /plan-review on this plan to review and approve the finished check for missed claims; its pull request is open and its trials are recorded
 blocked_by: []
 depends_on: [p7w3kd9x, e4yfezdp]
 related: []
@@ -451,6 +451,12 @@ Defaults chosen while preparing the plan on 2026-12-24, for the owner to change:
 | All trials run on copies, the web page included | The owner accepted those findings, and a trial of an unmerged procedure should not change them. After the merge, the owner can ask for a check of the real file |
 | `check.md` names the commit it ran at | Findings can be older than the rules they are checked by |
 
+Settled with the owner on 2026-12-25, from the Trial results:
+
+| Decision | Chosen | Not chosen |
+| --- | --- | --- |
+| Whether the check is worth its cost | Yes, with three passes | Fewer passes; running the check only when the owner asks |
+
 Decided while building it on 2026-12-25:
 
 | Decision | Alternatives | Why |
@@ -474,7 +480,7 @@ Defaults chosen while writing the plan, for the owner to change:
 
 ## Not tested
 
-- [ ] The suggestions on the web page were worth what they cost. Read the web page trial's `check.md` and the Trial results, then say yes or no; on a no, the number of passes or when the check runs changes before the pull request merges. The files are in `~/.roborepo/scratch/coverage-check/b/programming/02-parsing/findings/`, kept until 14 days after their last change. Needs a person: only the owner can judge what a suggestion is worth to them.
+- [x] The suggestions on the web page were worth what they cost. Read the web page trial's `check.md` and the Trial results, then say yes or no; on a no, the number of passes or when the check runs changes before the pull request merges. The files are in `~/.roborepo/scratch/coverage-check/b/programming/02-parsing/findings/`, kept until 14 days after their last change. — Confirmed by the user 2026-12-25: asked whether the web page suggestions were worth their cost, they answered "Yes, keep three passes".
 
 ## Review
 
