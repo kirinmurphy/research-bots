@@ -1,6 +1,6 @@
 ---
 id: pwa0pwyz
-next_action: The review found nothing left to fix; approve the review page in /plan-review, then merge pull request 14 and run /plan-close
+next_action: The review page is approved and merged; run /plan-close to build it in the real storage folder and settle the old page
 blocked_by: []
 depends_on: [e4yfezdp]
 related: [49b211vz]
@@ -308,6 +308,7 @@ None. The two questions about old pages under "The owner's existing pages" are a
 - Review, 2026-12-24: fresh-context validation of the whole branch was clean at 5650c6c, which covers 97b346b and 5650c6c. A second pass at 6c154af found the lost test coverage, and a third was clean at 5113c14.
 - CI passed at 5113c14: tests on Python 3.9 and 3.13, and Ruff. Page builder tests (29) and `scripts/check_repo.py` also passed there locally.
 - Browser check repeated in review at 5650c6c with five sample subjects: list, counts, tabs, copy links between subjects that share an id, an empty subject after a full one, an unreadable `sources/`, focus and script escaping were all as expected, with no console messages. The template has not changed since.
+- Approval: the owner answered "Approve 5113c14" in the /plan-review chat, after being shown the review of that commit.
 
 ### Result
 - Status: complete
