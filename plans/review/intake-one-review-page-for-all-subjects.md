@@ -1,6 +1,6 @@
 ---
 id: pwa0pwyz
-next_action: The new review page is built; the owner needs to open it and say whether to delete the old page in the programming folder, then rerun /plan-close
+next_action: Both post-merge checks are settled; run /plan-close to move this plan to completed and clean up its worktree
 blocked_by: []
 depends_on: [e4yfezdp]
 related: [49b211vz]
@@ -247,8 +247,8 @@ Repeat with a subject whose `sources/` is unreadable and another with one unread
 
 ## Post-merge checks
 
-- [ ] The owner's page shows every subject. The out-of-date page was settled before the merge. Run `python3 -I _tools/viewer/build_viewer.py <storage>` from the updated `main`. Expected: the output reports 2 filed copies in `programming`, or the current number if more were taken in, and the page opens on the list. Needs the merge: until then the procedures on `main` build a page in the subject folder. Built 2026-12-24 at 3c6543c: the output was `programming: 2 source(s) and 0 copy(ies) in failed/`, with nothing unread. Waits for the owner to open the page and confirm that it starts on the list.
-- [ ] `<storage>/programming/viewer.html` is deleted or deliberately kept. Ask after the owner has opened the new page. Expected: their answer is recorded and followed. Needs the merge: the page it duplicates is first built after landing. Waits for the owner to open the new page and answer.
+- [x] The owner's page shows every subject. The out-of-date page was settled before the merge. Run `python3 -I _tools/viewer/build_viewer.py <storage>` from the updated `main`. Expected: the output reports 2 filed copies in `programming`, or the current number if more were taken in, and the page opens on the list. Needs the merge: until then the procedures on `main` build a page in the subject folder. — Verified by agent 2026-12-24 at 3c6543c: `python3 -I _tools/viewer/build_viewer.py <storage>` → `programming: 2 source(s) and 0 copy(ies) in failed/`, nothing unread. — Confirmed by the user 2026-12-24: the page opened on the subject list, showing `programming` with 2 sources
+- [x] `<storage>/programming/viewer.html` is deleted or deliberately kept. Ask after the owner has opened the new page. Expected: their answer is recorded and followed. Needs the merge: the page it duplicates is first built after landing. — Confirmed by the user 2026-12-24: delete it, asked with its size and date after they opened the new page. — Verified by agent 2026-12-24 at 3c6543c: deleted, then listed both folders → the old page is gone; `subject.md`, `01-intake/`, `02-parsing/` and the new page remain
 
 ## Documentation impact
 
@@ -296,6 +296,11 @@ None. The two questions about old pages under "The owner's existing pages" are a
 ## Verification
 
 - Absorbing commit: 3c6543c52f2f7c056e2f3f1855548e03e66e14fb
+- Outcome: one `viewer.html` at the top of the storage folder now covers every subject and opens on the subject list. The owner's two earlier pages are both deleted, each with their yes.
+- Approved commit: 5113c140b956d6d75272220f656f4c274e72669f. The approval was fresh at closing, and the merged files are identical to it.
+- Tests: CI passed on the absorbing commit. `python3 -m unittest discover -s _tools/viewer` → 29 passed; `python3 scripts/check_repo.py` → passed. Both ran locally on 2026-12-24.
+- Docs of record: `README.md`, `CHANGELOG.md`, `setup/AGENTS.md`, `stages/01-intake/AGENTS.md` and ADR 0018 were read against the landed code and agree with it. No file still names `<subject folder>/viewer.html`.
+- Not repeated at closing: the scripted browser checks, last run in review; the template has not changed since.
 
 ## Review
 
