@@ -30,6 +30,7 @@ The procedures are the workflow; the content they produce is not kept here. Each
 | Decide about a copy that is not ready to use: accept it, try again, delete it or finish it | `stages/01-intake/` | `stages/01-intake/AGENTS.md` (When a copy fails, When the source is already there) |
 | Look at stored sources in a browser | `stages/01-intake/` | `stages/01-intake/AGENTS.md` (Review sources) |
 | Parse a stored source into findings, or parse it again | `stages/02-parsing/` | `stages/02-parsing/AGENTS.md` |
+| Check findings for claims that were missed, or run one pass of that check | `stages/02-parsing/` | `stages/02-parsing/AGENTS.md` (Coverage check) |
 | Find the findings for a source, or list what has been parsed | `stages/02-parsing/` | `stages/02-parsing/AGENTS.md` (Find findings) |
 | Rank topics to research | Not built yet | Say so |
 | Research a topic in depth | Not built yet | Say so |

@@ -1,6 +1,6 @@
 # 0016. Parse each source into one findings file whose quotes are their own pointers
 
-- Status: Accepted
+- Status: Accepted; amended by [0019](0019-have-a-fresh-reader-look-for-missed-claims-before-the-owner-s-review.md)
 - Date: 2026-12-21
 
 ## Context

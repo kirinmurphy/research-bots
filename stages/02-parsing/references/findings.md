@@ -1,6 +1,6 @@
 # Findings files
 
-What parsing writes for each source: one findings file, and a row in the index of all findings.
+What parsing writes for each source: one findings file, a check file beside it, and a row in the index of all findings.
 
 ## The findings file
 
@@ -57,6 +57,7 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 ### What to take
 
 - Take the claims that fall within the subject file's `## What it covers`, leaving out what its `## What to skip` names: about 10, and up to 20 for a long source. Fewer is fine.
+- Claims the coverage check adds may take the file past 20. That limit is for the first draft only.
 - Take what the source advises as well as what it reports. State advice as advice, with the kind `recommendation`, instead of keeping only the fact or reason behind it. A description of how the source's own tool or method works is not advice unless the source recommends doing it.
 - A claim says no more than its quote does. Keep the source's own limits and hedges, such as "for small teams".
 - Skip greetings, sponsor segments and calls to subscribe.
@@ -70,6 +71,53 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 - Keep transcript errors, such as a misheard name, as they are in the quote. The claim may use the correct name when the context makes it clear.
 - The check treats any run of spaces and line breaks as one space, and curly quote marks as straight ones. Capital letters, punctuation and every word must match, and a quote may not start or end in the middle of a word.
 
+## The check file
+
+What the fresh readers of the coverage check raised about one findings file, and how the parsing agent answered. It sits beside that file:
+
+| The check | Its name |
+| --- | --- |
+| The first of a findings file | The findings file's name with `findings` replaced by `check`: `check.md`, `check-<YYYY-MM-DD>.md`, `check-<YYYY-MM-DD>-2.md` |
+| A later one of the same findings file, when the owner asks | `recheck-<YYYY-MM-DD>.md`, with today's date, and `-2`, `-3` added if that name is taken |
+
+A finished check file is never changed. This example is invented:
+
+```markdown
+pass
+
+# Coverage check: Queues for small teams
+
+- Findings: findings.md
+- Procedure: research-bots@<short commit>
+- Passes: 2 of at most 3
+
+## Pass 1, by <model>, as a subagent
+
+### Missed
+
+- Retrying a failed job needs a visible attempt count. Quote: "Keep an attempts column, or you will retry a poison job forever." Added as claim 3.
+- Managed queues cost more than a small team expects. Quote: "The bill was the surprise, not the latency." Turned down: the speaker gives no figure, and cost is under the subject file's What to skip.
+
+### Unsupported
+
+- Claim 1 says "any team"; its quote says "if you already run Postgres". Narrowed claim 1.
+
+## Pass 2, by <model>, as a new session
+
+Nothing to add.
+```
+
+| Part | Written by | Rule |
+| --- | --- | --- |
+| First line | The parsing agent | `fail: pass <n> not yet answered` from the moment a pass opens, so a run that stops leaves a fail. When the loop ends, `pass` if the last pass changed nothing in the findings, or `fail: <why>` |
+| Title, `Findings` | The parsing agent | `# Coverage check: <the source's title>`, and the name of the findings file checked |
+| `Procedure` | The parsing agent | As in the findings file, but the commit this check ran at |
+| `Passes` | The parsing agent | How many passes have opened, `of at most 3` |
+| Pass heading and suggestions | The fresh reader | The pass number, its model, and `as a subagent` or `as a new session`; then one line for each suggestion |
+| Outcome, at the end of each suggestion's line | The parsing agent | `Added as claim <n>.`, `Narrowed claim <n>.`, `Added a quote to claim <n>.`, `Dropped claim <n>.` or `Turned down: <reason>.` |
+
+`pass` means the last pass changed nothing, not that the reader agreed with every answer. The reasons for turning suggestions down are kept only here.
+
 ## The index
 
 `<subject folder>/02-parsing/INDEX.md`, one row per source. `Findings` names the one file later stages read, relative to `02-parsing/`; `Claims` counts its claim headings. Create it with this header when it does not exist. Write a `|` in a title as `\|`, as intake does:
@@ -82,4 +130,4 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 | yt-INVENTEDvid | Queues for small teams | findings/yt-INVENTEDvid/findings.md | 2 | 2026-12-18 |
 ```
 
-A row means the file's quotes passed the check. It does not mean the owner has approved the findings.
+A row means the file's quotes passed the quote check. The coverage check's verdict is in the check file. A row does not mean the owner has approved the findings.
