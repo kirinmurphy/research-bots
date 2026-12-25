@@ -1,6 +1,6 @@
 ---
 id: 2ipfjk5n
-next_action: The review of the check for missed claims is complete; approve the reviewed commit through /plan-review on this plan, then merge its pull request and run /plan-close
+next_action: The check for missed claims is approved; merge its pull request, then run /plan-close on this plan
 blocked_by: []
 depends_on: [p7w3kd9x, e4yfezdp]
 related: []
@@ -510,6 +510,7 @@ Defaults chosen while writing the plan, for the owner to change:
 - Review, trial files read again: every quote in the 7 findings files passes the quote check, every suggestion has an outcome, and no run of 8 words from the stored video or web page is in the branch or this plan
 - `python3 scripts/check_repo.py` passed at d3dd6fa; the 31 quote-check tests passed at d3dd6fa
 - CI passed at d3dd6fa: `test (3.9)`, `test (3.13)`, `ruff`
+- Approval: asked to approve d3dd6fa, the user answered "I approve d3dd6fa" in the review session on 2026-12-25
 
 ### Result
 
