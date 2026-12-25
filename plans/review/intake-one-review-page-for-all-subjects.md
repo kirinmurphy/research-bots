@@ -1,6 +1,6 @@
 ---
 id: pwa0pwyz
-next_action: The review page is approved and merged; run /plan-close to build it in the real storage folder and settle the old page
+next_action: The new review page is built; the owner needs to open it and say whether to delete the old page in the programming folder, then rerun /plan-close
 blocked_by: []
 depends_on: [e4yfezdp]
 related: [49b211vz]
@@ -247,8 +247,8 @@ Repeat with a subject whose `sources/` is unreadable and another with one unread
 
 ## Post-merge checks
 
-- [ ] The owner's page shows every subject. The out-of-date page was settled before the merge. Run `python3 -I _tools/viewer/build_viewer.py <storage>` from the updated `main`. Expected: the output reports 2 filed copies in `programming`, or the current number if more were taken in, and the page opens on the list. Needs the merge: until then the procedures on `main` build a page in the subject folder.
-- [ ] `<storage>/programming/viewer.html` is deleted or deliberately kept. Ask after the owner has opened the new page. Expected: their answer is recorded and followed. Needs the merge: the page it duplicates is first built after landing.
+- [ ] The owner's page shows every subject. The out-of-date page was settled before the merge. Run `python3 -I _tools/viewer/build_viewer.py <storage>` from the updated `main`. Expected: the output reports 2 filed copies in `programming`, or the current number if more were taken in, and the page opens on the list. Needs the merge: until then the procedures on `main` build a page in the subject folder. Built 2026-12-24 at 3c6543c: the output was `programming: 2 source(s) and 0 copy(ies) in failed/`, with nothing unread. Waits for the owner to open the page and confirm that it starts on the list.
+- [ ] `<storage>/programming/viewer.html` is deleted or deliberately kept. Ask after the owner has opened the new page. Expected: their answer is recorded and followed. Needs the merge: the page it duplicates is first built after landing. Waits for the owner to open the new page and answer.
 
 ## Documentation impact
 
@@ -292,6 +292,10 @@ None. The two questions about old pages under "The owner's existing pages" are a
 - 2026-12-24, execution: a folder that holds `subject.md` is refused as the storage folder before looking for subjects. Without this, a subject folder with a locked `01-intake/` got a page of its own. An `01-intake/` at the top of storage is not refused, because content from before subjects may still sit there.
 - 2026-12-24, execution: two points from the automated review were left as they are. A subject folder that is a link to somewhere else is followed, since only the owner puts links in their storage folder. Two builds that overlap can leave the older one's page in place; that could already happen within one subject, and the next build corrects it.
 - 2026-12-24, owner: **a new review page can be read only by the owner's account.** The page copies every subject, so the usual file permissions could show other accounts a subject whose folder is private. A rebuild still keeps the permissions the page already has. The alternative was to leave new pages with the usual permissions.
+
+## Verification
+
+- Absorbing commit: 3c6543c52f2f7c056e2f3f1855548e03e66e14fb
 
 ## Review
 
