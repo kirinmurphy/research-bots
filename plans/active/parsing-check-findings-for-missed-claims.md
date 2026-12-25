@@ -347,6 +347,10 @@ Filled in during the trials, one row per pass that ran:
 
 **Edge cases:** a run stopped after pass 1 opened was finished by a separate agent, which counted pass 1 once and added the row. A run brought to pass 3 with hand-written sections ended with the cap's `fail` line. Parsing again and a second check wrote `findings-2026-12-25.md`, `check-2026-12-25.md` and `recheck-2026-12-25.md`, and the earlier files kept their hashes.
 
+**Rules added after those trials**, tried at bff6fcb on invented content: checking an earlier findings file while the index row names a newer one wrote `recheck-2026-12-25-2.md` and left the row alone; a run whose reader had left only a heading removed the heading, started pass 1 again, counted it once and added the row. Checked by reading only: handing over to the owner when a second reader also writes nothing, and a row's `Claims` staying the same when a check changes the claim count of a file the row does not name.
+
+**The owner's storage:** 13 files with the same hashes at 00:01 and at 00:40 on 2026-12-25, after the last trial that used copies of it. At 00:47 an intake run from another session, at `main`'s commit, added eight sources, so a later comparison differs in those, intake's index and the review page.
+
 **No-subagent way:** a new session of Codex (it names itself GPT-6), started with the prompt and the trial's folders, wrote a section of the same shape and raised the same two missed claims and one unsupported claim as the subagent did on the same files. 28,808 tokens reported.
 
 **What a reported count is:** the size of the reader's context at its last step, with its last reply. A reader takes 4 to 6 steps, and each step sends the context again, mostly from the tool's cache, so the tokens processed are higher than the count.
@@ -489,3 +493,5 @@ Defaults chosen while writing the plan, for the owner to change:
 - CI passed at 222f25a: `test (3.9)`, `test (3.13)`, `ruff`
 - Validation pass 2 at a7b6ad3 (fresh-context subagent): 0 blocking, 1 actionable, 3 notes
 - CI passed at a7b6ad3: `test (3.9)`, `test (3.13)`, `ruff`
+- Validation pass 3 at ce549ec (fresh-context subagent): clean, with 2 notes, both handled after it (bff6fcb and two more trials)
+- CI passed at ce549ec: `test (3.9)`, `test (3.13)`, `ruff`
