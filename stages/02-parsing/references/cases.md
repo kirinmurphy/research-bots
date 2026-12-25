@@ -25,7 +25,7 @@ Look in `<subject folder>/02-parsing/findings/<source id>/`, not only in the ind
 
 ## Finishing a run that stopped
 
-When the owner wants the newest findings file finished, run the quote check on it and correct what fails. Then look at the newest check file whose `Findings` line names it, and carry on:
+When the owner wants the newest findings file finished, read the source as step 4 of Process says, then run the quote check on the file and correct what fails. Then look at the newest check file whose `Findings` line names it, and carry on:
 
 | What the check file shows | Carry on by |
 | --- | --- |
@@ -35,7 +35,7 @@ When the owner wants the newest findings file finished, run the quote check on i
 | The same line, and that pass says `Nothing to add.` or has an outcome on every suggestion | Going on from the quote check in the loop. The pass changed the findings if any outcome is not `Turned down` |
 | `pass`, or any other `fail:` | Nothing more: the loop has ended |
 
-Then add or update the index row and report, as Process says.
+Then add or update the index row and report, as Process says. Leave the findings file's `Parsed` and `Procedure` lines as the first run wrote them, and give the row that `Parsed` date. The report's counts cover the whole check, not only what this run did.
 
 ## No way to start a fresh reader
 
@@ -59,7 +59,7 @@ Findings written under older rules can draw suggestions those rules never asked 
 
 ## Parsing a source again
 
-Only when the owner asks. Write `findings-<YYYY-MM-DD>.md` beside the earlier file, with `-2`, `-3` added if that name is taken, as intake names copies. Number its claims from 1. Once its quotes pass, change the row's `Findings`, `Claims` and `Parsed` to the new file. The new file gets its own check file. Never change the earlier findings or their check file. The owner can ask to point the row back.
+Only when the owner asks. Write `findings-<YYYY-MM-DD>.md` beside the earlier file, with `-2`, `-3` added if that name is taken, as intake names copies. Number its claims from 1. Once its quotes pass and its coverage check has ended, change the row's `Findings`, `Claims` and `Parsed` to the new file. The new file gets its own check file. Never change the earlier findings or their check file. The owner can ask to point the row back.
 
 Corrections from the owner's review are different: make them in the findings file under review, keep its claim numbers, and run the quote check again. Then update the row's `Claims` if the count changed.
 
