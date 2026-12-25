@@ -1,6 +1,6 @@
 ---
 id: 2ipfjk5n
-next_action: Run /plan-review on this plan to review and approve the finished check for missed claims; its pull request is open and its trials are recorded
+next_action: The review of the check for missed claims is complete; approve the reviewed commit through /plan-review on this plan, then merge its pull request and run /plan-close
 blocked_by: []
 depends_on: [p7w3kd9x, e4yfezdp]
 related: []
@@ -347,7 +347,7 @@ Filled in during the trials, one row per pass that ran:
 
 **Edge cases:** a run stopped after pass 1 opened was finished by a separate agent, which counted pass 1 once and added the row. A run brought to pass 3 with hand-written sections ended with the cap's `fail` line. Parsing again and a second check wrote `findings-2026-12-25.md`, `check-2026-12-25.md` and `recheck-2026-12-25.md`, and the earlier files kept their hashes.
 
-**Rules added after those trials**, tried at bff6fcb on invented content: checking an earlier findings file while the index row names a newer one wrote `recheck-2026-12-25-2.md` and left the row alone; a run whose reader had left only a heading removed the heading, started pass 1 again, counted it once and added the row. Checked by reading only: handing over to the owner when a second reader also writes nothing, and a row's `Claims` staying the same when a check changes the claim count of a file the row does not name.
+**Rules added after those trials**, tried on invented content: checking an earlier findings file while the index row names a newer one wrote `recheck-2026-12-25-2.md` and left the row alone (at bff6fcb); a run whose reader had left only a heading removed the heading, started pass 1 again, counted it once and added the row (its check file names ce549ec). In review, at 13b9b62, a reader given a file with claim 21 taken out again raised only that claim and changed nothing but the check file, and an agent asked to find a source's findings reported a check that had stopped partway; at d3dd6fa, so did an agent asked to parse that source. Checked by reading only: handing over to the owner when a second reader also writes nothing, and a row's `Claims` staying the same when a check changes the claim count of a file the row does not name.
 
 **The owner's storage:** 13 files with the same hashes at 00:01 and at 00:40 on 2026-12-25, after the last trial that used copies of it. At 00:47 an intake run from another session, at `main`'s commit, added eight sources, and findings for them followed, so a later comparison differs in those, both indexes and the review page.
 
@@ -492,6 +492,8 @@ Defaults chosen while writing the plan, for the owner to change:
 - [x] ADR 0019 understated what the check costs — fixed (ce549ec)
 - [x] The end-of-loop cases added an index row without the conditions an earlier findings file needs, and a source with no row was not covered — fixed (ce549ec)
 - [x] A reader that writes nothing could be replaced without limit — fixed (ce549ec)
+- [x] A request to parse an already parsed source did not mention that a check of its findings stopped partway — fixed in review (d3dd6fa)
+- [x] Trial results named the wrong commit for the heading-only trial — corrected in review
 
 ### Verification
 
@@ -503,3 +505,14 @@ Defaults chosen while writing the plan, for the owner to change:
 - CI passed at ce549ec: `test (3.9)`, `test (3.13)`, `ruff`
 - Validation: clean on pass 4 at bff6fcb (fresh-context subagent), with 2 notes on this record, both handled
 - CI passed at bff6fcb: `test (3.9)`, `test (3.13)`, `ruff`
+- Review, validation at 13b9b62 (fresh-context subagent): clean, with 2 notes, both fixed
+- Review, validation at d3dd6fa (fresh-context subagent): clean, with 1 optional note left as is: a run that stops between a check's final line and the index row's update leaves an old claim count in the row
+- Review, trial files read again: every quote in the 7 findings files passes the quote check, every suggestion has an outcome, and no run of 8 words from the stored video or web page is in the branch or this plan
+- `python3 scripts/check_repo.py` passed at d3dd6fa; the 31 quote-check tests passed at d3dd6fa
+- CI passed at d3dd6fa: `test (3.9)`, `test (3.13)`, `ruff`
+
+### Result
+
+- Status: complete
+- Reviewed implementation commit: d3dd6fa793e70d4ded292f943e7be49b7d5a17e4
+- Base commit: 3c6543c52f2f7c056e2f3f1855548e03e66e14fb
