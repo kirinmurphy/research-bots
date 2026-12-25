@@ -342,6 +342,8 @@ Filled in during the trials, one row per pass that ran:
 
 **No-subagent way:** a new session of Codex (it names itself GPT-6), started with the prompt and the trial's folders, wrote a section of the same shape and raised the same two missed claims and one unsupported claim as the subagent did on the same files. 28,808 tokens reported.
 
+**Readers changed no findings:** the findings file had the same hash before and after the reader in all three web page passes, both limit passes, the Codex pass and the second check. The readers started by the agents that ran the stopped-run and parse-again cases were not hashed around their pass.
+
 Tokens are the count the agent tool reports for that reader. When the tool reports none, estimate from the characters it read and wrote, at four to a token, and mark the row as estimated. Under the table, give each trial's passes, total tokens, and how the total compares with the estimate under "What one pass costs". Say too that the parsing agent's own tokens are not in it, or give them when the tool reports them.
 
 ### Checks
@@ -456,3 +458,16 @@ Defaults chosen while writing the plan, for the owner to change:
 | The index row is added once the loop ends, whatever its verdict | The row still means only that the quotes passed; the verdict is in `check.md` and the report |
 | No new script | Coverage is judgment, and `check.md` is short enough to read |
 | The reader may be any model, and names it | `GOALS.md` asks that low-cost models be usable; the trials show whether one is good enough |
+
+## Review
+
+### Findings
+
+- [x] The index row could get another file's claim count when the owner has an earlier findings file checked or finished — fixed (a7b6ad3)
+- [x] Trial results did not record whether a reader changed a findings file — recorded, with the passes that were not hashed
+- [x] Nothing said what to do when a reader ends without writing its section — fixed (a7b6ad3)
+
+### Verification
+
+- Validation pass 1 at 222f25a (fresh-context subagent): 0 blocking, 2 actionable, 1 note
+- CI passed at 222f25a: `test (3.9)`, `test (3.13)`, `ruff`
