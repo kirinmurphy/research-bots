@@ -15,17 +15,51 @@ A row in intake's `INDEX.md` is the only mark that a source is ready. Look for n
 
 ## Findings already there
 
-Look in `<subject folder>/02-parsing/findings/<source id>/`, not only in the index. `findings.md` is the first file; a dated one is later by its date, then by its `-2`, `-3`.
+Look in `<subject folder>/02-parsing/findings/<source id>/`, not only in the index. Count only the files whose names start with `findings`; `check` and `recheck` files belong to them. `findings.md` is the first file; a dated one is later by its date, then by its `-2`, `-3`.
 
 | What you find | What to do |
 | --- | --- |
-| A row naming the newest file there, and the owner did not ask to parse again | Say so, give the path the row names, and stop. Any older file is an earlier parse: leave it alone |
-| Files, but no row for the source, or a file newer than the one the row names | The newest is left from a run that stopped early. Tell the owner, and never write over it. Ask whether to check its quotes and point the row at it, or parse again |
+| A row naming the newest file there, and the owner did not ask to parse again | Say so, give the path the row names, and stop. When the newest check of that file starts with `fail: pass`, say too that it stopped partway, and ask whether to finish it, as "Finishing a run that stopped" says. Any older file is an earlier parse: leave it alone |
+| Files, but no row for the source, or a file newer than the one the row names | The newest is left from a run that stopped early. Tell the owner, and never write over it. Ask whether to finish it, as "Finishing a run that stopped" says, or parse again |
 | The owner asked to parse again | Write a new file, as "Parsing a source again" says |
+
+## Finishing a run that stopped
+
+When the owner wants the newest findings file finished, read the source as step 4 of Process says, then run the quote check on the file and correct what fails. Then look at the newest check file whose `Findings` line names it, and carry on:
+
+| What the check file shows | Carry on by |
+| --- | --- |
+| There is no check file | Starting the coverage check at pass 1 |
+| `fail: pass <n> not yet answered`, and that pass has a suggestion without an outcome | Answering those suggestions, then going on with the loop. First look in the findings for a claim already added for one, so that it is not added twice |
+| The same line, and no section for that pass, or only its heading | Starting that pass again with a new reader. Remove a heading left without suggestions first. The pass counts once, so leave `Passes` as it is |
+| The same line, and that pass says `Nothing to add.` or has an outcome on every suggestion | Going on from the quote check in the loop. The pass changed the findings if any outcome is not `Turned down` |
+| `pass`, or any other `fail:` | Nothing more: the loop has ended |
+
+Then add or update the index row and report, as Process says; for a file that is not the newest, treat the row as step 3 of "Checking findings already there" says. Leave the findings file's `Parsed` and `Procedure` lines as the first run wrote them, and give the row that `Parsed` date. The report's counts cover the whole check, not only what this run did.
+
+## No way to start a fresh reader
+
+When your tool can start neither a subagent nor a new session, stop after opening the pass. Give the owner the prompt from `references/coverage-check.md`, filled in, and ask them to paste it into a new session, in this tool or another, and to say when the pass is written. Then answer it.
+
+If the owner declines or cannot, set the check file's first line to `fail: no fresh reader could be run`, and take the pass that did not run off its `Passes` line. The loop has ended: go on to the index row and the report. A pass you do yourself does not count.
+
+## When the third pass still changed the findings
+
+The loop ends with a `fail` line all the same. Never start a fourth pass. Go on to the index row, and say in the report that the last changes were not read by a fresh reader. The owner may ask for another check, which is a new check file with its own three passes.
+
+## Checking findings already there
+
+When the owner asks to check findings that are already there, such as ones parsed before this check existed, that request also allows you to correct that file. Use the file the index row names, or the newest findings file when there is no row, unless they name another. If its newest check file starts with `fail: pass`, a run stopped partway: finish that one instead, as "Finishing a run that stopped" says.
+
+1. Run the quote check on the findings file. If it fails, tell the owner and correct it as "When a quote fails" says.
+2. Run the Coverage check loop in `stages/02-parsing/AGENTS.md`, writing a new check file named as "The check file" in `references/findings.md` says. Never change an earlier check file.
+3. If the index row names this file, update its `Claims` when the count changed. If it names another file, leave it alone and say so in the report. If the source has no row, add one, dated by the findings file's `Parsed` line. Then report as Process says.
+
+Findings written under older rules can draw suggestions those rules never asked for. Answer them by today's rules.
 
 ## Parsing a source again
 
-Only when the owner asks. Write `findings-<YYYY-MM-DD>.md` beside the earlier file, with `-2`, `-3` added if that name is taken, as intake names copies. Number its claims from 1. Once its quotes pass, change the row's `Findings`, `Claims` and `Parsed` to the new file. Never change the earlier file. The owner can ask to point the row back.
+Only when the owner asks. Write `findings-<YYYY-MM-DD>.md` beside the earlier file, with `-2`, `-3` added if that name is taken, as intake names copies. Number its claims from 1. Once its quotes pass and its coverage check has ended, change the row's `Findings`, `Claims` and `Parsed` to the new file. The new file gets its own check file. Never change the earlier findings or their check file. The owner can ask to point the row back.
 
 Corrections from the owner's review are different: make them in the findings file under review, keep its claim numbers, and run the quote check again. Then update the row's `Claims` if the count changed.
 
