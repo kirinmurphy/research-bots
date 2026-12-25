@@ -1,6 +1,6 @@
 ---
 id: pwa0pwyz
-next_action: Both post-merge checks are settled; run /plan-close to move this plan to completed and clean up its worktree
+next_action:
 blocked_by: []
 depends_on: [e4yfezdp]
 related: [49b211vz]
