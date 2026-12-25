@@ -1,6 +1,6 @@
 ---
 id: 2ipfjk5n
-next_action: Run the second validation pass, read CI and submit the plan for review
+next_action: Decide whether the web page trial's suggestions were worth their cost, then run /plan-review on this plan; the pull request stays a draft until you have decided
 blocked_by: []
 depends_on: [p7w3kd9x, e4yfezdp]
 related: []
@@ -349,7 +349,7 @@ Filled in during the trials, one row per pass that ran:
 
 **Rules added after those trials**, tried at bff6fcb on invented content: checking an earlier findings file while the index row names a newer one wrote `recheck-2026-12-25-2.md` and left the row alone; a run whose reader had left only a heading removed the heading, started pass 1 again, counted it once and added the row. Checked by reading only: handing over to the owner when a second reader also writes nothing, and a row's `Claims` staying the same when a check changes the claim count of a file the row does not name.
 
-**The owner's storage:** 13 files with the same hashes at 00:01 and at 00:40 on 2026-12-25, after the last trial that used copies of it. At 00:47 an intake run from another session, at `main`'s commit, added eight sources, so a later comparison differs in those, intake's index and the review page.
+**The owner's storage:** 13 files with the same hashes at 00:01 and at 00:40 on 2026-12-25, after the last trial that used copies of it. At 00:47 an intake run from another session, at `main`'s commit, added eight sources, and findings for them followed, so a later comparison differs in those, both indexes and the review page.
 
 **No-subagent way:** a new session of Codex (it names itself GPT-6), started with the prompt and the trial's folders, wrote a section of the same shape and raised the same two missed claims and one unsupported claim as the subagent did on the same files. 28,808 tokens reported.
 
@@ -456,7 +456,7 @@ Decided while building it on 2026-12-25:
 | Decision | Alternatives | Why |
 | --- | --- | --- |
 | The seeded trial leaves out claims 9 and 11 | Claims 3 or 10, on compression and dynamic context | The summary names both of those, which would tell the reader that something was missing |
-| The trial folders have the neutral names a to e | Names that say what each trial tests | A reader sees the path |
+| The trial folders have the neutral names a to f | Names that say what each trial tests | A reader sees the path |
 | The no-subagent pass uses invented content | The stored video | It sends nothing of the owner's to a second provider |
 | After the trials, `cases.md` says that finishing a stopped run reads the source, keeps the file's `Parsed` and `Procedure` lines and counts the whole check, and that parsing again moves the index row once the check has ended | Leaving each to the agent | The agents running the edge cases named these as unclear. They had already done what the text now says, so no trial was repeated |
 
@@ -495,3 +495,5 @@ Defaults chosen while writing the plan, for the owner to change:
 - CI passed at a7b6ad3: `test (3.9)`, `test (3.13)`, `ruff`
 - Validation pass 3 at ce549ec (fresh-context subagent): clean, with 2 notes, both handled after it (bff6fcb and two more trials)
 - CI passed at ce549ec: `test (3.9)`, `test (3.13)`, `ruff`
+- Validation: clean on pass 4 at bff6fcb (fresh-context subagent), with 2 notes on this record, both handled
+- CI passed at bff6fcb: `test (3.9)`, `test (3.13)`, `ruff`
