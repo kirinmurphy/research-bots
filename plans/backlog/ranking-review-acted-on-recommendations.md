@@ -2,7 +2,7 @@
 id: vk3t8m2z
 next_action: Wait for "Rank what to explore next for each project" (rquiewni) to be built, because this plan extends its recommendation files, then run /plan-promote on this plan.
 blocked_by: []
-depends_on: []
+depends_on: [rquiewni]
 related: []
 reviewed_commit: 16cdb1e9fea0ae796d4478dc530fc73133504a1e
 worktree:
@@ -179,7 +179,7 @@ It never adds a task to a project or to the owner's list. Five limits stop finis
 1. **One at most.** Each result gives one follow-up or none, so finished work leads to a single next idea, never several.
 2. **It competes.** The follow-up is a candidate in the next ranking, under the same limits as every other idea. It can lose.
 3. **It is put forward once.** After that run, `Not yet ranked` becomes `taken`, with the shortlist and group it landed in and its file name if it has one, or `not taken`, with the reason. From then on it follows the ranking plan's rules like any other suggestion.
-4. **It keeps a source.** A follow-up must rest on at least one stored claim, from the original recommendation or another source; the ranking plan's citation check refuses a file with none. Work that rests on no claim belongs in the project's own backlog, and the agent says so.
+4. **It keeps a source.** A follow-up must rest on at least one stored claim, from the original recommendation or another source; the ranking plan requires at least one claim in every recommendation file. Work that rests on no claim belongs in the project's own backlog, and the agent says so.
 5. **A return needs an outside reason.** The work alone cannot bring an idea back. Each file returns at most once, and its new file takes over from it. A follow-up still `Not yet ranked` is then marked `not taken: replaced by <short-name>`.
 
 A new recommendation that came from an old one carries the line `- Came from: <short-name>` under `Target`, so the owner can follow the chain.
@@ -256,7 +256,7 @@ It shows why three of the rules exist:
 
 ## Implementation plan
 
-- [ ] Add `rquiewni` to this plan's `depends_on` if it is missing: that plan was not in the store when this one was saved. Then confirm that the ranking stage is built and still offers what "What this needs from the ranking plan" lists
+- [ ] Confirm that the ranking stage is built and still offers what "What this needs from the ranking plan" lists
 - [ ] Write `stages/03-ranking/references/results.md`: the result fields and their rules, later evidence, the limits on follow-ups, and the invented example
 - [ ] Update `stages/03-ranking/AGENTS.md`: ask for `Measure` and `Before` when recording a choice; add a short "Record a result" section; start each run with the list of earlier choices; add the new reference to `## Inputs`
 - [ ] Update the ranking stage's rules to match "How a result affects later rankings": the rule for `done`, the "stays here unless the owner reopens it" rule for Already decided, and Already under way, which must allow finished work waiting for a result. Add the `Came from` line to its recommendation format
