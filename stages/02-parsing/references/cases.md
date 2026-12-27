@@ -11,7 +11,7 @@ What to do when a request is not the plain case: one indexed source, never parse
 | It matches no row, but a folder in `<subject folder>/01-intake/failed/` | If its `check.md` starts with `fail` and its `source.md` has no `Accepted` line, give the reason from `check.md` and say that intake can accept it, try again or delete it. Otherwise say that intake has not finished with it, and to ask intake for that source again. If another copy of the same source has a row, its `Earlier copy` line or the same URL or video id shows it: name it as one that can be parsed. Write nothing |
 | It matches nothing | Say so and stop |
 
-A row in intake's `INDEX.md` is the only mark that a source is ready. Look for no other, and parse only a source the owner names. A copy in `failed/` never stops an indexed copy of the same source from being parsed.
+A row in intake's `INDEX.md` is the only mark that a source is ready. Look for no other, and parse only sources the owner names, one or several. A copy in `failed/` never stops an indexed copy of the same source from being parsed.
 
 ## Findings already there
 

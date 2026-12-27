@@ -60,6 +60,7 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 - Claims the coverage check adds may take the file past 20. That limit is for the first draft only.
 - Take what the source advises as well as what it reports. State advice as advice, with the kind `recommendation`, instead of keeping only the fact or reason behind it. A description of how the source's own tool or method works is not advice unless the source recommends doing it.
 - A claim says no more than its quote does. Keep the source's own limits and hedges, such as "for small teams".
+- A transcript does not mark who is speaking. When the words do not make it clear, write "a speaker", never a guessed name.
 - Skip greetings, sponsor segments and calls to subscribe.
 - The summary is two or three sentences on what the source argues, in our words.
 - Keep open questions to about 5, each one something the source raises or leaves unanswered. Write `None.` when there are none.
