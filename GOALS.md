@@ -9,7 +9,7 @@ Turn software videos and documentation into findings someone can check, and deci
 It works in stages, each with its own numbered folder under `stages/`. A stage reads the previous stage's output and writes its own, and each stage's contract says how its output is checked. The next stage uses only output that passed, or that the owner accepted:
 
 1. **Intake:** take in a source (a YouTube video's transcript, a web page's readable content, a document) and store it as a pinned tool produced it, never edited by an agent, with a record of where it came from and how. A script checks each copy, and the owner decides about the ones that fail. Built.
-2. **Parsing:** pull claims, quotes and open questions out of a stored source into one findings file. A script checks that every quote is found exactly once in the stored text, and the owner reviews the claims. Built.
+2. **Parsing:** pull claims, quotes and open questions out of a stored source into one findings file. A script checks that every quote is found exactly once in the stored text, a fresh reader looks for claims that were missed, and the owner reviews the result. Built.
 3. **Ranking:** decide which topics to research next, against the priorities in the subject file. Not built yet.
 4. **Research:** dig into one topic and record what primary sources say. Not built yet.
 

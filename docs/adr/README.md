@@ -60,6 +60,7 @@ Records 0001–0005 predate this repository and stay in [codethings-research](ht
 | [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md) | Check each source with a script before it counts as stored | Accepted | 2026-12-18 |
 | [0014](0014-keep-scripts-that-several-stages-use-in-tools.md) | Keep scripts that several stages use in _tools | Accepted | 2026-12-20 |
 | [0015](0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md) | Check the repository's own conventions with a script on every pull request | Accepted | 2026-12-20 |
-| [0016](0016-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md) | Parse each source into one findings file whose quotes are their own pointers | Accepted | 2026-12-21 |
+| [0016](0016-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md) | Parse each source into one findings file whose quotes are their own pointers | Accepted; amended by [0019](0019-have-a-fresh-reader-look-for-missed-claims-before-the-owner-s-review.md) | 2026-12-21 |
 | [0017](0017-keep-each-research-subject-in-its-own-folder-in-storage.md) | Keep each research subject in its own folder in storage | Accepted; amended by [0018](0018-build-one-review-page-for-all-subjects.md) | 2026-12-22 |
 | [0018](0018-build-one-review-page-for-all-subjects.md) | Build one review page for all subjects | Accepted | 2026-12-23 |
+| [0019](0019-have-a-fresh-reader-look-for-missed-claims-before-the-owner-s-review.md) | Have a fresh reader look for missed claims before the owner's review | Accepted | 2026-12-25 |
