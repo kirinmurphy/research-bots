@@ -1,6 +1,6 @@
 ---
 id: rquiewni
-next_action: Run /plan-promote on this plan to prepare it; the first build step is drafting a short profile of each project for the owner to correct.
+next_action: Run /plan-promote on this plan to prepare it; its first build step copies the trial shortlists out of a temporary folder that may be cleared from 2027-01-10.
 blocked_by: []
 depends_on: []
 related: [vk3t8m2z]
@@ -107,7 +107,7 @@ flowchart TD
 
 The repository gains `stages/03-ranking/`: the contract (`AGENTS.md`) and three references (`projects.md`, `shortlist.md`, `recommendations.md`). There is no script. The stage only reads the projects and the earlier stages' folders.
 
-The root map forbids overwriting stored content without asking. As parsing does with its index rows, the contract names the few edits a run may make to its own files: update a profile outside `## Owner's corrections`; and in a recommendation file, change the status the owner settled, add facts and History lines, and add or refresh claims while the status is `suggested`. A finished shortlist is never changed.
+The root map forbids overwriting stored content without asking. As parsing does with its index rows, the contract names the few edits a run may make to its own files: update a profile outside `## Owner's corrections`; and in a recommendation file, change the status the owner settled, add facts and History lines, and add, refresh or drop claims while the status is `suggested`. A finished shortlist is never changed.
 
 ### Project profiles
 
@@ -255,7 +255,7 @@ A run matches a topic to an earlier file when both would change the same thing i
 
 | Its status | What the run does |
 | --- | --- |
-| `suggested` | Uses the same file, adding new claims or facts and a History line. It must earn its place again. If a source was parsed again since, its claims are copied afresh from the file the index names now. Claims from a source since rejected are dropped, and the idea is not suggested again if none remain |
+| `suggested` | Uses the same file, adding new claims or facts and a History line. It must earn its place again. If a source was parsed again since, its claims are copied afresh from the file the index names now. Claims from a source since rejected are dropped. If that would leave none, the file keeps its claims and gets a History line saying why the idea is not suggested again |
 | `chosen` | Lists it under Already under way |
 | `declined` or `done` | Lists it under Already decided |
 
