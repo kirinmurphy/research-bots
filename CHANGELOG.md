@@ -8,6 +8,8 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Added
 
+- You can name several sources in one request, to take in, parse or both. Each gets every check, one that fails does not stop the others, and you get one report at the end ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).
+- The subject file has a `## Projects` section for the projects you want to apply findings to. Ranking will read it once it is built; add it by hand to a `subject.md` you already have ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).
 - Parsing has a fresh reader, a subagent or new session that did not parse the source, look for claims the findings missed or overstated, before you review them. It takes up to three passes and records every suggestion and its answer in a `check.md` beside the findings; you can also ask for it on findings you already have ([ADR 0019](docs/adr/0019-have-a-fresh-reader-look-for-missed-claims-before-the-owner-s-review.md)).
 - A parsing stage (`stages/02-parsing/`) that turns one stored source into a findings file of claims, each with the source's exact words as its quote, and a script that checks every quote is found once in the stored text ([ADR 0016](docs/adr/0016-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md), [#7](https://github.com/kirinmurphy/research-bots/pull/7)).
 - A root map (`AGENTS.md`) and product goals (`GOALS.md`) that an agent tool follows directly, and an `intake/` procedure that stores YouTube transcripts, web pages, documents and pasted text unchanged in a storage folder outside the repository ([ADR 0008](docs/adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
@@ -26,6 +28,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Changed
 
+- Parsing writes "a speaker" when a transcript does not make clear who is talking, instead of guessing a name ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).
 - The review page is one `viewer.html` at the top of the storage folder. It opens on a list of your research subjects, and choosing one shows its sources. A new page can be read only by your own account on the computer; a rebuild keeps the permissions it has. A `viewer.html` left in a subject's folder is no longer updated and still holds full copies of your sources, so delete it once the new page is built ([ADR 0018](docs/adr/0018-build-one-review-page-for-all-subjects.md)).
 - Sources and findings are stored per research subject, in `<storage>/programming/` for now, instead of directly in the storage folder. If you have earlier content, move `01-intake/` and `02-parsing/` into `programming/` by hand; the procedures do not look for them in the old place ([ADR 0017](docs/adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md)).
 - Parsing takes the claims that fall within the subject's own `subject.md`, and leaves out what it says to skip, instead of a fixed rule about building software; setup asks for that file the first time. It takes the source's advice as well as its facts ([ADR 0017](docs/adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md)).

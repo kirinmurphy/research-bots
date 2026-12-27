@@ -45,6 +45,14 @@ Parsing only reads `<subject folder>/01-intake/` and `<subject folder>/subject.m
 
 When the owner asks for corrections, make them in the findings file under review, then do steps 6 and 8 again. Step 7 runs again only when they ask for a coverage check.
 
+## Several sources at once
+
+When the owner names several sources in one request, parse only those. "All the new ones" means every row in intake's `INDEX.md` with no row in parsing's: list them for the owner before starting. Before parsing the first, say how many there are and that each can take up to three fresh readers, then go on without waiting.
+
+Do steps 2 to 8 for one source at a time, its coverage check included, finishing each before the next, so that a run that stops leaves whole results. A source that cannot be parsed or needs the owner's answer waits; go on to the next.
+
+Report once: a table with one row per named source, giving its findings path, number of claims and check verdict, or why it was not parsed. Under it, put the rest of what step 9 asks for, by source, and every question for the owner. The owner still reviews each findings file on its own, as `## Check` says.
+
 ## Coverage check
 
 **If the prompt names this check, a source and a pass, you are the fresh reader:** follow `references/coverage-check.md` and nothing below.

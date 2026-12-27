@@ -40,6 +40,10 @@ Every new copy is stored in `failed/` and moves to `sources/` only once it passe
    - If the index check exits 2, report its message and carry on; the copy is still stored.
 9. **Report** to the owner the id, the folder, the size of the stored file, the check's result with any notes, and the path of `<storage>/viewer.html`, where they can read it. Say so when you finished an earlier copy instead of taking the source in anew, or changed a row of another source. On a fail the owner has not accepted, ask them to choose under "When a copy fails".
 
+## Several sources at once
+
+When the owner names several sources, take in only those; for a playlist or channel, ask which videos. Do steps 1 and 3 once, steps 2 and 4 to 7 for each source in turn, then step 8 once. One that fails or needs an answer waits while the rest go on, but when YouTube refuses the connection, leave the other videos too. Report once: a table with each source's result, then every question. If the owner also asked for parsing, parse those now in `INDEX.md` before reporting, and end with this stage's closing line, then parsing's.
+
 ## When the source is already there
 
 Deal with every match in `failed/` first, then those in `sources/`. When the owner asked to take the source in again, a failed copy or one with an index row does not stop you: finish any other match as the table says, then carry on with a new copy.

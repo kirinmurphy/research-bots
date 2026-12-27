@@ -10,6 +10,12 @@
 
 - <A priority, and what you want to know about it>
 
+## Projects
+
+<The projects you want to apply what you learn to, one per line. Ranking topics will match claims to these once it is built; parsing does not read them. Write "None." when there are none.>
+
+- <Name>: <what it is, in a few words>
+
 ## What to skip
 
 <Kinds of statement to leave out of findings, one per line. Write "Nothing." when there are none.>
