@@ -61,7 +61,7 @@ Findings written under older rules can draw suggestions those rules never asked 
 
 Only when the owner asks. Write `findings-<YYYY-MM-DD>.md` beside the earlier file, with `-2`, `-3` added if that name is taken, as intake names copies. Number its claims from 1. Once its quotes pass and its coverage check has ended, change the row's `Findings`, `Claims` and `Parsed` to the new file. The new file gets its own check file. Never change the earlier findings or their check file. Writing the new date in `Parsed` also removes a ` (rejected)` mark. The owner can ask to point the row back to an earlier file, which accepts that file, so its row carries no mark either.
 
-Corrections from the owner's review are different: make them in a temporary copy of the findings file under review, keep its claim numbers, and run the quote check on the copy. Once it passes, put it in place of that file. Then update the row's `Claims` if the count changed.
+Corrections from the owner's review are different: make them in a temporary copy, as Process in `stages/02-parsing/AGENTS.md` says, and keep the claim numbers. Then, if the index row names this file, update its `Claims` when the count changed; if it names another, leave it alone and say so.
 
 ## What the stored text lost
 

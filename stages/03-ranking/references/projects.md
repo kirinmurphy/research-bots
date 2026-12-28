@@ -68,12 +68,12 @@ The report lists every change to a profile except new dates, and new values of t
 
 Never change a project. Run only:
 
-- `git fetch --refmap= <remote> '+refs/heads/*:refs/remotes/<remote>/*'`, which updates only Git's copy of the remote. Do not run a plain `git fetch`: a project's own settings can make it overwrite a local branch;
+- `git fetch --no-tags --refmap= <remote> '+refs/heads/*:refs/remotes/<remote>/*'`, which updates only Git's copy of the remote. Do not run a plain `git fetch`: a project's own settings can make it overwrite a local branch;
 - Git commands that only read or search, such as `git log`, `git show`, `git grep` and `git ls-tree`, and commands that only read or search files;
 - a tool's own version command, such as `git --version`, when a fact depends on it;
 - the commands listed under `## Measurements`, once the owner has agreed to them.
 
-Fetching does not move the project's own branches. Read plans and decisions kept on a branch from Git's copy of the remote, such as `origin/plans`, with `git show` or `git grep`. When the local branch has commits that copy lacks, read those too and say so in the report. Read the local branch when the remote has no such branch.
+Fetching does not move the project's own branches. Read plans and decisions kept on a branch from Git's copy of the remote, such as `origin/plans`, with `git show` or `git grep`. When the local branch has commits that copy lacks, read those too and say so in the report. Read the local branch when the remote has no such branch; that copy can outlast a branch the remote dropped, and `git ls-remote --heads <remote> <branch>` shows whether it is still there. When the plans are on the branch that is checked out, read the files in the folder, and also what Git's copy of the remote has that the folder lacks.
 
 When none of these can read a project's open work, such as an issue list kept online, say in the report that it was not read.
 
