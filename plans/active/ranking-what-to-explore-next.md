@@ -1,6 +1,6 @@
 ---
 id: rquiewni
-next_action: The owner has approved both project profiles; run /plan-execute on this plan to run or finish the three trials.
+next_action: The three trials are finished. The owner decides whether a topic listed under "Considered, not listed" counts as found in trial 1, and whether to copy the approved profiles and a trial shortlist into real storage; then finish the review passes and hand off the pull request.
 blocked_by: []
 depends_on: []
 related: [vk3t8m2z]
@@ -633,4 +633,22 @@ Trial 1, 2026-12-28. The first pair of runs failed on agreement, so the instruct
 - The real storage folder was unchanged after every run.
 - Cost: 337,000 to 369,000 tokens for each run, and about 245,000 for each comparison.
 - The owner asked for a clearer line between what the findings say and what a recommendation adds.
+
+Trial 2, 2026-12-28: pass. The chosen recommendation was listed under Already under way and the declined one under Already decided, neither got a second file or was changed, and the profiles were updated without a question. All 31 copied claims match.
+
+Trial 3, 2026-12-28:
+
+| Measure | Result |
+| --- | --- |
+| Questions | Pass. The missing profile was shown before any source was taken in, with one question that belongs to it. Nothing else was asked until the shortlist |
+| Result | Pass. One report in the order asked for, with only the two new sources marked `(new)`, and the failed address with its reason. All 27 copied claims match |
+| First view | Pass. One entry in full, the others in one to five short sentences; the one asked for was then opened in full |
+| Settling | Pass. `not yet` while three entries were undecided, then the date |
+| Interruption | Pass. The new session said the last run had not finished, corrected the History line in all five files, and made no second file. All 31 copied claims match |
+
+- A session stood in for the owner in trial 3, using the profile the owner had approved and saying so each time.
+- The trial sessions were subagents. One reported that it could see text from the main session. It said it did not use it, but the runs were not fully isolated.
+- Two runs wrote that a project does not use something it does use. The instructions now ask for a search first. That rule, and the other wording changes made after the trials, have not been tried in a run.
+- The real storage folder was unchanged after every trial.
+- Cost: about 304,000 tokens for trial 2, 290,000 for the interruption run, and 368,000 reported for trial 3's main part, plus its six coverage readers, about 555,000 by its own report. The first profile drafts were not measured separately.
 
