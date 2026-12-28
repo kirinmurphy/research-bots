@@ -126,7 +126,7 @@ How sure: fairly. The saving is worked out from the documentation and has not be
 | `## Second reader` | Each pass and its points, and any `Changed` line. `stages/04-research/references/second-reader.md` says what goes here |
 | `## Decision` | The owner's decision with its date. Empty until then |
 
-The owner decides from this page, so keep it to a few minutes' reading: about 700 words before `## Second reader`. Keep every heading.
+The owner decides from this page, so keep it to a few minutes' reading: about 700 words before `## Second reader`. Count them before you set `ready`; over 900, cut the evidence that decides least. Keep every heading.
 
 - Give each part the one to three lines of evidence that decide it, not everything you read.
 - Quote one short sentence or less, and name a file once.

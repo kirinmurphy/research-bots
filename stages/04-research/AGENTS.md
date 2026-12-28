@@ -100,7 +100,7 @@ This can be another part, a higher page limit, a new condition or a correction, 
 
 1. Set the status to `open`, and bring the question, `Conditions` and the limit in `Pages read` up to date.
 2. Add a line under `## Second reader`, such as `- Changed 2027-01-06: page limit raised to 16`. The earlier passes stay, and the limit of two passes starts again.
-3. Mark `to do` each part and section the change affects, and continue as "Continue a run that stopped" says. The next pass takes the next number.
+3. Put `to do` above the text of each part and section the change affects, keeping that text until you replace it, and continue as "Continue a run that stopped" says. The next pass takes the next number.
 
 ## Find past answers
 
