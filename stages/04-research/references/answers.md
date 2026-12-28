@@ -51,7 +51,7 @@ Each line of evidence, under a part or under `## What speaks against it`, starts
 | Label | Meaning | Must have |
 | --- | --- | --- |
 | Documented | A primary source says it | A short exact quote, the link and the date it was read |
-| Your project | The project's files or measurements show it | The file, line and commit, or the command and its date |
+| Your project | The project's files or measurements show it | The file, line and commit, or the command and its date. For a file outside Git that the owner agreed to, its path, the line and the date it was read |
 | Worked out | Your own step from facts in this file | The facts it follows from |
 | Not found | No primary source was found | What was searched |
 
@@ -129,7 +129,7 @@ How sure: fairly. The saving is worked out from the documentation and has not be
 | `## What it rests on` | Every agreed part, numbered, with its evidence |
 | `## What speaks against it` | Evidence against the idea, with its labels. Write `- Nothing found.` and what was searched when there is none |
 | `## Still open` | What is not known, each with what would settle it. Name every part that was not found or not reached here. Write `- Nothing.` when there is none |
-| `## First step` | `Was:` the step that counted before this run: the one in the suggestion's file or, when the owner went ahead with an earlier answer that changed it and the idea was not suggested again since, that answer's, with its file name. `Now:` the step this answer supports with the result that would stop it, or `the same`, or `none` when the idea should not go ahead. Never put a different idea here |
+| `## First step` | `Was:` the step that counted before this run: the one in the suggestion's file or, when the owner went ahead with an earlier answer that changed it and no later History line says `suggested in` a shortlist, that answer's, with its file name. `Now:` the step this answer supports with the result that would stop it, or `the same`, or `none` when the idea should not go ahead. Never put a different idea here |
 | `## Second reader` | Each pass and its points, and any `Changed` line. `stages/04-research/references/second-reader.md` says what goes here |
 | `## Decision` | The owner's decision with its date. Empty until then |
 
