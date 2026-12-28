@@ -45,10 +45,11 @@ A profile is a short file about one project the owner wants to apply findings to
 ## Draft a new profile
 
 1. Find the project's folder. If you do not know where it is, ask the owner.
-2. Read its README and its goals. Look for a plans folder or a branch that holds plans, decision records, and a command that reports usage or cost. Ask the owner about whatever you cannot find.
+2. Run `git fetch` there, then read its README and its goals. Look for a plans folder or a branch that holds plans, decision records, and a command that reports usage or cost. Ask the owner about whatever you cannot find.
 3. Read the reasons its closed plans were dropped, and put the ones that turned an idea down under `## Already decided`. A search is enough; do not read every closed plan.
-4. Show the owner the whole draft, name each command under `## Measurements` that later runs will repeat, and wait for their corrections.
-5. Write the file once they agree. This happens once for each project.
+4. Under `## Measurements`, list each command with `not run yet` in place of a value. Do not run one the owner has not seen.
+5. Show the owner the whole draft, say that every run will repeat those commands, and wait for their corrections.
+6. Once they agree, run the commands, fill in the values and write the file. This happens once for each project.
 
 ## Bring a profile up to date
 
@@ -69,6 +70,8 @@ Never change a project. Run only:
 
 - `git fetch`;
 - Git commands that only read or search, such as `git log`, `git show`, `git grep` and `git ls-tree`, and commands that only read or search files;
-- the commands listed under `## Measurements`, which the owner saw in the first draft.
+- the commands listed under `## Measurements`, once the owner has agreed to them.
+
+When none of these can read a project's open work, such as an issue list kept online, say in the report that it was not read.
 
 To add a new measurement command, propose it in the report and wait for the owner's yes.

@@ -68,7 +68,7 @@ The owner decides; you write the change, and add a dated History line, with the 
 
 ## When a topic matches an earlier file
 
-It matches when both would change the same thing in the same project. When you are not sure, say so in the report instead of making a second file.
+It matches when both would change the same thing in the same project. When you are not sure, treat it as a match, follow the row for that file's status, and name the doubt in the report. Do not make a second file.
 
 | The file's status | What to do |
 | --- | --- |
@@ -89,4 +89,4 @@ Before using a `suggested` file again, look at each source it cites in the parsi
 | Once the owner has decided | Only the status, when the owner changes it. The first step stays as it was, so that a result can be compared with it |
 | At any status | New History lines. Old ones stay, except as below |
 
-**A run that stopped early** leaves files whose newest History line names a shortlist that does not exist. Before a new run writes anything, change each such line to `<date>: suggested in a run that did not finish`, and say so in the report. Then treat the files like any other suggestion.
+**A run that stopped early** leaves files with a History line that names a shortlist that does not exist. Before a new run writes a recommendation file or a shortlist, look at every History line, not only the newest, and change each such line to `<date>: suggested in a run that did not finish`, and say so in the report. Then treat the files like any other suggestion.

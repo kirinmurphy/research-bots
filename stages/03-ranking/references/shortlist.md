@@ -30,7 +30,7 @@ A closed plan is not always a "no":
 | Already decided | The owner declined or settled it, or its recommendation is `declined` or `done`. Say when and where, and name any new evidence against that decision | One line each |
 
 - Five is a limit, not a target. List a candidate that misses a limit in one line under `## Considered, not listed`, with the reason.
-- A topic stays under Already decided unless the owner reopens it. Reopening sets a declined recommendation back to `suggested`.
+- A topic stays under Already decided unless the owner reopens it. "Record a choice" in `stages/03-ranking/AGENTS.md` says how. An idea reopened under `## Owner's corrections` is no longer decided.
 - When a project has nothing under Explore, say so in one line there.
 
 ## The short online check
@@ -107,7 +107,7 @@ This order is a judgment; another run may differ.
 
 | Part | Rule |
 | --- | --- |
-| `Settled` | `not yet` until the owner has chosen, declined or left every Explore entry, then the date. With no Explore entry, the date it is written |
+| `Settled` | `not yet` until the owner has chosen, declined or left every Explore entry, then the date. While some are open, name the ones left by their position: `not yet; left: 2`. With no Explore entry, the date it is written |
 | `Procedure` | The commit of this repository, from `git rev-parse --short HEAD` run in the repository. If `git status --short stages/03-ranking` shows changes, add ` (with uncommitted changes)` |
 | `Origin` | Where the idea came from, in a few words: how many sources, and any plan or measurement |
 | A quick check | Its project, what to do, the claims it rests on, the fact checked online with its link and date, and what would show it is not worth keeping |

@@ -35,7 +35,7 @@ When the owner wants the newest findings file finished, read the source as step 
 | The same line, and that pass says `Nothing to add.` or has an outcome on every suggestion | Going on from the quote check in the loop. The pass changed the findings if any outcome is not `Turned down` |
 | `pass`, or any other `fail:` | Nothing more: the loop has ended |
 
-Then add or update the index row and report, as Process says; for a file that is not the newest, treat the row as step 3 of "Checking findings already there" says. Leave the findings file's `Parsed` and `Procedure` lines as the first run wrote them, and give the row that `Parsed` date. The report's counts cover the whole check, not only what this run did.
+Then add or update the index row and report, as Process says; for a file that is not the newest, treat the row as step 3 of "Checking findings already there" says. Leave the findings file's `Parsed` and `Procedure` lines as the first run wrote them, and give the row that `Parsed` date, keeping a ` (rejected)` mark the row has. The report's counts cover the whole check, not only what this run did.
 
 ## No way to start a fresh reader
 
