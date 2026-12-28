@@ -14,6 +14,8 @@ A part is something you must find out to answer it. Take at most five, from the 
 
 Say where each part came from. Leave out a part that would not change the decision.
 
+On a later run, start from what the owner says has changed and what the newest answer left open. Do not ask again what it settled.
+
 Show the owner the question like this, then wait. This example is invented:
 
 ```text
@@ -127,7 +129,7 @@ How sure: fairly. The saving is worked out from the documentation and has not be
 | `## What it rests on` | Every agreed part, numbered, with its evidence |
 | `## What speaks against it` | Evidence against the idea, with its labels. Write `- Nothing found.` and what was searched when there is none |
 | `## Still open` | What is not known, each with what would settle it. Name every part that was not found or not reached here. Write `- Nothing.` when there is none |
-| `## First step` | `Was:` the step in the suggestion's file. `Now:` the step the answer supports with the result that would stop it, or `the same`, or `none` when the idea should not go ahead. Never put a different idea here |
+| `## First step` | `Was:` the step that counted before this run: the one in the suggestion's file or, when the owner went ahead with an earlier answer that changed it, that answer's. `Now:` the step this answer supports with the result that would stop it, or `the same`, or `none` when the idea should not go ahead. Never put a different idea here |
 | `## Second reader` | Each pass and its points, and any `Changed` line. `stages/04-research/references/second-reader.md` says what goes here |
 | `## Decision` | The owner's decision with its date. Empty until then |
 
