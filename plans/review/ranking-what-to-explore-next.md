@@ -684,3 +684,7 @@ Trial 3, 2026-12-28:
 - The real storage folder was unchanged after every trial.
 - Cost: about 304,000 tokens for trial 2, 290,000 for the interruption run, and 368,000 reported for trial 3's main part, plus its six coverage readers, about 555,000 by its own report. The first profile drafts were not measured separately.
 
+### Approval
+- Decision: approved
+- Reviewed implementation commit: 30c5641129f5471b6a39dc51c7525d22e19b5a8a
+- Confirmed by: human
