@@ -32,7 +32,7 @@ Do not read anything else in other answers, or any notes from the research agent
 
 ## Process
 
-1. **Open every link and project file the answer cites,** and look for each quote, line or figure. Search the page's own text for a quote, not a summary of the page. A quote that is not there word for word is a point. List each one you could not open; that is not a point against the answer.
+1. **Open every link and project file the answer cites,** and look for each quote, line or figure. Search the page's own text for a quote, not a summary of the page. A quote that is not there word for word is a point. Read a project file at the commit the answer names, not as it is now. For a figure that came from a command, run the command again if you may; a value that differs is a point only when the project's changes since then do not explain it. List each one you could not open or run; that is not a point against the answer.
 2. **Compare each fact with its quote or line.** Report one that says more: a limit or version dropped, or a detail the quote does not hold. Report a line of evidence that has none of the labels, or lacks what its label must have; a part that says `Not reached` needs none.
 3. **Follow the reasoning.** Ask whether the answer and the first step follow from the facts, and whether each `Worked out` line follows from the facts it names. Report one that does not, or that hides a guess.
 4. **Look for evidence against the answer** in primary sources, on at most five pages the answer does not cite. Report only what would change the answer, a fact in it or the first step. A missing detail that changes none of them is not a point.
@@ -48,6 +48,6 @@ Finding nothing is a good result. Never add a point to fill up a list, and leave
 Lines at the end of `## Second reader` in the answer file, and no other change to it or to any other file:
 
 - One line that opens the pass: `- Pass <n>, by <your model>, as a subagent. Opened <x> of <y> links.` Write `as a new session` when you are one. Count each different web address once.
-- When you could not open some, the next line names them: `- Could not open: <links>.`
+- When you could not open or run some, the next line names them: `- Could not open: <links, files or commands>.`
 - One line for each point, in at most three short sentences: which fact or section, what is wrong, and the quote and link, or the reason, that shows it. The owner reads these too. End it there; the research agent adds the outcome.
 - With no points, the line `- Nothing to correct.`

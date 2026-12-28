@@ -122,14 +122,14 @@ How sure: fairly. The saving is worked out from the documentation and has not be
 | `Suggestion` | The suggestion's file, from the subject folder |
 | `Status` | `open`, `ready` or `decided`, as the next table says |
 | `Conditions` | What the owner added, or `none` |
-| `Pages read` | How many of how many. Bring it up to date each time you fill in a part. `0 of 0` when the run was agreed without web access |
+| `Pages read` | How many of how many. Raise it in the file as you open each page, so that a session that continues the run knows what is left. `0 of 0` when the run was agreed without web access |
 | `Updated` | The date of the last change |
 | `Procedure` | The commit of this repository, from `git rev-parse --short HEAD` run in the repository. If `git status --short stages/04-research` shows changes, add ` (with uncommitted changes)` |
 | `## Answer` | The answer in a few sentences, then `How sure:` with a reason, never a number. When it points to a different idea, say so here |
 | `## What it rests on` | Every agreed part, numbered, with its evidence |
 | `## What speaks against it` | Evidence against the idea, with its labels. Write `- Nothing found.` and what was searched when there is none |
 | `## Still open` | What is not known, each with what would settle it. Name every part that was not found or not reached here. Write `- Nothing.` when there is none |
-| `## First step` | `Was:` the step that counted before this run: the one in the suggestion's file or, when the owner went ahead with an earlier answer that changed it, that answer's, with its file name. `Now:` the step this answer supports with the result that would stop it, or `the same`, or `none` when the idea should not go ahead. Never put a different idea here |
+| `## First step` | `Was:` the step that counted before this run: the one in the suggestion's file or, when the owner went ahead with an earlier answer that changed it and the idea was not suggested again since, that answer's, with its file name. `Now:` the step this answer supports with the result that would stop it, or `the same`, or `none` when the idea should not go ahead. Never put a different idea here |
 | `## Second reader` | Each pass and its points, and any `Changed` line. `stages/04-research/references/second-reader.md` says what goes here |
 | `## Decision` | The owner's decision with its date. Empty until then |
 
