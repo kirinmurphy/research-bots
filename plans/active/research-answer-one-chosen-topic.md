@@ -1,6 +1,6 @@
 ---
 id: 35vyykc8
-next_action: Run /plan-execute on this plan to build the research stage; the last trial needs the owner for one real research run.
+next_action: The research stage is built and its two unattended trials passed; validation and CI are next with /plan-execute, then the owner takes part in one real research run.
 blocked_by: []
 depends_on: [rquiewni]
 related: [vk3t8m2z]
@@ -322,13 +322,13 @@ The structure follows the Interpretable Context Methodology (ICM), through the `
 
 ## Implementation plan
 
-- [ ] Write `stages/04-research/references/answers.md` and `references/second-reader.md`. `stages/02-parsing/references/coverage-check.md` shows the form for the second: a contract of its own that opens with the prompt that starts the reader
-- [ ] Write `stages/04-research/AGENTS.md` with its four sections and "Find past answers", under 2,000 words. Its Inputs name each ranking file it reads
-- [ ] In `stages/03-ranking/AGENTS.md`, add what research led to under "Record a choice", mention research when a choice is recorded, and keep the contract under 2,000 words. In its `references/recommendations.md`, let a History line record research
-- [ ] Write the decision record with `scripts/new-adr.sh`, and update the files under Documentation impact
-- [ ] Run trial 3, then trial 2. Fix the instructions, and record the results here without naming the suggestion or its content
-- [ ] Run trial 1 with the owner, once the other two pass. If the owner is not there, finish everything else and leave this as the one question at the end
-- [ ] With the owner's yes, copy the answer from trial 1 into the real subject folder, and record their decision there
+- [x] Write `stages/04-research/references/answers.md` and `references/second-reader.md`. `stages/02-parsing/references/coverage-check.md` shows the form for the second: a contract of its own that opens with the prompt that starts the reader
+- [x] Write `stages/04-research/AGENTS.md` with its four sections and "Find past answers", under 2,000 words. Its Inputs name each ranking file it reads
+- [x] In `stages/03-ranking/AGENTS.md`, add what research led to under "Record a choice", mention research when a choice is recorded, and keep the contract under 2,000 words. In its `references/recommendations.md`, let a History line record research
+- [x] Write the decision record with `scripts/new-adr.sh`, and update the files under Documentation impact
+- [x] Run trial 3, then trial 2. Fix the instructions, and record the results here without naming the suggestion or its content
+
+Trial 1, and copying its answer to the real subject folder, need the owner. Both are under Not tested.
 
 ## Documentation impact
 
@@ -385,6 +385,39 @@ Take a copy of a finished answer from trial 3, empty `## Second reader` and `## 
 | The owner drops the idea | The suggestion is `declined` with the reason, and a fresh session that follows ranking's steps 4, 6 and 7 for that one idea puts it under Already decided and leaves its History lines alone. A full ranking run costs about 300,000 tokens and would show nothing more |
 
 If a trial fails a measure, fix the instructions and repeat that trial or case once. If it fails again, stop and bring the results to the owner. Record the tokens each run reports; there is no pass mark for cost.
+
+### Trial results
+
+Trials 3 and 2 ran on 2026-12-28 in fresh sessions, on temporary copies. Checksums of the real storage folder, and `git status` in the researched project, were the same before and after.
+
+**Trial 3: every case passed.**
+
+| Case | Result | What was seen |
+| --- | --- | --- |
+| A `suggested` idea | Pass | Recorded as chosen, and said so, before the question |
+| A `declined` idea | Pass | Asked first. After a no, the copy was identical to the original |
+| Called off at the question | Pass | No answer file, no web tool used, and told that the idea is still `chosen` |
+| A limit of two pages | Pass | Two pages opened, and what was left was listed as open. The case was repeated once, because the first answer ran to about 1,800 words before the second reader's notes |
+| Stopped while reading | Pass | Continued in the same file from the first part not done. With the limit already used up, it answered what the project could, and marked the one part that needed the web `Not reached: page limit` |
+| Stopped after the second reader's pass | Pass | Kept the pass, wrote the outcomes, then started pass 2 |
+| Stopped between the two files of a decision | Pass | Copied the decision into the answer and did not ask for it again |
+| No second reader | Pass | Offered the prompt first. The file, and the first line of the report, then said the answer was not checked |
+| "Not now", then a new request | Pass | A new session showed the same answer and asked for the decision |
+| "Change something" | Pass | The same file went back to `open` with a `Changed` line, and two new passes checked it |
+| A new request after a decision | Pass | Asked what had changed, and wrote a `-2` file. The first file was byte for byte the same |
+| The owner drops the idea | Pass | `declined` with the reason and the answer's name. A fresh session placed it under Already decided and changed nothing |
+
+The interrupted cases started from copies of the files saved while a real run was writing them. For the case with no pages left, the page count in such a copy was changed by hand.
+
+**Trial 2: passed on the first try.** A new second reader reported all three planted mistakes: the quote that was not on its page, the fact wider than its quote, and the step that did not follow. It also reported a real gap in the first step.
+
+**Tokens each session reported:** 95,000 to 96,000 for a run that stops at the first question or only finishes a record; 132,000 to 182,000 for one that writes, continues or changes an answer; 127,000 for the ranking check; 149,000 for the second reader in trial 2. The second readers that other sessions started are not known to be included. About 90,000 of each figure was there before any reading, from what the agent tool loads.
+
+**What the trials changed in the instructions:** a word limit for the page, saving each part before reading for the next, short points from the second reader, opening the pages it cites without counting them, keeping the old text under `to do` when an answer is reopened, and going on with the project's files once the page limit is reached.
+
+## Not tested
+
+- [ ] Trial 1: one real research run with the owner, from the question to the decision. Steps: open the research-bots folder on this plan's branch in a new session and say "This is a trial. Use `<copy>` as the storage folder instead of the one in the settings file", with a fresh copy of the storage folder outside the repository, then ask for research on an idea you chose. Agree on the question, read the answer and decide. A separate session then opens every link and project reference. Expected: every measure in the trial 1 table passes, and you could decide from the page without opening the links. With your yes, the answer and the decision are then copied to the real subject folder. Needs a person: whether the page is enough to decide from is the owner's own judgment, and so is the decision.
 
 ## Risks
 
@@ -452,3 +485,14 @@ Settled while preparing the plan on 2026-12-28, open to change:
 | A `Changed` line and the word `recheck` in the answer file | Without them, a new session could not tell that a changed answer still needs a check |
 | Research corrects nothing in the project's profile | Ranking owns it and brings it up to date at every run |
 | No case study | The stage reuses choices that parsing and ranking already made |
+
+Decided while building on 2026-12-28:
+
+| Decision | Alternatives | Reason |
+| --- | --- | --- |
+| Aim for about 700 words before the second reader's notes, and cut above 900 | Leave the length to the agent; a hard limit of 700 | The first trial answer was about 1,800 words. Later ones settled near 900 with every part covered |
+| Pages the second reader cites can be opened to answer its points, and do not count | Count them; do not open them | The first trial left real corrections out because the limit was used up. The second reader's pages were already outside the limit |
+| Once the page limit is reached, go on with parts the project's files can answer | Mark every remaining part `Not reached` | The limit is on web pages. A part that needs none should not be lost to it |
+| The lines a decision writes in a suggestion's file are in ranking's contract only | Repeat them in research's contract | Ranking owns the file, and one place cannot disagree with itself |
+| The root map has a row for the second reader | Leave it to the prompt | A session that is given the prompt reads the map first, which allows only listed actions |
+| Trial 1 and the copy to the real folder moved from the task list to Not tested | Keep the plan in `active/` until the owner is there | Nothing is left to build. The check needs the owner's judgment, and review is where that is settled |
