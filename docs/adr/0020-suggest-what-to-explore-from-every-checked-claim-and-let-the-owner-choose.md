@@ -10,7 +10,7 @@ Parsing leaves claims that nobody turns into a decision. The owner wants to hand
 
 [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md) has the owner review each output before the next stage uses it. By December 2026 the owner had reviewed the findings of 2 of 10 sources, and nothing recorded that they had. Waiting for every review would leave most claims unused, or make the owner read all of them first, which the list is meant to spare them.
 
-A trial in December had two sessions rank the same sources without seeing each other's work. They agreed on four topics and differed on others, suggested ideas the owner had already declined, and found facts in the sources that were out of date.
+A trial in December had two sessions rank the same sources without seeing each other's work. They agreed on four topics and differed on others. One suggested something close to an idea the owner had already declined, and facts in the sources turned out to be out of date.
 
 ## Options considered
 

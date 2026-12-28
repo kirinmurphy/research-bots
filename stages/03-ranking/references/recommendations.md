@@ -15,11 +15,11 @@ One file for each suggestion, kept across runs, so that a later run knows what t
 
 ## Where this comes from
 
-- **The sources say:** one video says a team that already runs Postgres can use a jobs table instead of a separate queue.
+- **The sources say:** one video says a Postgres jobs table can take a team that already runs Postgres a long way.
 - **Your project shows:** polling causes most of the 4,100 daily requests, and Postgres is already there.
 - **The agent added:** start with courier polling. The video names no first use.
 - **What decided its rank:** your request count, more than the video.
-- **Past decisions:** open plan k3x9 covers polling, and this would change its method. No closed plan found; searched "queue", "polling" and "jobs".
+- **Past decisions:** open plan k3x9 covers polling, and this would change its method. Closed plan p7w2 turned down a hosted queue as too costly; this one runs in the database the project already has. Searched "queue", "polling" and "jobs".
 
 ## Claims
 
@@ -36,7 +36,7 @@ Half a day. Old jobs must be removed, or the table grows.
 
 ## First step
 
-Move one courier to a jobs table on a test copy. Stop if requests do not fall by a third.
+Move one courier to a jobs table on a test copy. Stop if requests do not fall by a third; that number is the agent's judgment.
 
 ## History
 

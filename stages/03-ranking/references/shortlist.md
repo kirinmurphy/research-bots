@@ -8,7 +8,7 @@ A topic is a decision worth thinking about, drawn from claims in one or more sou
 
 - A claim may support several topics. Sources by the same speaker or author, or repeating the same origin, count as one source.
 - A topic goes on only when it would change something in a project's goals, open work or measurements. List each of the others in one line under `## No match`.
-- A recommendation is a topic applied to one project, with one first step and one result that would stop it. Topics that share a first step become one recommendation. So do topics that would move the same measurement by changing the same part of the project, such as everything a program loads when it starts: that is one decision for the owner. Take the first step that finds out most for the least.
+- A recommendation is a topic applied to one project, with one first step and one result that would stop it. Topics that share a first step become one recommendation. So do topics that would move the same measurement by changing the same part of the project, such as two ways to send fewer delivery alerts: that is one decision for the owner. Take the first step that finds out most for the least.
 - Count a source as support only when it recommends the idea or reports a result that favors it. One that only says how to test or do it is counted apart, as support for the method. When a source argues against the idea, say so in the entry.
 - Search the project before writing that it does not use or do something, in any group. An earlier shortlist is not proof.
 - Leave out an idea that `## Owner's corrections` in the project's profile rules out, and list it in one line under `## Considered, not listed`.
@@ -45,7 +45,7 @@ A closed plan is not always a "no":
 
 This answers one question for a few facts: is it still true? Finding out what is unknown about a topic is research, a later stage.
 
-- Take at most eight Explore candidates. For each, check up to three facts that would change or sink the suggestion if they were wrong, such as a current default, a price, a license or whether a command exists.
+- Take at most eight Explore candidates. When there are more, take the eight that come first by "Order" below, and list the rest under `## Considered, not listed` as not checked. For each, check up to three facts that would change or sink the suggestion if they were wrong, such as a current default, a price, a license or whether a command exists.
 - For a quick check that depends on a setting, a command or a price, check that one fact.
 - Before suggesting that something be built, check whether a tool the project uses already does it.
 - Use primary sources: official documentation, the tool's own repository, a pricing page.
@@ -57,9 +57,9 @@ This answers one question for a few facts: is it still true? Finding out what is
 
 ## Order
 
-Put every candidate for Explore in one order before applying the limit, so that the five listed are the strongest and not the first ones found. Order by judgment, weighing in this sequence:
+Put every candidate you checked in one order before applying the limit of five, so that the five listed are the strongest and not the first ones found. Order by judgment, weighing in this sequence:
 
-1. The likely effect on a goal or measurement in the project's profile. When the measurement is not quite what the owner cares about, such as tokens when they care about cost, say how far apart the two are.
+1. The likely effect on a goal or measurement in the project's profile. When the measurement is not quite what the owner cares about, such as requests when they care about the bill, say how far apart the two are.
 2. The strength of the evidence: measured in the project or confirmed online, then separate sources that agree, then one source's word.
 3. The cost of the first step, which is what it takes to find out that the idea is wrong.
 
@@ -83,7 +83,7 @@ Say why each entry is above the next one, and what would move it. Mark neighbors
 | # | Recommendation | Project | Origin | File |
 | --- | --- | --- | --- | --- |
 | 1 | Move courier polling to a jobs table | Parcel tracker | Request count, one video, plan k3x9 | [file](../recommendations/courier-jobs-table.md) |
-| 2 | Send delivery alerts in batches | Parcel tracker | Two pages | [file](../recommendations/batch-alerts.md) |
+| 2 | Send delivery alerts in batches | Parcel tracker | One page | [file](../recommendations/batch-alerts.md) |
 
 - 1 is above 2 because it has the larger effect on requests per day. Close call: a complaint about alerts would swap them.
 - 2 is last because no figure supports it yet.
