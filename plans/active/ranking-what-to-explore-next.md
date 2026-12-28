@@ -1,6 +1,6 @@
 ---
 id: rquiewni
-next_action: Run /plan-execute on this plan to build the ranking stage; it starts by writing how project profiles work and drafting one for each project, which the owner corrects.
+next_action: The owner corrects the two drafted project profiles in the session that built the stage, then /plan-execute on this plan runs the three trials.
 blocked_by: []
 depends_on: []
 related: [vk3t8m2z]
@@ -446,11 +446,11 @@ Ranking writes inside its own storage folder on the same terms as intake and par
 
 - [x] Copy the two trial shortlists and `comparison-key.md` to `<subject folder>/03-ranking/trial/`. Done on 2026-12-27 with the owner's yes; each copy matched its original. They hold the owner's content, so they are not in this repository
 - [ ] Write `stages/03-ranking/references/projects.md`, then draft both project profiles in a temporary copy of the storage folder, used as Validation describes, and have the owner correct them
-- [ ] Write `references/shortlist.md` and `references/recommendations.md`
-- [ ] Write `stages/03-ranking/AGENTS.md` with its four sections, under 2,000 words, plus short sections for recording a choice and finding past recommendations
-- [ ] Let one request run from batch to shortlist: extend the root map's exception, and the "Several sources at once" sections of intake and parsing
-- [ ] Update parsing's `## Check`, the root map, `GOALS.md` and the other files under Documentation impact
-- [ ] Write the decision record for the stage, amending 0009 (the owner reviews each output before the next stage uses it) and 0016. It also says why ranking reads far more than the 8,000 tokens per step that the folder method (ICM) advises: comparing every claim in one read is the job, and splitting it would need stored topics
+- [x] Write `references/shortlist.md` and `references/recommendations.md`
+- [x] Write `stages/03-ranking/AGENTS.md` with its four sections, under 2,000 words, plus short sections for recording a choice and finding past recommendations
+- [x] Let one request run from batch to shortlist: extend the root map's exception, and the "Several sources at once" sections of intake and parsing
+- [x] Update parsing's `## Check`, the root map, `GOALS.md` and the other files under Documentation impact
+- [x] Write the decision record for the stage, amending 0009 (the owner reviews each output before the next stage uses it) and 0016. It also says why ranking reads far more than the 8,000 tokens per step that the folder method (ICM) advises: comparing every claim in one read is the job, and splitting it would need stored topics
 - [ ] Run the trials under Validation, fix the instructions, and record the results in this plan without naming the suggestions themselves
 - [ ] With the owner's yes, copy the corrected profiles, the shortlist they prefer and all of that run's recommendation files into the real subject folder
 
@@ -546,7 +546,9 @@ Record the tokens each run reports, and the first profile draft separately. Ther
 
 ## Open questions
 
-None block the build. Two are left for the trials to answer:
+- Are the two drafted profiles right? A wrong profile makes every list wrong in the same way, so an agent cannot settle this. It blocks the profile task, the trials, and copying results to the real storage folder.
+
+Two are left for the trials to answer:
 
 - Are five Explore entries the right limit? The owner's marks in trial 1 will show whether the last ones are worth reading.
 - Do the profiles make two runs agree more than they did in December? One comparison can suggest it but not prove it.
@@ -584,3 +586,12 @@ Chosen while writing, open to change:
 | One file per recommendation | Its status outlives a run, and two later plans add to it: "Review recommendations after they are acted on" and "Recommend new ideas from broader goals" |
 | Closed plans are searched, not summarized | Reading them all would cost far more than any run needs |
 | Profiles do not list open work | It goes stale, and reading it fresh costs about 10,000 tokens |
+
+Decided while building, 2026-12-28:
+
+| Decision | Reason | Instead of |
+| --- | --- | --- |
+| The steps for a request that also asks what to explore are written once, in ranking's contract; intake and parsing point there | Three copies would drift, and intake's contract is already over its advised length | Listing the first questions in intake |
+| A `Correct a profile` section in the contract, with its place in the root map | The owner can correct a profile at any time, and without a row the map would answer "no procedure" | Corrections only during a run |
+| `docs/workflow.html` is not updated | Pull request 12, which adds it, was still open on 2026-12-28 | Editing a page that is not on main |
+| The decision record is 0020 | The next free number | None |
