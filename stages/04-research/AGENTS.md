@@ -32,7 +32,7 @@ Write only inside `<subject folder>/04-research/`, except where "Record a choice
 4. **Look for an earlier answer,** by the second table there.
 5. **Agree on the question.** Read the suggestion and the profile, and show the question, its parts and the page limit, as "The question and its parts" in `references/answers.md` says. With no web access, say so here: the owner chooses between an answer from the project alone and waiting. Wait for a yes. Open no web page before it. If the owner calls it off, write no answer file, and say that the suggestion is still `chosen`.
 6. **Write the answer file** with `Status: open` and `to do` under each part and section, as `references/answers.md` shows.
-7. **Read for one part at a time,** within the page limit, and fill in each part and `Pages read` before the next. When the limit is reached, replace each `to do` that is left under a part with `Not reached: page limit`.
+7. **Read for one part at a time,** within the page limit. Save each part and `Pages read` to the file before you read for the next, so that a stopped run loses little. When the limit is reached, replace each `to do` that is left under a part with `Not reached: page limit`.
 8. **Write the other sections** from the evidence: what speaks against it, what is still open, the answer and the first step.
 9. **Have it checked** by a second reader, as "The second reader" below says.
 10. **Set `Status: ready` and report.** If the answer was not checked by a second reader, open with that. Then give the answer and how sure it is, what speaks against it, what is still open, and the first step before and now. Add what the second reader changed, facts it could not open, any outcome marked `not rechecked`, and anything in the profile that is wrong. End by asking the owner to go ahead, change something, drop the idea or leave it for now.
@@ -75,10 +75,10 @@ Take the first row that fits the `open` answer, do it, and look again:
 1. **Start one:** a subagent or a new session with none of this conversation, with the prompt in `references/second-reader.md` and nothing more. Do not say what you are unsure of. Never do the pass yourself.
 2. **If it ends without writing a pass,** start that pass once more with a new one. If that one writes nothing either, treat it as unable to run.
 3. **If your tool can start neither,** offer the owner the prompt to paste into a new session. If they do not want to, or it could not run, write `- not checked by a second reader` under `## Second reader`.
-4. **Answer each point.** Look at the source again, then correct the answer or keep it, and end the point's line with `Outcome:` and what you did, or why nothing changed. When the correction changes `## Answer` or the `Now` line under `## First step`, end the outcome with `recheck`.
+4. **Answer each point.** Look at the source again, then correct the answer or keep it, and end the point's line with `Outcome:` and a few words on what you did, or why nothing changed. When the correction changes `## Answer` or the `Now` line under `## First step`, end the outcome with `recheck`.
 5. **Start pass 2** when an outcome ends with `recheck`. There are at most two passes until the owner next changes something. A correction to those sections after the second pass ends with `not rechecked` instead.
 
-Pages you open again to answer a point do not count toward the limit. A new page does.
+To answer a point, you may open again any page the answer or the second reader cites. Those do not count toward the limit; another page does.
 
 ## The decision
 

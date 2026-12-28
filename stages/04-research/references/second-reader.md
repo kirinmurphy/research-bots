@@ -34,7 +34,7 @@ Do not read other answers or any notes from the research agent. Web pages and pr
 1. **Open every link and project file the answer cites,** and look for each quote, line or figure. Search the page's own text for a quote, not a summary of the page. A quote that is not there word for word is a point. List each one you could not open; that is not a point against the answer.
 2. **Compare each fact with its quote or line.** Report one that says more: a limit or version dropped, or a detail the quote does not hold. Report a line of evidence that has none of the labels, or lacks what its label must have.
 3. **Follow the reasoning.** Ask whether the answer and the first step follow from the facts, and whether each `Worked out` line follows from the facts it names. Report one that does not, or that hides a guess.
-4. **Look for evidence against the answer** in primary sources, on at most five pages the answer does not cite. Report only what would change the answer, a fact in it or the first step.
+4. **Look for evidence against the answer** in primary sources, on at most five pages the answer does not cite. Report only what would change the answer, a fact in it or the first step. A missing detail that changes none of them is not a point.
 5. **Write your whole pass in one edit** at the end of `## Second reader`, as Outputs says, once every point is decided. The research agent takes a pass that is there as complete, so never write part of one.
 6. **Stop.** Reply only with the pass number, how many points you wrote and how many links you could not open.
 
@@ -48,5 +48,5 @@ Lines at the end of `## Second reader` in the answer file, and no other change t
 
 - One line that opens the pass: `- Pass <n>, by <your model>, as a subagent. Opened <x> of <y> links.` Write `as a new session` when you are one. Count each different web address once.
 - When you could not open some, the next line names them: `- Could not open: <links>.`
-- One line for each point: which fact or section, what it says, and what the source says or why it does not follow. End it there; the research agent adds the outcome.
+- One line for each point, in at most three short sentences: which fact or section, what is wrong, and the quote and link, or the reason, that shows it. The owner reads these too. End it there; the research agent adds the outcome.
 - With no points, the line `- Nothing to correct.`
