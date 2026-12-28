@@ -1,6 +1,6 @@
 ---
 id: rquiewni
-next_action: The owner approved the work and merged pull request 17; run /plan-close to confirm it landed and clean up.
+next_action:
 blocked_by: []
 depends_on: []
 related: [vk3t8m2z]
