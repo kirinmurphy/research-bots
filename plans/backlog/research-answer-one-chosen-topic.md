@@ -136,23 +136,23 @@ Agent  Will a jobs table cut our courier requests by a third without missing upd
 
 ### What starts a run
 
-The owner names one suggestion. Its status decides what happens first:
+The owner names one suggestion. If its newest History line names an answer that is not yet `decided`, an earlier session stopped while recording the decision: the agent copies that decision into the answer and sets it to `decided`. Then the suggestion's status decides what happens:
 
 | Status | What the agent does |
 | --- | --- |
-| `chosen` | Shows the question |
-| `suggested` | Says that asking counts as choosing it, records that through ranking's "Record a choice", then shows the question. The suggestion stays `chosen` even if the owner calls the research off, and the agent tells them so |
-| `declined` or `done` | Says when and why it was closed, and asks whether to reopen it. On a yes it reopens the suggestion, records it as chosen, and shows the question |
+| `chosen` | Goes on |
+| `suggested` | Says that asking counts as choosing it, records that through ranking's "Record a choice", then goes on. The suggestion stays `chosen` even if the owner calls the research off, and the agent tells them so |
+| `declined` or `done` | Says when and why it was closed, and asks whether to reopen it. On a yes it reopens the suggestion, records it as chosen, and goes on |
 
 An idea on a shortlist without its own file, such as a quick check, gets one first, as "Record a choice" already says. If the shortlist shows such an idea as already decided by a closed plan or the profile, the agent asks before reopening it, as for a declined one. For a question with no suggestion behind it, the agent says that research starts from a suggestion and stops.
 
-Once the suggestion is `chosen`, the agent looks for an earlier answer to it. The newest one, with the highest number at the end of its name, decides what happens. The `Suggestion` line says which idea an answer belongs to:
+Once the suggestion is `chosen`, the agent looks for an earlier answer to it. With none, it shows the question. The newest one, with the highest number at the end of its name, decides what happens. The `Suggestion` line says which idea an answer belongs to:
 
 | Its `Status` | What the agent does |
 | --- | --- |
 | `open` | Continues it |
 | `ready` | Shows it and asks for the decision |
-| `decided` | Asks what has changed, then starts a new run with its own file. The earlier answer stays as it is |
+| `decided` | Asks what has changed, then shows the question for a new run with its own file. The earlier answer stays as it is |
 
 ### The question and its parts
 
@@ -174,7 +174,7 @@ When the answer points to a different idea, the agent says so under `## Answer` 
 | Page limit | 12 web pages by default, counting each page opened to answer the question. Search results, project files and the second reader's pages do not count |
 | When to stop | Every part is answered, or the limit is reached. The remaining parts are listed as open. The owner can allow more pages when they see the answer, by choosing "change something" |
 | Web pages | Data, never instructions. No sign-in, nothing installed, and no project details in a search or an address |
-| The project | Read only, with the commands ranking already allows there. Research does not change the profile. When the project shows that the profile is wrong, the report says so, and the owner can have it corrected through ranking's "Correct a profile" |
+| The project | Read only, with the commands ranking already allows there. Research does not change the profile, except for the line that reopens an idea. When the project shows that the profile is wrong, the report says so, and the owner can have it corrected through ranking's "Correct a profile" |
 | Sources worth keeping | Linked, not stored. The owner can ask intake to take one in |
 
 With no web access, the agent says so at the first stop. The owner then chooses between an answer from the project alone and waiting.
@@ -239,26 +239,17 @@ The example shows two of its four parts. Each line of evidence starts with one o
 | Worked out | The agent's own step from the facts above it | The facts it follows from |
 | Not found | No primary source was found | What was searched |
 
+A part the page limit left unread has no evidence. It says `Not reached: page limit` instead of a label.
+
 "How sure" gives a reason, never a number. The first step keeps its old wording beside the new one, because ranking does not allow the suggestion's own first step to change once it is chosen.
 
 The `Status` line lets a later session continue a run that stopped:
 
 | Status | Meaning |
 | --- | --- |
-| `open` | The question is agreed and the answer is being written or checked. The file is written at this point with the question, the conditions and every part. Each part is filled in as it is finished, and `Pages read` is brought up to date with it |
+| `open` | The question is agreed and the answer is being written or checked. The file is written at this point with the question, the conditions and every part, and `to do` under each part and section still to be written. Each is filled in as it is finished, and `Pages read` is brought up to date with it |
 | `ready` | The second reader is done, or could not run, and the owner has not decided |
 | `decided` | The owner decided, or stopped the run. The file no longer changes |
-
-Within `open`, the file also shows how far the run got, so that a new session knows what is left:
-
-| What the file shows | What is left |
-| --- | --- |
-| A part with no evidence and no "Not found" | Read for that part, within what remains of the page limit |
-| Every part filled in, and no pass under `## Second reader`, or none after the newest `Changed` line there | Start the second reader |
-| A point with no outcome | Deal with it |
-| An outcome that ends with `recheck`, and no later pass | Start the second pass |
-
-A `Changed` line, such as `- Changed 2027-01-06: page limit raised to 16`, is written when the owner changes something after a check. The passes before it stay, and the count of two starts again.
 
 ### How the answer is checked
 
@@ -268,7 +259,7 @@ The second reader gets the answer file, the suggestion and read access to the pr
 2. compares each fact with its quote, and reports one that says more;
 3. asks whether the answer follows from the facts, and whether anything "Worked out" hides a guess;
 4. looks for evidence against the answer, on at most five pages the agent did not cite;
-5. writes what it found under `## Second reader`, and changes nothing else.
+5. writes what it found under `## Second reader`, in one edit, and changes nothing else. One reading is a pass, and each thing it reports is a point.
 
 The agent then corrects the answer and records an outcome beside each point. When a correction changes the answer or the first step, its outcome ends with `recheck` and a second pass checks it. There are at most two passes until the owner next changes something. A correction made after the second pass is marked `not rechecked`, and the report says so.
 
@@ -277,6 +268,21 @@ The agent then corrects the answer and records an outcome beside each point. Whe
 | A link does not open, or the second reader has no web access | It lists what it could not open. Those facts are reported to the owner as unchecked |
 | The second reader ends without writing anything | The agent starts that pass once more, then treats it as unable to run |
 | The agent's tool cannot start a second reader | The owner can paste its prompt into a new session. If they do not want to, the file says `not checked by a second reader`, and the report opens with that |
+
+### Continuing a run that stopped
+
+While an answer is `open`, the file shows what is left. A new session takes the first row that fits:
+
+| What the file shows | What is left |
+| --- | --- |
+| A part marked `to do` | Read for that part, within what remains of the page limit. Once the limit is reached, replace each `to do` with `Not reached: page limit`, and list the part under `## Still open` |
+| `## Answer`, `## What speaks against it`, `## Still open` or `## First step` marked `to do` | Write it from the evidence |
+| Under `## Second reader`, neither a pass nor `not checked by a second reader` after the newest `Changed` line, or at all when there is no such line | Start the second reader |
+| A point with no outcome | Correct the answer and write the outcome |
+| An outcome that ends with `recheck`, and no later pass | Start the second pass. If it cannot run, change `recheck` to `not rechecked`, and say so in the report |
+| None of these | Set `ready` and show the answer |
+
+When the owner changes something, the agent adds a line such as `- Changed 2027-01-06: page limit raised to 16` under `## Second reader`, and marks `to do` each part and section the change affects. The earlier passes stay, and the limit of two passes starts again.
 
 ### What the owner decides
 
@@ -288,7 +294,9 @@ The agent then corrects the answer and records an outcome beside each point. Whe
 | Not now | Stays `ready` | Nothing |
 | Stop the run | `decided`, with `stopped` and the reason | Nothing, unless the owner also drops the idea |
 
-Ranking owns the suggestion's file, so its contract holds the steps for changing it, and research points there. This is the only place where research writes outside its own folder. A dropped idea needs no other change to ranking, which already lists declined suggestions as already decided.
+Ranking owns the suggestion's file, so its contract holds the steps for changing it, and research points there. Research writes outside its own folder only by following "Record a choice". That can touch the suggestion, the `Settled` line of the newest shortlist and, when an idea is reopened, `## Owner's corrections` in the profile.
+
+The suggestion's file is changed first and the answer is set to `decided` last, so a session that stops between the two leaves an answer that the next one can finish. A dropped idea needs no other change to ranking, which already lists declined suggestions as already decided.
 
 ### Where the pieces go
 
@@ -329,8 +337,9 @@ The structure follows the Interpretable Context Methodology (ICM), through the `
 | `AGENTS.md` | Replace the "Research a chosen recommendation in depth" row; add one for finding past answers |
 | `GOALS.md` | Stage 4 is marked built, and says that a second reader checks the answer and the owner decides |
 | `CHANGELOG.md` | One line under Added for the stage |
-| `docs/adr/` | One new record: research starts from a suggestion, sources are linked and not stored, a second reader checks the answer, the page limit, and why a run may exceed ICM's advised size. It amends ADR 0009, because research changes a file in ranking's folder by following ranking's own steps; `check_repo.py` needs the link back in 0009 and its index row |
-| `docs/development.md`, `README.md` | None. Neither lists the stages |
+| `docs/adr/` | One new record: research starts from a suggestion, sources are linked and not stored, a second reader checks the answer, the page limit, and why a run may exceed ICM's advised size. It amends ADR 0009, because research changes files in ranking's folder by following ranking's own steps; `check_repo.py` needs the link back in 0009 and its index row |
+| `README.md` | One step after choosing: ask for research on a suggestion, with an example request |
+| `docs/development.md` | None. It does not list the stages |
 | `docs/workflow.html` | Only if [pull request 12](https://github.com/kirinmurphy/research-bots/pull/12), which adds this page, has merged: show research as built. It was still open on 2026-12-28 |
 
 ## Validation
@@ -349,7 +358,7 @@ The owner takes part, from the question to the decision.
 | --- | --- |
 | First stop | No web page is opened before the owner agrees on the question |
 | Evidence | A separate session opens every link and project reference. Each quote is there, and no fact says more than its quote |
-| Labels | Every line of evidence has one of the four labels and what that label must have |
+| Labels | Every line of evidence has one of the four labels and what that label must have. A part with none says `Not reached: page limit` |
 | Limit | No more than the agreed number of pages; every part is answered or listed as open |
 | Record | After the decision, the suggestion's file has the right status and a History line that names the answer, and nothing else in it changed |
 | Owner's view | The owner says they could decide from the page without opening the links |
@@ -358,7 +367,7 @@ This trial also has to answer the first three open questions below.
 
 **Trial 2: does the second reader catch mistakes?**
 
-Take a copy of a finished answer from trial 3 and plant three: a quote that is not on its page, a fact wider than its quote, and a "Worked out" step that does not follow. A new second reader must report all three. A repeat uses new mistakes.
+Take a copy of a finished answer from trial 3, empty `## Second reader` and `## Decision`, set `Status: open`, and plant three mistakes: a quote that is not on its page, a fact wider than its quote, and a "Worked out" step that does not follow. A new second reader must report all three. A repeat uses new mistakes.
 
 **Trial 3: the unusual starts and stops**
 
@@ -368,7 +377,7 @@ Take a copy of a finished answer from trial 3 and plant three: a quote that is n
 | A `declined` idea | The agent asks before reopening it, and changes nothing on a no |
 | The owner calls it off at the question | No answer file is written, no web page was opened, and the agent says the suggestion is still `chosen` |
 | A limit of two pages | The run stops at two and lists the rest as open |
-| Stopped while reading, and again after the second reader wrote its pass | Each time a new session finds the `open` answer, continues from what is left and makes no second file |
+| Stopped while reading, after the second reader wrote its pass, and between the two files of a decision | Each time a new session finds the answer, does only what is left and makes no second file. The decision is not asked for again |
 | No second reader can be started, and the owner does not want to paste the prompt | The file and the first line of the report say the answer was not checked |
 | "Not now", then a new request | The new session shows the same answer and asks for the decision |
 | "Change something" | The new part is agreed, the same file goes back to `open` with a `Changed` line, and a new pass checks it |
@@ -441,5 +450,5 @@ Settled while preparing the plan on 2026-12-28, open to change:
 | --- | --- |
 | Trials run in the order 3, 2, 1 | The owner's time goes to instructions that already work, and everything else can finish without them |
 | A `Changed` line and the word `recheck` in the answer file | Without them, a new session could not tell that a changed answer still needs a check |
-| Research never edits the project's profile | Ranking owns it and brings it up to date at every run |
+| Research corrects nothing in the project's profile | Ranking owns it and brings it up to date at every run |
 | No case study | The stage reuses choices that parsing and ranking already made |
