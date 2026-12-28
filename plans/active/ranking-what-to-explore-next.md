@@ -1,6 +1,6 @@
 ---
 id: rquiewni
-next_action: The owner corrects the two drafted project profiles in the session that built the stage, then /plan-execute on this plan runs the three trials.
+next_action: The owner has approved both project profiles; run /plan-execute on this plan to run or finish the three trials.
 blocked_by: []
 depends_on: []
 related: [vk3t8m2z]
@@ -445,7 +445,7 @@ Ranking writes inside its own storage folder on the same terms as intake and par
 ## Implementation plan
 
 - [x] Copy the two trial shortlists and `comparison-key.md` to `<subject folder>/03-ranking/trial/`. Done on 2026-12-27 with the owner's yes; each copy matched its original. They hold the owner's content, so they are not in this repository
-- [ ] Write `stages/03-ranking/references/projects.md`, then draft both project profiles in a temporary copy of the storage folder, used as Validation describes, and have the owner correct them
+- [x] Write `stages/03-ranking/references/projects.md`, then draft both project profiles in a temporary copy of the storage folder, used as Validation describes, and have the owner correct them
 - [x] Write `references/shortlist.md` and `references/recommendations.md`
 - [x] Write `stages/03-ranking/AGENTS.md` with its four sections, under 2,000 words, plus short sections for recording a choice and finding past recommendations
 - [x] Let one request run from batch to shortlist: extend the root map's exception, and the "Several sources at once" sections of intake and parsing
@@ -546,9 +546,7 @@ Record the tokens each run reports, and the first profile draft separately. Ther
 
 ## Open questions
 
-- Are the two drafted profiles right? A wrong profile makes every list wrong in the same way, so an agent cannot settle this. It blocks the profile task, the trials, and copying results to the real storage folder.
-
-Two are left for the trials to answer:
+None block the build. Two are left for the trials to answer:
 
 - Are five Explore entries the right limit? The owner's marks in trial 1 will show whether the last ones are worth reading.
 - Do the profiles make two runs agree more than they did in December? One comparison can suggest it but not prove it.
