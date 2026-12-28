@@ -496,3 +496,16 @@ Decided while building on 2026-12-28:
 | The lines a decision writes in a suggestion's file are in ranking's contract only | Repeat them in research's contract | Ranking owns the file, and one place cannot disagree with itself |
 | The root map has a row for the second reader | Leave it to the prompt | A session that is given the prompt reads the map first, which allows only listed actions |
 | Trial 1 and the copy to the real folder moved from the task list to Not tested | Keep the plan in `active/` until the owner is there | Nothing is left to build. The check needs the owner's judgment, and review is where that is settled |
+
+## Review
+
+### Findings
+
+- [x] No wording for a part that only the web could answer when there is no web access — fixed (970fa93)
+- [x] Reopening an answer took three edits, so a stop between them could lose the change — now one edit (970fa93)
+- [x] The newest answer was ambiguous when a suggestion's own name ends in a number — only an added number counts (970fa93)
+- [x] Inputs left out what writing a missing recommendation file needs — findings files and `shortlist.md` added (970fa93)
+
+### Verification
+
+- `python3 scripts/check_repo.py` passes; the change adds no code
