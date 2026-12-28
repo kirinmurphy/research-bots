@@ -613,3 +613,22 @@ Decided while building, 2026-12-28:
 ### Verification
 
 - Validation pass 1 at 7090bed (fresh-context subagent): not clean, 9 actionable, none blocking. More passes follow the trials.
+
+### Trial results
+
+Trial 1, 2026-12-28. The first pair of runs failed on agreement, so the instructions were changed and the trial repeated once with new sessions, as Validation says.
+
+| Measure | First pair | Repeat |
+| --- | --- | --- |
+| The four shared topics | Pass | Pass in one run. The other has two in the four groups, and a third only under "Considered, not listed": fail on a strict reading |
+| Topics already decided | Pass | Pass |
+| The two outdated facts | Pass | Pass. One run missed that an older installed version keeps the old default |
+| Agreement between the runs | Fail: 2 of 5 clear pairs, 1 doubtful, 3 needed | Pass: 4 of 5 clear pairs, 1 doubtful |
+| Form | Pass | Pass |
+| Copied claims | Pass: all 44 match | Pass: all 45 match, so no script is needed |
+| Owner's view | Not asked | Pass: 4 of 5 "would consider", 1 not, none "already decided". One of the four overlaps with work the owner has begun elsewhere |
+
+- The real storage folder was unchanged after every run.
+- Cost: 337,000 to 369,000 tokens for each run, and about 245,000 for each comparison.
+- The owner asked for a clearer line between what the findings say and what a recommendation adds.
+
