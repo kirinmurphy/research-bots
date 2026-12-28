@@ -628,6 +628,7 @@ Decided while building, 2026-12-28:
 - Validation pass 1 at 7090bed (fresh-context subagent): not clean, 9 actionable, none blocking.
 - Validation pass 2 at 60dce9f (fresh-context subagent): not clean, 8 actionable, none blocking. CI passed at 60dce9f.
 - Validation pass 3 at 9ae017c (fresh-context subagent): not clean, 1 actionable, none blocking. CI passed at 9ae017c.
+- Validation pass 4 at 15091a4 (fresh-context subagent): clean, with 4 optional notes. CI passed at 15091a4. The notes were applied afterwards as four one-sentence wording changes, which no pass has checked.
 
 ### Trial results
 
