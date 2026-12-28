@@ -602,6 +602,31 @@ Decided while building, 2026-12-28:
 | User decision, 2026-12-28: copy the profiles and trial 2's lists and recommendation files into real storage | Later runs then know what was chosen and declined | Copying only the profiles |
 | Small rules added after trial 1: name the version a fact holds from, look for a built-in tool before suggesting a build, read a past "no" no wider than it was | Each answers a mistake a trial run made | Leaving them to judgment |
 
+## Completion summary
+
+Closed on 2026-12-28. Pull request 17 is merged, and stage 03, ranking, is on main. The owner can ask what to explore next, alone or together with a batch of sources, and gets up to five explained suggestions to choose or decline. Later runs remember those choices.
+
+- The deferred items stay deferred, each with its condition under Deferred.
+- `docs/workflow.html` is not on main, because pull request 12 is still open. If it merges, that page has to show ranking as built.
+
+## Verification
+
+Checked on 2026-12-28 against main at ecd59c2d24eff7dbabfe4a0ad0efced85f5b63df:
+
+- Absorbing commit: ecd59c2d24eff7dbabfe4a0ad0efced85f5b63df
+- Approved commit: 30c5641129f5471b6a39dc51c7525d22e19b5a8a. The approval was fresh, and main holds the same files as that commit.
+- CI: the Tests run passed for the merged commit on main.
+- `python3 scripts/check_repo.py`: passed, with one advisory warning that `stages/01-intake/AGENTS.md` has 2,068 words, over the advised 2,000.
+- The landed stage, its three references and the changes to intake, parsing and setup were read against this plan's design and success measures. No gap was found.
+- Documentation: every file under Documentation impact was read on main and matches the stage, except `docs/workflow.html`, which is not on main.
+- The repository has no post-merge commands.
+
+Not verified:
+
+- The wording changed after the trials, in review included, has not been used in a ranking run.
+- The trials were not fully isolated: one session reported that it could see text from the main session.
+- The trials were not repeated at closing. Their results are under Trial results.
+
 ## Review
 
 ### Findings
