@@ -32,7 +32,7 @@ Write only inside `<subject folder>/04-research/`, except where "Record a choice
 4. **Look for an earlier answer,** by the second table there.
 5. **Agree on the question.** Read the suggestion and the profile, and show the question, its parts and the page limit, as "The question and its parts" in `references/answers.md` says. With no web access, say so here: the owner chooses between an answer from the project alone and waiting. Wait for a yes. Open no web page before it. If the owner calls it off, write no answer file, and say that the suggestion is still `chosen`.
 6. **Write the answer file** with `Status: open` and `to do` under each part and section, as `references/answers.md` shows.
-7. **Read for one part at a time,** within the page limit. Save each part and `Pages read` to the file before you read for the next, so that a stopped run loses little. When the limit is reached, replace each `to do` that is left under a part with `Not reached: page limit`.
+7. **Read for one part at a time,** within the page limit. Save each part and `Pages read` to the file before you read for the next, so that a stopped run loses little. When the limit is reached, go on with what the project's files can answer, then replace each `to do` left under a part with `Not reached: page limit`.
 8. **Write the other sections** from the evidence: what speaks against it, what is still open, the answer and the first step.
 9. **Have it checked** by a second reader, as "The second reader" below says.
 10. **Set `Status: ready` and report.** If the answer was not checked by a second reader, open with that. Then give the answer and how sure it is, what speaks against it, what is still open, and the first step before and now. Add what the second reader changed, facts it could not open, any outcome marked `not rechecked`, and anything in the profile that is wrong. End by asking the owner to go ahead, change something, drop the idea or leave it for now.
@@ -63,7 +63,7 @@ Take the first row that fits the `open` answer, do it, and look again:
 
 | What the file shows | What to do |
 | --- | --- |
-| A part marked `to do` | Read for that part, within what is left of the page limit. With none left, replace each such `to do` with `Not reached: page limit` and list the part under `## Still open` |
+| A part marked `to do` | Go on from step 7, within what is left of the page limit |
 | `## Answer`, `## What speaks against it`, `## Still open` or `## First step` marked `to do` | Write it from the evidence |
 | Under `## Second reader`, neither a pass nor `not checked by a second reader` after the newest `Changed` line, or at all when there is no such line | Start the second reader |
 | A point with no outcome | Correct the answer and write the outcome |
