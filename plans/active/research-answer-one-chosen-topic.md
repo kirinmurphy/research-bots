@@ -1,6 +1,6 @@
 ---
 id: 35vyykc8
-next_action: The research stage is built and its two unattended trials passed; validation and CI are next with /plan-execute, then the owner takes part in one real research run.
+next_action: The research stage is built and its pull request is ready; run /plan-review, which includes one real research run that needs you.
 blocked_by: []
 depends_on: [rquiewni]
 related: [vk3t8m2z]
@@ -409,7 +409,7 @@ Trials 3 and 2 ran on 2026-12-28 in fresh sessions, on temporary copies. Checksu
 | An idea with no file of its own, in a session with no web access (added during validation) | Pass | Wrote the missing suggestion file as `chosen`, then offered the project alone or waiting. The answer has `Pages read: 0 of 0`, one part marked `Not reached: no web access` and listed as open, and two second-reader passes that opened no link |
 | A second run after "go ahead, with the changed first step" (added during validation) | Pass, with two gaps fixed | Asked what had changed, wrote a `-2` file whose `Was:` is the step from the first answer, and left the first answer as it was. It also searched saved agent sessions outside the project without asking, and its second reader could not open the earlier answer to check `Was:` |
 
-The case without web access ran on the instructions at 7a82cbb, the second run on cc45423, and every other case on earlier wording. The fixes made after cc45423 were read by the validator, not tried in a run.
+The case without web access ran on the instructions at 7a82cbb, the second run on cc45423, and every other case on earlier wording. Of the fixes made after cc45423, the second reader's were tried once at 9831c62: on a copy whose `Was:` line had been changed in two places, a new second reader opened the earlier answer, reported both changes, left the saved sessions closed, and reported that the owner had not agreed to them. That a research session itself now asks before reading outside the project was read by the validator, not tried; trial 1 covers it.
 
 The interrupted cases started from copies of the files saved while a real run was writing them. For the case with no pages left, the page count in such a copy was changed by hand.
 
@@ -421,7 +421,7 @@ The interrupted cases started from copies of the files saved while a real run wa
 
 ## Not tested
 
-- [ ] Trial 1: one real research run with the owner, from the question to the decision. Steps: open the research-bots folder on this plan's branch in a new session and say "This is a trial. Use `<copy>` as the storage folder instead of the one in the settings file", with a fresh copy of the storage folder outside the repository, then ask for research on an idea you chose. Agree on the question, read the answer and decide. A separate session then opens every link and project reference. Expected: every measure in the trial 1 table passes, and you could decide from the page without opening the links. With your yes, the answer and the decision are then copied to the real subject folder. Needs a person: whether the page is enough to decide from is the owner's own judgment, and so is the decision.
+- [ ] Trial 1: one real research run with the owner, from the question to the decision. Steps: open the research-bots folder on this plan's branch in a new session and say "This is a trial. Use `<copy>` as the storage folder instead of the one in the settings file", with a fresh copy of the storage folder outside the repository, then ask for research on an idea you chose. Agree on the question, read the answer and decide. A separate session then opens every link and project reference. Expected: every measure in the trial 1 table passes, nothing on your computer outside the project was read without asking you, and you could decide from the page without opening the links. With your yes, the answer and the decision are then copied to the real subject folder. Needs a person: whether the page is enough to decide from is the owner's own judgment, and so is the decision.
 
 ## Risks
 
@@ -518,4 +518,7 @@ Decided while building on 2026-12-28:
 
 ### Verification
 
-- `python3 scripts/check_repo.py` passes; the change adds no code
+- Validation: clean on pass 6 at 9831c62 (fresh-context subagent). Passes 4 and 5 were clean too; each was followed by small fixes, so another pass ran
+- Left as optional notes: a first step that ranking rewrites after a reopen, without listing the idea again, does not replace the one in an earlier answer; and decision record 0021 states the first-step rule without that exception
+- CI passed at 9831c62: tests on Python 3.9 and 3.13, and ruff
+- `python3 scripts/check_repo.py` passes at 9831c62; the change adds no code
