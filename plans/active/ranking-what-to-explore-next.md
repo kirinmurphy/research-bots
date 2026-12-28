@@ -595,3 +595,23 @@ Decided while building, 2026-12-28:
 | A `Correct a profile` section in the contract, with its place in the root map | The owner can correct a profile at any time, and without a row the map would answer "no procedure" | Corrections only during a run |
 | `docs/workflow.html` is not updated | Pull request 12, which adds it, was still open on 2026-12-28 | Editing a page that is not on main |
 | The decision record is 0020 | The next free number | None |
+| A left idea is written on the shortlist's `Settled` line, and an idea decided by a plan is reopened under `Owner's corrections` | A later session must be able to tell | Adding a status |
+| Open work no permitted command can read is reported as not read | Allowing new commands widens what may run in a project | A command for online issue lists |
+
+## Review
+
+### Findings
+
+- [x] An idea the owner left was recorded nowhere — fixed (0230f17)
+- [x] Repair of an unfinished run looked only at the newest History line — fixed (0230f17)
+- [x] Repair order conflicted with profile updates — fixed (0230f17)
+- [x] First draft needed measurement commands the owner had not seen — fixed (0230f17)
+- [x] Having no web access was reported last, not first — fixed (0230f17)
+- [x] No rule for placing a topic that may match an earlier file — fixed (0230f17)
+- [x] Reopening an idea with no recommendation file was undefined — fixed (0230f17)
+- [x] Finishing a check could drop a rejection mark — fixed (0230f17)
+- [x] The changelog still said ranking was not built — fixed (0230f17)
+
+### Verification
+
+- Validation pass 1 at 7090bed (fresh-context subagent): not clean, 9 actionable, none blocking. More passes follow the trials.
