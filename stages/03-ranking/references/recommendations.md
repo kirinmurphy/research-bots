@@ -52,7 +52,7 @@ Move one courier to a jobs table on a test copy. Stop if requests do not fall by
 | `## Claims` | The claims the suggestion rests on, at least one and about five at most. Each line gives the source id, the findings file's name, the claim number and the claim, with one of its quotes under it, all copied exactly from the findings file |
 | `## Checked online` | One line for each fact, as "The short online check" in `shortlist.md` says |
 | `## Cost and traps` | What the first step takes, what running it costs, and what is easy to get wrong |
-| `## First step` | One step, and the result that would stop it |
+| `## First step` | One step that tests the suggestion itself, and the result that would stop it. It must respect the traps named above it: when another change is still being measured, wait for that first. When the number to stop at is your own judgment, say so |
 | `## History` | One dated line for each time it was suggested or its status changed. It names the shortlist, not the position |
 
 ## Statuses
