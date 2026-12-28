@@ -13,13 +13,13 @@ One file for each suggestion, kept across runs, so that a later run knows what t
 - Status: suggested
 - Procedure: research-bots@<short commit>
 
-## Why
+## Where this comes from
 
-Polling causes most of the daily requests, and the project already runs Postgres.
-
-## Origin
-
-One video, and the open plan k3x9, which this would change.
+- **The sources say:** one video says a team that already runs Postgres can use a jobs table instead of a separate queue.
+- **Your project shows:** polling causes most of the 4,100 daily requests, and Postgres is already there.
+- **The agent added:** start with courier polling. The video names no first use.
+- **What decided its rank:** your request count, more than the video.
+- **Past decisions:** open plan k3x9 covers polling, and this would change its method. No closed plan found; searched "queue", "polling" and "jobs".
 
 ## Claims
 
@@ -48,12 +48,20 @@ Move one courier to a jobs table on a test copy. Stop if requests do not fall by
 | `Target` | Its kind, then its name: `project: ` and the project's profile name |
 | `Status` | `suggested`, `chosen`, `declined` or `done` |
 | `Procedure` | As in the shortlist, for the last run that changed the file |
-| `## Origin` | The sources, and any plan or measurement it builds on. Name a plan dropped for a reason other than a "no", with that reason |
+| `## Where this comes from` | Five lines, in the order shown, so that the owner sees at once how much of the idea is research and how much is yours. The next table says what goes in each |
 | `## Claims` | The claims the suggestion rests on, at least one and about five at most. Each line gives the source id, the findings file's name, the claim number and the claim, with one of its quotes under it, all copied exactly from the findings file |
 | `## Checked online` | One line for each fact, as "The short online check" in `shortlist.md` says |
 | `## Cost and traps` | What the first step takes, what running it costs, and what is easy to get wrong |
-| `## First step` | One step that tests the suggestion itself, and the result that would stop it. It must respect the traps named above it: when another change is still being measured, wait for that first. When the number to stop at is your own judgment, say so |
+| `## First step` | One step that tests the suggestion itself, and the result that would stop it. It must respect the traps named above it: when another change is still being measured, a step that only reads may go ahead, and one that changes something waits. When the number to stop at is your own judgment, say so |
 | `## History` | One dated line for each time it was suggested or its status changed. It names the shortlist, not the position |
+
+| Line | Rule |
+| --- | --- |
+| The sources say | Only what the claims below say, and how many separate sources say it. Name one that argues against the idea, and advice the online check found outdated |
+| Your project shows | The goal, measurement or open work it bears on, with the figure. Write `nothing measured` when no figure supports it |
+| The agent added | Every step from those two to the suggestion that neither one states: a new use, a different number, an assumption that a problem happens here too. When the sources do not recommend the suggestion itself, say so. Write `nothing` only when a source recommends exactly this |
+| What decided its rank | Which of the three above counted most. When it is what you added, say that plainly |
+| Past decisions | What "Look for past decisions" in `shortlist.md` asks for |
 
 ## Statuses
 

@@ -39,7 +39,7 @@ A profile is a short file about one project the owner wants to apply findings to
 | `Decisions are in` | Where past decisions are recorded, closed plans included, or `none` |
 | `## Goals` | What the project is for and what it rules out, one line each, with the file it comes from |
 | `## Measurements` | Numbers the project tracks, each with its value, its date and the exact read-only command that prints it. Say what the number counts, as the command defines it, so that nobody takes it for more. A count of cases above a median says nothing, since half always are. Write `None.` when there are none |
-| `## Already decided` | What the owner has turned down or settled, one line each, with the reason, the place and the date. A plan dropped for another reason, such as low priority, is not a "no": leave it out |
+| `## Already decided` | What the owner has turned down or settled, no wider than the decision says, one line each, with the reason, the place and the date. A plan dropped for another reason, such as low priority, is not a "no": leave it out |
 | `## Owner's corrections` | The owner writes here, or tells you what to add. Never change it otherwise. It wins over the rest of the file. Write `None.` when there are none |
 
 ## Draft a new profile
@@ -70,6 +70,7 @@ Never change a project. Run only:
 
 - `git fetch`, which updates only Git's copy of the remote;
 - Git commands that only read or search, such as `git log`, `git show`, `git grep` and `git ls-tree`, and commands that only read or search files;
+- a tool's own version command, such as `git --version`, when a fact depends on it;
 - the commands listed under `## Measurements`, once the owner has agreed to them.
 
 When none of these can read a project's open work, such as an issue list kept online, say in the report that it was not read.

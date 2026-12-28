@@ -38,7 +38,7 @@ Write only inside `<subject folder>/03-ranking/`. Only read the projects, `subje
 
 ## The conversation
 
-If no fact could be checked online, say so first. The report then opens with the first Explore entry in full: what to do and why, where it came from, what was checked online, the cost, the first step and when to stop, and why it is first. Give each other entry one or two lines, and open one in full when the owner asks. With no Explore entry, open by saying so and why; never promote a weak idea to fill the place. Then list:
+If no fact could be checked online, say so first. The report then opens with the first Explore entry in full: what to do, the five lines on where it comes from, what was checked online, the cost, the first step and when to stop, and why it is first. Give each other entry one or two lines, saying what decided its rank, and open one in full when the owner asks. With no Explore entry, open by saying so and why; never promote a weak idea to fill the place. Then list:
 
 - the quick checks;
 - a run that did not finish, when you repaired one;

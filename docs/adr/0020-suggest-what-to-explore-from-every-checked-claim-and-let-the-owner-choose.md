@@ -46,6 +46,7 @@ Checking copied claims:
 - Ranking uses every findings file parsing's index names, reviewed or not. A row marked ` (rejected)` is skipped, and parsing adds that mark when the owner rejects findings.
 - The owner corrects each project's profile once, before it is first used. Later runs bring it up to date without asking, and never change the owner's own corrections.
 - Before suggesting a topic, a run searches the project's past decisions. A suggestion the owner declined, or settled earlier, is listed as decided and not suggested again unless they reopen it.
+- Each suggestion separates what the sources say, what the project shows and what the agent added, and says which of them decided its rank. In a first trial the claims were listed but the agent's own step was not, so an idea could look better supported by its sources than it was.
 - Ranking checks whether a few facts are still true. Answering open questions about one topic is research, stage 04, and starts only when the owner asks for it on a suggestion they chose.
 - One request may run from intake to the shortlist. Every question comes first, and nothing waits for the owner until the list is ready.
 - One more difference from [ICM's guidance](https://github.com/RinDig/icm-architect/blob/main/references/core.md), which advises at most 8,000 tokens for each step: ranking reads every findings file at once, about 18,000 tokens for the first 10 sources. Comparing all the claims is the job, and splitting the read would need stored topics.
