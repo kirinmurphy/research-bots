@@ -23,7 +23,7 @@ A subject is one research domain. Each has its own folder in the storage folder,
 1. The subject is `programming`. Choosing or adding another is not built yet: if the owner names another subject, say so and stop, and leave out any line the stage ends its reports with.
 2. Find the storage folder as **Read the settings** says. Call it `<storage>`.
 3. The subject folder is `<storage>/programming/`. Create it if it does not exist.
-4. If its `subject.md` exists, use it as it is and ask nothing. If not, show the owner a copy of `setup/subject.example.md` with the subject's name filled in, and ask them to fill in every section. You may suggest wording from what they have told you, but write nothing they have not agreed to. Once they agree, write `subject.md` without the template's guidance in angle brackets, then go on with the action they asked for.
+4. If its `subject.md` exists, use it as it is and ask nothing; only ranking may ask for a project that is missing from it. If not, show the owner a copy of `setup/subject.example.md` with the subject's name filled in, and ask them to fill in every section. You may suggest wording from what they have told you, but write nothing they have not agreed to. Once they agree, write `subject.md` without the template's guidance in angle brackets, then go on with the action they asked for.
 
 ## Create the settings
 

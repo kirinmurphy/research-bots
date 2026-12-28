@@ -132,3 +132,5 @@ Nothing to add.
 ```
 
 A row means the file's quotes passed the quote check. The coverage check's verdict is in the check file. A row does not mean the owner has approved the findings.
+
+When the owner rejects a findings file, its row stays and its `Parsed` cell ends with ` (rejected)`, such as `2026-12-18 (rejected)`. Ranking skips that row. The mark goes when the owner accepts a corrected file, when the source is parsed again, or when the owner asks to point the row back to an earlier file.
