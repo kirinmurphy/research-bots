@@ -86,8 +86,10 @@ It matches when both would change the same thing in the same project. When you a
 
 Before using a `suggested` file again, look at each source it cites in the parsing index:
 
-- **Parsed again since:** copy its claims afresh from the findings file the row names now.
-- **Marked ` (rejected)`:** drop its claims. If that would leave none, keep them, do not suggest the idea, and add a History line saying why.
+- **Parsed again since:** copy its claims afresh from the findings file the row names now, and drop one that is no longer there.
+- **Marked ` (rejected)`:** drop its claims.
+
+If that would leave none, keep them, do not suggest the idea, and add a History line saying why.
 
 ## What may change
 
@@ -95,6 +97,6 @@ Before using a `suggested` file again, look at each source it cites in the parsi
 | --- | --- |
 | While `suggested` | Any section and the `Procedure` line |
 | Once the owner has decided | Only the status, when the owner changes it. The first step stays as it was, so that a result can be compared with it |
-| At any status | New History lines. Old ones stay, except as below |
+| At any status | New History lines. Old ones stay, except for an entry removed from its shortlist in the conversation, and as below |
 
 **A run that stopped early** leaves files with a History line that names a shortlist that does not exist. Before a new run writes a recommendation file or a shortlist, look at every History line, not only the newest, and change each such line to `<date>: suggested in a run that did not finish`, and say so in the report. Do it first, because the new shortlist may take the missing one's name and make those lines look true. Then treat the files like any other suggestion.

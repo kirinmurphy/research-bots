@@ -12,7 +12,7 @@
 
 ## Projects
 
-<The projects you want to apply what you learn to, one per line. Ranking matches claims to these, and asks where each one is kept the first time; parsing does not read them. Write "None." when there are none: ranking then has nothing to match.>
+<The projects you want to apply what you learn to, one per line. Ranking matches claims to these, and asks where each one is kept the first time; parsing does not read them. Write "None." when there are none: ranking then asks you for one.>
 
 - <Name>: <what it is, in a few words>
 

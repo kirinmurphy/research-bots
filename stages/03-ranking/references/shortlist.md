@@ -23,7 +23,7 @@ A "no" covers what was turned down, in the project where it was. When the topic 
 
 A closed plan is not always a "no":
 
-- **The owner turned the idea down, or settled it another way:** it is already decided.
+- **The owner turned the idea down, settled it another way, or already did it:** it is already decided.
 - **The plan was dropped for another reason,** such as low priority: the topic may still be suggested. Its entry names the plan and that reason.
 
 ## Groups
@@ -36,7 +36,8 @@ A closed plan is not always a "no":
 | Already decided | The owner declined or settled it, or its recommendation is `declined` or `done`. Say when and where, and name any new evidence against that decision | One line each |
 
 - Five is a limit, not a target. List a candidate that misses a limit in one line under `## Considered, not listed`, with the reason.
-- A topic stays under Already decided unless the owner reopens it. "Record a choice" in `stages/03-ranking/AGENTS.md` says how. An idea reopened under `## Owner's corrections` is no longer decided.
+- A topic stays under Already decided unless the owner reopens it. "Record a choice" in `stages/03-ranking/AGENTS.md` says how. A line under `## Owner's corrections` that reopens an idea overrides only decisions made before it. A later decision wins, in a plan or as a `declined` or `done` status; when the dates are the same, the recommendation file's status wins.
+- A topic that fits no group, such as one that takes two hours or a short one that needs a design choice, goes under `## Considered, not listed`, with the reason.
 - When a project has nothing under Explore, say so in one line there.
 - A small edit to an open plan, less than a session's work, is not Explore. List it under `## Considered, not listed`, naming the plan.
 - A short command that would be the first step of an Explore entry stays in that entry; it is not a quick check as well.
