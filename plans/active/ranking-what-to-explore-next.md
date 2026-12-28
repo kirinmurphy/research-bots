@@ -69,7 +69,7 @@ Checked at the commit in `reviewed_commit`:
 - `<subject folder>/02-parsing/INDEX.md` names one findings file per source. The 10 files total about 73,000 characters, roughly 18,000 tokens at four characters each, so one run can read them all.
 - An index row means the quotes passed the quote check. Parsing's `## Check` says later stages may use a file once the owner accepts it, but acceptance is recorded nowhere. The root map allows output that passed its check *or* was accepted.
 - Claim numbers never change within a findings file, but parsing a source again starts a new file numbered from 1. A lasting reference therefore needs the source id, the findings file's name and the claim number.
-- On 2026-12-27 the larger project had 42 open plans. Their titles, summaries and next actions came to about 40,000 characters, or 10,000 tokens, against about 842,000 characters in full. It also had 168 closed plans, about 5.5 million characters. Searching the text of every plan took well under a second.
+- In the larger project, the titles, summaries and next actions of the open plans come to about 10,000 tokens, far less than the plans in full. Closed plans hold much more text again, and searching all of it takes well under a second.
 
 ## Proposed design
 
@@ -621,11 +621,13 @@ Decided while building, 2026-12-28:
 - [x] The decision record overstated what the first trial showed — fixed (9ae017c)
 - [x] The plan still asked for overlapping plans to be read in full — fixed (9ae017c)
 - [x] Trial 3's first view was recorded as a full pass — fixed (9ae017c)
+- [x] A reopened idea that was later declined could be suggested again — fixed (15091a4)
 
 ### Verification
 
 - Validation pass 1 at 7090bed (fresh-context subagent): not clean, 9 actionable, none blocking.
 - Validation pass 2 at 60dce9f (fresh-context subagent): not clean, 8 actionable, none blocking. CI passed at 60dce9f.
+- Validation pass 3 at 9ae017c (fresh-context subagent): not clean, 1 actionable, none blocking. CI passed at 9ae017c.
 
 ### Trial results
 
