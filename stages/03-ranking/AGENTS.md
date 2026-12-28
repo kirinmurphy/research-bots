@@ -63,7 +63,7 @@ Choosing starts no work. Tell the owner that the first step is theirs to take in
 
 ### What research led to
 
-When the owner decides on an answer from `stages/04-research/`, record it in the suggestion's file:
+When the owner decides on an answer from `stages/04-research/`, or declines an idea whose answer is still waiting, record it in the suggestion's file, then in the answer as "The decision" in `stages/04-research/AGENTS.md` says:
 
 - **Go ahead:** the status stays `chosen`. Add the History line `<date>: researched in 04-research/answers/<file>; go ahead`, ending `with a changed first step` when the answer changed it. `## First step` stays as it is.
 - **Drop the idea:** set `declined`, with the History line `<date>: declined after research in 04-research/answers/<file>: <reason>`.
