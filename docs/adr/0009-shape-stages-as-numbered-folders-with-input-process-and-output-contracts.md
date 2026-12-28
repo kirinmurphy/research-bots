@@ -1,6 +1,6 @@
 # 0009. Shape stages as numbered folders with input, process and output contracts
 
-- Status: Accepted; amended by [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md), [0014](0014-keep-scripts-that-several-stages-use-in-tools.md), [0017](0017-keep-each-research-subject-in-its-own-folder-in-storage.md) and [0020](0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md)
+- Status: Accepted; amended by [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md), [0014](0014-keep-scripts-that-several-stages-use-in-tools.md), [0017](0017-keep-each-research-subject-in-its-own-folder-in-storage.md), [0020](0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md) and [0021](0021-answer-one-question-about-a-chosen-suggestion-from-primary-sources.md)
 - Date: 2026-12-14
 - Amends: [0008](0008-restart-as-plain-folders-built-one-stage-at-a-time.md) (where stage folders live and where the storage path is kept)
 

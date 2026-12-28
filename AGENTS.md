@@ -35,7 +35,9 @@ The procedures are the workflow; the content they produce is not kept here. Each
 | Suggest what to explore next for the owner's projects, alone or with sources to take in or parse first | `stages/03-ranking/` | `stages/03-ranking/AGENTS.md` |
 | Choose, decline or reopen a recommendation, or mark it done | `stages/03-ranking/` | `stages/03-ranking/AGENTS.md` (Record a choice) |
 | Find past recommendations, or correct a project's profile | `stages/03-ranking/` | `stages/03-ranking/AGENTS.md` (Find past recommendations, Correct a profile) |
-| Research a chosen recommendation in depth | Not built yet | Say so |
+| Research a recommendation before acting on it, continue that research, or decide on its answer | `stages/04-research/` | `stages/04-research/AGENTS.md` |
+| Check a research answer as its second reader | `stages/04-research/` | `stages/04-research/references/second-reader.md` |
+| Find past research answers | `stages/04-research/` | `stages/04-research/AGENTS.md` (Find past answers) |
 
 ## Other folders
 

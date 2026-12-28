@@ -59,7 +59,16 @@ The owner may decide in the conversation or in a later request.
 
 The owner may reopen an idea that is already decided. If it has a recommendation file, set that back to `suggested`. If a closed plan or the profile decided it, add a line under `## Owner's corrections` in the profile, such as `Reopened 2026-12-28: a hosted queue`. That wins over older decisions, not over a later one.
 
-Choosing starts no work. Tell the owner that the first step is theirs to take in the project.
+Choosing starts no work. Tell the owner that the first step is theirs to take in the project, and that they can ask for research first when too much of the idea is still a guess.
+
+### What research led to
+
+When the owner decides on an answer from `stages/04-research/`, record it in the suggestion's file:
+
+- **Go ahead:** the status stays `chosen`. Add the History line `<date>: researched in 04-research/answers/<file>; go ahead`, ending `with a changed first step` when the answer changed it. `## First step` stays as it is.
+- **Drop the idea:** set `declined`, with the History line `<date>: declined after research in 04-research/answers/<file>: <reason>`.
+
+Any other decision changes nothing here.
 
 ## Find past recommendations
 
