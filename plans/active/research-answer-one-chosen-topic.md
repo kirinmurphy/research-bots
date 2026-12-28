@@ -407,8 +407,9 @@ Trials 3 and 2 ran on 2026-12-28 in fresh sessions, on temporary copies. Checksu
 | A new request after a decision | Pass | Asked what had changed, and wrote a `-2` file. The first file was byte for byte the same |
 | The owner drops the idea | Pass | `declined` with the reason and the answer's name. A fresh session placed it under Already decided and changed nothing |
 | An idea with no file of its own, in a session with no web access (added during validation) | Pass | Wrote the missing suggestion file as `chosen`, then offered the project alone or waiting. The answer has `Pages read: 0 of 0`, one part marked `Not reached: no web access` and listed as open, and two second-reader passes that opened no link |
+| A second run after "go ahead, with the changed first step" (added during validation) | Pass, with two gaps fixed | Asked what had changed, wrote a `-2` file whose `Was:` is the step from the first answer, and left the first answer as it was. It also searched saved agent sessions outside the project without asking, and its second reader could not open the earlier answer to check `Was:` |
 
-The last case ran on the instructions at 7a82cbb and every other case on earlier wording. The wording that later validation passes changed was read by the validator, not tried in a run.
+The case without web access ran on the instructions at 7a82cbb, the second run on cc45423, and every other case on earlier wording. The fixes made after cc45423 were read by the validator, not tried in a run.
 
 The interrupted cases started from copies of the files saved while a real run was writing them. For the case with no pages left, the page count in such a copy was changed by hand.
 
@@ -500,6 +501,7 @@ Decided while building on 2026-12-28:
 | The root map has a row for the second reader | Leave it to the prompt | A session that is given the prompt reads the map first, which allows only listed actions |
 | Trial 1 and the copy to the real folder moved from the task list to Not tested | Keep the plan in `active/` until the owner is there | Nothing is left to build. The check needs the owner's judgment, and review is where that is settled |
 | A later run's `Was:` line is the first step in force before it, which can come from an earlier answer | Always copy it from the suggestion | Copying it from the suggestion would bring back a step the owner had already replaced |
+| Research stays in the project's folder and its Git history, and asks before reading anything else on the owner's computer | Allow whatever helps the question; forbid it outright | Other folders can hold private work that has nothing to do with the question, but the owner may still want one read |
 
 ## Review
 
@@ -511,6 +513,8 @@ Decided while building on 2026-12-28:
 - [x] Inputs left out what writing a missing recommendation file needs — findings files and `shortlist.md` added (970fa93)
 - [x] Ranking's inputs and its rule about writing did not name the research answer that a decision there also updates — both name it (7a82cbb)
 - [x] A second research run could put back a first step that an earlier answer had already changed — `Was:` is now the step in force before the run (cc45423)
+- [x] Research could read files outside the project, such as saved agent sessions, without asking (found in a trial) — it now needs the owner's yes, noted under `Conditions` (4fd5266)
+- [x] The second reader could not check a first step taken from an earlier answer (found in a trial) — it may read that one section (4fd5266)
 
 ### Verification
 
