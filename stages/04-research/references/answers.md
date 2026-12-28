@@ -120,7 +120,7 @@ How sure: fairly. The saving is worked out from the documentation and has not be
 | `Suggestion` | The suggestion's file, from the subject folder |
 | `Status` | `open`, `ready` or `decided`, as the next table says |
 | `Conditions` | What the owner added, or `none` |
-| `Pages read` | How many of how many. Bring it up to date each time you fill in a part. `0 of 0` without web access |
+| `Pages read` | How many of how many. Bring it up to date each time you fill in a part. `0 of 0` when the run was agreed without web access |
 | `Updated` | The date of the last change |
 | `Procedure` | The commit of this repository, from `git rev-parse --short HEAD` run in the repository. If `git status --short stages/04-research` shows changes, add ` (with uncommitted changes)` |
 | `## Answer` | The answer in a few sentences, then `How sure:` with a reason, never a number. When it points to a different idea, say so here |
