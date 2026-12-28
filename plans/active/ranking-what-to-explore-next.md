@@ -364,13 +364,13 @@ Each Explore entry gets a file. A quick check gets one when the owner chooses or
 - Status: suggested
 - Procedure: research-bots@<short commit>
 
-## Why
+## Where this comes from
 
-Polling causes most of the daily requests, and the project already runs Postgres.
-
-## Origin
-
-One video, and the open plan k3x9, which this would change.
+- **The sources say:** one video says a team that already runs Postgres can use a jobs table instead of a separate queue.
+- **Your project shows:** polling causes most of the 4,100 daily requests, and Postgres is already there.
+- **The agent added:** start with courier polling. The video names no first use.
+- **What decided its rank:** your request count, more than the video.
+- **Past decisions:** open plan k3x9 covers polling, and this would change its method. No closed plan found; searched "queue", "polling" and "jobs".
 
 ## Claims
 
@@ -595,6 +595,8 @@ Decided while building, 2026-12-28:
 | The decision record is 0020 | The next free number | None |
 | A left idea is written on the shortlist's `Settled` line, and an idea decided by a plan is reopened under `Owner's corrections` | A later session must be able to tell | Adding a status |
 | Open work no permitted command can read is reported as not read | Allowing new commands widens what may run in a project | A command for online issue lists |
+| User decision, 2026-12-28: `## Why` and `## Origin` in a recommendation file become `## Where this comes from`: what the sources say, what the project shows, what the agent added, what decided the rank, past decisions | After trial 1 the owner asked for a clearer line between findings and recommendations | Keeping Why and Origin |
+| Small rules added after trial 1: name the version a fact holds from, look for a built-in tool before suggesting a build, read a past "no" no wider than it was | Each answers a mistake a trial run made | Leaving them to judgment |
 
 ## Review
 
