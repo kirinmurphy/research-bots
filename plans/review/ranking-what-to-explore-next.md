@@ -1,6 +1,6 @@
 ---
 id: rquiewni
-next_action: Everything is built, tried and copied into real storage. The owner reviews the work with /plan-review, then merges pull request 17.
+next_action: The review is complete and waits for the owner's approval in /plan-review; after that the owner merges pull request 17 and runs /plan-close.
 blocked_by: []
 depends_on: []
 related: [vk3t8m2z]
@@ -204,7 +204,7 @@ The root map forbids overwriting stored content without asking. As parsing does 
 | Recommendation, while `suggested` | Any section, and the `Procedure` line, which names the commit of the last run that changed the file. The file name stays |
 | Recommendation, once the owner has decided | Only its status, when the owner changes it |
 | `## History`, at any status | New lines are added. Old ones stay, except as described under "A run that stopped early" |
-| Shortlist | Anything until it is settled, then nothing |
+| Shortlist | Anything until it is settled and the conversation about it has ended, then nothing |
 
 **When a shortlist is settled.** Its `Settled:` line says `not yet` until the owner has chosen, declined or left each Explore entry, then gives the date. Quick checks do not hold it open, and a list with no Explore entry is settled when it is written. A later session may settle the latest list. An older one stays as it is once a newer one exists. A choice made after that is recorded only in the recommendation file.
 
@@ -624,13 +624,29 @@ Decided while building, 2026-12-28:
 - [x] The plan still asked for overlapping plans to be read in full — fixed (9ae017c)
 - [x] Trial 3's first view was recorded as a full pass — fixed (9ae017c)
 - [x] A reopened idea that was later declined could be suggested again — fixed (15091a4)
+- [x] A temporary copy of corrected findings had no safe place — fixed in review (30c5641)
+- [x] Correcting findings the index row no longer names could change the wrong row — fixed in review (30c5641)
 
 ### Verification
 
 - Validation pass 1 at 7090bed (fresh-context subagent): not clean, 9 actionable, none blocking.
 - Validation pass 2 at 60dce9f (fresh-context subagent): not clean, 8 actionable, none blocking. CI passed at 60dce9f.
 - Validation pass 3 at 9ae017c (fresh-context subagent): not clean, 1 actionable, none blocking. CI passed at 9ae017c.
-- Validation pass 4 at 15091a4 (fresh-context subagent): clean, with 4 optional notes. CI passed at 15091a4. The notes were applied afterwards as four one-sentence wording changes, which no pass has checked.
+- Validation pass 4 at 15091a4 (fresh-context subagent): clean, with 4 optional notes. CI passed at 15091a4. The notes were applied afterwards as four one-sentence wording changes, which review pass 1 below then covered.
+- Review pass 1 at f868fab (fresh-context subagent): clean, with 2 optional notes, both applied.
+- Review pass 2 at df8e279 (fresh-context subagent): not clean, 2 actionable, none blocking.
+- Review pass 3 at 30c5641 (fresh-context subagent): clean, with 3 optional wording notes left as they are.
+- CI passed at f868fab, df8e279 and 30c5641. `python3 scripts/check_repo.py` passed at 30c5641.
+- The copied claims were compared again with their findings files: all match in trial 1's repeat, trials 2 and 3, the interruption run and real storage, which was only read.
+- The fetch command was run in a throwaway repository: it left a diverged local branch alone, where a plain `git fetch` overwrote it.
+- Pull request 12 was still open on 2026-12-28, so `docs/workflow.html` needs no change.
+- The changes made in review have not been tried in a ranking run.
+
+### Result
+
+- Status: complete
+- Reviewed implementation commit: 30c5641129f5471b6a39dc51c7525d22e19b5a8a
+- Base commit: 16cdb1e9fea0ae796d4478dc530fc73133504a1e
 
 ### Trial results
 
