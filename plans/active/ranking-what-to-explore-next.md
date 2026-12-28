@@ -5,7 +5,7 @@ blocked_by: []
 depends_on: []
 related: [vk3t8m2z]
 reviewed_commit: 16cdb1e9fea0ae796d4478dc530fc73133504a1e
-worktree:
+worktree: ranking-stage
 case_study: write
 ---
 
