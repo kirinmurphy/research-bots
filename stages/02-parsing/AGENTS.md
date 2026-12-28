@@ -43,7 +43,7 @@ Parsing only reads `<subject folder>/01-intake/` and `<subject folder>/subject.m
 
    Ask them to review it as `## Check` says.
 
-When the owner asks for corrections, make them in the findings file under review, then do steps 6 and 8 again. Step 7 runs again only when they ask for a coverage check.
+When the owner asks for corrections, make them in a temporary copy of the findings file under review and do step 6 on the copy. Once it passes, put it in place of that file and do step 8 again. A run that stops halfway then leaves the file ranking reads as it was. Step 7 runs again only when they ask for a coverage check.
 
 ## Several sources at once
 
@@ -109,7 +109,7 @@ All in the storage folder, never in this repository:
 
 The owner reads each claim beside its quote and confirms that the quote supports the claim and the claim is worth keeping. The quote check in step 6 cannot judge either: it shows only that the source says the words. They read the check file beside the claims, starting with the suggestions turned down and why. A first line starting with `fail` does not stop the review: it means the list of claims may be incomplete, and the owner may ask for another coverage check.
 
-Ranking may use a findings file as soon as its index row exists. The owner's review can come before or after, and only a rejection takes the file out of use.
+Ranking may use a findings file as soon as its index row exists. The owner's review can come before or after, and only a rejection takes the file out of use. Before changing a row's mark, see that the row names the file the owner reviewed. When it names a newer one, leave the row alone and say so: ranking already ignores the earlier file.
 
 | Result | What it means |
 | --- | --- |

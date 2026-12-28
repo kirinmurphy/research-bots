@@ -35,7 +35,7 @@ When the owner wants the newest findings file finished, read the source as step 
 | The same line, and that pass says `Nothing to add.` or has an outcome on every suggestion | Going on from the quote check in the loop. The pass changed the findings if any outcome is not `Turned down` |
 | `pass`, or any other `fail:` | Nothing more: the loop has ended |
 
-Then add or update the index row and report, as Process says; for a file that is not the newest, treat the row as step 3 of "Checking findings already there" says. Leave the findings file's `Parsed` and `Procedure` lines as the first run wrote them, and give the row that `Parsed` date, keeping a ` (rejected)` mark the row has. The report's counts cover the whole check, not only what this run did.
+Then add or update the index row and report, as Process says; for a file that is not the newest, treat the row as step 3 of "Checking findings already there" says. Leave the findings file's `Parsed` and `Procedure` lines as the first run wrote them, and give the row that `Parsed` date, keeping a ` (rejected)` mark only when the row already named this file: a mark on an earlier file's row does not carry over. The report's counts cover the whole check, not only what this run did.
 
 ## No way to start a fresh reader
 
@@ -61,7 +61,7 @@ Findings written under older rules can draw suggestions those rules never asked 
 
 Only when the owner asks. Write `findings-<YYYY-MM-DD>.md` beside the earlier file, with `-2`, `-3` added if that name is taken, as intake names copies. Number its claims from 1. Once its quotes pass and its coverage check has ended, change the row's `Findings`, `Claims` and `Parsed` to the new file. The new file gets its own check file. Never change the earlier findings or their check file. Writing the new date in `Parsed` also removes a ` (rejected)` mark. The owner can ask to point the row back to an earlier file, which accepts that file, so its row carries no mark either.
 
-Corrections from the owner's review are different: make them in the findings file under review, keep its claim numbers, and run the quote check again. Then update the row's `Claims` if the count changed.
+Corrections from the owner's review are different: make them in a temporary copy of the findings file under review, keep its claim numbers, and run the quote check on the copy. Once it passes, put it in place of that file. Then update the row's `Claims` if the count changed.
 
 ## What the stored text lost
 

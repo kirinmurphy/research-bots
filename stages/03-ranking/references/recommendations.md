@@ -81,7 +81,7 @@ It matches when both would change the same thing in the same project. When you a
 | The file's status | What to do |
 | --- | --- |
 | `suggested` | Use the same file, and bring it up to date with new claims or facts. It must earn its place again. Add a `suggested in` History line only if it makes the shortlist |
-| `chosen` | List it under Already under way, with any new evidence. Leave the file as it is |
+| `chosen` | List it under Already under way, with any new evidence. Leave the file as it is. When a closed plan shows that the project has finished or dropped it, say so on that line, and ask in the report whether to mark it `done` or `declined` |
 | `declined` or `done` | List it under Already decided. Leave the file as it is |
 
 Before using a `suggested` file again, look at each source it cites in the parsing index:
