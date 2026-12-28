@@ -4,14 +4,14 @@ What research-bots is for. Every folder and procedure here should serve these; w
 
 ## What it does
 
-Turn software videos and documentation into findings someone can check, and decide which topics are worth researching next.
+Turn software videos and documentation into findings someone can check, and suggest what is worth exploring next for the owner's projects.
 
 It works in stages, each with its own numbered folder under `stages/`. A stage reads the previous stage's output and writes its own, and each stage's contract says how its output is checked. The next stage uses only output that passed, or that the owner accepted:
 
 1. **Intake:** take in a source (a YouTube video's transcript, a web page's readable content, a document) and store it as a pinned tool produced it, never edited by an agent, with a record of where it came from and how. A script checks each copy, and the owner decides about the ones that fail. Built.
 2. **Parsing:** pull claims, quotes and open questions out of a stored source into one findings file. A script checks that every quote is found exactly once in the stored text, a fresh reader looks for claims that were missed, and the owner reviews the result. Built.
-3. **Ranking:** decide which topics to research next, against the priorities in the subject file. Not built yet.
-4. **Research:** dig into one topic and record what primary sources say. Not built yet.
+3. **Ranking:** match claims to the owner's projects, check the few facts that matter online, and suggest what to explore next, with the reason for each. The owner chooses. Built.
+4. **Research:** answer the open questions about one topic the owner chose, and record what primary sources say. Ranking only asks whether a few facts are still true. Not built yet.
 
 Sources and findings belong to a research subject, such as programming. Each subject has its own folder in the storage folder, with a subject file that says what it covers, what the owner cares about and what to skip. The one subject for now is `programming`; choosing between several is not built yet.
 

@@ -53,6 +53,8 @@ Do steps 2 to 8 for one source at a time, its coverage check included, finishing
 
 Report once: a table with one row per named source, giving its findings path, number of claims and check verdict, or why it was not parsed. Under it, put the rest of what step 9 asks for, by source, and every question for the owner. The owner still reviews each findings file on its own, as `## Check` says.
 
+When the owner also asked what to explore, ask nothing now: go on to `stages/03-ranking/AGENTS.md`, and report once, as its "With intake or parsing in the same request" says. If this stage is the first of that request, that section comes before anything is parsed.
+
 ## Coverage check
 
 **If the prompt names this check, a source and a pass, you are the fresh reader:** follow `references/coverage-check.md` and nothing below.
@@ -107,11 +109,13 @@ All in the storage folder, never in this repository:
 
 The owner reads each claim beside its quote and confirms that the quote supports the claim and the claim is worth keeping. The quote check in step 6 cannot judge either: it shows only that the source says the words. They read the check file beside the claims, starting with the suggestions turned down and why. A first line starting with `fail` does not stop the review: it means the list of claims may be incomplete, and the owner may ask for another coverage check.
 
+Ranking may use a findings file as soon as its index row exists. The owner's review can come before or after, and only a rejection takes the file out of use.
+
 | Result | What it means |
 | --- | --- |
-| The owner accepts the findings | Later stages may use the file the index row names |
+| The owner accepts the findings | Nothing changes, unless its row is marked ` (rejected)`: then remove the mark |
 | The owner asks for corrections | Make them as Process says; the row stays, since its quotes still pass |
-| The owner rejects the findings | Ask whether to parse the source again or leave it. Change nothing until they answer |
+| The owner rejects the findings | Add ` (rejected)` to the end of the row's `Parsed` cell, so that ranking skips it. Then ask whether to parse the source again or leave it, and change nothing else until they answer |
 
 ## Find findings
 

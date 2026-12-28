@@ -6,13 +6,13 @@
 
 ## What I care about
 
-<Your priorities, one per line. Ranking topics will weigh these once it is built; parsing does not read them.>
+<Your priorities, one per line. Ranking uses these to decide close calls; parsing does not read them.>
 
 - <A priority, and what you want to know about it>
 
 ## Projects
 
-<The projects you want to apply what you learn to, one per line. Ranking topics will match claims to these once it is built; parsing does not read them. Write "None." when there are none.>
+<The projects you want to apply what you learn to, one per line. Ranking matches claims to these, and asks where each one is kept the first time; parsing does not read them. Write "None." when there are none: ranking then has nothing to match.>
 
 - <Name>: <what it is, in a few words>
 
