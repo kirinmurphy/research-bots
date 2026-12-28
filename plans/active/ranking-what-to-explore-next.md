@@ -159,7 +159,7 @@ Agent  Recorded: the alerts idea is chosen and the jobs table stays suggested. T
 
 ### One run
 
-1. Find the subject folder and read `subject.md`: the owner's priorities and projects. With no project listed, stop and ask for one.
+1. Find the subject folder and read `subject.md`: the owner's priorities and projects. With no project listed, ask for one and add the line the owner agrees to.
 2. For a project with no profile, draft one, show it to the owner and wait for corrections. For the rest, bring the profile up to date.
 3. Read each project's open plans, briefly: title, summary and next action.
 4. Read the recommendation files from earlier runs and repair what an unfinished run left, then every findings file the parsing index names, except rows marked rejected.
@@ -245,7 +245,7 @@ The agent drafts a profile the first time a project is ranked, asking the owner 
 | What does the first draft read? | The README and the project's goals. It looks for a plans folder or branch, decision records and usage reports, and asks the owner for whatever it cannot find |
 | What is the file called? | The project's name in `subject.md`, in lower case with hyphens |
 | Why is open work not copied in? | It changes daily and is cheap to read each run. A copy would go stale |
-| How does it stay current? | Each run rereads the goals and reruns the measurement commands. The report lists what changed in the profile and which plans were read in full. If a command fails, the old value stays with its date and the report says so |
+| How does it stay current? | Each run rereads the goals and reruns the measurement commands. The report lists what changed in the profile and which open plans were read beyond their summary. If a command fails, the old value stays with its date and the report says so |
 | How does `## Already decided` fill up? | From the search in step 6. A decision found once is added with its date and place |
 | Which commands may run? | Git commands that only read or search the project, after a `git fetch` so plans on a branch are current; if the fetch fails, the report says how old the copy is. Otherwise only the read-only commands listed under `## Measurements`, which the owner sees in the first draft. A new one waits for the owner |
 | What if a project keeps no plans? | `Open work is in` names what it does use, such as an issue list, or says `none` |
@@ -258,7 +258,7 @@ Each run reads those findings files and groups the claims into topics again. Top
 - A topic goes on only when it would change something in a project's goals, open work or measurements. Others are listed in one line each under "No match".
 - One recommendation has one first step and one result that would stop it. Topics that share a first step become one recommendation.
 
-Before a matched topic is placed, the agent searches all of that project's plans and decision records for it, using a few different words, and reads the decisions it finds. An open plan the topic overlaps with is read in full.
+Before a matched topic is placed, the agent searches all of that project's plans and decision records for it, using a few different words, and reads the decisions it finds. For an open plan whose scope, order or method the topic would change, it reads at least the summary, scope, design, open questions and decisions.
 
 A closed plan is not always a "no". If the owner turned the idea down, it is already decided. If the plan was dropped for another reason, such as low priority, the topic may still be suggested, and its entry must name the plan and that reason.
 
@@ -321,7 +321,7 @@ This example is invented:
 | # | Recommendation | Project | Origin | File |
 | --- | --- | --- | --- | --- |
 | 1 | Move courier polling to a jobs table | Parcel tracker | One video, plan k3x9 | [file](../recommendations/courier-jobs-table.md) |
-| 2 | Send delivery alerts in batches | Parcel tracker | Two pages | [file](../recommendations/batch-alerts.md) |
+| 2 | Send delivery alerts in batches | Parcel tracker | One page | [file](../recommendations/batch-alerts.md) |
 
 - 1 is above 2 because it has the larger effect on requests per day. Close call: a complaint about alerts would swap them.
 
@@ -366,11 +366,11 @@ Each Explore entry gets a file. A quick check gets one when the owner chooses or
 
 ## Where this comes from
 
-- **The sources say:** one video says a team that already runs Postgres can use a jobs table instead of a separate queue.
+- **The sources say:** one video says a Postgres jobs table can take a team that already runs Postgres a long way.
 - **Your project shows:** polling causes most of the 4,100 daily requests, and Postgres is already there.
 - **The agent added:** start with courier polling. The video names no first use.
 - **What decided its rank:** your request count, more than the video.
-- **Past decisions:** open plan k3x9 covers polling, and this would change its method. No closed plan found; searched "queue", "polling" and "jobs".
+- **Past decisions:** open plan k3x9 covers polling, and this would change its method. Closed plan p7w2 turned down a hosted queue as too costly; this one runs in the database the project already has. Searched "queue", "polling" and "jobs".
 
 ## Claims
 
@@ -387,7 +387,7 @@ Half a day. Old jobs must be removed, or the table grows.
 
 ## First step
 
-Move one courier to a jobs table on a test copy. Stop if requests do not fall by a third.
+Move one courier to a jobs table on a test copy. Stop if requests do not fall by a third; that number is the agent's judgment.
 
 ## History
 
@@ -596,6 +596,8 @@ Decided while building, 2026-12-28:
 | A left idea is written on the shortlist's `Settled` line, and an idea decided by a plan is reopened under `Owner's corrections` | A later session must be able to tell | Adding a status |
 | Open work no permitted command can read is reported as not read | Allowing new commands widens what may run in a project | A command for online issue lists |
 | User decision, 2026-12-28: `## Why` and `## Origin` in a recommendation file become `## Where this comes from`: what the sources say, what the project shows, what the agent added, what decided the rank, past decisions | After trial 1 the owner asked for a clearer line between findings and recommendations | Keeping Why and Origin |
+| An open plan is read by its main parts, not in full | Several are very long, and no trial run read them all in full | Requiring the whole plan |
+| Ranking may add a project line to `subject.md` once the owner agrees | With no project listed, the run had no way forward | Sending the owner to edit the file |
 | Small rules added after trial 1: name the version a fact holds from, look for a built-in tool before suggesting a build, read a past "no" no wider than it was | Each answers a mistake a trial run made | Leaving them to judgment |
 
 ## Review
@@ -611,10 +613,19 @@ Decided while building, 2026-12-28:
 - [x] Reopening an idea with no recommendation file was undefined — fixed (0230f17)
 - [x] Finishing a check could drop a rejection mark — fixed (0230f17)
 - [x] The changelog still said ranking was not built — fixed (0230f17)
+- [x] The invented example missed a past "no" in the same example — fixed (9ae017c)
+- [x] The invented example broke two of its own rules — fixed (9ae017c)
+- [x] No way forward when no project is listed — fixed (9ae017c)
+- [x] The limit of eight checked candidates did not fit the single order — fixed (9ae017c)
+- [x] Example wording in the references was too close to real content — fixed (9ae017c)
+- [x] The decision record overstated what the first trial showed — fixed (9ae017c)
+- [x] The plan still asked for overlapping plans to be read in full — fixed (9ae017c)
+- [x] Trial 3's first view was recorded as a full pass — fixed (9ae017c)
 
 ### Verification
 
-- Validation pass 1 at 7090bed (fresh-context subagent): not clean, 9 actionable, none blocking. More passes follow the trials.
+- Validation pass 1 at 7090bed (fresh-context subagent): not clean, 9 actionable, none blocking.
+- Validation pass 2 at 60dce9f (fresh-context subagent): not clean, 8 actionable, none blocking. CI passed at 60dce9f.
 
 ### Trial results
 
@@ -628,7 +639,7 @@ Trial 1, 2026-12-28. The first pair of runs failed on agreement, so the instruct
 | Agreement between the runs | Fail: 2 of 5 clear pairs, 1 doubtful, 3 needed | Pass: 4 of 5 clear pairs, 1 doubtful |
 | Form | Pass | Pass |
 | Copied claims | Pass: all 44 match | Pass: all 45 match, so no script is needed |
-| Owner's view | Not asked | Pass: 4 of 5 "would consider", 1 not, none "already decided". One of the four overlaps with work the owner has begun elsewhere |
+| Owner's view | Not asked | Pass: 4 of 5 "would consider", 1 not, none "already decided" |
 
 - The real storage folder was unchanged after every run.
 - Cost: 337,000 to 369,000 tokens for each run, and about 245,000 for each comparison.
@@ -642,7 +653,7 @@ Trial 3, 2026-12-28:
 | --- | --- |
 | Questions | Pass. The missing profile was shown before any source was taken in, with one question that belongs to it. Nothing else was asked until the shortlist |
 | Result | Pass. One report in the order asked for, with only the two new sources marked `(new)`, and the failed address with its reason. All 27 copied claims match |
-| First view | Pass. One entry in full, the others in one to five short sentences; the one asked for was then opened in full |
+| First view | Partly met. One entry in full, and the one asked for was then opened in full. The others took one to five short sentences, not one or two lines. The contract now says at most two short sentences |
 | Settling | Pass. `not yet` while three entries were undecided, then the date |
 | Interruption | Pass. The new session said the last run had not finished, corrected the History line in all five files, and made no second file. All 31 copied claims match |
 
