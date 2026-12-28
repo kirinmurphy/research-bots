@@ -97,4 +97,4 @@ Before using a `suggested` file again, look at each source it cites in the parsi
 | Once the owner has decided | Only the status, when the owner changes it. The first step stays as it was, so that a result can be compared with it |
 | At any status | New History lines. Old ones stay, except as below |
 
-**A run that stopped early** leaves files with a History line that names a shortlist that does not exist. Before a new run writes a recommendation file or a shortlist, look at every History line, not only the newest, and change each such line to `<date>: suggested in a run that did not finish`, and say so in the report. Then treat the files like any other suggestion.
+**A run that stopped early** leaves files with a History line that names a shortlist that does not exist. Before a new run writes a recommendation file or a shortlist, look at every History line, not only the newest, and change each such line to `<date>: suggested in a run that did not finish`, and say so in the report. Do it first, because the new shortlist may take the missing one's name and make those lines look true. Then treat the files like any other suggestion.

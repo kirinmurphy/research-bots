@@ -38,7 +38,7 @@ A profile is a short file about one project the owner wants to apply findings to
 | `Open work is in` | Where to find what the project is working on now, with the branch when it is not the one checked out. Name what the project does use, such as an issue list, or write `none`. Do not copy the work itself in: it changes daily, and each run reads it fresh |
 | `Decisions are in` | Where past decisions are recorded, closed plans included, or `none` |
 | `## Goals` | What the project is for and what it rules out, one line each, with the file it comes from |
-| `## Measurements` | Numbers the project tracks, each with its value, its date and the exact read-only command that prints it. Say what the number counts, as the command defines it, so that nobody takes it for more. A count of cases above a median says nothing, since half always are. Write `None.` when there are none |
+| `## Measurements` | Numbers the project tracks, each with its value, its date and the exact read-only command that prints it. Say what the number counts, as the command defines it, so that nobody takes it for more. Add how much it covers when the command says, such as `over 184 sessions`. A count of cases above a median says nothing, since half always are. Write `None.` when there are none |
 | `## Already decided` | What the owner has turned down or settled, no wider than the decision says, one line each, with the reason, the place and the date. A plan dropped for another reason, such as low priority, is not a "no": leave it out |
 | `## Owner's corrections` | The owner writes here, or tells you what to add. Never change it otherwise. It wins over the rest of the file. Write `None.` when there are none |
 
@@ -55,9 +55,9 @@ A profile is a short file about one project the owner wants to apply findings to
 
 Do this at the start of every run, without asking the owner:
 
-1. Run `git fetch` in the project, so that plans on a branch are current. If it fails, carry on with what is there and say in the report how old it is.
+1. Run `git fetch` in the project, so that plans on a branch are current. If it fails, carry on with what is there and say in the report how old it is, or whether `git ls-remote` shows that it is current.
 2. Read the goals again and correct `## Goals` where they changed.
-3. Run each command under `## Measurements` again and write the new value with today's date. If one fails, keep the old value with its date and say so in the report.
+3. Run each command under `## Measurements` again and write the new value with today's date. If one fails, keep the old value with its date and say so in the report. If it now covers clearly more or less than before, say that the two values cannot be compared, and do not call the change an improvement.
 4. Set `Updated` to today.
 
 Later in the run, when the search for past decisions finds one that is not listed, add it under `## Already decided`.

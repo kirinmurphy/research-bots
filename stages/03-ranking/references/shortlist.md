@@ -9,12 +9,13 @@ A topic is a decision worth thinking about, drawn from claims in one or more sou
 - A claim may support several topics. Sources by the same speaker or author, or repeating the same origin, count as one source.
 - A topic goes on only when it would change something in a project's goals, open work or measurements. List each of the others in one line under `## No match`.
 - A recommendation is a topic applied to one project, with one first step and one result that would stop it. Topics that share a first step become one recommendation. So do topics that would move the same measurement by changing the same part of the project, such as everything a program loads when it starts: that is one decision for the owner. Take the first step that finds out most for the least.
-- Count a source as support only when it recommends the idea or reports a result that favors it. When a source argues against the idea, say so in the entry.
+- Count a source as support only when it recommends the idea or reports a result that favors it. One that only says how to test or do it is counted apart, as support for the method. When a source argues against the idea, say so in the entry.
+- Search the project before writing that it does not use or do something, in any group. An earlier shortlist is not proof.
 - Leave out an idea that `## Owner's corrections` in the project's profile rules out, and list it in one line under `## Considered, not listed`.
 
 ## Look for past decisions
 
-Before placing a topic, search all of the project's plans and decision records for it, closed ones included, with a few different words, and read the decisions you find. Read in full an open plan whose scope, order or method the topic would change.
+Before placing a topic, search all of the project's plans and decision records for it, closed ones included, with a few different words, and read the decisions you find. For an open plan whose scope, order or method the topic would change, read at least its summary, scope, design, open questions and decisions, and say in the report which parts you read.
 
 Write what you found in the entry: each closed plan on the same subject, or that none was found and the words you searched for.
 
@@ -48,6 +49,7 @@ This answers one question for a few facts: is it still true? Finding out what is
 - For a quick check that depends on a setting, a command or a price, check that one fact.
 - Before suggesting that something be built, check whether a tool the project uses already does it.
 - Use primary sources: official documentation, the tool's own repository, a pricing page.
+- A fact an earlier run checked on the same day need not be checked again.
 - Mark each fact `confirmed`, `corrected` or `not confirmed`, with a link and the date. When a page bears out only part of it, write two lines, one for each part.
 - When a fact holds only from some version, give that version, and run the tool's own version command to see which one the owner has. When it depends on something you may not read, such as a setting, say so where you rely on it, and make reading it the start of the first step. Never tell the owner they already have something you have not seen. With no web access, mark every fact `not checked`, and say so first in the report.
 - A corrected fact can move a candidate to another group, drop it, or change what it suggests. Then say which part the claims still support and which part is your own judgment. Never repeat the source's outdated version as true.
