@@ -1,6 +1,6 @@
 ---
 id: rquiewni
-next_action: The review is complete and waits for the owner's approval in /plan-review; after that the owner merges pull request 17 and runs /plan-close.
+next_action: The owner approved the work and merged pull request 17; run /plan-close to confirm it landed and clean up.
 blocked_by: []
 depends_on: []
 related: [vk3t8m2z]
@@ -641,6 +641,7 @@ Decided while building, 2026-12-28:
 - The fetch command was run in a throwaway repository: it left a diverged local branch alone, where a plain `git fetch` overwrote it.
 - Pull request 12 was still open on 2026-12-28, so `docs/workflow.html` needs no change.
 - The changes made in review have not been tried in a ranking run.
+- The owner approved commit 30c5641 in the review session on 2026-12-28: "I approve it".
 
 ### Result
 
