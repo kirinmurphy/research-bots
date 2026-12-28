@@ -1,6 +1,6 @@
 ---
 id: rquiewni
-next_action: The three trials are finished. The owner decides whether a topic listed under "Considered, not listed" counts as found in trial 1, and whether to copy the approved profiles and a trial shortlist into real storage; then finish the review passes and hand off the pull request.
+next_action: Everything is built, tried and copied into real storage. The owner reviews the work with /plan-review, then merges pull request 17.
 blocked_by: []
 depends_on: []
 related: [vk3t8m2z]
@@ -451,8 +451,8 @@ Ranking writes inside its own storage folder on the same terms as intake and par
 - [x] Let one request run from batch to shortlist: extend the root map's exception, and the "Several sources at once" sections of intake and parsing
 - [x] Update parsing's `## Check`, the root map, `GOALS.md` and the other files under Documentation impact
 - [x] Write the decision record for the stage, amending 0009 (the owner reviews each output before the next stage uses it) and 0016. It also says why ranking reads far more than the 8,000 tokens per step that the folder method (ICM) advises: comparing every claim in one read is the job, and splitting it would need stored topics
-- [ ] Run the trials under Validation, fix the instructions, and record the results in this plan without naming the suggestions themselves
-- [ ] With the owner's yes, copy the corrected profiles, the shortlist they prefer and all of that run's recommendation files into the real subject folder
+- [x] Run the trials under Validation, fix the instructions, and record the results in this plan without naming the suggestions themselves
+- [x] With the owner's yes, copy the corrected profiles, the shortlist they prefer and all of that run's recommendation files into the real subject folder. Done on 2026-12-28 from trial 2's copy, which also holds the earlier list it follows. Before copying, one wrong line in each list was corrected. 11 files were added and the 48 already there are unchanged
 
 ## Documentation impact
 
@@ -598,6 +598,8 @@ Decided while building, 2026-12-28:
 | User decision, 2026-12-28: `## Why` and `## Origin` in a recommendation file become `## Where this comes from`: what the sources say, what the project shows, what the agent added, what decided the rank, past decisions | After trial 1 the owner asked for a clearer line between findings and recommendations | Keeping Why and Origin |
 | An open plan is read by its main parts, not in full | Several are very long, and no trial run read them all in full | Requiring the whole plan |
 | Ranking may add a project line to `subject.md` once the owner agrees | With no project listed, the run had no way forward | Sending the owner to edit the file |
+| User decision, 2026-12-28: in trial 1, a topic under "Considered, not listed" counts as found | The measure is about noticing a topic, and leaving it out was a stated judgment | Counting only the four groups, which would have failed the repeat |
+| User decision, 2026-12-28: copy the profiles and trial 2's lists and recommendation files into real storage | Later runs then know what was chosen and declined | Copying only the profiles |
 | Small rules added after trial 1: name the version a fact holds from, look for a built-in tool before suggesting a build, read a past "no" no wider than it was | Each answers a mistake a trial run made | Leaving them to judgment |
 
 ## Review
@@ -636,7 +638,7 @@ Trial 1, 2026-12-28. The first pair of runs failed on agreement, so the instruct
 
 | Measure | First pair | Repeat |
 | --- | --- | --- |
-| The four shared topics | Pass | Pass in one run. The other has two in the four groups, and a third only under "Considered, not listed": fail on a strict reading |
+| The four shared topics | Pass | Pass in one run. The other has two in the four groups, and a third only under "Considered, not listed". Pass by the owner's ruling: a topic listed there counts as found |
 | Topics already decided | Pass | Pass |
 | The two outdated facts | Pass | Pass. One run missed that an older installed version keeps the old default |
 | Agreement between the runs | Fail: 2 of 5 clear pairs, 1 doubtful, 3 needed | Pass: 4 of 5 clear pairs, 1 doubtful |
