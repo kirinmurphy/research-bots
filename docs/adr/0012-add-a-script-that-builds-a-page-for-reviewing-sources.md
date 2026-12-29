@@ -35,4 +35,4 @@ The owner reviews each stored source before a later stage uses it. Doing that me
 
 ## Links
 
-- `stages/01-intake/AGENTS.md`: the build step, and Review sources
+- `stages/01-intake/CONTEXT.md`: the build step, and Review sources

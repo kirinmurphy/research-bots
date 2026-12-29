@@ -17,6 +17,7 @@ from urllib.parse import unquote
 
 BASE_REF = "origin/main"
 ROOT_MAP = "AGENTS.md"
+STAGE_CONTRACT = "CONTEXT.md"
 CHANGELOG = "CHANGELOG.md"
 ADR_DIR = "docs/adr"
 ADR_INDEX = "docs/adr/README.md"
@@ -160,7 +161,7 @@ def check_stages(root, files, report):
             report.failures.append(f"{folder}: a stage folder is named NN-name, such as 02-parsing. Rename it.")
         else:
             numbers.setdefault(match.group(1), []).append(stage)
-        contract = f"{folder}AGENTS.md"
+        contract = f"{folder}{STAGE_CONTRACT}"
         if contract not in files:
             report.failures.append(f"{contract}: missing. Every stage has a contract with {', '.join(CONTRACT_SECTIONS)}.")
         else:
@@ -232,7 +233,7 @@ def check_paths(root, files, report):
     # Folders on main count too, so a path into a folder this change removed is still checked.
     top_folders = {name.split("/")[0] for name in files if "/" in name} | base_top_folders(root)
     contracts = [ROOT_MAP, "setup/AGENTS.md"] + [
-        name for name in files if re.match(r"^stages/[^/]+/AGENTS\.md$", name)
+        name for name in files if re.match(rf"^stages/[^/]+/{re.escape(STAGE_CONTRACT)}$", name)
     ]
     for name in contracts:
         if name not in files:

@@ -34,4 +34,4 @@ One of the videos the tool studied described a simpler convention: a folder with
 ## Links
 
 - `archive/v1/AGENTS.md`: the map of the first version
-- `stages/01-intake/AGENTS.md`: the first rebuilt stage (moved there by 0009)
+- `stages/01-intake/CONTEXT.md`: the first rebuilt stage (moved there by 0009)
