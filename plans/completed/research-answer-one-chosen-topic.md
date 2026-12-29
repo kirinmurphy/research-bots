@@ -1,6 +1,6 @@
 ---
 id: 35vyykc8
-next_action: The research stage is approved; merge pull request 18, then run /plan-close.
+next_action:
 blocked_by: []
 depends_on: [rquiewni]
 related: [vk3t8m2z]
