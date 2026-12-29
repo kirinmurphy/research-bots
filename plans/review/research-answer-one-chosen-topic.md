@@ -1,6 +1,6 @@
 ---
 id: 35vyykc8
-next_action: The review of the research stage is complete and found nothing to fix; run /plan-review to give or refuse your approval.
+next_action: The research stage is approved; merge pull request 18, then run /plan-close.
 blocked_by: []
 depends_on: [rquiewni]
 related: [vk3t8m2z]
@@ -543,6 +543,7 @@ Decided while building on 2026-12-28:
 - CI passed at 9831c62, 9da95a9 and f775b42: tests on Python 3.9 and 3.13, and ruff
 - `python3 scripts/check_repo.py` passes at f775b42; the change adds no code
 - Agent recheck before approval, 2026-12-29 at f775b42: `main` had not moved, a fresh-context validator pass was clean and repeated the one optional note above, CI is green, CodeRabbit reviewed this commit with no comments, and `python3 scripts/check_repo.py` passes
+- The owner's answer in the review session, 2026-12-29, when asked to approve pull request 18 at f775b42: "I approve"
 
 ### Result
 
