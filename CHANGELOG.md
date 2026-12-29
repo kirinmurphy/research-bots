@@ -48,6 +48,10 @@ Each entry says what changed for someone using or developing the project, in one
 - ADRs 0006 and 0007 are superseded by 0008 and moved to `docs/adr/archive/` with their numbers kept.
 - The CI workflow now runs the archived v1 tests from `archive/v1/tests`, keeping the `test (3.9)` and `test (3.13)` checks that main requires.
 
+### Removed
+
+- The first version, `archive/v1/`, and its `research` command. It stays readable in [the last commit that held it](https://github.com/kirinmurphy/research-bots/tree/ffe2e63/archive/v1) ([ADR 0023](docs/adr/0023-remove-the-archived-first-version-from-the-repository.md)).
+
 ### Fixed
 
 - The quote check exits with 2 when it could not run, such as for a mistyped path, as intake's checks do. Before, it exited with 1, which tells the agent to correct the findings.

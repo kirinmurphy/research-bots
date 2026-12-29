@@ -228,7 +228,7 @@ class StructureRules(RepoTestCase):
         out = self.assertFails(self.repo.check(), "docs/notes.md:3: the link to missing.md goes nowhere")
         self.assertNotIn("the link to A goes nowhere", out)
 
-    def test_web_links_code_examples_anchors_and_the_top_level_archive_are_not_flagged(self):
+    def test_web_links_code_examples_and_anchors_are_not_flagged(self):
         self.repo.write("docs/notes.md", textwrap.dedent("""\
             [web](https://example.invalid/missing.md) [mail](mailto:x@example.invalid) [here](#top)
             Inline code: `[x](missing-one.md)`.
@@ -238,7 +238,6 @@ class StructureRules(RepoTestCase):
             ```
             [heading](../GOALS.md#goals) [folder](../stages/01-intake/) [root](../) [here too](./)
             """))
-        self.repo.write("archive/v1/README.md", "[old](gone.md) and `stages/99-gone/`\n")
         self.assertPasses(self.repo.check())
 
     def test_a_link_to_an_ignored_or_deleted_file_fails(self):

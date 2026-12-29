@@ -1,7 +1,5 @@
 # The oldest Python the scripts support.
 target-version = "py39"
-# Frozen: see docs/development.md.
-extend-exclude = ["archive"]
 
 [lint]
 # Ruff's defaults, plus its security rules.

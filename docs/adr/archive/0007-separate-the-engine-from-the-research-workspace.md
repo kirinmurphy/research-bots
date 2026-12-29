@@ -39,4 +39,4 @@ The owner wants a public engine anyone can clone, and their research kept apart 
 
 - Plan "Separate the reusable research engine from the owner's research content" (plan store, `repo-plans` branch)
 - [0006](0006-run-agents-as-markdown-folders-through-existing-agent-clis.md), which this extends
-- `archive/v1/README.md` (Engine and workspace) and `archive/v1/docs/development.md` (Engine and workspace)
+- [`README.md`](https://github.com/kirinmurphy/research-bots/tree/ffe2e63/archive/v1/README.md) and [`docs/development.md`](https://github.com/kirinmurphy/research-bots/tree/ffe2e63/archive/v1/docs/development.md) of the first version, in the last commit that held it

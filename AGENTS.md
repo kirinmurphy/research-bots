@@ -45,7 +45,6 @@ These maintain the repository; no action reads them.
 
 | Path | What it holds |
 | --- | --- |
-| `archive/v1/` | The first version: a Python script and its procedures. Reference only; do not run it unless the owner asks |
 | `docs/adr/` | Decision records: why things are built the way they are |
 | `docs/development.md` | Read before changing this repository |
 | `scripts/` | Helpers for maintaining the repository, such as starting a decision record |

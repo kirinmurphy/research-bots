@@ -1,6 +1,3 @@
 __pycache__/
 .DS_Store
 .env
-# Left behind when the archived v1 engine runs against its example workspace
-.research.lock
-TOPICS.proposed.md

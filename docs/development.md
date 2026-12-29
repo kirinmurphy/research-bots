@@ -1,6 +1,6 @@
 # Changing this repository
 
-- The product is the Markdown in `AGENTS.md`, `GOALS.md`, `setup/` and `stages/`, with the scripts in `stages/` and `_tools/` that its procedures run. `AGENTS.md` at the root is the map; `docs/`, `scripts/`, `archive/` and `.github/` maintain the repository and no action reads them.
+- The product is the Markdown in `AGENTS.md`, `GOALS.md`, `setup/` and `stages/`, with the scripts in `stages/` and `_tools/` that its procedures run. `AGENTS.md` at the root is the map; `docs/`, `scripts/` and `.github/` maintain the repository and no action reads them.
 - Keep the root map short. It holds rules for every action and a table from action to folder. Detail belongs in the stage's folder.
 - Each stage is a numbered folder, `stages/NN-name/`. Its contract, `CONTEXT.md`, has four sections, in this order: `## Inputs` (a table of what it reads, marked working, setting or reference), `## Process` (numbered steps), `## Outputs` (what it writes, under `<storage>/<subject>/NN-name/`, which the contract writes as `<subject folder>/NN-name/`) and `## Check` (how the output is checked, by a script or by the owner, and what pass and fail mean). Sections for unusual cases can sit between or after them. Stable rules and templates the stage follows go in its `references/` folder; a stage reads only its own references, the previous stage's output and whatever else its Inputs name. Ranking's Inputs, for example, name the owner's projects and primary sources online.
 - `CONTEXT.md` is the name for a stage's contract, as in ICM; `AGENTS.md` is for the root map and `setup/` ([0022](adr/0022-name-each-stage-s-contract-context-md.md)).
@@ -13,7 +13,6 @@
 - A script that one stage uses lives in that stage's folder; one that several stages use lives in `_tools/<name>/`, and moves there when a second stage needs it; `scripts/` is for maintaining the repository ([0014](adr/0014-keep-scripts-that-several-stages-use-in-tools.md)). Tests sit beside the script in each case. Run every test with `python3 scripts/run_tests.py`, or one folder's by naming it, such as `python3 scripts/run_tests.py _tools/viewer`; CI runs the same command. The viewer's tests do not cover the page's own JavaScript, so open the built page after changing `template.html`.
 - Check the Python with [Ruff](https://docs.astral.sh/ruff/), set up in `ruff.toml`: `uvx ruff@0.17.8 check`, or `pipx run ruff==0.17.8 check`. Either runs that version without installing it. CI runs the same version, so change it in `.github/workflows/test.yml` and here together. Its formatter is not used. An exemption (`# noqa: <rule>`) says why on the same line.
 - Stored sources and findings are research content. Never commit them here; they belong in the storage folder.
-- `archive/v1/` is frozen. Change it only to keep it runnable; its tests run with `python3 -m unittest discover -s archive/v1/tests`.
 
 ## Keep the changelog and decision records current
 
@@ -34,7 +33,7 @@ python3 scripts/check_repo.py
 CI runs the same command in the required `test` jobs, so a pull request that fails it cannot merge. It checks:
 
 - stage folders: named `NN-name`, each with a `CONTEXT.md` holding the four sections in order, and a row in the root map;
-- links in every Markdown file outside the top-level `archive/` (archived records in `docs/adr/archive/` are checked), and repository paths in backticks in the root map, `setup/AGENTS.md` and each stage's contract;
+- links in every Markdown file; and, in the root map, `setup/AGENTS.md` and every file in `stages/`, that the repository paths in backticks, the scripts in commands and the section names given with a file exist;
 - decision records: numbers, index rows, statuses, the links between records, and template text left in;
 - this change, compared with `origin/main`: a change to `stages/`, `setup/`, `_tools/` or the root map needs a new line under `## [Unreleased]` in `CHANGELOG.md` (rewording an entry, moving one up from a release, or adding only a heading, comment, code block, empty bullet or quote, or `---` rule does not count), and adding, deleting or renaming a file in `stages/`, `setup/`, `_tools/` or `scripts/` needs a new ADR.
 

@@ -198,7 +198,7 @@ def check_contract(root, contract, report):
 def check_links(root, files, report):
     existing = set(files) | folders_of(files)
     for name in files:
-        if not name.endswith(".md") or name.startswith("archive/"):
+        if not name.endswith(".md"):
             continue
         for number, line in enumerate(outside_code(read(root, name)), start=1):
             line = CODE_SPAN.sub("", line)
