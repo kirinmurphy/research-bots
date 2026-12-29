@@ -48,7 +48,7 @@ Whether to run anything:
 
 - A linked page can change or go. The quote and the date show what it said.
 - The page limit is a guess until it has been used on real choices.
-- A suggestion can have two versions of its first step. The one in the answer that its History names is the one that counts.
+- A suggestion can have two versions of its first step. The one in the answer that its History names is the one that counts, until ranking suggests the idea again or rewrites the step.
 - Both agents may share a blind spot, so an answer that passed is still only a reason to try the first step.
 - An answer that contradicts a claim leaves the findings as they are, so a later shortlist can repeat the claim.
 
