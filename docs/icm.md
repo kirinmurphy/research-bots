@@ -1,0 +1,14 @@
+# Where this repository differs from ICM
+
+The layout follows the Interpretable Context Methodology ([ICM](https://github.com/RinDig/icm-architect), [paper](https://arxiv.org/html/2603.16021v2)): numbered stage folders, a contract in each, stable rules kept apart from each run's output, and a check at the end of every stage. The differences below are on purpose. Read them before a review of the structure, so that nobody "fixes" one, and add a line when a change makes another.
+
+| ICM's guidance | Here | Why |
+| --- | --- | --- |
+| A stage's output is in its own `output/` folder | Output is in the owner's storage folder, outside the repository, in a folder for each subject | Others can reuse the workflow without anyone's content ([0009](adr/0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md), [0017](adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md)) |
+| `AGENTS.md` says where you are; a root `CONTEXT.md` routes | `AGENTS.md` does both | Each part is a few lines ([0009](adr/0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md)) |
+| A contract is 200 to 500 tokens | Contracts are up to 2,000 words | They hold the exact steps and commands, so that low-cost models can follow them ([0016](adr/0016-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md)) |
+| One step loads less than about 8,000 tokens | Parsing reads a whole source, ranking every findings file, and research up to 12 web pages. The rules alone are over 8,000 tokens for ranking and research | Reading it all together is the job: a part read alone misses claims or loses their context ([0016](adr/0016-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md), [0020](adr/0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md), [0021](adr/0021-answer-one-question-about-a-chosen-suggestion-from-primary-sources.md)) |
+| A stage has one check | In parsing and research, a script or a fresh reader checks the work before the owner does | The owner should not be the first to find a wrong quote or a missed claim ([0019](adr/0019-have-a-fresh-reader-look-for-missed-claims-before-the-owner-s-review.md), [0021](adr/0021-answer-one-question-about-a-chosen-suggestion-from-primary-sources.md)) |
+| Files carry YAML frontmatter | Stored files start with `- Field: value` lines | They show as a plain list wherever the file is opened, and the scripts read them without a YAML library |
+| Templates are in `_templates/` | Each template is in the reference that explains its fields | A stage uses each template once, and its rules are beside it |
+| Index files are named `_index.md` | They are named `INDEX.md` | The name was in use before this list. Scripts write them, as ICM asks ([0024](adr/0024-have-scripts-keep-the-indexes-and-read-the-records.md)) |

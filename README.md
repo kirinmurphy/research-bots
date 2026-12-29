@@ -11,11 +11,35 @@ You need an agent tool that can read files and run commands, and [pipx](https://
 1. Choose a storage folder for your content, outside this repository: a Git repository, a Google Drive or Dropbox folder synced to your computer, or a plain folder.
 2. Open this repository (not the storage folder) in your agent tool and ask, for example: "Take in https://www.youtube.com/watch?v=VIDEO_ID". The first time, it asks for your storage folder and what your research subject covers, and remembers both.
 3. Open `viewer.html` in your storage folder and choose the subject, `programming` for now, to read what was stored.
-4. Ask to parse a stored source, for example: "Parse yt-VIDEO_ID into findings". The agent writes its claims, each with the exact words that make it, to the subject's folder for you to review.
-5. Ask what to explore: "What should I explore next?" The agent matches the claims to the projects in your `subject.md`, checks the key facts online, and suggests up to five things to try, for you to choose or decline. The first time, it drafts a short profile of each project for you to correct. You can also ask in one go: "Take these in and tell me what to explore", followed by the addresses.
-6. Before you act on a suggestion that still rests on guesses, ask for research, for example: "Research the jobs table idea". The agent agrees on one question with you, reads primary sources and your project, has a second reader check the answer, and shows you one page to decide from. This step is optional.
+4. Ask for the next step in your own words:
+
+   | Ask | You get |
+   | --- | --- |
+   | "Parse yt-VIDEO_ID into findings" | The source's claims, each with the exact words that make it |
+   | "What should I explore next?" | Up to five recommendations for your projects, for you to choose or decline. The first time, it drafts a short profile of each project for you to correct |
+   | "Take these in and tell me what to explore", then the addresses | All of the above in one go |
+   | "Research the jobs table idea" | A one-page answer to one open question, to decide from. Optional, for when a recommendation still rests on guesses |
+
+[GOALS.md](GOALS.md) says what happens in each stage and how its result is checked.
 
 Your content stays in your storage folder; this repository holds only the workflow.
+
+## Words used here
+
+| Word | Meaning |
+| --- | --- |
+| Subject | A field you research, such as programming. Its `subject.md` says what it covers, what to skip, what you care about and which projects are yours |
+| Source | One video, web page, document or pasted text |
+| Copy | A source as it was stored on one day. Taking the source in again makes a second copy |
+| Record | `source.md`, beside each copy: where it came from, when and how |
+| Claim | One thing a source says, with the exact words that say it. It may be wrong: parsing records it and does not judge it |
+| Findings | All the claims taken from one copy, in one file |
+| Fresh reader | An agent that checks work without having seen how it was made. In research it is called the second reader |
+| Profile | A page about one of your projects: its goals, open work and past decisions, which ranking compares claims with |
+| Topic | A decision worth thinking about that claims from one or more sources bear on, such as whether to add a job queue |
+| Recommendation | One idea to explore for one project, with its reason and first step. Stored research answers name it on their `Suggestion` line |
+| Shortlist | The recommendations from one ranking run, in order |
+| Answer | The page research writes about one question |
 
 ## Find your way around
 

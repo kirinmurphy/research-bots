@@ -31,6 +31,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Changed
 
+- The README shows what to ask for instead of describing each stage, and explains the words the procedures use. `docs/icm.md` lists where this repository differs from ICM on purpose.
 - An ordinary run reads fewer rules, about 30% fewer for parsing and research. Rules several stages follow are in `stages/_shared/`, and rare cases and recording a choice have their own files ([ADR 0025](docs/adr/0025-keep-rules-that-several-stages-follow-in-a-shared-folder.md)).
 - Scripts now write both indexes: intake's from the stored records, parsing's from the findings file. Before, the agent edited them by hand. A row whose source folder is gone is kept, and you are asked about it ([ADR 0024](docs/adr/0024-have-scripts-keep-the-indexes-and-read-the-records.md)).
 - Each stage's contract is now `CONTEXT.md` instead of `AGENTS.md`, as in other ICM projects; `AGENTS.md` is still the root map and the setup procedure. Update anything of your own that points to `stages/<stage>/AGENTS.md` ([ADR 0022](docs/adr/0022-name-each-stage-s-contract-context-md.md)).
