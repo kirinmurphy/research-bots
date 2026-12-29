@@ -87,6 +87,13 @@ class BuildIndexTest(unittest.TestCase):
             "Ask the owner: web-2 has no row: its check.md says fail, and its record has no Accepted line",
         ])
 
+    def test_keeps_correcting_the_row_a_source_already_has_whatever_its_check_says(self):
+        self.add("web-1", check=None)
+        self.add("web-2", check="fail: page.md is empty\n")
+        second = ROW.replace("web-1", "web-2")
+        self.index.write_text(HEAD + ROW.replace("A title", "Old title") + second, encoding="utf-8")
+        self.assertEqual(self.build(), (HEAD + ROW + second, ["Corrected the row for web-1"]))
+
     def test_leaves_the_row_of_a_record_it_cannot_read(self):
         self.add("web-1", record=None)
         self.add("web-2")

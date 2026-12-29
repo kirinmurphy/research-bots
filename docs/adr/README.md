@@ -65,7 +65,7 @@ Records 0001–0005 predate this repository and stay in [codethings-research](ht
 | [0018](0018-build-one-review-page-for-all-subjects.md) | Build one review page for all subjects | Accepted | 2026-12-23 |
 | [0019](0019-have-a-fresh-reader-look-for-missed-claims-before-the-owner-s-review.md) | Have a fresh reader look for missed claims before the owner's review | Accepted | 2026-12-25 |
 | [0020](0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md) | Suggest what to explore from every checked claim and let the owner choose | Accepted | 2026-12-28 |
-| [0021](0021-answer-one-question-about-a-chosen-suggestion-from-primary-sources.md) | Answer one question about a chosen suggestion from primary sources | Accepted | 2026-12-28 |
+| [0021](0021-answer-one-question-about-a-chosen-suggestion-from-primary-sources.md) | Answer one question about a chosen suggestion from primary sources | Accepted; amended by [0025](0025-keep-rules-that-several-stages-follow-in-a-shared-folder.md) | 2026-12-28 |
 | [0022](0022-name-each-stage-s-contract-context-md.md) | Name each stage's contract CONTEXT.md | Accepted | 2026-12-29 |
 | [0023](0023-remove-the-archived-first-version-from-the-repository.md) | Remove the archived first version from the repository | Accepted | 2026-12-29 |
 | [0024](0024-have-scripts-keep-the-indexes-and-read-the-records.md) | Have scripts keep the indexes and read the records | Accepted | 2026-12-29 |

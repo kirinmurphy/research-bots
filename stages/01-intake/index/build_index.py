@@ -5,7 +5,8 @@ Usage: python3 -I stages/01-intake/index/build_index.py <subject folder>
 Reads the records in <subject folder>/01-intake/sources/ and writes only INDEX.md beside it.
 Adds missing rows at the end, corrects rows that differ from their record, and drops a second
 row for the same source. It never removes the last trace of a source: a row whose folder is
-gone, or whose record cannot be read, stays as it is and is named. Prints a line for each.
+gone, or whose record cannot be read, stays as it is and is named. A source with no row gets none
+while it has no check.md, or a fail the owner has not accepted. Prints a line for each.
 Exit codes: 0 every source has its row; 1 something needs the owner, and a line starting
 "Ask the owner" says what; 2 the script could not run, nothing was written, and the message says why.
 stages/01-intake/references/records.md describes the index.
@@ -27,7 +28,8 @@ from records import (
 
 COLUMNS = ("Id", "Kind", "Title", "Taken in")
 
-# What sources/ says about one source. problem is why its row must be left as it is, or None.
+# What sources/ says about one source. row is None when its record cannot be read. problem says
+# why, or why the source must not get a row if it has none.
 Source = namedtuple("Source", "row problem", defaults=(None, None))
 
 
@@ -80,11 +82,12 @@ def load_source(folder):
     except OSError as error:
         return Source(problem=f"could not read {error.filename}: {error.strerror or error}")
     fields = read_fields(text)
+    row = [folder.name, fields.get("Kind", ""), read_title(text) or folder.name, fields.get("Taken in", "")]
     if not check:
-        return Source(problem="it has no check.md, so it was never checked")
+        return Source(row, "it has no check.md, so it was never checked")
     if check.startswith("fail") and not fields.get("Accepted"):
-        return Source(problem="its check.md says fail, and its record has no Accepted line")
-    return Source([folder.name, fields.get("Kind", ""), read_title(text) or folder.name, fields.get("Taken in", "")])
+        return Source(row, "its check.md says fail, and its record has no Accepted line")
+    return Source(row)
 
 
 def update(old_rows, sources):
@@ -96,7 +99,7 @@ def update(old_rows, sources):
         if source is None:
             questions.append(f"{name} has a row but no folder in sources/")
             rows.append(old)
-        elif source.problem:
+        elif source.row is None:
             rows.append(old)
         elif name in seen:
             changes.append(f"Removed a second row for {name}")
@@ -106,9 +109,12 @@ def update(old_rows, sources):
             rows.append(source.row)
         seen.add(name)
     for name, source in sources.items():
-        if source.problem:
-            questions.append(f"{name} {'keeps its row unchecked' if name in seen else 'has no row'}: {source.problem}")
-        elif name not in seen:
+        if name in seen:
+            if source.row is None:
+                questions.append(f"{name} keeps its row unchecked: {source.problem}")
+        elif source.problem:
+            questions.append(f"{name} has no row: {source.problem}")
+        else:
             changes.append(f"Added {name}")
             rows.append(source.row)
     return rows, changes, questions

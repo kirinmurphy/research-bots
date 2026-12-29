@@ -38,7 +38,7 @@ Your content stays in your storage folder; this repository holds only the workfl
 | Profile | A page about one of your projects: its goals, open work and past decisions, which ranking compares claims with |
 | Topic | A decision worth thinking about that claims from one or more sources bear on, such as whether to add a job queue |
 | Recommendation | One idea to explore for one project, with its reason and first step. Stored research answers name it on their `Suggestion` line |
-| Shortlist | The recommendations from one ranking run, in order |
+| Shortlist | The page one ranking run writes: its recommendations in order, quick checks, and what it left out or found already decided |
 | Answer | The page research writes about one question |
 
 ## Find your way around

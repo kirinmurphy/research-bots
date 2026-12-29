@@ -27,9 +27,9 @@ You answer one question about one recommendation the owner chose, from primary s
 
 **If the prompt names an answer file and a pass, you are the second reader:** follow `references/second-reader.md` and nothing below.
 
-Write only inside `<subject folder>/04-research/`, except where "Record a choice" in `stages/03-ranking/references/choices.md` says to change ranking's files. Load one recommendation and one profile, not the others. The owner can stop the run at any point, as "The decision" below says.
+Write only inside `<subject folder>/04-research/`, except where `stages/03-ranking/references/choices.md` says to change ranking's files. Load one recommendation and one profile, not the others. The owner can stop the run at any point, as "The decision" below says.
 
-1. **Find the recommendation.** Find the subject folder by following `setup/AGENTS.md` (Find the subject folder), then the file for the idea the owner named. Ask which one when several fit. An idea on a shortlist without its own file, such as a quick check, gets one first, as `suggested`, by following "Record a choice". If the shortlist lists it as already decided, ask before that whether to reopen it; on a no, write nothing and stop. Take its checked facts from the shortlist: open no web page yet. For a question with no recommendation behind it, say that research starts from a recommendation, and stop.
+1. **Find the recommendation.** Find the subject folder by following `setup/AGENTS.md` (Find the subject folder), then the file for the idea the owner named. Ask which one when several fit. An idea on a shortlist without its own file, such as a quick check, gets one first, as `suggested`, by following "Record a choice" in `stages/03-ranking/references/choices.md`. If the shortlist lists it as already decided, ask before that whether to reopen it; on a no, write nothing and stop. Take its checked facts from the shortlist: open no web page yet. For a question with no recommendation behind it, say that research starts from a recommendation, and stop.
 2. **Finish an earlier decision.** If the recommendation's newest History line names an answer that is not `decided`, a session stopped while recording it. Copy that decision into the answer, set it to `decided`, and say so. Do not ask for it again.
 3. **See that it is chosen,** by the first table in "Where to start".
 4. **Look for an earlier answer,** by the second table there.
@@ -81,7 +81,7 @@ Take the first row that fits the `open` answer, do it, and look again:
    Follow stages/04-research/references/second-reader.md in the research-bots folder for answer file <answer file>, pass <n>.
    ```
 
-   If no pass could run, write `- not checked by a second reader` under `## Second reader`.
+   If the first pass, or the first one after a `Changed` line, could not run, write `- not checked by a second reader` under `## Second reader`.
 2. **Answer each point.** Look at the source again, then correct the answer or keep it, and end the point's line with `Outcome:` and a few words on what you did, or why nothing changed. When the correction changes `## Answer` or the `Now` line under `## First step`, end the outcome with `recheck`.
 3. **Start one more pass** when an outcome ends with `recheck`. There are at most two passes until the owner next changes something; after the last, or when it cannot run, end such an outcome with `not rechecked` instead.
 
@@ -124,7 +124,7 @@ All in the storage folder, never in this repository:
   answers/<short-name>.md        one for each run, named after its recommendation; -2, -3 for later runs
 ```
 
-A run may change its own answer until it is `decided`, then never again. In ranking's folder, "Record a choice" may change the recommendation's file, the `Settled` line of the newest shortlist and, for an idea that is reopened, `## Owner's corrections` in the profile.
+A run may change its own answer until it is `decided`, then never again. In ranking's folder, following `stages/03-ranking/references/choices.md` may change the recommendation's file, the `Settled` line of the newest shortlist and, for an idea that is reopened, `## Owner's corrections` in the profile.
 
 ## Check
 

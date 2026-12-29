@@ -1,6 +1,6 @@
 """Add or update the row for one findings file in parsing's INDEX.md, from what the file says.
 
-Usage: python3 -I stages/02-parsing/index/update_index.py <findings file> [--replace] [--reject | --accept]
+Usage: python3 -I stages/02-parsing/index/update_index.py <findings file> [--replace | --reject | --accept]
 
 Writes only <subject folder>/02-parsing/INDEX.md, which it finds from the findings file's own
 path. The row names one file per source. When it names another file, nothing changes unless
@@ -42,10 +42,11 @@ class LeftAlone(Exception):
 def main(argv):
     parser = argparse.ArgumentParser(prog="update_index.py", description="Update one findings file's row in INDEX.md.")
     parser.add_argument("findings_file")
-    parser.add_argument("--replace", action="store_true", help="point a row that names another file at this one")
-    mark = parser.add_mutually_exclusive_group()
-    mark.add_argument("--reject", action="store_true", help="mark the findings rejected, so that ranking skips them")
-    mark.add_argument("--accept", action="store_true", help="remove the rejected mark")
+    # One at a time: with --replace, a mark meant for an older file would take the newer one out of use.
+    change = parser.add_mutually_exclusive_group()
+    change.add_argument("--replace", action="store_true", help="point a row that names another file at this one")
+    change.add_argument("--reject", action="store_true", help="mark the findings rejected, so that ranking skips them")
+    change.add_argument("--accept", action="store_true", help="remove the rejected mark")
     options = parser.parse_args(argv)
     try:
         path = Path(options.findings_file).expanduser().resolve()

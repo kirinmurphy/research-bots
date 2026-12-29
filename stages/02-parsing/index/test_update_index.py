@@ -91,6 +91,7 @@ class UpdateIndexTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 2, result.stdout)
                 self.assertIn(message, result.stderr)
         self.assertEqual(self.run_script().returncode, 2)
+        self.assertEqual(self.run_script(self.write(), "--replace", "--reject").returncode, 2)
         self.assertFalse(self.index.exists())
 
 

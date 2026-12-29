@@ -47,7 +47,7 @@ In every run:
    python3 -I stages/02-parsing/index/update_index.py <findings file>
    ```
 
-   Add `--replace` only when the source was parsed again, or when you finished a newer file than the one the row names. On exit code 1 it left the row alone: give the owner its message.
+   Add `--replace` only when this run wrote or finished a newer file than the one the row names, or when the owner asks to point the row at another file. Never add it for a correction or for the owner's review. On exit code 1 it left the row alone: give the owner its message, and edit `INDEX.md` yourself only to remove a row they tell you to. On exit code 2 it did not run: correct what its message names.
 9. **Report** to the owner:
    - the findings path, the number of claims and the quote check's last line;
    - the check file's path and first line, the number of passes, each reader's model and how it was started, and how many claims were added, how many corrected and how many suggestions turned down;

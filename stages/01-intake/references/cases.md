@@ -9,7 +9,7 @@ Deal with every match in `failed/` first, then those in `sources/`. When the own
 | What you find | What to do |
 | --- | --- |
 | In `sources/` with an index row | Say so and stop |
-| In `sources/` without an index row | If it has a `check.md`, do steps 8 and 9. If not, it was never checked: move its folder to `failed/` and carry on from step 6 |
+| In `sources/` without an index row | With a pass, or an `Accepted` line in its record, do steps 8 and 9. With no `check.md`, it was never checked: move its folder to `failed/` and carry on from step 6. With a fail and no `Accepted` line, move it to `failed/` and do as the last row of this table says |
 | In `failed/` with a record but no `check.md` | If its content is there, carry on from step 6. Otherwise offer to try again or delete it |
 | In `failed/` with a pass, or with an `Accepted` line in its record | Carry on from step 7, filing it |
 | In `failed/` with a fail and no `Accepted` line | Offer the choices under "When a copy fails", below |
