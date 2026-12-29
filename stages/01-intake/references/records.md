@@ -54,7 +54,7 @@ pass
 
 ## `INDEX.md`
 
-One per storage folder's intake stage, in `01-intake/`. Create it with this header when it does not exist, then add one row per copy in `sources/`. Its kind, title and date are the same as in the record:
+One per subject folder's intake stage, in `01-intake/`. Create it with this header when it does not exist, then add one row per copy in `sources/`. Its kind, title and date are the same as in the record:
 
 ```markdown
 # Sources

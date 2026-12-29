@@ -1,8 +1,8 @@
 """Compare INDEX.md with the stored sources: does every source have one row that matches its record?
 
-Usage: python3 -I stages/01-intake/check/check_index.py <storage folder>
+Usage: python3 -I stages/01-intake/check/check_index.py <subject folder>
 
-Reads <storage>/01-intake/INDEX.md and each record in sources/, writes nothing, and never
+Reads <subject folder>/01-intake/INDEX.md and each record in sources/, writes nothing, and never
 goes online. Prints one line for each difference, such as "INDEX.md: web-1 has no row".
 Exit codes: 0 the index matches; 1 a difference, or a record that could not be read, whose
 row could not be compared; 2 the check could not run, and the message says why.
@@ -16,19 +16,19 @@ from pathlib import Path
 
 
 class CannotCheck(Exception):
-    """The storage folder needs correcting before the check can run."""
+    """The subject folder needs correcting before the check can run."""
 
 
 def main(argv):
     if len(argv) != 1:
-        say("Usage: check_index.py <storage folder>", sys.stderr)
+        say("Usage: check_index.py <subject folder>", sys.stderr)
         return 2
     # Resolving the path is inside the try: Python would exit 1, which means "differences found".
     try:
         intake = Path(argv[0]).expanduser().resolve() / "01-intake"
         if not intake.is_dir():
             raise CannotCheck(
-                f"No 01-intake folder in {intake.parent}. Check the storage folder path, or take in a source first.")
+                f"No 01-intake folder in {intake.parent}. Check the subject folder path, or take in a source first.")
         rows = load_index(intake / "INDEX.md")
         sources, unreadable = load_records(intake / "sources")
         differences = compare_index(rows, sources)
@@ -52,7 +52,7 @@ def load_records(parent):
     sources, unreadable = [], []
     if parent.exists() and not parent.is_dir():
         raise CannotCheck(f"{parent} is not a folder")
-    # A new storage folder has no sources/ yet.
+    # A new subject folder has no sources/ yet.
     folders = sorted(parent.iterdir()) if parent.is_dir() else []
     # stat() rather than is_dir(): from Python 3.14, is_dir() answers False when it cannot look,
     # which would skip a source folder and could report a match without having seen it.

@@ -1,0 +1,136 @@
+# Findings files
+
+What parsing writes for each source: one findings file, a check file beside it, and a row in the index of all findings.
+
+## The findings file
+
+`<subject folder>/02-parsing/findings/<source id>/findings.md`, or `findings-<YYYY-MM-DD>.md` beside it when the source is parsed again. This example is invented:
+
+```markdown
+# Findings: Queues for small teams
+
+- Source: yt-INVENTEDvid
+- File: transcript_INVENTEDvid.txt
+- Parsed: 2026-12-18, by <model name>
+- Procedure: research-bots@<short commit>
+
+## Summary
+
+The speaker argues that a small team already running Postgres can delay adding a message broker.
+
+## Claims
+
+### 1. A Postgres jobs table can take a team that already runs Postgres a long way.
+
+- Quote: "If you already run Postgres, a jobs table with row locks will carry you a long way."
+- Kind: opinion
+- Evidence offered: none
+- Status: unverified
+
+### 2. Polling a jobs table strains the database past a few hundred jobs per second.
+
+- Quote: "Past a few hundred jobs a second, polling the table starts to hurt the database."
+- Kind: fact
+- Evidence offered: the speaker's own experience; no measurement shown
+- Status: unverified
+
+## Open questions
+
+- At what database size does the polling limit appear? The video gives no measurement.
+```
+
+| Field | Rule |
+| --- | --- |
+| Title | `# Findings: <the source's title>`, as in its `source.md` |
+| `Source`, `File` | The source id, and the name of the stored file that was read, alone: for a web page `page.md`, without the backup note on the record's `File` line. The quote check refuses a file whose `Source` is not the stored file's folder or whose `File` is not its name |
+| `Parsed` | The date, and the model that did it |
+| `Procedure` | The commit of this repository, from `git rev-parse --short HEAD` run in the repository. If `git status --short stages/02-parsing` shows changes, add ` (with uncommitted changes)` |
+| Claim heading | `### <number>. <claim>`: one claim in one sentence, in our words. Number from 1. Once the file is written, a number is never changed or reused, so a dropped claim leaves a gap |
+| `Quote` | One or more lines, each a full sentence or two from the stored file, at most about 50 words, on one line between straight quote marks. Copy it exactly, with any Markdown marks inside it. No added words and no `...`: use two quotes instead |
+| `Section` | Only when the source has headings: the heading the quote sits under, on the line after that quote, without its `#` marks |
+| `Kind` | `fact` (could be checked), `opinion`, `prediction` or `recommendation` |
+| `Evidence offered` | What the source gives to support the claim, or `none`. If the source points to evidence that the stored text lost, say that instead, such as `Table 2, missing from the stored text`. When the source repeats someone else's result, name who it credits |
+| `Status` | Always `unverified`; parsing checks nothing |
+
+Under `## Claims`, every line is blank, a claim heading or one of these fields, each on one line. The quote check refuses anything else, so that a misspelled heading or field cannot hide a quote from it, and refuses a claim number used twice.
+
+### What to take
+
+- Take the claims that fall within the subject file's `## What it covers`, leaving out what its `## What to skip` names: about 10, and up to 20 for a long source. Fewer is fine.
+- Claims the coverage check adds may take the file past 20. That limit is for the first draft only.
+- Take what the source advises as well as what it reports. State advice as advice, with the kind `recommendation`, instead of keeping only the fact or reason behind it. A description of how the source's own tool or method works is not advice unless the source recommends doing it.
+- A claim says no more than its quote does. Keep the source's own limits and hedges, such as "for small teams".
+- A transcript does not mark who is speaking. When the words do not make it clear, write "a speaker", never a guessed name.
+- Skip greetings, sponsor segments and calls to subscribe.
+- The summary is two or three sentences on what the source argues, in our words.
+- Keep open questions to about 5, each one something the source raises or leaves unanswered. Write `None.` when there are none.
+
+### Quoting
+
+- A quote must appear exactly once in the stored file, so searching for it lands on the one place it came from. When a sentence appears more than once, quote the sentence next to it as well, on the same line.
+- Copy from the stored file named on the `File` line, never from `check.md`, `page.html` or memory.
+- Keep transcript errors, such as a misheard name, as they are in the quote. The claim may use the correct name when the context makes it clear.
+- The check treats any run of spaces and line breaks as one space, and curly quote marks as straight ones. Capital letters, punctuation and every word must match, and a quote may not start or end in the middle of a word.
+
+## The check file
+
+What the fresh readers of the coverage check raised about one findings file, and how the parsing agent answered. It sits beside that file:
+
+| The check | Its name |
+| --- | --- |
+| The first of a findings file | The findings file's name with `findings` replaced by `check`: `check.md`, `check-<YYYY-MM-DD>.md`, `check-<YYYY-MM-DD>-2.md` |
+| A later one of the same findings file, when the owner asks | `recheck-<YYYY-MM-DD>.md`, with today's date, and `-2`, `-3` added if that name is taken |
+
+A finished check file is never changed. This example is invented:
+
+```markdown
+pass
+
+# Coverage check: Queues for small teams
+
+- Findings: findings.md
+- Procedure: research-bots@<short commit>
+- Passes: 2 of at most 3
+
+## Pass 1, by <model>, as a subagent
+
+### Missed
+
+- Retrying a failed job needs a visible attempt count. Quote: "Keep an attempts column, or you will retry a poison job forever." Added as claim 3.
+- Managed queues cost more than a small team expects. Quote: "The bill was the surprise, not the latency." Turned down: the speaker gives no figure, and cost is under the subject file's What to skip.
+
+### Unsupported
+
+- Claim 1 says "any team"; its quote says "if you already run Postgres". Narrowed claim 1.
+
+## Pass 2, by <model>, as a new session
+
+Nothing to add.
+```
+
+| Part | Written by | Rule |
+| --- | --- | --- |
+| First line | The parsing agent | `fail: pass <n> not yet answered` from the moment a pass opens, so a run that stops leaves a fail. When the loop ends, `pass` if the last pass changed nothing in the findings, or `fail: <why>` |
+| Title, `Findings` | The parsing agent | `# Coverage check: <the source's title>`, and the name of the findings file checked |
+| `Procedure` | The parsing agent | As in the findings file, but the commit this check ran at |
+| `Passes` | The parsing agent | How many passes have opened, `of at most 3` |
+| Pass heading and suggestions | The fresh reader | The pass number, its model, and `as a subagent` or `as a new session`; then one line for each suggestion |
+| Outcome, at the end of each suggestion's line | The parsing agent | `Added as claim <n>.`, `Narrowed claim <n>.`, `Added a quote to claim <n>.`, `Dropped claim <n>.` or `Turned down: <reason>.` |
+
+`pass` means the last pass changed nothing, not that the reader agreed with every answer. The reasons for turning suggestions down are kept only here.
+
+## The index
+
+`<subject folder>/02-parsing/INDEX.md`, one row per source. `Findings` names the one file later stages read, relative to `02-parsing/`; `Claims` counts its claim headings. Create it with this header when it does not exist. Write a `|` in a title as `\|`, as intake does:
+
+```markdown
+# Findings
+
+| Source | Title | Findings | Claims | Parsed |
+| --- | --- | --- | --- | --- |
+| yt-INVENTEDvid | Queues for small teams | findings/yt-INVENTEDvid/findings.md | 2 | 2026-12-18 |
+```
+
+A row means the file's quotes passed the quote check. The coverage check's verdict is in the check file. A row does not mean the owner has approved the findings.
+
+When the owner rejects a findings file, its row stays and its `Parsed` cell ends with ` (rejected)`, such as `2026-12-18 (rejected)`. Ranking skips that row. The mark goes when the owner accepts a corrected file, when the source is parsed again, or when the owner asks to point the row back to an earlier file.
