@@ -47,7 +47,7 @@ Finding nothing is a good result. Never add a point to fill up a list, and leave
 
 Lines at the end of `## Second reader` in the answer file, and no other change to it or to any other file:
 
-- One line that opens the pass: `- Pass <n>, by <your model>, as a subagent. Opened <x> of <y> links.` Write `as a new session` when you are one. Count each different web address once.
+- One line that opens the pass: `- Pass <n>, by <your model>, as a subagent. Opened <x> of <y> links, and <z> of at most 5 other pages.` Write `as a new session` when you are one. Count each different web address once, and count the other pages as you open them, whether or not they helped.
 - When you could not open or run some, the next line names them: `- Could not open: <links, files or commands>.`
 - One line for each point, in at most three short sentences: which fact or section, what is wrong, and the quote and link, or the reason, that shows it. The owner reads these too. End it there; the research agent adds the outcome.
 - With no points, the line `- Nothing to correct.`

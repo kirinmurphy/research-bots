@@ -1,6 +1,6 @@
 # Answers
 
-What one research run asks, reads and writes: the question and its parts, the rules for reading, the four labels for evidence, and the answer file.
+What one research run asks, reads, writes and reports: the question and its parts, the rules for reading, the four labels for evidence, the answer file, and the report that asks for a decision.
 
 ## The question and its parts
 
@@ -108,7 +108,7 @@ How sure: fairly. The saving is worked out from the documentation and has not be
 
 ## Second reader
 
-- Pass 1, by <model>, as a subagent. Opened 7 of 7 links.
+- Pass 1, by <model>, as a subagent. Opened 7 of 7 links, and 3 of at most 5 other pages.
 - The fact under part 2 said "any number of parcels"; the page says 50. Outcome: narrowed.
 
 ## Decision
@@ -125,7 +125,7 @@ How sure: fairly. The saving is worked out from the documentation and has not be
 | `Pages read` | How many of how many. Raise it in the file as you open each page, so that a session that continues the run knows what is left. `0 of 0` when the run was agreed without web access |
 | `Updated` | The date of the last change |
 | `Procedure` | The commit of this repository, from `git rev-parse --short HEAD` run in the repository. If `git status --short stages/04-research` shows changes, add ` (with uncommitted changes)` |
-| `## Answer` | The answer in a few sentences, then `How sure:` with a reason, never a number. When it points to a different idea, say so here |
+| `## Answer` | The answer in a few sentences that make sense to an owner who has forgotten the idea, then `How sure:` with a reason, never a number. When it points to a different idea, say so here |
 | `## What it rests on` | Every agreed part, numbered, with its evidence |
 | `## What speaks against it` | Evidence against the idea, with its labels. Write `- Nothing found.` and what was searched when there is none |
 | `## Still open` | What is not known, each with what would settle it. Name every part that was not found or not reached here. Write `- Nothing.` when there is none |
@@ -146,3 +146,21 @@ The owner decides from this page, so keep it to a few minutes' reading: about 70
 | `decided` | The owner decided, or stopped the run. The file no longer changes |
 
 Write the file as soon as the question is agreed, with the lines at the top, every part, and `to do` under each part and under `## Answer`, `## What speaks against it`, `## Still open` and `## First step`. Leave `## Second reader` and `## Decision` empty. Replace each `to do` when that part or section is finished, so that a run that stops can be continued.
+
+## The report
+
+Write it for an owner who has forgotten the idea and has not opened the file. Use plain words, and explain a name or a figure the first time it appears. In this order:
+
+1. If no second reader checked the answer, say so first.
+2. What the idea is and why it was suggested, in one or two sentences, and what is being decided: whether its first step is worth taking.
+3. The answer, how sure it is, what speaks against it and what is still open.
+4. The first step before and now, and what it would take from the owner. When nothing says how long it takes, say that.
+5. What the second reader changed, facts it could not open, any outcome marked `not rechecked`, and anything in the profile that is wrong.
+6. The choices, each with what it means for this idea, and the one you would pick with the reason. For the invented example above:
+
+| Choice | What it means |
+| --- | --- |
+| Go ahead | You mean to try one courier on a test copy for a day, when it suits you. Nothing starts now |
+| Change something | You want something else found out first. The answer is revised and checked again |
+| Drop it | The idea is closed, with your reason, and later shortlists list it as already decided |
+| Not now | Nothing changes. The answer waits until you ask about the idea again |

@@ -37,7 +37,7 @@ Write only inside `<subject folder>/04-research/`, except where "Record a choice
 7. **Read for one part at a time,** within the page limit. Raise `Pages read` with each page, and save each part before you read for the next. When the limit is reached, go on with what the project's files can answer, then replace each `to do` left under a part as "Evidence" in `references/answers.md` says. With no web access, do the same once the owner has agreed to go without it.
 8. **Write the other sections** from the evidence: what speaks against it, what is still open, the answer and the first step.
 9. **Have it checked** by a second reader, as "The second reader" below says.
-10. **Set `Status: ready` and report.** If the answer was not checked by a second reader, open with that. Then give the answer and how sure it is, what speaks against it, what is still open, and the first step before and now. Add what the second reader changed, facts it could not open, any outcome marked `not rechecked`, and anything in the profile that is wrong. End by asking the owner to go ahead, change something, drop the idea or leave it for now.
+10. **Set `Status: ready` and report,** as "The report" in `references/answers.md` says. It ends by asking the owner to go ahead, change something, drop the idea or leave it for now.
 11. **Record the decision,** as "The decision" says.
 
 ## Where to start
