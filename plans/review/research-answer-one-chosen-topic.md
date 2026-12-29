@@ -1,6 +1,6 @@
 ---
 id: 35vyykc8
-next_action: The research stage is built and tested, and its pull request is ready; run /plan-review to review and approve it.
+next_action: The review of the research stage is complete and found nothing to fix; run /plan-review to give or refuse your approval.
 blocked_by: []
 depends_on: [rquiewni]
 related: [vk3t8m2z]
@@ -542,3 +542,10 @@ Decided while building on 2026-12-28:
 - Validation: clean on pass 8 at f775b42 (fresh-context subagent), after two fixes from review comments. They also settled the two optional notes that earlier passes left. One is left: the History row in ranking's `recommendations.md` does not list the new `first step rewritten` line
 - CI passed at 9831c62, 9da95a9 and f775b42: tests on Python 3.9 and 3.13, and ruff
 - `python3 scripts/check_repo.py` passes at f775b42; the change adds no code
+- Agent recheck before approval, 2026-12-29 at f775b42: `main` had not moved, a fresh-context validator pass was clean and repeated the one optional note above, CI is green, CodeRabbit reviewed this commit with no comments, and `python3 scripts/check_repo.py` passes
+
+### Result
+
+- Status: complete
+- Reviewed implementation commit: f775b4267c8cfd7eb361293f781d2d9b6bd8e72a
+- Base commit: ecd59c2d24eff7dbabfe4a0ad0efced85f5b63df
