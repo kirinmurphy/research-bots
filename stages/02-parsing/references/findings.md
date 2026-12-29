@@ -44,7 +44,7 @@ The speaker argues that a small team already running Postgres can delay adding a
 | Title | `# Findings: <the source's title>`, as in its `source.md` |
 | `Source`, `File` | The source id, and the name of the stored file that was read, alone: for a web page `page.md`, without the backup note on the record's `File` line. The quote check refuses a file whose `Source` is not the stored file's folder or whose `File` is not its name |
 | `Parsed` | The date, and the model that did it |
-| `Procedure` | The commit of this repository, from `git rev-parse --short HEAD` run in the repository. If `git status --short stages/02-parsing` shows changes, add ` (with uncommitted changes)` |
+| `Procedure` | The line `python3 -I _tools/records/procedure_line.py 02-parsing` prints |
 | Claim heading | `### <number>. <claim>`: one claim in one sentence, in our words. Number from 1. Once the file is written, a number is never changed or reused, so a dropped claim leaves a gap |
 | `Quote` | One or more lines, each a full sentence or two from the stored file, at most about 50 words, on one line between straight quote marks. Copy it exactly, with any Markdown marks inside it. No added words and no `...`: use two quotes instead |
 | `Section` | Only when the source has headings: the heading the quote sits under, on the line after that quote, without its `#` marks |
@@ -64,6 +64,13 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 - Skip greetings, sponsor segments and calls to subscribe.
 - The summary is two or three sentences on what the source argues, in our words.
 - Keep open questions to about 5, each one something the source raises or leaves unanswered. Write `None.` when there are none.
+
+### What the stored text lost
+
+- If the source has a `check.md`, read it before the text. Its notes and `## Missing` list say what the stored text has lost. Never quote from it: its words are only the first words of each lost block.
+- If its first line starts with `fail`, the owner accepted the copy anyway, with the reason on the `Accepted` line of `source.md`. Parse it, and repeat that reason in the report.
+- With no `check.md`, carry on.
+- If `check.md` lists a loss that affects a claim, or the text introduces an example, table or list that is not there, say so in the report. Write `Evidence offered` as the field rule says. Do not fill the gap from `page.html`, from `check.md` or from memory.
 
 ### Quoting
 
@@ -112,7 +119,7 @@ Nothing to add.
 | --- | --- | --- |
 | First line | The parsing agent | `fail: pass <n> not yet answered` from the moment a pass opens, so a run that stops leaves a fail. When the loop ends, `pass` if the last pass changed nothing in the findings, or `fail: <why>` |
 | Title, `Findings` | The parsing agent | `# Coverage check: <the source's title>`, and the name of the findings file checked |
-| `Procedure` | The parsing agent | As in the findings file, but the commit this check ran at |
+| `Procedure` | The parsing agent | As in the findings file, but printed when this check runs |
 | `Passes` | The parsing agent | How many passes have opened, `of at most 3` |
 | Pass heading and suggestions | The fresh reader | The pass number, its model, and `as a subagent` or `as a new session`; then one line for each suggestion |
 | Outcome, at the end of each suggestion's line | The parsing agent | `Added as claim <n>.`, `Narrowed claim <n>.`, `Added a quote to claim <n>.`, `Dropped claim <n>.` or `Turned down: <reason>.` |
@@ -121,7 +128,7 @@ Nothing to add.
 
 ## The index
 
-`<subject folder>/02-parsing/INDEX.md`, one row per source. `Findings` names the one file later stages read, relative to `02-parsing/`; `Claims` counts its claim headings. Create it with this header when it does not exist. Write a `|` in a title as `\|`, as intake does:
+`<subject folder>/02-parsing/INDEX.md`, one row per source. `Findings` names the one file later stages read, relative to `02-parsing/`; `Claims` counts its claim headings. `stages/02-parsing/index/update_index.py` writes it from the findings file:
 
 ```markdown
 # Findings
@@ -133,4 +140,4 @@ Nothing to add.
 
 A row means the file's quotes passed the quote check. The coverage check's verdict is in the check file. A row does not mean the owner has approved the findings.
 
-When the owner rejects a findings file, its row stays and its `Parsed` cell ends with ` (rejected)`, such as `2026-12-18 (rejected)`. Ranking skips that row. The mark goes when the owner accepts a corrected file, when the source is parsed again, or when the owner asks to point the row back to an earlier file.
+When the owner rejects a findings file, its row stays and its `Parsed` cell ends with ` (rejected)`, such as `2026-12-18 (rejected)`. Ranking skips that row. The mark goes when the owner accepts the file, or when the row is pointed at another one.

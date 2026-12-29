@@ -31,6 +31,9 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Changed
 
+- The README shows what to ask for instead of describing each stage, and explains the words the procedures use. `docs/icm.md` lists where this repository differs from ICM on purpose ([PR 20](https://github.com/kirinmurphy/research-bots/pull/20)).
+- An ordinary run reads fewer rules: about 30% fewer for parsing and research, and 10% fewer for intake. Ranking reads about the same. Rules several stages follow are in `stages/_shared/`, and rare cases and recording a choice have their own files ([ADR 0025](docs/adr/0025-keep-rules-that-several-stages-follow-in-a-shared-folder.md)).
+- Scripts now write both indexes: intake's from the stored records, parsing's from the findings file. Before, the agent edited them by hand. A row whose source folder is gone is kept, and you are asked about it ([ADR 0024](docs/adr/0024-have-scripts-keep-the-indexes-and-read-the-records.md)).
 - Each stage's contract is now `CONTEXT.md` instead of `AGENTS.md`, as in other ICM projects; `AGENTS.md` is still the root map and the setup procedure. Update anything of your own that points to `stages/<stage>/AGENTS.md` ([ADR 0022](docs/adr/0022-name-each-stage-s-contract-context-md.md)).
 - Findings can be used for ranking as soon as their quotes pass the check, before you review them. When you reject findings, their index row is marked ` (rejected)` and ranking skips them ([ADR 0020](docs/adr/0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md)).
 - Parsing writes "a speaker" when a transcript does not make clear who is talking, instead of guessing a name ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).
@@ -39,17 +42,20 @@ Each entry says what changed for someone using or developing the project, in one
 - Parsing takes the claims that fall within the subject's own `subject.md`, and leaves out what it says to skip, instead of a fixed rule about building software; setup asks for that file the first time. It takes the source's advice as well as its facts ([ADR 0017](docs/adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md)).
 - `scripts/new-adr.sh` also adds the record's row to the ADR index ([ADR 0015](docs/adr/0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md)).
 - The root map tells an agent to read `docs/development.md` before planning or making a change to the repository, and that guide has it use the ICM architect skill, when available, for new stages, new top-level folders and moves across folder boundaries.
-- The review page builder moved from `stages/01-intake/viewer/` to `_tools/viewer/`, so every stage can use it, and no longer compares the index with the stored sources: intake runs the new `stages/01-intake/check/check_index.py` for that ([ADR 0014](docs/adr/0014-keep-scripts-that-several-stages-use-in-tools.md)).
+- The review page builder moved from `stages/01-intake/viewer/` to `_tools/viewer/`, so every stage can use it, and no longer compares the index with the stored sources ([ADR 0014](docs/adr/0014-keep-scripts-that-several-stages-use-in-tools.md)).
 - The owner reviews only the sources that fail intake's check, instead of every stored source ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
 - The review page shows each copy's check result in place of guessed gaps ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
 - A source taken in again gets its own folder and index row, linked to the earlier copy, instead of dated files in the same folder ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
 - Intake never deletes a stored file without the owner's yes; before, it deleted an almost empty page without asking ([ADR 0013](docs/adr/0013-check-each-source-with-a-script-before-it-counts-as-stored.md)).
-- The v1 engine (`bin/research`, `agents/`, `runners.json`, templates, examples, tests) moved unchanged to `archive/v1/`, where it still runs; a `research` link on `PATH` must point to `archive/v1/bin/research` ([ADR 0008](docs/adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md)).
 - ADRs 0006 and 0007 are superseded by 0008 and moved to `docs/adr/archive/` with their numbers kept.
-- The CI workflow now runs the archived v1 tests from `archive/v1/tests`, keeping the `test (3.9)` and `test (3.13)` checks that main requires.
+
+### Removed
+
+- The first version, `archive/v1/`, and its `research` command. It stays readable in [the last commit that held it](https://github.com/kirinmurphy/research-bots/tree/ffe2e63/archive/v1) ([ADR 0023](docs/adr/0023-remove-the-archived-first-version-from-the-repository.md)).
 
 ### Fixed
 
+- The quote check exits with 2 when it could not run, such as for a mistyped path, as intake's checks do. Before, it exited with 1, which tells the agent to correct the findings ([PR 20](https://github.com/kirinmurphy/research-bots/pull/20)).
 - Intake takes in a YouTube video whose id starts with a hyphen. Before, the transcript command in the procedure read such an id as an option and failed ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).
 - A `sources/` or `failed/` folder that cannot be read no longer stops the review page: the page and the script's output name it, and the page does not count it as empty ([ADR 0018](docs/adr/0018-build-one-review-page-for-all-subjects.md)).
 - The review page names a stored copy it cannot look at, such as one inside a `sources/` folder that can be listed but not entered. Before, the build stopped on Python 3.9 and left the copy off the page without a word on newer Pythons.

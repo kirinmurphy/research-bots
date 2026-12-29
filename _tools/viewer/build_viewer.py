@@ -5,9 +5,8 @@ Usage: python3 -I _tools/viewer/build_viewer.py <storage>
 <storage> is the folder that holds a folder for each subject, not a subject folder. Reads
 <storage>/<subject>/01-intake/ (sources/ and failed/) for every subject and writes only
 <storage>/viewer.html, which can be deleted and rebuilt at any time. It reads INDEX.md only
-to check that it can be read; stages/01-intake/check/check_index.py compares it with
-sources/. It also prints a line for each file or folder it could not read, which the page
-names too. The page holds full copies of the sources, so the script refuses a storage
+to check that it can be read; stages/01-intake/index/build_index.py keeps it.
+It also prints a line for each file or folder it could not read, which the page names too. The page holds full copies of the sources, so the script refuses a storage
 folder inside a copy of this repository.
 """
 import json
@@ -18,6 +17,9 @@ import sys
 import tempfile
 import unicodedata
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_tools" / "records"))
+from records import read_fields, read_if_stored, read_title
 
 TEMPLATE = Path(__file__).with_name("template.html")
 DATA_SLOT = "/*SUBJECTS*/[]"
@@ -185,8 +187,7 @@ def load_copy(folder):
     unreadable = []
     record = read_or_note(read_if_stored, folder / "source.md", unreadable)
     text = record or ""
-    title = re.search(r"^# (.+)$", text, re.MULTILINE)
-    fields = dict(re.findall(r"^- (\w[\w ]*): (.*)$", text, re.MULTILINE))
+    fields = read_fields(text)
     files = read_or_note(lambda path: stored_files(path, fields.get("File", "")), folder, unreadable) or []
     pages = [p for p in files if p.suffix.lower() in PAGE_SUFFIXES]
     texts = [p for p in files if p not in pages]
@@ -194,7 +195,7 @@ def load_copy(folder):
         pages.sort(key=lambda p: p.stem != texts[0].stem)
     return {
         "id": folder.name,
-        "title": title.group(1).strip() if title else folder.name,
+        "title": read_title(text) or folder.name,
         "hasRecord": record != "",
         "fields": fields,
         "check": load_check(read_or_note(read_if_stored, folder / "check.md", unreadable), fields),
@@ -272,13 +273,6 @@ def list_if_stored(folder):
         return sorted(folder.iterdir())
     except (FileNotFoundError, NotADirectoryError):
         return []
-
-
-def read_if_stored(path):
-    try:
-        return read(path)
-    except FileNotFoundError:
-        return ""
 
 
 def read(path):

@@ -1,6 +1,6 @@
 # 0021. Answer one question about a chosen suggestion from primary sources
 
-- Status: Accepted
+- Status: Accepted; amended by [0025](0025-keep-rules-that-several-stages-follow-in-a-shared-folder.md)
 - Date: 2026-12-28
 - Amends: [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md) (a stage writes only in its own subfolder of the storage folder)
 
@@ -56,4 +56,4 @@ Whether to run anything:
 
 - `stages/04-research/CONTEXT.md`: the contract
 - `stages/04-research/references/`: the answer file, and the second reader's contract
-- `stages/03-ranking/CONTEXT.md` (Record a choice): how a decision reaches the suggestion's file
+- `stages/03-ranking/references/choices.md` (What research led to): how a decision reaches the suggestion's file

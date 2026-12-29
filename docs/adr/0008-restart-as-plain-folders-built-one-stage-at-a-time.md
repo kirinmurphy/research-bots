@@ -1,6 +1,6 @@
 # 0008. Restart as plain folders built one stage at a time
 
-- Status: Accepted; amended by [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md), [0015](0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md)
+- Status: Accepted; amended by [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md), [0015](0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md) and [0023](0023-remove-the-archived-first-version-from-the-repository.md)
 - Date: 2026-12-14
 - Supersedes: [0006](archive/0006-run-agents-as-markdown-folders-through-existing-agent-clis.md), [0007](archive/0007-separate-the-engine-from-the-research-workspace.md)
 
@@ -33,5 +33,5 @@ One of the videos the tool studied described a simpler convention: a folder with
 
 ## Links
 
-- `archive/v1/AGENTS.md`: the map of the first version
+- [`archive/v1/`](https://github.com/kirinmurphy/research-bots/tree/ffe2e63/archive/v1): the first version, in the last commit that held it
 - `stages/01-intake/CONTEXT.md`: the first rebuilt stage (moved there by 0009)

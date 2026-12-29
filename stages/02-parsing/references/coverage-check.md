@@ -4,17 +4,9 @@ You are a fresh reader. Another agent parsed one stored source into a findings f
 
 You must be a subagent or a new session that starts with none of the parsing agent's conversation. If you wrote or answered these findings yourself, say so and stop: that is not a fresh read.
 
-## The prompt that starts a reader
-
-The parsing agent, or the owner, fills in the angle brackets and sends this. The findings file and check file are named without their folder.
-
-```text
-Follow stages/02-parsing/references/coverage-check.md in the research-bots folder for source <id>, findings file <findings file>, check file <check file>, pass <n>.
-```
-
 ## Inputs
 
-Read these and nothing else. `<id>`, the findings file, the check file and the pass number come from the prompt.
+Read these and nothing else. The prompt gives `<id>`, the findings file, the check file and the pass number.
 
 | Input | Why |
 | --- | --- |

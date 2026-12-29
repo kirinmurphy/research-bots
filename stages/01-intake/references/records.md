@@ -21,8 +21,8 @@ One per copy, in its folder.
 - Accepted: <YYYY-MM-DD>, <the owner's reason; only when the owner accepted a copy that failed the check>
 ```
 
-- **Title:** take it from the source itself (the first heading of a web page's `page.md`, a document's heading). For pasted text, use the name the owner gave it, if any. For a YouTube video, run `curl -sS --fail "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=<video id>"` and use its `title`; if that fails, use the id. In `INDEX.md`, write a `|` in a title as `\|`.
-- **Procedure:** the commit of this repository the source was taken in with, from `git rev-parse --short HEAD` run in the repository. If `git status --short stages/01-intake` shows changes, add ` (with uncommitted changes)`. This tells a later reader which version of these rules produced the record.
+- **Title:** take it from the source itself (the first heading of a web page's `page.md`, a document's heading). For pasted text, use the name the owner gave it, if any. For a YouTube video, run `curl -sS --fail "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=<video id>"` and use its `title`; if that fails, use the id.
+- **Procedure:** the line `python3 -I _tools/records/procedure_line.py 01-intake` prints. It tells a later reader which version of these rules produced the record.
 - **Earlier copy:** write it when `sources/` or `failed/` already holds a copy of the same source: the same video id, URL or file path, or the page a saved PDF was made from. Of several, name the newest one in `sources/`, or the newest in `failed/` when `sources/` has none, because a failed copy may be deleted later. For pasted text, write it only when the owner says it is the same source. Never edit the earlier copy's record: the review page works out the link back.
 
 ## `check.md`
@@ -54,7 +54,7 @@ pass
 
 ## `INDEX.md`
 
-One per subject folder's intake stage, in `01-intake/`. Create it with this header when it does not exist, then add one row per copy in `sources/`. Its kind, title and date are the same as in the record:
+One per subject folder's intake stage, in `01-intake/`, with one row per copy in `sources/`, saying what its record says. `stages/01-intake/index/build_index.py` writes it:
 
 ```markdown
 # Sources

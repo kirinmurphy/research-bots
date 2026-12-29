@@ -76,7 +76,7 @@ def row(number, title, status="Accepted", day="2026-12-14", folder=""):
 class Repo:
     """A throwaway repository with origin/main pointing at its first commit."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, new=True):
         self.root = Path(folder)
         self.env = {
             key: value for key, value in os.environ.items() if not key.startswith(("GIT_", "GITHUB_"))
@@ -86,7 +86,8 @@ class Repo:
             "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "test@example.invalid",
             "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
         })
-        self.git("init", "-q", "-b", "main")
+        if new:
+            self.git("init", "-q", "-b", "main")
 
     def git(self, *args):
         result = subprocess.run(["git", *args], cwd=self.root,  # noqa: S607 - git is found on PATH like any developer tool
@@ -130,6 +131,7 @@ def valid_repo(folder):
     repo.write("docs/adr/archive/0006-run-old-things.md", adr(6, "Run old things", "Superseded by [0007](../0007-start-again.md)"))
     repo.write("docs/adr/0007-start-again.md", adr(7, "Start again", extra="- Supersedes: [0006](archive/0006-run-old-things.md)\n"))
     repo.write("docs/adr/README.md", INDEX_HEAD + row(6, "Run old things", "Superseded by [0007](0007-start-again.md)", folder="archive/") + row(7, "Start again"))
+    repo.write("scripts/check_repo.py", "")
     repo.write("scripts/new-adr.sh", NEW_ADR.read_text(encoding="utf-8"))
     (repo.root / "scripts" / "new-adr.sh").chmod(0o755)
     repo.write(".gitignore", "ignored/\n")
@@ -140,10 +142,18 @@ def valid_repo(folder):
 
 
 class RepoTestCase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Built once and copied for each test, because starting Git many times is most of a test's time.
+        cls.original = tempfile.mkdtemp()
+        cls.addClassCleanup(shutil.rmtree, cls.original)
+        valid_repo(cls.original)
+
     def setUp(self):
         folder = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, folder)
-        self.repo = valid_repo(folder)
+        shutil.copytree(self.original, folder, dirs_exist_ok=True)
+        self.repo = Repo(folder, new=False)
 
     def assertPasses(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -175,6 +185,12 @@ class StructureRules(RepoTestCase):
     def test_a_badly_named_stage_folder_fails(self):
         self.repo.write("stages/parsing/CONTEXT.md", CONTRACT)
         self.assertFails(self.repo.check(), "stages/parsing/: a stage folder is named NN-name")
+
+    def test_the_shared_rules_are_not_judged_as_a_stage_but_their_paths_are_checked(self):
+        self.repo.write("stages/_shared/reading.md", "# Reading\n")
+        self.assertPasses(self.repo.check())
+        self.repo.write("stages/_shared/reading.md", "See `stages/01-intake/gone.md`.\n")
+        self.assertFails(self.repo.check(), "stages/_shared/reading.md:1: `stages/01-intake/gone.md` does not exist")
 
     def test_two_stages_with_one_number_fail(self):
         self.repo.write("stages/01-other/CONTEXT.md", CONTRACT)
@@ -218,7 +234,7 @@ class StructureRules(RepoTestCase):
         out = self.assertFails(self.repo.check(), "docs/notes.md:3: the link to missing.md goes nowhere")
         self.assertNotIn("the link to A goes nowhere", out)
 
-    def test_web_links_code_examples_anchors_and_the_top_level_archive_are_not_flagged(self):
+    def test_web_links_code_examples_and_anchors_are_not_flagged(self):
         self.repo.write("docs/notes.md", textwrap.dedent("""\
             [web](https://example.invalid/missing.md) [mail](mailto:x@example.invalid) [here](#top)
             Inline code: `[x](missing-one.md)`.
@@ -228,7 +244,6 @@ class StructureRules(RepoTestCase):
             ```
             [heading](../GOALS.md#goals) [folder](../stages/01-intake/) [root](../) [here too](./)
             """))
-        self.repo.write("archive/v1/README.md", "[old](gone.md) and `stages/99-gone/`\n")
         self.assertPasses(self.repo.check())
 
     def test_a_link_to_an_ignored_or_deleted_file_fails(self):
@@ -268,6 +283,28 @@ class StructureRules(RepoTestCase):
     def test_a_missing_repository_path_fails(self):
         self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT.replace("references/rules.md", "references/gone.md"))
         self.assertFails(self.repo.check(), "stages/01-intake/CONTEXT.md:5: `stages/01-intake/references/gone.md` does not exist")
+
+    def test_a_missing_path_in_a_reference_file_fails(self):
+        self.repo.write("stages/01-intake/references/rules.md", "See `references/gone.md`, then `references/rules.md`.\n")
+        out = self.assertFails(self.repo.check(), "references/rules.md:1: `stages/01-intake/references/gone.md` does not exist")
+        self.assertNotIn("rules.md` does not exist", out)
+
+    def test_a_missing_script_in_a_command_fails(self):
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "\n```bash\npython3 -I _tools/gone.py <folder>\n```\n")
+        self.assertFails(self.repo.check(), "the command runs _tools/gone.py, which does not exist")
+
+    def test_a_section_name_that_is_not_a_heading_fails(self):
+        for pointer in ('"Gone" in `references/rules.md`', '"Rules" and "Gone" in `references/rules.md`',
+                        "`setup/AGENTS.md` (Setup, Gone)"):
+            with self.subTest(pointer):
+                self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + f"\nFollow {pointer}.\n")
+                out = self.assertFails(self.repo.check(), 'has no heading "Gone"')
+                self.assertEqual(out.count("has no heading"), 1, out)
+
+    def test_a_section_name_that_is_a_heading_passes(self):
+        self.repo.write("stages/01-intake/references/rules.md", "# Rules\n\n## `source.md`\n")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + '\nSee "source.md" in `references/rules.md` and `setup/AGENTS.md` (Setup).\n')
+        self.assertPasses(self.repo.check())
 
     def test_a_path_under_a_top_folder_the_change_removed_fails(self):
         self.repo.write("_tools/viewer/build.py", "print()\n")
