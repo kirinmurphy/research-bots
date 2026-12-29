@@ -12,7 +12,7 @@
 /* Warm dark neutrals, with soft pastel line colors. */
 --bg:#1b1916;--ink:#f2ece4;--mute:#a89f94;
 --panel:#24211d;--rule:#38332d;
---red:#ee9e8c;--blue:#a3b8e6;--amber:#f0cf8e;--green:#a9d3ae;--grey:#80786e;
+--red:#ee9e8c;--blue:#a3b8e6;--amber:#f0cf8e;--green:#a9d3ae;
 --stn:#1b1916}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -44,7 +44,7 @@ ul.plain li{margin-bottom:8px}
 ul.plain b{color:var(--ink)}
 .status{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}
 .built{background:color-mix(in srgb,var(--green) 22%,transparent);color:var(--green)}
-.soon{background:color-mix(in srgb,var(--grey) 30%,transparent);color:var(--mute)}
+.opt{background:color-mix(in srgb,var(--red) 20%,transparent);color:var(--red)}
 a{color:var(--blue)}
 footer{color:var(--mute);font-size:15px}
 </style>
@@ -54,77 +54,73 @@ footer{color:var(--mute);font-size:15px}
 <section class="band">
 <div class="wrap">
 <h1>research-bot</h1>
-<p class="lede">Give your AI agent a video, web page or document. It keeps an exact copy, pulls out findings traced to the original words, ranks the topics worth pursuing, and researches them.</p>
+<p class="lede">Give your AI agent a video, web page or document. It keeps an exact copy, pulls out findings traced to the original words, and suggests what to explore next in your projects. When you want more certainty first, it researches the idea you chose.</p>
 <p class="icm">Built using the <a href="https://arxiv.org/html/2603.16021v2">ICM (Interpretable Context Methodology)</a> convention.</p>
 
 <div class="map">
-<svg viewBox="0 0 1200 430" role="img" aria-label="A transit map of the research-bots journey. A source enters on the left and travels through four stations: Take in, Parse, Rank and Research. Only Take in is built; the others are faded. Above the line, your storage folder collects exact copies, then findings, ranked topics and research notes. Below it, the you-decide line marks where you review each stage.">
+<svg viewBox="0 0 1200 430" role="img" aria-label="A transit map of the research-bots journey. A source enters on the left and travels through four stations: Take in, Parse, Rank and Research. The track from Rank to Research is dashed, because research is optional. Above the line, your storage folder collects exact copies, findings, suggestions and one-page answers. Below it, the you-decide line marks your part at each stage: keep or redo a copy, review findings, choose what to explore, and go ahead with a researched idea, change something or drop it.">
 
  <!-- your storage folder -->
- <path d="M150 70H390" stroke="var(--blue)" stroke-width="10" stroke-linecap="round" fill="none"/>
- <path d="M390 70H1100" stroke="var(--blue)" stroke-width="10" stroke-linecap="round" stroke-dasharray="26 18" opacity=".4" fill="none"/>
+ <path d="M150 70H1100" stroke="var(--blue)" stroke-width="10" stroke-linecap="round" fill="none"/>
  <g stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 6" fill="none">
-  <path d="M260 84V186"/><path d="M520 84V188" opacity=".4"/><path d="M780 84V188" opacity=".4"/><path d="M1040 84V188" opacity=".4"/>
+  <path d="M260 84V186"/><path d="M520 84V186"/><path d="M780 84V186"/><path d="M1040 84V186"/>
  </g>
  <g font-size="15" text-anchor="middle">
   <circle cx="260" cy="70" r="10" fill="var(--stn)" stroke="var(--blue)" stroke-width="4"/><text x="260" y="40" font-weight="700">exact copies</text>
-  <g class="m"><circle cx="520" cy="70" r="10" fill="var(--stn)" stroke="var(--blue)" stroke-width="4" opacity=".5"/><text x="520" y="40">findings</text>
-  <circle cx="780" cy="70" r="10" fill="var(--stn)" stroke="var(--blue)" stroke-width="4" opacity=".5"/><text x="780" y="40">ranked topics</text>
-  <circle cx="1040" cy="70" r="10" fill="var(--stn)" stroke="var(--blue)" stroke-width="4" opacity=".5"/><text x="1040" y="40">research notes</text></g>
+  <circle cx="520" cy="70" r="10" fill="var(--stn)" stroke="var(--blue)" stroke-width="4"/><text x="520" y="40" font-weight="700">findings</text>
+  <circle cx="780" cy="70" r="10" fill="var(--stn)" stroke="var(--blue)" stroke-width="4"/><text x="780" y="40" font-weight="700">suggestions</text>
+  <circle cx="1040" cy="70" r="10" fill="var(--stn)" stroke="var(--blue)" stroke-width="4"/><text x="1040" y="40" font-weight="700">one-page answers</text>
  </g>
  <text x="140" y="75" font-size="15" font-weight="800" text-anchor="end" style="fill:var(--blue)">your folder</text>
 
- <!-- the journey -->
+ <!-- the journey; the dashed part is optional -->
  <g font-size="15" class="m" text-anchor="end">
   <text x="120" y="201">a video,</text><text x="120" y="220">a web page,</text><text x="120" y="239">a document</text>
  </g>
  <path d="M132 220H150" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>
- <path d="M150 220H390" stroke="var(--red)" stroke-width="16" stroke-linecap="round" fill="none"/>
- <path d="M390 220H1100" stroke="var(--red)" stroke-width="16" stroke-linecap="round" stroke-dasharray="26 18" opacity=".4" fill="none"/>
+ <path d="M150 220H780" stroke="var(--red)" stroke-width="16" stroke-linecap="round" fill="none"/>
+ <path d="M826 220H1010" stroke="var(--red)" stroke-width="16" stroke-linecap="round" stroke-dasharray="20 26" fill="none"/>
 
  <!-- you decide -->
- <path d="M150 380H390" stroke="var(--green)" stroke-width="10" stroke-linecap="round" fill="none"/>
- <path d="M390 380H1100" stroke="var(--green)" stroke-width="10" stroke-linecap="round" stroke-dasharray="26 18" opacity=".4" fill="none"/>
+ <path d="M150 380H1100" stroke="var(--green)" stroke-width="10" stroke-linecap="round" fill="none"/>
  <g stroke="var(--green)" stroke-width="2" stroke-dasharray="4 6" fill="none">
-  <path d="M260 254V366"/><path d="M520 252V366" opacity=".4"/><path d="M780 252V366" opacity=".4"/><path d="M1040 252V366" opacity=".4"/>
+  <path d="M260 254V366"/><path d="M520 254V366"/><path d="M780 254V366"/><path d="M1040 254V366"/>
  </g>
  <text x="140" y="385" font-size="15" font-weight="800" text-anchor="end" style="fill:var(--green)">you decide</text>
  <g font-size="15" text-anchor="middle">
   <circle cx="260" cy="380" r="11" fill="var(--green)"/><text x="260" y="414" font-weight="700">keep or redo a copy</text>
-  <g class="m"><circle cx="520" cy="380" r="10" fill="var(--stn)" stroke="var(--green)" stroke-width="4" opacity=".5"/><text x="520" y="414">review findings</text>
-  <circle cx="780" cy="380" r="10" fill="var(--stn)" stroke="var(--green)" stroke-width="4" opacity=".5"/><text x="780" y="414">set your goals</text>
-  <circle cx="1040" cy="380" r="10" fill="var(--stn)" stroke="var(--green)" stroke-width="4" opacity=".5"/><text x="1040" y="414">judge what it found</text></g>
+  <circle cx="520" cy="380" r="11" fill="var(--green)"/><text x="520" y="414" font-weight="700">review findings</text>
+  <circle cx="780" cy="380" r="11" fill="var(--green)"/><text x="780" y="414" font-weight="700">choose what to explore</text>
+  <circle cx="1040" cy="380" r="11" fill="var(--green)"/><text x="1040" y="414" font-weight="700">go ahead, change or drop</text>
  </g>
 
  <!-- stations -->
  <g font-weight="800">
-  <circle cx="260" cy="220" r="26" fill="var(--stn)" stroke="var(--ink)" stroke-width="8"/>
-  <text x="296" y="182" font-size="22">Take in</text>
-  <g style="fill:var(--mute)">
-   <circle cx="520" cy="220" r="24" fill="var(--stn)" stroke="var(--grey)" stroke-width="6"/><text x="554" y="184" font-size="20">Parse</text>
-   <circle cx="780" cy="220" r="24" fill="var(--stn)" stroke="var(--grey)" stroke-width="6"/><text x="814" y="184" font-size="20">Rank</text>
-   <circle cx="1040" cy="220" r="24" fill="var(--stn)" stroke="var(--grey)" stroke-width="6"/><text x="1074" y="184" font-size="20">Research</text>
-  </g>
+  <circle cx="260" cy="220" r="26" fill="var(--stn)" stroke="var(--ink)" stroke-width="8"/><text x="296" y="182" font-size="22">Take in</text>
+  <circle cx="520" cy="220" r="26" fill="var(--stn)" stroke="var(--ink)" stroke-width="8"/><text x="556" y="182" font-size="22">Parse</text>
+  <circle cx="780" cy="220" r="26" fill="var(--stn)" stroke="var(--ink)" stroke-width="8"/><text x="816" y="182" font-size="22">Rank</text>
+  <circle cx="1040" cy="220" r="26" fill="var(--stn)" stroke="var(--ink)" stroke-width="8"/><text x="1076" y="182" font-size="22">Research</text>
  </g>
+ <text x="1076" y="204" font-size="15" class="m">optional</text>
 </svg>
 </div>
 <ul class="key">
  <li><i style="background:var(--red)"></i>The journey your agent runs</li>
  <li><i style="background:var(--blue)"></i>Your storage folder</li>
  <li><i style="background:var(--green)"></i>Where you decide</li>
- <li><i style="background:var(--grey)"></i>Faded: not built yet</li>
+ <li><i style="background:repeating-linear-gradient(90deg,var(--red) 0 7px,transparent 7px 11px)"></i>Dashed: optional</li>
 </ul>
 </div>
 </section>
 
 <section class="band" style="background:var(--panel)">
 <div class="wrap">
-<h2>What using it feels like today</h2>
+<h2>What using it feels like</h2>
 <div class="steps">
- <div class="step"><h3>Ask in plain words</h3><q>“Take in this video.”</q><p>Open the folder in the agent tool you already use, and point it at a YouTube video, a web page, a document or some pasted text.</p></div>
- <div class="step"><h3>It keeps an exact copy</h3><p>A transcript, or a page's readable text, saved as the tool produced it. Your agent never rewrites or summarizes it.</p></div>
- <div class="step"><h3>It checks the copy</h3><p>A script confirms the copy is complete and tells you anything that got lost, like a missing caption or code example.</p></div>
- <div class="step"><h3>You read and decide</h3><p>Everything you've collected is on one page in your browser. Keep a copy, take it in again, or let it go.</p></div>
+ <div class="step"><h3>Ask in plain words</h3><q>“Take these in and tell me what to explore.”</q><p>Open the folder in the agent tool you already use, and point it at YouTube videos, web pages, documents or pasted text. You can also ask for one stage at a time.</p></div>
+ <div class="step"><h3>Check it against the source</h3><p>Each source is stored as the tool produced it, and each claim keeps the exact words it came from. Scripts check both, and a fresh reader looks for claims that were missed.</p></div>
+ <div class="step"><h3>Choose what to explore</h3><p>You get up to five suggestions for your projects, each with its reason, its cost and a first step. Choose, decline or leave each one; later runs remember.</p></div>
+ <div class="step"><h3>Research it first, if you like</h3><q>“Research the jobs table idea.”</q><p>You agree on one question and get a one-page answer that a second reader has tried to prove wrong. Then go ahead, change something, drop the idea or leave it for now.</p></div>
 </div>
 </div>
 </section>
@@ -134,9 +130,9 @@ footer{color:var(--mute);font-size:15px}
 <h2>Four stages</h2>
 <div class="cards">
  <div class="card" style="--c:var(--red)"><h3>Take in<span class="status built">built</span></h3><p>Keep a faithful copy of a video, page or document.</p></div>
- <div class="card" style="--c:var(--grey)"><h3>Parse<span class="status soon">next</span></h3><p>Pull out claims, quotes and open questions, each quote traced to its source.</p></div>
- <div class="card" style="--c:var(--grey)"><h3>Rank<span class="status soon">later</span></h3><p>Decide which topics are worth digging into, against your goals.</p></div>
- <div class="card" style="--c:var(--grey)"><h3>Research<span class="status soon">later</span></h3><p>Dig into one topic and record what primary sources say.</p></div>
+ <div class="card" style="--c:var(--red)"><h3>Parse<span class="status built">built</span></h3><p>Pull out claims, quotes and open questions, each quote traced to its source.</p></div>
+ <div class="card" style="--c:var(--red)"><h3>Rank<span class="status built">built</span></h3><p>Match claims to your projects, check the key facts online, and suggest what to explore next.</p></div>
+ <div class="card" style="--c:var(--red)"><h3>Research<span class="status built">built</span><span class="status opt">optional</span></h3><p>Answer one question about an idea you chose, from primary sources and your project.</p></div>
 </div>
 </div>
 </section>
@@ -156,8 +152,9 @@ footer{color:var(--mute);font-size:15px}
 <h2>What it isn't</h2>
 <ul class="plain">
  <li><b>Not a hosted service.</b> No account, server or dashboard: just files on your computer.</li>
- <li><b>Not hands-off.</b> It doesn't run unattended; you review as you go.</li>
- <li><b>Not finished.</b> Taking in sources works today. Parsing, ranking and research come next.</li>
+ <li><b>Not hands-off.</b> It can work through a batch of sources by itself, but you review the results and choose what to pursue.</li>
+ <li><b>Not a builder.</b> It suggests and researches. Taking the first step in your project is up to you.</li>
+ <li><b>Not for every subject yet.</b> All four stages work, for one research subject: programming.</li>
 </ul>
 </div>
 </div>
