@@ -124,7 +124,7 @@ How sure: fairly. The saving is worked out from the documentation and has not be
 | `Conditions` | What the owner added, or `none` |
 | `Pages read` | How many of how many. Raise it in the file as you open each page, so that a session that continues the run knows what is left. `0 of 0` when the run was agreed without web access |
 | `Updated` | The date of the last change |
-| `Procedure` | The commit of this repository, from `git rev-parse --short HEAD` run in the repository. If `git status --short stages/04-research` shows changes, add ` (with uncommitted changes)` |
+| `Procedure` | The line `python3 -I _tools/records/procedure_line.py 04-research` prints |
 | `## Answer` | The answer in a few sentences that make sense to an owner who has forgotten the idea, then `How sure:` with a reason, never a number. When it points to a different idea, say so here |
 | `## What it rests on` | Every agreed part, numbered, with its evidence |
 | `## What speaks against it` | Evidence against the idea, with its labels. Write `- Nothing found.` and what was searched when there is none |

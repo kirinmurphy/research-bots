@@ -35,7 +35,7 @@ When the owner wants the newest findings file finished, read the source as step 
 | The same line, and that pass says `Nothing to add.` or has an outcome on every suggestion | Going on from the quote check in the loop. The pass changed the findings if any outcome is not `Turned down` |
 | `pass`, or any other `fail:` | Nothing more: the loop has ended |
 
-Then add or update the index row and report, as Process says; for a file that is not the newest, treat the row as step 3 of "Checking findings already there" says. Leave the findings file's `Parsed` and `Procedure` lines as the first run wrote them, and give the row that `Parsed` date, keeping a ` (rejected)` mark only when the row already named this file: a mark on an earlier file's row does not carry over. The report's counts cover the whole check, not only what this run did.
+Then do steps 8 and 9 of Process; for a file that is not the newest, leave out `--replace`. Leave the findings file's `Parsed` and `Procedure` lines as the first run wrote them. The report's counts cover the whole check, not only what this run did.
 
 ## No way to start a fresh reader
 
@@ -53,15 +53,15 @@ When the owner asks to check findings that are already there, such as ones parse
 
 1. Run the quote check on the findings file. If it fails, tell the owner and correct it as "When a quote fails" says.
 2. Run the Coverage check loop in `stages/02-parsing/CONTEXT.md`, writing a new check file named as "The check file" in `references/findings.md` says. Never change an earlier check file.
-3. If the index row names this file, update its `Claims` when the count changed. If it names another file, leave it alone and say so in the report. If the source has no row, add one, dated by the findings file's `Parsed` line. Then report as Process says.
+3. Do steps 8 and 9 of Process, without `--replace`: a row that names another file stays as it is.
 
 Findings written under older rules can draw suggestions those rules never asked for. Answer them by today's rules.
 
 ## Parsing a source again
 
-Only when the owner asks. Write `findings-<YYYY-MM-DD>.md` beside the earlier file, with `-2`, `-3` added if that name is taken, as intake names copies. Number its claims from 1. Once its quotes pass and its coverage check has ended, change the row's `Findings`, `Claims` and `Parsed` to the new file. The new file gets its own check file. Never change the earlier findings or their check file. Writing the new date in `Parsed` also removes a ` (rejected)` mark. The owner can ask to point the row back to an earlier file, which accepts that file, so its row carries no mark either.
+Only when the owner asks. Write `findings-<YYYY-MM-DD>.md` beside the earlier file, with `-2`, `-3` added if that name is taken, as intake names copies. Number its claims from 1. Once its quotes pass and its coverage check has ended, do step 8 with `--replace`, which also removes a ` (rejected)` mark. The new file gets its own check file. Never change the earlier findings or their check file. The owner can ask to point the row back to an earlier file: do the same with that file, which accepts it.
 
-Corrections from the owner's review are different: make them in a temporary copy, as Process in `stages/02-parsing/CONTEXT.md` says, and keep the claim numbers. Then, if the index row names this file, update its `Claims` when the count changed; if it names another, leave it alone and say so.
+Corrections from the owner's review are different: make them in a temporary copy, as Process in `stages/02-parsing/CONTEXT.md` says, and keep the claim numbers.
 
 ## What the stored text lost
 

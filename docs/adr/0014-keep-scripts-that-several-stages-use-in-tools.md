@@ -1,6 +1,6 @@
 # 0014. Keep scripts that several stages use in _tools
 
-- Status: Accepted
+- Status: Accepted; amended by [0024](0024-have-scripts-keep-the-indexes-and-read-the-records.md)
 - Date: 2026-12-20
 - Amends: [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md) (the top-level folders) and [0012](0012-add-a-script-that-builds-a-page-for-reviewing-sources.md) (where the review page builder lives, and what it prints)
 

@@ -9,13 +9,15 @@ stages/01-intake/references/records.md describes check.md.
 """
 import codecs
 import filecmp
-import os
 import re
 import sys
 import unicodedata
 from collections import namedtuple
 from html.parser import HTMLParser
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "_tools" / "records"))
+from records import read_fields, say, write_whole
 
 MIN_WORDS = 50
 MIN_KEPT_PERCENT = 75
@@ -82,7 +84,7 @@ def main(argv):
         folder = Path(argv[0]).expanduser()
         record = read_record(folder)
         result = check(folder, record)
-        write_result(folder / "check.md", render(result, record["Kind"]))
+        write_whole(folder / "check.md", render(result, record["Kind"]))
     except CannotCheck as problem:
         say(f"The check did not run: {problem}", sys.stderr)
         return 2
@@ -93,29 +95,6 @@ def main(argv):
     return 1 if result.reasons else 0
 
 
-def say(text, stream):
-    """Print without ever changing the exit code, which tells the caller the result."""
-    if stream is None:  # It was closed before the script started.
-        return
-    try:
-        stream.reconfigure(errors="backslashreplace")
-        print(text, file=stream, flush=True)
-    except OSError:
-        # Python writes what is left as it exits, and would fail again with its own exit code.
-        os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
-
-
-def write_result(path, text):
-    """Write the whole result or nothing, so a failed write cannot leave half a result or lose an earlier one."""
-    partial = path.with_name(".check.md.partial")
-    try:
-        partial.write_bytes(text.encode("utf-8", errors="replace"))
-        partial.replace(path)
-    finally:
-        if partial.exists():
-            partial.unlink()
-
-
 def read_record(folder):
     if not folder.is_dir():
         raise CannotCheck(f"there is no folder {folder}")
@@ -123,7 +102,7 @@ def read_record(folder):
     if not path.is_file():
         raise CannotCheck(f"{folder} has no source.md; write the record first")
     text = path.read_text(encoding="utf-8", errors="replace")
-    record = {name: value.strip() for name, value in re.findall(r"^- (\w[\w ]*):(.*)$", text, re.MULTILINE)}
+    record = read_fields(text)
     if record.get("Kind") not in KINDS:
         raise CannotCheck(f"the Kind line in {path} must be one of: {', '.join(KINDS)}")
     return record

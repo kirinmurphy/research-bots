@@ -120,7 +120,7 @@ This order is a judgment; another run may differ.
 | Part | Rule |
 | --- | --- |
 | `Settled` | `not yet` until the owner has chosen, declined or left every Explore entry, then the date. While some are open, name the ones left by their position: `not yet; left: 2`. With no Explore entry, the date it is written |
-| `Procedure` | The commit of this repository, from `git rev-parse --short HEAD` run in the repository. If `git status --short stages/03-ranking` shows changes, add ` (with uncommitted changes)` |
+| `Procedure` | The line `python3 -I _tools/records/procedure_line.py 03-ranking` prints |
 | `Origin` | Where the idea came from, in a few words, with what decided its rank first: how many sources, any plan or measurement, and `mostly the agent's idea` when that is so |
 | A quick check | Its project, what to do, the claims it rests on, the fact checked online with its link and date, and what would show it is not worth keeping. When it would disturb a change still being measured, say to wait |
 | `Sources read` | Every source read, with the name of its findings file. Add ` (new)` when no earlier shortlist names that source with that file |

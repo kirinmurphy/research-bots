@@ -31,6 +31,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Changed
 
+- Scripts now write both indexes: intake's from the stored records, parsing's from the findings file. Before, the agent edited them by hand. A row whose source folder is gone is kept, and you are asked about it ([ADR 0024](docs/adr/0024-have-scripts-keep-the-indexes-and-read-the-records.md)).
 - Each stage's contract is now `CONTEXT.md` instead of `AGENTS.md`, as in other ICM projects; `AGENTS.md` is still the root map and the setup procedure. Update anything of your own that points to `stages/<stage>/AGENTS.md` ([ADR 0022](docs/adr/0022-name-each-stage-s-contract-context-md.md)).
 - Findings can be used for ranking as soon as their quotes pass the check, before you review them. When you reject findings, their index row is marked ` (rejected)` and ranking skips them ([ADR 0020](docs/adr/0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md)).
 - Parsing writes "a speaker" when a transcript does not make clear who is talking, instead of guessing a name ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).

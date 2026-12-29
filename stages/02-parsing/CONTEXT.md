@@ -35,7 +35,13 @@ Parsing only reads `<subject folder>/01-intake/` and `<subject folder>/subject.m
 
    On exit code 1, correct the file as "When a quote fails" in `references/cases.md` says, and run it again until it passes. On exit code 2 the check did not run: correct the command or the file its message names, not the findings.
 7. **Check for missed claims** with a fresh reader, as Coverage check below says, until its loop ends.
-8. **Add or update the row** in `<subject folder>/02-parsing/INDEX.md`, as `references/findings.md` shows, only once the quote check passes and the loop has ended, whatever its verdict.
+8. **Add or update the row** in `<subject folder>/02-parsing/INDEX.md`, only once the quote check passes and the loop has ended, whatever its verdict:
+
+   ```bash
+   python3 -I stages/02-parsing/index/update_index.py <findings file>
+   ```
+
+   Add `--replace` only when the source was parsed again, or when you finished a newer file than the one the row names. On exit code 1 it left the row alone: give the owner its message.
 9. **Report** to the owner:
    - the findings path, the number of claims and the quote check's last line;
    - the check file's path and first line, the number of passes, each reader's model and how it was started, and how many claims were added, how many corrected and how many suggestions turned down;
@@ -43,7 +49,7 @@ Parsing only reads `<subject folder>/01-intake/` and `<subject folder>/subject.m
 
    Ask them to review it as `## Check` says.
 
-When the owner asks for corrections, make them in a temporary copy of the findings file under review, kept outside the storage folder, and do step 6 on the copy. Once it passes, put it in place of that file, delete the copy, and do step 8 again if the row names that file. A run that stops halfway then leaves the file ranking reads as it was. Step 7 runs again only when they ask for a coverage check.
+When the owner asks for corrections, make them in a temporary copy of the findings file under review, kept outside the storage folder, and do step 6 on the copy. Once it passes, put it in place of that file, delete the copy, and do step 8 again. A run that stops halfway then leaves the file ranking reads as it was. Step 7 runs again only when they ask for a coverage check.
 
 ## Several sources at once
 
@@ -109,13 +115,13 @@ All in the storage folder, never in this repository:
 
 The owner reads each claim beside its quote and confirms that the quote supports the claim and the claim is worth keeping. The quote check in step 6 cannot judge either: it shows only that the source says the words. They read the check file beside the claims, starting with the suggestions turned down and why. A first line starting with `fail` does not stop the review: it means the list of claims may be incomplete, and the owner may ask for another coverage check.
 
-Ranking may use a findings file as soon as its index row exists. The owner's review can come before or after, and only a rejection takes the file out of use. Before changing a row after the owner's review, its mark or its `Claims`, see that it names the file they reviewed. When it names another, leave the row alone and say so: ranking does not read the file they reviewed.
+Ranking may use a findings file as soon as its index row exists. The owner's review can come before or after, and only a rejection takes the file out of use. When the index script leaves the row alone because it names another file, say so: ranking does not read the file they reviewed.
 
 | Result | What it means |
 | --- | --- |
-| The owner accepts the findings | Nothing changes, unless its row is marked ` (rejected)`: then remove the mark |
+| The owner accepts the findings | Nothing changes, unless its row is marked ` (rejected)`: then do step 8 with `--accept` |
 | The owner asks for corrections | Make them as Process says; the row stays, since its quotes still pass |
-| The owner rejects the findings | Add ` (rejected)` to the end of the row's `Parsed` cell, so that ranking skips it. Then ask whether to parse the source again or leave it, and change nothing else until they answer |
+| The owner rejects the findings | Do step 8 with `--reject`, which marks the row so that ranking skips it. Then ask whether to parse the source again or leave it, and change nothing else until they answer |
 
 ## Find findings
 

@@ -58,7 +58,7 @@ Records 0001–0005 predate this repository and stay in [codethings-research](ht
 | [0011](0011-keep-a-web-page-s-html-beside-its-extracted-content.md) | Keep a web page's HTML beside its extracted content | Accepted | 2026-12-16 |
 | [0012](0012-add-a-script-that-builds-a-page-for-reviewing-sources.md) | Add a script that builds a page for reviewing sources | Accepted; amended by [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md), [0014](0014-keep-scripts-that-several-stages-use-in-tools.md) and [0018](0018-build-one-review-page-for-all-subjects.md) | 2026-12-16 |
 | [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md) | Check each source with a script before it counts as stored | Accepted | 2026-12-18 |
-| [0014](0014-keep-scripts-that-several-stages-use-in-tools.md) | Keep scripts that several stages use in _tools | Accepted | 2026-12-20 |
+| [0014](0014-keep-scripts-that-several-stages-use-in-tools.md) | Keep scripts that several stages use in _tools | Accepted; amended by [0024](0024-have-scripts-keep-the-indexes-and-read-the-records.md) | 2026-12-20 |
 | [0015](0015-check-the-repository-s-own-conventions-with-a-script-on-every-pull-request.md) | Check the repository's own conventions with a script on every pull request | Accepted | 2026-12-20 |
 | [0016](0016-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md) | Parse each source into one findings file whose quotes are their own pointers | Accepted; amended by [0019](0019-have-a-fresh-reader-look-for-missed-claims-before-the-owner-s-review.md) and [0020](0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md) | 2026-12-21 |
 | [0017](0017-keep-each-research-subject-in-its-own-folder-in-storage.md) | Keep each research subject in its own folder in storage | Accepted; amended by [0018](0018-build-one-review-page-for-all-subjects.md) | 2026-12-22 |
@@ -68,3 +68,4 @@ Records 0001–0005 predate this repository and stay in [codethings-research](ht
 | [0021](0021-answer-one-question-about-a-chosen-suggestion-from-primary-sources.md) | Answer one question about a chosen suggestion from primary sources | Accepted | 2026-12-28 |
 | [0022](0022-name-each-stage-s-contract-context-md.md) | Name each stage's contract CONTEXT.md | Accepted | 2026-12-29 |
 | [0023](0023-remove-the-archived-first-version-from-the-repository.md) | Remove the archived first version from the repository | Accepted | 2026-12-29 |
+| [0024](0024-have-scripts-keep-the-indexes-and-read-the-records.md) | Have scripts keep the indexes and read the records | Accepted | 2026-12-29 |
