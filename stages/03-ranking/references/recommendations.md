@@ -53,7 +53,7 @@ Move one courier to a jobs table on a test copy. Stop if requests do not fall by
 | `## Checked online` | One line for each fact, as "The short online check" in `shortlist.md` says |
 | `## Cost and traps` | What the first step takes, what running it costs, and what is easy to get wrong |
 | `## First step` | One step that tests the suggestion itself, and the result that would stop it. It must respect the traps named above it: when another change is still being measured, a step that only reads may go ahead, and one that changes something waits. When the number to stop at is your own judgment, say so |
-| `## History` | One dated line for each time it was suggested or its status changed. It names the shortlist, not the position |
+| `## History` | One dated line for each time it was suggested, its status changed or the owner decided on research about it. It names the shortlist, not the position, or the answer research wrote |
 
 | Line | Rule |
 | --- | --- |
@@ -95,8 +95,8 @@ If that would leave none, keep them, do not suggest the idea, and add a History 
 
 | When | What you may change |
 | --- | --- |
-| While `suggested` | Any section and the `Procedure` line |
-| Once the owner has decided | Only the status, when the owner changes it. The first step stays as it was, so that a result can be compared with it |
+| While `suggested` | Any section and the `Procedure` line. When you rewrite `## First step` and a research answer had changed it, add the History line `<date>: first step rewritten` |
+| Once the owner has decided | Only the status, when the owner changes it. The first step stays as it was, so that a result can be compared with it. When the owner went ahead with a changed first step, the answer named in the newest such History line holds the step that counts, until a later line says `suggested in` a shortlist or `first step rewritten`: then the step in this file counts. Reopening the idea alone does not change which step counts |
 | At any status | New History lines. Old ones stay, except for an entry removed from its shortlist in the conversation, and as below |
 
 **A run that stopped early** leaves files with a History line that names a shortlist that does not exist. Before a new run writes a recommendation file or a shortlist, look at every History line, not only the newest, and change each such line to `<date>: suggested in a run that did not finish`, and say so in the report. Do it first, because the new shortlist may take the missing one's name and make those lines look true. Then treat the files like any other suggestion.

@@ -8,6 +8,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Added
 
+- You can ask for research on one suggestion before you act on it. A research stage (`stages/04-research/`) agrees on a question with you, reads primary sources and your project, and writes a one-page answer with a quote and a link behind each fact. A second reader tries to prove it wrong, then you go ahead, change something or drop the idea ([ADR 0021](docs/adr/0021-answer-one-question-about-a-chosen-suggestion-from-primary-sources.md)).
 - You can ask what to explore next, alone or in the same request as a batch of sources. A ranking stage (`stages/03-ranking/`) matches your findings to a short profile of each project in `subject.md`, checks the key facts online, and suggests up to five things to explore with the reason for each. You choose or decline, and later runs remember ([ADR 0020](docs/adr/0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md)).
 - You can name several sources in one request, to take in, parse or both. Each gets every check, one that fails does not stop the others, and you get one report at the end ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).
 - The subject file has a `## Projects` section for the projects you want to apply findings to. Ranking reads it; add it by hand to a `subject.md` you already have ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).

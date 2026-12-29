@@ -13,6 +13,7 @@ You need an agent tool that can read files and run commands, and [pipx](https://
 3. Open `viewer.html` in your storage folder and choose the subject, `programming` for now, to read what was stored.
 4. Ask to parse a stored source, for example: "Parse yt-VIDEO_ID into findings". The agent writes its claims, each with the exact words that make it, to the subject's folder for you to review.
 5. Ask what to explore: "What should I explore next?" The agent matches the claims to the projects in your `subject.md`, checks the key facts online, and suggests up to five things to try, for you to choose or decline. The first time, it drafts a short profile of each project for you to correct. You can also ask in one go: "Take these in and tell me what to explore", followed by the addresses.
+6. Before you act on a suggestion that still rests on guesses, ask for research, for example: "Research the jobs table idea". The agent agrees on one question with you, reads primary sources and your project, has a second reader check the answer, and shows you one page to decide from. This step is optional.
 
 Your content stays in your storage folder; this repository holds only the workflow.
 
