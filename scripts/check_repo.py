@@ -53,6 +53,11 @@ CODE_SPAN = re.compile(r"(`+)(.+?)\1")
 INLINE_LINK = re.compile(r"!?\[[^\]]*\]\(\s*(<[^>]*>|(?:[^()\s]|\([^()\s]*\))+)(?:\s+[\"'(][^)]*)?\)")
 # A label starting "^" is a footnote, whose text is not a link.
 REFERENCE_LINK = re.compile(r"^\s{0,3}\[(?!\^)[^\]]+\]:\s*(<[^>]*>|\S+)")
+# How the procedures point to a section: `file.md` (Heading, Heading), or "Heading" and "Heading" in `file.md`.
+SECTIONS_AFTER_PATH = re.compile(r"`([^`\s]+\.md)`,? \(([^)]+)\)")
+SECTIONS_BEFORE_PATH = re.compile(r"((?:\"[^\"]+\"(?:, | and | or )?)+)[^\".`]{0,40} in `([^`\s]+\.md)`")
+QUOTED = re.compile(r"\"([^\"]+)\"")
+SCRIPT_IN_COMMAND = re.compile(r"\bpython3 (?:-I )?((?:stages|_tools|scripts)/[^\s`<]+\.py)\b")
 URL_SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 UNESCAPED_BAR = re.compile(r"(?<!\\)\|")
 
@@ -229,22 +234,49 @@ def resolve_link(source, target):
 
 
 def check_paths(root, files, report):
+    """Paths, scripts and section names that a procedure points to must exist, or an agent following it is lost."""
     existing = set(files) | folders_of(files)
     # Folders on main count too, so a path into a folder this change removed is still checked.
     top_folders = {name.split("/")[0] for name in files if "/" in name} | base_top_folders(root)
-    contracts = [ROOT_MAP, "setup/AGENTS.md"] + [
-        name for name in files if re.match(rf"^stages/[^/]+/{re.escape(STAGE_CONTRACT)}$", name)
-    ]
-    for name in contracts:
-        if name not in files:
+    for name in files:
+        if name not in (ROOT_MAP, "setup/AGENTS.md") and not (name.startswith("stages/") and name.endswith(".md")):
             continue
-        for number, line in enumerate(outside_code(read(root, name)), start=1):
+        text = read(root, name)
+        for number, line in enumerate(outside_code(text), start=1):
+            where = f"{name}:{number}"
             for match in CODE_SPAN.finditer(line):
-                path = match.group(2).strip()
+                path = from_root(name, match.group(2).strip())
                 if " " in path or "<" in path or path.split("/")[0] not in top_folders or "/" not in path:
                     continue
                 if path.rstrip("/") not in existing:
-                    report.failures.append(f"{name}:{number}: `{path}` does not exist. Fix the path, or write it as a <placeholder>.")
+                    report.failures.append(f"{where}: `{path}` does not exist. Fix the path, or write it as a <placeholder>.")
+            check_section_names(root, name, line, where, files, report)
+        # Commands sit in code blocks and hold spaces, so their scripts are looked for on their own.
+        for number, line in enumerate(text.splitlines(), start=1):
+            for match in SCRIPT_IN_COMMAND.finditer(line):
+                if match.group(1) not in existing:
+                    report.failures.append(f"{name}:{number}: the command runs {match.group(1)}, which does not exist. Fix the path.")
+
+
+def from_root(name, path):
+    """`references/x.md` in a stage's file is short for the path in that stage's folder."""
+    if path.startswith("references/") and name.startswith("stages/"):
+        return "/".join(name.split("/")[:2] + [path])
+    return path
+
+
+def check_section_names(root, name, line, where, files, report):
+    """The headings named in `file.md` (Heading, Heading) and in "Heading" in `file.md`."""
+    named = [(match.group(1), match.group(2).split(", ")) for match in SECTIONS_AFTER_PATH.finditer(line)]
+    named += [(match.group(2), QUOTED.findall(match.group(1))) for match in SECTIONS_BEFORE_PATH.finditer(line)]
+    for path, sections in named:
+        target = from_root(name, path)
+        if target not in files:
+            continue
+        titles = {heading.lstrip("#").strip().replace("`", "") for heading in headings(read(root, target))}
+        for section in sections:
+            if section not in titles:
+                report.failures.append(f"{where}: {target} has no heading \"{section}\". Fix the name, or the heading.")
 
 
 def base_top_folders(root):
