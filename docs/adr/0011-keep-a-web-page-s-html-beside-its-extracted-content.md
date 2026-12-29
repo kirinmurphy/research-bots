@@ -31,5 +31,5 @@ Later stages are read by AI. Missing diagrams rarely matter to it, but missing c
 
 ## Links
 
-- `stages/01-intake/AGENTS.md`: the web page step
+- `stages/01-intake/CONTEXT.md`: the web page step
 - `stages/01-intake/references/tools.md`

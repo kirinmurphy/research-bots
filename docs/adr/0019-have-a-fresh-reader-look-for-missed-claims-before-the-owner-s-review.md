@@ -53,6 +53,6 @@ Room for what it finds:
 
 ## Links
 
-- `stages/02-parsing/AGENTS.md` (Coverage check): the loop
+- `stages/02-parsing/CONTEXT.md` (Coverage check): the loop
 - `stages/02-parsing/references/coverage-check.md`: the fresh reader's contract
 - `stages/02-parsing/references/findings.md` (The check file): the record's format

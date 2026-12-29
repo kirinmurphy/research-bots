@@ -64,7 +64,7 @@ Choosing starts no work. Tell the owner that the first step is theirs to take in
 
 ### What research led to
 
-When the owner decides on an answer from `stages/04-research/`, or declines an idea whose answer is still waiting, record it in the suggestion's file, then in the answer as "The decision" in `stages/04-research/AGENTS.md` says:
+When the owner decides on an answer from `stages/04-research/`, or declines an idea whose answer is still waiting, record it in the suggestion's file, then in the answer as "The decision" in `stages/04-research/CONTEXT.md` says:
 
 - **Go ahead:** the status stays `chosen`. Add the History line `<date>: researched in 04-research/answers/<file>; go ahead`, ending `with a changed first step` when the answer changed it. `## First step` stays as it is.
 - **Drop the idea:** set `declined`, with the History line `<date>: declined after research in 04-research/answers/<file>: <reason>`.
@@ -81,7 +81,7 @@ When the owner corrects a profile outside a run, add what they said under `## Ow
 
 ## With intake or parsing in the same request
 
-When the owner hands over sources and also asks what to explore, `stages/01-intake/AGENTS.md` (Several sources at once) starts the run and `stages/02-parsing/AGENTS.md` continues it. Before anything is taken in, do steps 1 and 2, and ask everything else that could stop the run later:
+When the owner hands over sources and also asks what to explore, `stages/01-intake/CONTEXT.md` (Several sources at once) starts the run and `stages/02-parsing/CONTEXT.md` continues it. Before anything is taken in, do steps 1 and 2, and ask everything else that could stop the run later:
 
 - a missing setting or subject file;
 - a tool intake needs and does not have;

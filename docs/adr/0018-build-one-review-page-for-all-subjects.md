@@ -42,4 +42,4 @@ How the script recognises a subject:
 ## Links
 
 - `setup/AGENTS.md` (Find the subject folder): the exception to where stages write
-- `stages/01-intake/AGENTS.md`: the build step, and Review sources
+- `stages/01-intake/CONTEXT.md`: the build step, and Review sources

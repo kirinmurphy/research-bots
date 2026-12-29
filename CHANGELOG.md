@@ -31,6 +31,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Changed
 
+- Each stage's contract is now `CONTEXT.md` instead of `AGENTS.md`, as in other ICM projects; `AGENTS.md` is still the root map and the setup procedure. Update anything of your own that points to `stages/<stage>/AGENTS.md` ([ADR 0022](docs/adr/0022-name-each-stage-s-contract-context-md.md)).
 - Findings can be used for ranking as soon as their quotes pass the check, before you review them. When you reject findings, their index row is marked ` (rejected)` and ranking skips them ([ADR 0020](docs/adr/0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md)).
 - Parsing writes "a speaker" when a transcript does not make clear who is talking, instead of guessing a name ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).
 - The review page is one `viewer.html` at the top of the storage folder. It opens on a list of your research subjects, and choosing one shows its sources. A new page can be read only by your own account on the computer; a rebuild keeps the permissions it has. A `viewer.html` left in a subject's folder is no longer updated and still holds full copies of your sources, so delete it once the new page is built ([ADR 0018](docs/adr/0018-build-one-review-page-for-all-subjects.md)).

@@ -24,7 +24,7 @@ ROOT_MAP = """\
 
 | Request | Folder | Start with |
 | --- | --- | --- |
-| Take something in | `stages/01-intake/` | `stages/01-intake/AGENTS.md` |
+| Take something in | `stages/01-intake/` | `stages/01-intake/CONTEXT.md` |
 | Set up | `setup/` | `setup/AGENTS.md` |
 
 Content lives in `<storage>/01-intake/`. Run `python3 scripts/check_repo.py`. See [the goals](GOALS.md).
@@ -124,8 +124,8 @@ def valid_repo(folder):
     repo.write("GOALS.md", "# Goals\n")
     repo.write("CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n")
     repo.write("setup/AGENTS.md", "# Setup\n\nRead `setup/AGENTS.md`.\n")
-    repo.write("stages/01-intake/AGENTS.md", CONTRACT)
-    repo.write("stages/01-intake/references/rules.md", "# Rules\n\nBack to [the contract](../AGENTS.md#check).\n")
+    repo.write("stages/01-intake/CONTEXT.md", CONTRACT)
+    repo.write("stages/01-intake/references/rules.md", "# Rules\n\nBack to [the contract](../CONTEXT.md#check).\n")
     repo.write("docs/adr/template.md", TEMPLATE.read_text(encoding="utf-8"))
     repo.write("docs/adr/archive/0006-run-old-things.md", adr(6, "Run old things", "Superseded by [0007](../0007-start-again.md)"))
     repo.write("docs/adr/0007-start-again.md", adr(7, "Start again", extra="- Supersedes: [0006](archive/0006-run-old-things.md)\n"))
@@ -173,34 +173,34 @@ class ValidRepository(RepoTestCase):
 
 class StructureRules(RepoTestCase):
     def test_a_badly_named_stage_folder_fails(self):
-        self.repo.write("stages/parsing/AGENTS.md", CONTRACT)
+        self.repo.write("stages/parsing/CONTEXT.md", CONTRACT)
         self.assertFails(self.repo.check(), "stages/parsing/: a stage folder is named NN-name")
 
     def test_two_stages_with_one_number_fail(self):
-        self.repo.write("stages/01-other/AGENTS.md", CONTRACT)
+        self.repo.write("stages/01-other/CONTEXT.md", CONTRACT)
         self.repo.write("AGENTS.md", ROOT_MAP + "\n| Other | `stages/01-other/` | x |\n")
         self.assertFails(self.repo.check(), "01-intake and 01-other share the number 01")
 
     def test_a_stage_without_a_contract_fails(self):
         self.repo.write("stages/02-parsing/references/x.md", "# X\n")
         self.repo.write("AGENTS.md", ROOT_MAP + "\n| Parse | `stages/02-parsing/` | x |\n")
-        self.assertFails(self.repo.check(), "stages/02-parsing/AGENTS.md: missing.")
+        self.assertFails(self.repo.check(), "stages/02-parsing/CONTEXT.md: missing.")
 
     def test_a_contract_missing_a_section_fails(self):
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT.replace("## Check", "## Review"))
-        self.assertFails(self.repo.check(), "stages/01-intake/AGENTS.md: missing ## Check.")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT.replace("## Check", "## Review"))
+        self.assertFails(self.repo.check(), "stages/01-intake/CONTEXT.md: missing ## Check.")
 
     def test_a_section_heading_inside_a_code_block_does_not_count(self):
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT.replace("## Check", "```\n## Check\n```"))
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT.replace("## Check", "```\n## Check\n```"))
         self.assertFails(self.repo.check(), "missing ## Check.")
 
     def test_sections_out_of_order_fail(self):
         text = CONTRACT.replace("## Inputs", "## TEMP").replace("## Process", "## Inputs").replace("## TEMP", "## Process")
-        self.repo.write("stages/01-intake/AGENTS.md", text)
+        self.repo.write("stages/01-intake/CONTEXT.md", text)
         self.assertFails(self.repo.check(), "in that order")
 
     def test_a_stage_with_no_row_in_the_root_map_fails(self):
-        self.repo.write("stages/02-parsing/AGENTS.md", CONTRACT.replace("01-intake", "02-parsing"))
+        self.repo.write("stages/02-parsing/CONTEXT.md", CONTRACT.replace("01-intake", "02-parsing"))
         self.assertFails(self.repo.check(), "AGENTS.md: no row in the Actions table names `stages/02-parsing/`")
 
     def test_a_broken_relative_link_fails(self):
@@ -266,8 +266,8 @@ class StructureRules(RepoTestCase):
         self.assertPasses(self.repo.check())
 
     def test_a_missing_repository_path_fails(self):
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT.replace("references/rules.md", "references/gone.md"))
-        self.assertFails(self.repo.check(), "stages/01-intake/AGENTS.md:5: `stages/01-intake/references/gone.md` does not exist")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT.replace("references/rules.md", "references/gone.md"))
+        self.assertFails(self.repo.check(), "stages/01-intake/CONTEXT.md:5: `stages/01-intake/references/gone.md` does not exist")
 
     def test_a_path_under_a_top_folder_the_change_removed_fails(self):
         self.repo.write("_tools/viewer/build.py", "print()\n")
@@ -287,10 +287,10 @@ class StructureRules(RepoTestCase):
 
     def test_long_files_only_warn(self):
         self.repo.write("AGENTS.md", ROOT_MAP + "\n" * 70)
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "word " * 2100)
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "word " * 2100)
         out = self.assertPasses(self.repo.check())
         self.assertIn("Warning: AGENTS.md:", out)
-        self.assertIn("Warning: stages/01-intake/AGENTS.md:", out)
+        self.assertIn("Warning: stages/01-intake/CONTEXT.md:", out)
 
     def test_warnings_use_the_github_format_in_ci(self):
         self.repo.write("AGENTS.md", ROOT_MAP + "\n" * 70)
@@ -407,12 +407,12 @@ class AdrRules(RepoTestCase):
 
 class ChangeRules(RepoTestCase):
     def test_a_procedure_change_without_a_changelog_line_fails(self):
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "\nMore.\n")
         self.repo.commit("Edit intake")
-        self.assertFails(self.repo.check(), "CHANGELOG.md: this change touches stages/01-intake/AGENTS.md but adds no changelog line")
+        self.assertFails(self.repo.check(), "CHANGELOG.md: this change touches stages/01-intake/CONTEXT.md but adds no changelog line")
 
     def test_a_procedure_change_with_a_changelog_line_passes(self):
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "\nMore.\n")
         self.repo.write("CHANGELOG.md", self.repo.read("CHANGELOG.md") + "\n- Intake says more.\n")
         self.repo.commit("Edit intake")
         self.assertPasses(self.repo.check())
@@ -422,7 +422,7 @@ class ChangeRules(RepoTestCase):
         self.repo.commit("Restructure the changelog\n\nChangelog: none needed, because setup")
         self.repo.publish_main()
         base = self.repo.read("CHANGELOG.md")
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "\nMore.\n")
         cases = {
             "a reworded entry": base.replace("- Recent.", "- Recent, reworded."),
             "a heading only": base.replace("### Added\n", "### Added\n\n### Fixed\n"),
@@ -445,7 +445,7 @@ class ChangeRules(RepoTestCase):
         self.repo.write("CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n\n- Recent. <!-- check the wording -->\n")
         self.repo.commit("Note a doubt\n\nChangelog: none needed, because setup")
         self.repo.publish_main()
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "\nMore.\n")
         self.repo.write("CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n\n- Recent.\n")
         self.repo.commit("Edit intake")
         self.assertFails(self.repo.check(), "but adds no changelog line")
@@ -454,7 +454,7 @@ class ChangeRules(RepoTestCase):
         self.repo.write("CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n\n- Recent.\n\n## [0.1.0]\n\n- Old.\n")
         self.repo.commit("Restructure the changelog\n\nChangelog: none needed, because setup")
         self.repo.publish_main()
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "\nMore.\n")
         self.repo.write("CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n\n- Intake says more.\n\n## [0.2.0]\n\n- Recent.\n\n## [0.1.0]\n\n- Old.\n")
         self.repo.commit("Edit intake and cut a release")
         self.assertPasses(self.repo.check())
@@ -465,19 +465,19 @@ class ChangeRules(RepoTestCase):
         self.assertFails(self.repo.check(), "touches AGENTS.md")
 
     def test_an_exemption_line_with_a_reason_is_accepted_and_printed(self):
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "\nMore.\n")
         self.repo.commit("Edit intake\n\nChangelog: none needed, because it fixes a typo")
         out = self.assertPasses(self.repo.check())
         self.assertIn("Accepted: Changelog: none needed, because it fixes a typo", out)
 
     def test_an_exemption_in_an_empty_commit_is_accepted(self):
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "\nMore.\n")
         self.repo.commit("Edit intake")
         self.repo.commit("Changelog: none needed, because it changes no behavior")
         self.assertPasses(self.repo.check())
 
     def test_every_accepted_reason_is_printed(self):
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "\nMore.\n")
         self.repo.commit("Edit intake\n\nChangelog: none needed, because the first reason")
         self.repo.commit("Changelog: none needed, because the second reason")
         out = self.assertPasses(self.repo.check())
@@ -485,12 +485,12 @@ class ChangeRules(RepoTestCase):
         self.assertIn("because the second reason", out)
 
     def test_an_exemption_line_without_a_reason_is_refused(self):
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "\nMore.\n")
         self.repo.commit("Edit intake\n\nChangelog: none needed, because")
         self.assertFails(self.repo.check(), "gives no reason")
 
     def test_uncommitted_work_does_not_count(self):
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMore.\n")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "\nMore.\n")
         self.assertPasses(self.repo.check())
 
     def test_added_deleted_and_renamed_files_need_a_record(self):
@@ -555,7 +555,7 @@ class ChangeRules(RepoTestCase):
         self.repo.write("README.md", "# Branch\n")
         self.repo.commit("Branch work")
         self.repo.git("checkout", "-q", "main")
-        self.repo.write("stages/01-intake/AGENTS.md", CONTRACT + "\nMain moved.\n")
+        self.repo.write("stages/01-intake/CONTEXT.md", CONTRACT + "\nMain moved.\n")
         self.repo.write("scripts/main-tool.sh", "echo hi\n")
         self.repo.commit("Main work")
         self.repo.publish_main()

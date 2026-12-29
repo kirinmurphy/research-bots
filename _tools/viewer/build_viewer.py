@@ -94,7 +94,9 @@ def find_subjects(storage):
     except OSError as error:
         sys.exit(f"Could not look into {storage}: {error.strerror or error}")
     for folder in (storage, *storage.parents):
-        if (folder / "stages" / "01-intake" / "AGENTS.md").is_file():
+        # Copies made before ADR 0022 name the contract AGENTS.md.
+        intake = folder / "stages" / "01-intake"
+        if (intake / "CONTEXT.md").is_file() or (intake / "AGENTS.md").is_file():
             sys.exit(
                 f"{storage} is inside a copy of the research-bots repository ({folder}). "
                 "Content must stay outside it; use a storage folder elsewhere."

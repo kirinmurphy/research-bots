@@ -55,7 +55,7 @@ Parsing a source again:
 
 ## Links
 
-- `stages/02-parsing/AGENTS.md`: the contract
+- `stages/02-parsing/CONTEXT.md`: the contract
 - `stages/02-parsing/references/findings.md`: the findings file and index
 - `stages/02-parsing/references/cases.md`: unusual cases
 - [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md): the intake check this stage reads

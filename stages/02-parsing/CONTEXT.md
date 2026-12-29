@@ -53,7 +53,7 @@ Do steps 2 to 8 for one source at a time, its coverage check included, finishing
 
 Report once: a table with one row per named source, giving its findings path, number of claims and check verdict, or why it was not parsed. Under it, put the rest of what step 9 asks for, by source, and every question for the owner. The owner still reviews each findings file on its own, as `## Check` says.
 
-When the owner also asked what to explore, ask nothing now: go on to `stages/03-ranking/AGENTS.md`, and report once, as its "With intake or parsing in the same request" says. If this stage is the first of that request, that section comes before anything is parsed.
+When the owner also asked what to explore, ask nothing now: go on to `stages/03-ranking/CONTEXT.md`, and report once, as its "With intake or parsing in the same request" says. If this stage is the first of that request, that section comes before anything is parsed.
 
 ## Coverage check
 

@@ -345,14 +345,17 @@ class BuildViewerTest(unittest.TestCase):
         self.assertEqual(before, {path: first[path] for path in before})
 
     def test_refuses_a_storage_folder_inside_the_repository(self):
-        repo = self.storage.parent / "repo"
-        (repo / "stages" / "01-intake").mkdir(parents=True)
-        (repo / "stages" / "01-intake" / "AGENTS.md").write_text("procedure")
-        (repo / "content" / "programming" / "01-intake").mkdir(parents=True)
-        result = self.run_script(repo / "content")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("inside a copy of the research-bots repository", result.stderr)
-        self.assertFalse((repo / "content" / "viewer.html").exists())
+        # AGENTS.md is the contract's name in copies made before ADR 0022.
+        for contract in ("CONTEXT.md", "AGENTS.md"):
+            with self.subTest(contract=contract):
+                repo = self.storage.parent / f"repo-{contract}"
+                (repo / "stages" / "01-intake").mkdir(parents=True)
+                (repo / "stages" / "01-intake" / contract).write_text("procedure")
+                (repo / "content" / "programming" / "01-intake").mkdir(parents=True)
+                result = self.run_script(repo / "content")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("inside a copy of the research-bots repository", result.stderr)
+                self.assertFalse((repo / "content" / "viewer.html").exists())
 
     def test_refuses_a_subject_folder_and_asks_for_the_storage_folder(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})

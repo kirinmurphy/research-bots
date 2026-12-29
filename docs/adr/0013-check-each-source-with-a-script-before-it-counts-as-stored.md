@@ -51,5 +51,5 @@ A source taken in again:
 
 ## Links
 
-- `stages/01-intake/AGENTS.md`: filing, failures, and `## Check`
+- `stages/01-intake/CONTEXT.md`: filing, failures, and `## Check`
 - `stages/01-intake/references/records.md`: the shape of `check.md`

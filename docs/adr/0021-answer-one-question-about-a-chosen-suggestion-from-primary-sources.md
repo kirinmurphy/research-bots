@@ -54,6 +54,6 @@ Whether to run anything:
 
 ## Links
 
-- `stages/04-research/AGENTS.md`: the contract
+- `stages/04-research/CONTEXT.md`: the contract
 - `stages/04-research/references/`: the answer file, and the second reader's contract
-- `stages/03-ranking/AGENTS.md` (Record a choice): how a decision reaches the suggestion's file
+- `stages/03-ranking/CONTEXT.md` (Record a choice): how a decision reaches the suggestion's file

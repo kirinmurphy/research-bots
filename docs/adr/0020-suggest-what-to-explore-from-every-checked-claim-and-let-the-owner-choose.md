@@ -62,6 +62,6 @@ Checking copied claims:
 
 ## Links
 
-- `stages/03-ranking/AGENTS.md`: the contract
+- `stages/03-ranking/CONTEXT.md`: the contract
 - `stages/03-ranking/references/`: profiles, shortlists and suggestion files
-- `stages/02-parsing/AGENTS.md` (Check): what a rejection does
+- `stages/02-parsing/CONTEXT.md` (Check): what a rejection does
