@@ -33,7 +33,7 @@ Parsing only reads `<subject folder>/01-intake/` and `<subject folder>/subject.m
    python3 -I stages/02-parsing/quote-check/check_quotes.py <findings file> <subject folder>/01-intake/sources/<id>/<stored file>
    ```
 
-   On exit code 1, correct the file as "When a quote fails" in `references/cases.md` says, and run it again until it passes.
+   On exit code 1, correct the file as "When a quote fails" in `references/cases.md` says, and run it again until it passes. On exit code 2 the check did not run: correct the command or the file its message names, not the findings.
 7. **Check for missed claims** with a fresh reader, as Coverage check below says, until its loop ends.
 8. **Add or update the row** in `<subject folder>/02-parsing/INDEX.md`, as `references/findings.md` shows, only once the quote check passes and the loop has ended, whatever its verdict.
 9. **Report** to the owner:

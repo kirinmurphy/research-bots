@@ -50,6 +50,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Fixed
 
+- The quote check exits with 2 when it could not run, such as for a mistyped path, as intake's checks do. Before, it exited with 1, which tells the agent to correct the findings.
 - Intake takes in a YouTube video whose id starts with a hyphen. Before, the transcript command in the procedure read such an id as an option and failed ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).
 - A `sources/` or `failed/` folder that cannot be read no longer stops the review page: the page and the script's output name it, and the page does not count it as empty ([ADR 0018](docs/adr/0018-build-one-review-page-for-all-subjects.md)).
 - The review page names a stored copy it cannot look at, such as one inside a `sources/` folder that can be listed but not entered. Before, the build stopped on Python 3.9 and left the copy off the page without a word on newer Pythons.

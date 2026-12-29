@@ -63,6 +63,11 @@ class QuoteCheckTest(unittest.TestCase):
         for text in expected:
             self.assertIn(text, output)
 
+    def assert_did_not_run(self, result, expected):
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertIn(expected, result.stderr)
+
     # Every quote found once.
 
     def test_every_quote_found_once_passes(self):
@@ -204,16 +209,16 @@ class QuoteCheckTest(unittest.TestCase):
 
     def test_wrong_arguments_fail(self):
         result = self.run_check(None, str(self.source))
-        self.assert_fails(result, "Usage")
+        self.assert_did_not_run(result, "Usage")
 
     def test_missing_file_fails(self):
         result = self.run_check(None, str(self.findings), str(self.source))
-        self.assert_fails(result, str(self.findings))
+        self.assert_did_not_run(result, str(self.findings))
 
     def test_binary_source_fails(self):
         self.source.write_bytes(b"\xff\xfe\x00binary")
         result = self.run_check(findings(claim(1, "The cat sat down.")))
-        self.assert_fails(result, "text")
+        self.assert_did_not_run(result, "text")
 
     # How it compares.
 

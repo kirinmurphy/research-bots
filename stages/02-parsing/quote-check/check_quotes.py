@@ -3,8 +3,8 @@
 Usage: python3 -I stages/02-parsing/quote-check/check_quotes.py <findings file> <stored source file>
 
 Opens both files for reading only and never goes online. Exit codes: 0 every quote was found
-once; 1 anything else, with a line for each problem. stages/02-parsing/references/findings.md
-describes the findings file.
+once; 1 a problem in the findings file, with a line for each; 2 the check could not run, and the
+message says why. stages/02-parsing/references/findings.md describes the findings file.
 """
 import re
 import sys
@@ -27,14 +27,14 @@ WHITESPACE = re.compile(r"\s+")
 def main(argv):
     if len(argv) != 2:
         print("Usage: check_quotes.py <findings file> <stored source file>", file=sys.stderr)
-        return 1
+        return 2
     findings_path, source_path = Path(argv[0]), Path(argv[1])
     try:
         findings_text = read_text(findings_path)
         source_text = read_text(source_path)
     except CannotRead as error:
-        print(error, file=sys.stderr)
-        return 1
+        print(f"The check did not run: {error}", file=sys.stderr)
+        return 2
 
     problems = header_problems(findings_text, source_path)
     claims, line_problems = read_claims(findings_text)
