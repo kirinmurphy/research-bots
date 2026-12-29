@@ -1,6 +1,6 @@
 ---
 id: 35vyykc8
-next_action: The research stage is built, its pull request is ready and one real run with the owner is done; run /plan-review to confirm that the reworded report is clear and approve the work.
+next_action: The research stage is built and tested, and its pull request is ready; run /plan-review to review and approve it.
 blocked_by: []
 depends_on: [rquiewni]
 related: [vk3t8m2z]
@@ -437,7 +437,7 @@ What it changed, at 9da95a9: the report now says what the idea is, what is being
 
 ## Not tested
 
-- [ ] The new report is clear to the owner. Steps: read a research report in the new form, such as the one shown at the end of trial 1. Expected: without further explanation, you know what the idea is, what you are deciding and what each choice means. Needs a person: whether it is clear enough is the owner's own judgment.
+- [x] The new report is clear to the owner — Confirmed by the owner 2026-12-28 at f775b42: they were shown how a report in the new form says what is being decided and what each choice means, slightly shortened, and answered "Yes, it's clear"
 - [x] The answer and the decision from trial 1 are copied to the real subject folder, with the owner's yes — Verified by agent 2026-12-28 at 9da95a9: `cmp` of both files with the copy, and checksums of the whole folder before and after → both identical, and nothing else changed
 
 ## Risks
