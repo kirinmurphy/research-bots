@@ -73,7 +73,8 @@ def read_row(path):
     source = path.parent.name
     if path.parents[1].name != "findings" or path.parents[2].name != "02-parsing" or not path.name.startswith("findings"):
         raise CannotRun(f"{path} is not a findings file at 02-parsing/findings/<source id>/findings*.md")
-    text = path.read_text(encoding="utf-8")
+    # As the quote check reads it: a byte order mark or spaces at the end of a line change nothing.
+    text = "\n".join(line.rstrip() for line in path.read_text(encoding="utf-8-sig").splitlines())
     header, _, body = text.partition("\n## ")
     fields = read_fields(header)
     title = read_title(header)

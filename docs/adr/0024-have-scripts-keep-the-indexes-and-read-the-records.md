@@ -21,7 +21,7 @@ Three scripts also read `source.md`, each with its own copy of the code and slig
 - `stages/01-intake/index/build_index.py` replaces `check_index.py`. It writes intake's index from the records. It keeps a row whose folder is gone or whose record it cannot read, and names it for the owner, because that row may be all that is left of the source. It adds no row for a source that was never checked, or whose fail the owner has not accepted. Before, a failed copy found in `sources/` got a row.
 - `stages/02-parsing/index/update_index.py` writes one source's row from its findings file. It refuses to point a row at another file without `--replace`; `--reject` and `--accept` set and clear the mark, and none of the three can be combined.
 - `_tools/records/records.py` is the one place that reads records and index tables. Scripts run with `python3 -I`, which hides their own folder, so each adds that folder to its path by name.
-- `_tools/records/procedure_line.py` prints the `Procedure` line every stored file carries, in place of the same two Git commands written out in four references.
+- `_tools/records/procedure_line.py` prints the `Procedure` line of source records, findings and their check files, shortlists, recommendations and research answers, in place of the same two Git commands written out in four references.
 
 ## Consequences
 

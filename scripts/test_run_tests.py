@@ -53,6 +53,29 @@ class RunTestsTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                 self.assertIn(shown, result.stdout)
 
+    def test_two_folders_may_use_the_same_file_name(self):
+        self.write("two/test_one.py", PASSING)
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("passed  two test_one.T: Ran 1 test", result.stdout)
+
+    def test_what_a_file_does_as_it_loads_is_kept(self):
+        load_tests = ("import unittest\n\nclass T(unittest.TestCase):\n    bad = False\n    def runTest(self):\n"
+                      "        self.assertFalse(self.bad, 'chosen by load_tests')\n\n"
+                      "def load_tests(*_):\n    test = T()\n    test.bad = True\n    return unittest.TestSuite([test])\n")
+        cases = (
+            ("raise SystemExit(0)\n", 1, "SystemExit"),
+            ("import os\nos._exit(0)\n", 1, "no tests found in two"),
+            ("import unittest\nraise unittest.SkipTest('not here')\n", 0, "OK (skipped=1)"),
+            (load_tests, 1, "chosen by load_tests"),
+        )
+        for text, returncode, shown in cases:
+            with self.subTest(shown):
+                self.write("two/test_two.py", text)
+                result = self.run_script("two")
+                self.assertEqual(result.returncode, returncode, result.stdout + result.stderr)
+                self.assertIn(shown, result.stdout)
+
     def test_a_folder_without_tests_is_refused(self):
         result = self.run_script("one", "gone")
         self.assertEqual(result.returncode, 2)

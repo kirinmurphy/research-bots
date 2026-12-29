@@ -31,7 +31,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Changed
 
-- The README shows what to ask for instead of describing each stage, and explains the words the procedures use. `docs/icm.md` lists where this repository differs from ICM on purpose.
+- The README shows what to ask for instead of describing each stage, and explains the words the procedures use. `docs/icm.md` lists where this repository differs from ICM on purpose ([PR 20](https://github.com/kirinmurphy/research-bots/pull/20)).
 - An ordinary run reads fewer rules: about 30% fewer for parsing and research, and 10% fewer for intake. Ranking reads about the same. Rules several stages follow are in `stages/_shared/`, and rare cases and recording a choice have their own files ([ADR 0025](docs/adr/0025-keep-rules-that-several-stages-follow-in-a-shared-folder.md)).
 - Scripts now write both indexes: intake's from the stored records, parsing's from the findings file. Before, the agent edited them by hand. A row whose source folder is gone is kept, and you are asked about it ([ADR 0024](docs/adr/0024-have-scripts-keep-the-indexes-and-read-the-records.md)).
 - Each stage's contract is now `CONTEXT.md` instead of `AGENTS.md`, as in other ICM projects; `AGENTS.md` is still the root map and the setup procedure. Update anything of your own that points to `stages/<stage>/AGENTS.md` ([ADR 0022](docs/adr/0022-name-each-stage-s-contract-context-md.md)).
@@ -55,7 +55,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Fixed
 
-- The quote check exits with 2 when it could not run, such as for a mistyped path, as intake's checks do. Before, it exited with 1, which tells the agent to correct the findings.
+- The quote check exits with 2 when it could not run, such as for a mistyped path, as intake's checks do. Before, it exited with 1, which tells the agent to correct the findings ([PR 20](https://github.com/kirinmurphy/research-bots/pull/20)).
 - Intake takes in a YouTube video whose id starts with a hyphen. Before, the transcript command in the procedure read such an id as an option and failed ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).
 - A `sources/` or `failed/` folder that cannot be read no longer stops the review page: the page and the script's output name it, and the page does not count it as empty ([ADR 0018](docs/adr/0018-build-one-review-page-for-all-subjects.md)).
 - The review page names a stored copy it cannot look at, such as one inside a `sources/` folder that can be listed but not entered. Before, the build stopped on Python 3.9 and left the copy off the page without a word on newer Pythons.

@@ -26,7 +26,7 @@ You match the claims parsing took to the owner's projects, check the few facts t
 In every run:
 
 - Write only inside `<subject folder>/03-ranking/`. The two exceptions are a project line in `subject.md`, in step 1, and a research answer, as "What research led to" in `references/choices.md` says.
-- Only read the projects and the earlier stages' folders.
+- Only read the projects, `subject.md` apart from that line, and the earlier stages' folders.
 - Change this stage's own files only as "Changing stored files" below allows.
 
 1. **Find the subject folder** by following `setup/AGENTS.md` (Find the subject folder). Call it `<subject folder>`. Read `## What I care about` and `## Projects` in its `subject.md`.

@@ -51,6 +51,10 @@ class UpdateIndexTest(unittest.TestCase):
         self.write(findings(3))
         self.assertEqual(self.update(path), HEAD + row(3) + other)
 
+    def test_reads_what_the_quote_check_accepts(self):
+        path = self.write("\ufeff" + findings().replace("## Claims\n", "## Claims  \n"))
+        self.assertEqual(self.update(path), HEAD + row())
+
     def test_leaves_a_row_that_names_another_file_unless_told_to_replace_it(self):
         self.update(self.write())
         later = self.write(findings(1, parsed="2026-12-20"), "findings-2026-12-20.md")
