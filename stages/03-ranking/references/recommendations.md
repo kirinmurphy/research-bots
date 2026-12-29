@@ -1,6 +1,6 @@
 # Recommendation files
 
-One file for each suggestion, kept across runs, so that a later run knows what the owner chose or declined. Every Explore entry has one. A quick check gets one only when the owner chooses or declines it, written from its line in the shortlist and the claims that line names.
+One file for each recommendation, kept across runs, so that a later run knows what the owner chose or declined. Every Explore entry has one. A quick check gets one only when the owner chooses or declines it, written from its line in the shortlist and the claims that line names.
 
 ## The file
 
@@ -49,17 +49,17 @@ Move one courier to a jobs table on a test copy. Stop if requests do not fall by
 | `Status` | `suggested`, `chosen`, `declined` or `done` |
 | `Procedure` | As in the shortlist, for the last run that changed the file |
 | `## Where this comes from` | Five lines, in the order shown, so that the owner sees at once how much of the idea is research and how much is yours. The next table says what goes in each |
-| `## Claims` | The claims the suggestion rests on, at least one and about five at most. Each line gives the source id, the findings file's name, the claim number and the claim, with one of its quotes under it, all copied exactly from the findings file |
+| `## Claims` | The claims the recommendation rests on, at least one and about five at most. Each line gives the source id, the findings file's name, the claim number and the claim, with one of its quotes under it, all copied exactly from the findings file |
 | `## Checked online` | One line for each fact, as "The short online check" in `references/shortlist.md` says |
 | `## Cost and traps` | What the first step takes, what running it costs, and what is easy to get wrong |
-| `## First step` | One step that tests the suggestion itself, and the result that would stop it. It must respect the traps named above it: when another change is still being measured, a step that only reads may go ahead, and one that changes something waits. When the number to stop at is your own judgment, say so |
+| `## First step` | One step that tests the recommendation itself, and the result that would stop it. It must respect the traps named above it: when another change is still being measured, a step that only reads may go ahead, and one that changes something waits. When the number to stop at is your own judgment, say so |
 | `## History` | One dated line for each time it was suggested, its status changed, the owner decided on research about it, or a first step that research had changed was rewritten, as "What may change" says. It names the shortlist, not the position, or the answer research wrote |
 
 | Line | Rule |
 | --- | --- |
 | The sources say | Only what the claims below say, and how many separate sources say it. Name one that argues against the idea, and advice the online check found outdated |
 | Your project shows | The goal, measurement or open work it bears on, with the figure. Write `nothing measured` when no figure supports it |
-| The agent added | Every step from those two to the suggestion that neither one states: a new use, a different number, an assumption that a problem happens here too. When the sources do not recommend the suggestion itself, say so. Write `nothing` only when a source recommends exactly this |
+| The agent added | Every step from those two to the recommendation that neither one states: a new use, a different number, an assumption that a problem happens here too. When the sources do not recommend the recommendation itself, say so. Write `nothing` only when a source recommends exactly this |
 | What decided its rank | Which of the three above counted most. When it is what you added, say that plainly |
 | Past decisions | What "Look for past decisions" in `references/shortlist.md` asks for |
 
@@ -99,4 +99,4 @@ If that would leave none, keep them, do not suggest the idea, and add a History 
 | Once the owner has decided | Only the status, when the owner changes it. The first step stays as it was, so that a result can be compared with it. When the owner went ahead with a changed first step, the answer named in the newest such History line holds the step that counts, until a later line says `suggested in` a shortlist or `first step rewritten`: then the step in this file counts. Reopening the idea alone does not change which step counts |
 | At any status | New History lines. Old ones stay, except for an entry removed from its shortlist in the conversation, and as below |
 
-**A run that stopped early** leaves files with a History line that names a shortlist that does not exist. Before a new run writes a recommendation file or a shortlist, look at every History line, not only the newest, and change each such line to `<date>: suggested in a run that did not finish`, and say so in the report. Do it first, because the new shortlist may take the missing one's name and make those lines look true. Then treat the files like any other suggestion.
+**A run that stopped early** leaves files with a History line that names a shortlist that does not exist. Before a new run writes a recommendation file or a shortlist, look at every History line, not only the newest, and change each such line to `<date>: suggested in a run that did not finish`, and say so in the report. Do it first, because the new shortlist may take the missing one's name and make those lines look true. Then treat the files like any other recommendation.

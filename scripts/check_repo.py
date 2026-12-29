@@ -18,6 +18,8 @@ from urllib.parse import unquote
 BASE_REF = "origin/main"
 ROOT_MAP = "AGENTS.md"
 STAGE_CONTRACT = "CONTEXT.md"
+# The folder in stages/ for rules that several stages follow. It is not a stage.
+SHARED_RULES = "_shared"
 CHANGELOG = "CHANGELOG.md"
 ADR_DIR = "docs/adr"
 ADR_INDEX = "docs/adr/README.md"
@@ -155,7 +157,7 @@ def headings(text):
 
 
 def check_stages(root, files, report):
-    stage_names = sorted({name.split("/")[1] for name in files if name.startswith("stages/") and name.count("/") >= 2})
+    stage_names = sorted({name.split("/")[1] for name in files if name.startswith("stages/") and name.count("/") >= 2} - {SHARED_RULES})
     map_text = read(root, ROOT_MAP) if ROOT_MAP in files else ""
     map_rows = [line for line in outside_code(map_text) if line.lstrip().startswith("|")]
     numbers = {}

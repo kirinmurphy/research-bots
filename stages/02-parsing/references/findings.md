@@ -65,6 +65,13 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 - The summary is two or three sentences on what the source argues, in our words.
 - Keep open questions to about 5, each one something the source raises or leaves unanswered. Write `None.` when there are none.
 
+### What the stored text lost
+
+- If the source has a `check.md`, read it before the text. Its notes and `## Missing` list say what the stored text has lost. Never quote from it: its words are only the first words of each lost block.
+- If its first line starts with `fail`, the owner accepted the copy anyway, with the reason on the `Accepted` line of `source.md`. Parse it, and repeat that reason in the report.
+- With no `check.md`, carry on.
+- If `check.md` lists a loss that affects a claim, or the text introduces an example, table or list that is not there, say so in the report. Write `Evidence offered` as the field rule says. Do not fill the gap from `page.html`, from `check.md` or from memory.
+
 ### Quoting
 
 - A quote must appear exactly once in the stored file, so searching for it lands on the one place it came from. When a sentence appears more than once, quote the sentence next to it as well, on the same line.

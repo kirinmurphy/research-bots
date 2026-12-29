@@ -186,6 +186,12 @@ class StructureRules(RepoTestCase):
         self.repo.write("stages/parsing/CONTEXT.md", CONTRACT)
         self.assertFails(self.repo.check(), "stages/parsing/: a stage folder is named NN-name")
 
+    def test_the_shared_rules_are_not_judged_as_a_stage_but_their_paths_are_checked(self):
+        self.repo.write("stages/_shared/reading.md", "# Reading\n")
+        self.assertPasses(self.repo.check())
+        self.repo.write("stages/_shared/reading.md", "See `stages/01-intake/gone.md`.\n")
+        self.assertFails(self.repo.check(), "stages/_shared/reading.md:1: `stages/01-intake/gone.md` does not exist")
+
     def test_two_stages_with_one_number_fail(self):
         self.repo.write("stages/01-other/CONTEXT.md", CONTRACT)
         self.repo.write("AGENTS.md", ROOT_MAP + "\n| Other | `stages/01-other/` | x |\n")
