@@ -1,6 +1,6 @@
 ---
 id: 35vyykc8
-next_action: The real research run with the owner is done and the unclear closing question it found is fixed; run /plan-review to confirm the new report reads clearly and approve the work.
+next_action: The research stage is built, its pull request is ready and one real run with the owner is done; run /plan-review to confirm that the reworded report is clear and approve the work.
 blocked_by: []
 depends_on: [rquiewni]
 related: [vk3t8m2z]
@@ -438,7 +438,7 @@ What it changed, at 9da95a9: the report now says what the idea is, what is being
 ## Not tested
 
 - [ ] The new report is clear to the owner. Steps: read a research report in the new form, such as the one shown at the end of trial 1. Expected: without further explanation, you know what the idea is, what you are deciding and what each choice means. Needs a person: whether it is clear enough is the owner's own judgment.
-- [ ] The answer and the decision from trial 1 are copied to the real subject folder. Steps: copy the answer file and the suggestion's new History line. Expected: both match the copy, and nothing else in the folder changed. Needs a person: it changes the owner's own files, so it needs their yes.
+- [x] The answer and the decision from trial 1 are copied to the real subject folder, with the owner's yes — Verified by agent 2026-12-28 at 9da95a9: `cmp` of both files with the copy, and checksums of the whole folder before and after → both identical, and nothing else changed
 
 ## Risks
 
@@ -539,6 +539,6 @@ Decided while building on 2026-12-28:
 
 - Validation: clean on pass 7 at 9da95a9 (fresh-context subagent), after the fixes from trial 1
 - Validation: clean on pass 6 at 9831c62 (fresh-context subagent). Passes 4 and 5 were clean too; each was followed by small fixes, so another pass ran
-- Left as optional notes: a first step that ranking rewrites after a reopen, without listing the idea again, does not replace the one in an earlier answer; and decision record 0021 states the first-step rule without that exception
-- CI passed at 9831c62 and 9da95a9: tests on Python 3.9 and 3.13, and ruff
-- `python3 scripts/check_repo.py` passes at 9da95a9; the change adds no code
+- Validation: clean on pass 8 at f775b42 (fresh-context subagent), after two fixes from review comments. They also settled the two optional notes that earlier passes left. One is left: the History row in ranking's `recommendations.md` does not list the new `first step rewritten` line
+- CI passed at 9831c62, 9da95a9 and f775b42: tests on Python 3.9 and 3.13, and ruff
+- `python3 scripts/check_repo.py` passes at f775b42; the change adds no code
