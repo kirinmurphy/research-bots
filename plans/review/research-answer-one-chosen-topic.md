@@ -520,6 +520,32 @@ Decided while building on 2026-12-28:
 | A later run's `Was:` line is the first step in force before it, which can come from an earlier answer | Always copy it from the suggestion | Copying it from the suggestion would bring back a step the owner had already replaced |
 | Research stays in the project's folder and its Git history, and asks before reading anything else on the owner's computer | Allow whatever helps the question; forbid it outright | Other folders can hold private work that has nothing to do with the question, but the owner may still want one read |
 
+## Completion summary
+
+Closed on 2026-12-29. Pull request 18 is merged, and stage 04, research, is on main. The owner can ask for research on one suggestion, agrees on the question, and gets a one-page answer that a second reader has tried to prove wrong. The decision is kept in the suggestion's file, so later ranking runs remember it.
+
+- The deferred items stay deferred, each with its condition under Deferred.
+- The questions under Open questions stay open. Trial 1 is one real run: it read 10 of its 12 pages, and the owner went ahead. That is too little to settle the page limit, the first stop or how often research changes a decision.
+- `docs/workflow.html` is not on main, because pull request 12 is still open. That page has to show research as built before it merges.
+- The History row in `stages/03-ranking/references/recommendations.md` does not list the `first step rewritten` line. The rule itself is in the same file, under "What may change", so nothing is missing for a run.
+
+## Verification
+
+Checked on 2026-12-29 against main at 93e11dd8bc0711d792f19835ae620103713273e6:
+
+- Absorbing commit: 93e11dd8bc0711d792f19835ae620103713273e6
+- Approved commit: f775b4267c8cfd7eb361293f781d2d9b6bd8e72a. The approval was fresh, and main holds the same files as that commit.
+- CI: the Tests run passed for the merged commit on main.
+- `python3 scripts/check_repo.py`: passed, with one advisory warning that `stages/01-intake/AGENTS.md` has 2,068 words, over the advised 2,000. This plan did not change that file.
+- The landed stage, its two references and the changes to ranking were read against this plan's design and tasks. No gap was found beyond the optional History row above.
+- Documentation: every file under Documentation impact was read on main and matches the stage, except `docs/workflow.html`, which is not on main.
+- The repository has no post-merge commands, and this plan has no post-merge checks.
+
+Not verified:
+
+- The trials were not run again at closing; their results are under Trial results.
+- The second reader's count of the other pages it opens, added after trial 1, has not been tried in a run.
+
 ## Review
 
 ### Findings
