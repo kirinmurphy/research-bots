@@ -1,6 +1,6 @@
 ---
 id: 35vyykc8
-next_action: The research stage is built and its pull request is ready; run /plan-review, which includes one real research run that needs you.
+next_action: The real research run with the owner is done and the unclear closing question it found is fixed; run /plan-review to confirm the new report reads clearly and approve the work.
 blocked_by: []
 depends_on: [rquiewni]
 related: [vk3t8m2z]
@@ -328,7 +328,7 @@ The structure follows the Interpretable Context Methodology (ICM), through the `
 - [x] Write the decision record with `scripts/new-adr.sh`, and update the files under Documentation impact
 - [x] Run trial 3, then trial 2. Fix the instructions, and record the results here without naming the suggestion or its content
 
-Trial 1, and copying its answer to the real subject folder, need the owner. Both are under Not tested.
+Trial 1 needed the owner and has run. What is left of it is under Not tested.
 
 ## Documentation impact
 
@@ -415,13 +415,30 @@ The interrupted cases started from copies of the files saved while a real run wa
 
 **Trial 2: passed on the first try.** A new second reader reported all three planted mistakes: the quote that was not on its page, the fact wider than its quote, and the step that did not follow. It also reported a real gap in the first step.
 
+**Trial 1: ran with the owner on 2026-12-28, at 9831c62, on a temporary copy. One measure failed and was fixed.**
+
+| Measure | Result |
+| --- | --- |
+| Nothing read online before the owner agreed to the question | Pass |
+| Page limit | Pass: 10 of 12 |
+| Links and quotes, opened by a separate session | Pass: 8 of 8 links opened, 16 of 16 quotes word for word |
+| Project references | Pass: 5 of 5 lines are at the commit named. A figure from a command was not run again |
+| Facts say no more than their sources | One line said a source contradicts a claim, where it only limits it, and the first step missed a second label for the same kind of row. Neither changes the answer |
+| Nothing outside the project read without asking | Pass, by the list of commands the session ran. It said before starting what it would not open |
+| Second reader | Raised six points in two passes, and all were answered. It opened eight other pages on the second pass, over its limit of five |
+| The owner could decide | Not from the first report: they understood the subject but not what they were being asked to decide. After an explanation they went ahead |
+| The decision recorded | Pass, in both files of the copy |
+
+What it changed, at 9da95a9: the report now says what the idea is, what is being decided and what each choice means, and the second reader counts the other pages it opens. A new session then showed the same answer under the new wording, and a reader with no background could say what was being decided and what each choice leads to. The second reader's count was not tried again.
+
 **Tokens each session reported:** 95,000 to 96,000 for a run that stops at the first question or only finishes a record; 132,000 to 182,000 for one that writes, continues or changes an answer; 127,000 for the ranking check; 149,000 for the second reader in trial 2. The second readers that other sessions started are not known to be included. About 90,000 of each figure was there before any reading, from what the agent tool loads.
 
 **What the trials changed in the instructions:** a word limit for the page, saving each part before reading for the next, short points from the second reader, opening the pages it cites without counting them, keeping the old text under `to do` when an answer is reopened, and going on with the project's files once the page limit is reached.
 
 ## Not tested
 
-- [ ] Trial 1: one real research run with the owner, from the question to the decision. Steps: open the research-bots folder on this plan's branch in a new session and say "This is a trial. Use `<copy>` as the storage folder instead of the one in the settings file", with a fresh copy of the storage folder outside the repository, then ask for research on an idea you chose. Agree on the question, read the answer and decide. A separate session then opens every link and project reference. Expected: every measure in the trial 1 table passes, nothing on your computer outside the project was read without asking you, and you could decide from the page without opening the links. With your yes, the answer and the decision are then copied to the real subject folder. Needs a person: whether the page is enough to decide from is the owner's own judgment, and so is the decision.
+- [ ] The new report is clear to the owner. Steps: read a research report in the new form, such as the one shown at the end of trial 1. Expected: without further explanation, you know what the idea is, what you are deciding and what each choice means. Needs a person: whether it is clear enough is the owner's own judgment.
+- [ ] The answer and the decision from trial 1 are copied to the real subject folder. Steps: copy the answer file and the suggestion's new History line. Expected: both match the copy, and nothing else in the folder changed. Needs a person: it changes the owner's own files, so it needs their yes.
 
 ## Risks
 
@@ -515,10 +532,13 @@ Decided while building on 2026-12-28:
 - [x] A second research run could put back a first step that an earlier answer had already changed — `Was:` is now the step in force before the run (cc45423)
 - [x] Research could read files outside the project, such as saved agent sessions, without asking (found in a trial) — it now needs the owner's yes, noted under `Conditions` (4fd5266)
 - [x] The second reader could not check a first step taken from an earlier answer (found in a trial) — it may read that one section (4fd5266)
+- [x] The report asked for a decision without saying what was being decided or what each choice meant (found by the owner in trial 1) — "The report" in `references/answers.md` now says how (9da95a9)
+- [x] A second reader opened more pages than its limit, and nothing showed it (found in trial 1) — its opening line now counts them (9da95a9)
 
 ### Verification
 
+- Validation: clean on pass 7 at 9da95a9 (fresh-context subagent), after the fixes from trial 1
 - Validation: clean on pass 6 at 9831c62 (fresh-context subagent). Passes 4 and 5 were clean too; each was followed by small fixes, so another pass ran
 - Left as optional notes: a first step that ranking rewrites after a reopen, without listing the idea again, does not replace the one in an earlier answer; and decision record 0021 states the first-step rule without that exception
-- CI passed at 9831c62: tests on Python 3.9 and 3.13, and ruff
-- `python3 scripts/check_repo.py` passes at 9831c62; the change adds no code
+- CI passed at 9831c62 and 9da95a9: tests on Python 3.9 and 3.13, and ruff
+- `python3 scripts/check_repo.py` passes at 9da95a9; the change adds no code
