@@ -10,7 +10,7 @@ How the owner's decision about a recommendation is written down, whether it come
 | The project's profile, to reopen an idea | `<subject folder>/03-ranking/projects/` |
 | A research answer to the idea, if there is one | The file in `<subject folder>/04-research/answers/` whose `Suggestion` line names the recommendation |
 
-Change only what this file names, and nothing in the owner's projects.
+Change only what this file names and the review page, and nothing in the owner's projects.
 
 ## Record a choice
 
@@ -18,6 +18,7 @@ Change only what this file names, and nothing in the owner's projects.
 2. Look for a research answer to the idea. If one is there and not yet `decided`, follow "What research led to" below; when they go ahead or drop the idea, it replaces step 3.
 3. Change its status and add the History line, as "Statuses" in `references/recommendations.md` says. Leaving an idea changes nothing in its file: write it on the `Settled` line of the newest shortlist instead, as `not yet; left: 2`, so that a later session knows. Correct the numbers when positions change. The reasoning file stays as it is.
 4. Once the owner has chosen, declined or left every Explore entry of the newest shortlist, put today's date on its `Settled` line. An older shortlist stays as it is, settled or not: only the newest one counts.
+5. Build the review page again, as `stages/_shared/review-page.md` says, once every decision in the request is recorded.
 
 The owner may reopen an idea that is already decided. If it has a recommendation file, set that back to `suggested`. If a closed plan or the profile decided it, add a line under `## Owner's corrections` in the profile, such as `Reopened 2026-12-28: a hosted queue`. That wins over older decisions, not over a later one.
 

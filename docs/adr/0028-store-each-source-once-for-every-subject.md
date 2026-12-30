@@ -1,6 +1,6 @@
 # 0028. Store each source once for every subject
 
-- Status: Accepted
+- Status: Accepted; amended by [0031](0031-show-every-stage-on-the-review-page-and-work-out-its-links-when-it-is-built.md)
 - Date: 2026-12-29
 - Amends: [0017](0017-keep-each-research-subject-in-its-own-folder-in-storage.md) (where sources are stored, and that a source two subjects want is taken in twice), [0018](0018-build-one-review-page-for-all-subjects.md) (the page opens on a list of subjects) and [0027](0027-choose-the-subject-from-the-request-and-the-storage-folder.md) (how a subject is recognised, and what in a request decides it)
 

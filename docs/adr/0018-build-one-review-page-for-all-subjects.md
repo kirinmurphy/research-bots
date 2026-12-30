@@ -1,6 +1,6 @@
 # 0018. Build one review page for all subjects
 
-- Status: Accepted; amended by [0028](0028-store-each-source-once-for-every-subject.md)
+- Status: Accepted; amended by [0028](0028-store-each-source-once-for-every-subject.md) and [0031](0031-show-every-stage-on-the-review-page-and-work-out-its-links-when-it-is-built.md)
 - Date: 2026-12-23
 - Amends: [0012](0012-add-a-script-that-builds-a-page-for-reviewing-sources.md) (where the page is built and what it holds) and [0017](0017-keep-each-research-subject-in-its-own-folder-in-storage.md) (each subject has its own page; every script takes the subject folder; the page at the top of storage is not rebuilt)
 

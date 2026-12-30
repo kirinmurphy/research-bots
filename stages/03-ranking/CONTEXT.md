@@ -21,13 +21,14 @@ You match the claims parsing took to the owner's projects, check the few facts t
 | Topics, groups, the online check, the order and the shortlist file | Reference, steps 6 to 12 | `stages/03-ranking/references/shortlist.md` |
 | How a run's reasoning is recorded, and disagreements between sources | Reference, steps 6, 7, 11 to 13 | `stages/03-ranking/references/reasoning.md` |
 | How the owner's decision is recorded | Reference, once they decide | `stages/03-ranking/references/choices.md` |
+| How the review page is built, and what to say about it | Reference, step 13 | `stages/_shared/review-page.md` |
 | Recommendation files, statuses and what may change | Reference, steps 4 and 10 | `stages/03-ranking/references/recommendations.md` |
 
 ## Process
 
 In every run:
 
-- Write only inside `<subject folder>/03-ranking/`. The two exceptions are a project line in `subject.md`, in step 1, and a research answer, as "What research led to" in `references/choices.md` says.
+- Write only inside `<subject folder>/03-ranking/`. The exceptions are a project line in `subject.md`, in step 1; a research answer, as "What research led to" in `references/choices.md` says; and the review page.
 - Only read the projects, `subject.md` apart from that line, and the earlier stages' folders.
 - Change this stage's own files only as "Changing stored files" below allows.
 
@@ -45,7 +46,7 @@ In every run:
 10. **Write the recommendation files** for the Explore entries, as `references/recommendations.md` shows, with this run's name in their History.
 11. **Write the reasoning file,** as `references/reasoning.md` shows, then check what you wrote as the first part of `## Check` says.
 12. **Write the shortlist last,** so that a run with no shortlist is visibly unfinished, and run the reasoning check again.
-13. **Report and discuss,** as the next section says, until the owner is done.
+13. **Build the review page,** as `stages/_shared/review-page.md` says. Then report and discuss, as the next section says, until the owner is done.
 
 ## The conversation
 
@@ -58,7 +59,7 @@ Next comes the first Explore entry in full: what to do and its type, the six lin
 - changes to the profiles, and which open plans were read beyond their summary;
 - any other fact not checked, open work you could not read, and any topic you were not sure matched an earlier recommendation.
 
-Do not list every other group in the report: say how many are in each and where the shortlist is. End by asking which entries to choose, decline or leave.
+Do not list every other group in the report: say how many are in each and where the shortlist is. Give the path of the review page, and say which run to open on it. End by asking which entries to choose, decline or leave.
 
 The owner may challenge a position, ask for the claims behind an entry, or correct a profile. Explain, or revise the recommendation files, the reasoning file and the shortlist together, and run the reasoning check again. When an entry leaves the shortlist, change its History line for that list to `<date>: suggested, then removed in the conversation`. When a correction belongs in a profile, offer to add it. Record each decision as "Record a choice" in `references/choices.md` says.
 
@@ -95,6 +96,7 @@ All in the storage folder, never in this repository:
   reasoning/<YYYY-MM-DD>.md          one for each run: how it reached its shortlist
   shortlists/<YYYY-MM-DD>.md         one for each run, with the same name; -2, -3 added when it is taken
   recommendations/<short-name>.md    one for each recommendation, kept across runs   -> read by research, once chosen
+<storage>/viewer.html                the review page, for the owner; rebuilt each time
 ```
 
 ### Changing stored files

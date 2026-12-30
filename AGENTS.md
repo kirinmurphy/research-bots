@@ -30,7 +30,7 @@ The procedures are the workflow; the content they produce is not kept here. Each
 | Take in a source: a YouTube video, a web page, a document or pasted text | `stages/01-intake/` | `stages/01-intake/CONTEXT.md` |
 | Find a stored source, or list what has been taken in | `stages/01-intake/` | `stages/01-intake/CONTEXT.md` (Find a source) |
 | Decide about a copy that is not ready to use: accept it, try again, delete it or finish it | `stages/01-intake/` | `stages/01-intake/CONTEXT.md`, then `stages/01-intake/references/cases.md` |
-| Look at stored sources in a browser | `stages/01-intake/` | `stages/01-intake/CONTEXT.md` (Review sources) |
+| Look in a browser at what is stored, at any stage, or see what waits for the owner | `stages/_shared/` | `stages/_shared/review-page.md` |
 | Parse a stored source into findings, or parse it again | `stages/02-parsing/` | `stages/02-parsing/CONTEXT.md` |
 | Check findings for claims that were missed, or run one pass of that check | `stages/02-parsing/` | `stages/02-parsing/CONTEXT.md` (Coverage check) |
 | Find the findings for a source, or list what has been parsed | `stages/02-parsing/` | `stages/02-parsing/CONTEXT.md` (Find findings) |

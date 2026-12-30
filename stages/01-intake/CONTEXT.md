@@ -13,6 +13,7 @@ You take in one source at a time and store its content as a tool produced it, ne
 | What the record, the check's result and the index look like | Reference | `stages/01-intake/references/records.md` |
 | What to do when a source is already stored or its copy fails | Reference, only then | `stages/01-intake/references/cases.md` |
 | Tools, pinned versions, how to install | Reference | `stages/01-intake/references/tools.md` |
+| How the review page is built, and what to say about it | Reference, step 8 | `stages/_shared/review-page.md` |
 | Sources already taken in | Working | `<storage>/01-intake/INDEX.md` and `<storage>/01-intake/sources/` |
 | Copies that are not ready to use, when the folder exists | Working | `<storage>/01-intake/failed/` |
 | Which subjects parsed a copy, only when the owner asks to delete it | Working | The folders `<storage>/<subject>/02-parsing/findings/<id>/` |
@@ -42,11 +43,10 @@ In every run:
 5. **Write the record** `<copy>/source.md` as `stages/01-intake/references/records.md` shows. When an earlier copy of the source is stored, name it on the `Earlier copy` line.
 6. **Run the check** as `## Check` below says.
 7. **On a pass, file the copy:** move the folder to `<storage>/01-intake/sources/<id>/`. On a fail, leave it where it is.
-8. **Update the index and the review page:** run `python3 -I stages/01-intake/index/build_index.py <storage>`, then `python3 -I _tools/viewer/build_viewer.py <storage>`.
-   - The first gives every source in `sources/` its row in `INDEX.md`. For a source it says was never checked or says fail, do what the table under "When the source is already there" in `references/cases.md` says. Give the owner every other `Ask the owner` line, and change nothing it names until they answer. Edit `INDEX.md` yourself only to remove a row the owner tells you to.
-   - The second prints `Could not read <path>: <reason>` for each file or folder it could not read. Give those lines to the owner, since the page may be missing what they name.
-   - If either does not finish, report its message and carry on; the copy is still stored.
-9. **Report** to the owner the id, the folder, the size of the stored file, the check's result with any notes, and the path of `<storage>/viewer.html`, where they can read it. Say so when you finished an earlier copy instead of taking the source in anew, or the index script changed a row of another source. If they named a subject and did not ask to parse, offer to parse the source for it. On a fail the owner has not accepted, ask them to choose, as "When a copy fails" in `references/cases.md` says.
+8. **Update the index and the review page:** run `python3 -I stages/01-intake/index/build_index.py <storage>`, then build the page as `stages/_shared/review-page.md` says.
+   - The script gives every source in `sources/` its row in `INDEX.md`. For a source it says was never checked or says fail, do what the table under "When the source is already there" in `references/cases.md` says. Give the owner every other `Ask the owner` line, and change nothing it names until they answer. Edit `INDEX.md` yourself only to remove a row the owner tells you to.
+   - If it does not finish, report its message and carry on; the copy is still stored.
+9. **Report** to the owner the id, the folder, the size of the stored file, the check's result with any notes, and the path of the review page, where they can read it. Say so when you finished an earlier copy instead of taking the source in anew, or the index script changed a row of another source. If they named a subject and did not ask to parse, offer to parse the source for it. On a fail the owner has not accepted, ask them to choose, as "When a copy fails" in `references/cases.md` says.
 
 ## Several sources at once
 
@@ -69,7 +69,7 @@ A copy is `failed` when its `check.md` starts with `fail` and its record has no 
 All in the storage folder, never in this repository:
 
 ```text
-<storage>/viewer.html     every copy on one page, for the owner; rebuilt each time, safe to delete
+<storage>/viewer.html     the review page, for the owner; rebuilt each time, safe to delete
 <storage>/01-intake/
   INDEX.md                  one row per copy that passed or was accepted   -> read by later stages
   sources/<id>/             a copy that passed or was accepted
@@ -95,10 +95,6 @@ It checks whether intake finished properly, not whether the text matches the ori
 | `pass` | 0 | Ready to use. Notes list small losses, such as missing captions; give them to the owner |
 | `fail: <reasons>` | 1 | Not ready: the owner decides, as "When a copy fails" in `references/cases.md` says |
 | No result | 2 | The check could not run. Correct what the message names, usually the record, and run it again |
-
-## Review sources
-
-When the owner wants to look at what is stored, run step 8, give them the path of `<storage>/viewer.html` to open in a browser, and end with the line under "Copies not ready to use". The page is one list of every stored copy, whichever subjects use it, with the copies in `failed/`. It shows each copy's check result, with what the stored text lost, and links copies of the same source to each other. It contains full copies of every source: keep it out of this repository, and tell the owner so if they want to share it.
 
 ## Find a source
 
