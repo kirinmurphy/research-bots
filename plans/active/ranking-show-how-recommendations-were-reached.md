@@ -1,6 +1,6 @@
 ---
 id: ix8i4hoe
-next_action: Finish the validation loop on pull request 27, then hand it off and submit the plan for the owner's review of the trial's report and page.
+next_action: Run /plan-review on this plan; open the trial's page it names under Not tested, judge whether the explanations and idea types make sense, then approve pull request 27.
 blocked_by: []
 depends_on: []
 related: [frc50xez, 1e5moj03, j7bymsx8, ar2oc5nr, vk3t8m2z, ayjubbfg]
@@ -527,6 +527,7 @@ Decided while building, on 2026-12-30:
 | `docs/adr` numbers are 0030 and 0031 | The next free ones | None |
 | Showing the owner the trial moved from the task list to Not tested | Only a person can do it, and review is where it happens | Keep an open task, which blocks submitting |
 | The page is built in the report step of intake and parsing, not the index step | A request for several sources or stages then builds it once | Build at every index update |
+| The root map gains a row for accepting, correcting or rejecting findings | The walk test stopped there: the map says not to improvise, and no row covered it | No new row, as Documentation impact says |
 
 ## Review
 
@@ -545,3 +546,4 @@ Decided while building, on 2026-12-30:
 - Pass 1 at 3229521: 6 actionable findings and 8 notes, no blocking. All fixed in 10efdf3 except one note: the page's size in ADR 0031 is right for the owner's content (1.4 MB); the reviewer measured the trial copy
 - The post-merge check's expected output was tried on an unmodified copy of the owner's storage on 2026-12-30: three runs say the reasoning was not recorded, `consulting` shows findings and nothing later, and no link is unresolved. Only the rebuild of the real page is left for after the merge
 - Pass 2 at 10efdf3: 1 actionable finding and 1 note, no blocking. Both fixed in 71c91a9
+- Validation: clean on pass 3 at 71c91a9 (fresh-context subagent), with one note left as it is: the check does not notice a topic that leaves out the short name of a file its shortlist line links
