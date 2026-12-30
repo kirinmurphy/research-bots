@@ -1,6 +1,6 @@
 # Stage 02: Parsing
 
-You read one source that intake stored and write one findings file about it: a short summary, the claims the source makes, and the questions it leaves open. Each claim carries the exact words that make it, so anyone can search the stored file and see where it came from. You do not judge whether a claim is true; that is a later stage.
+You read one source that intake stored and write one findings file about it: a short summary, the claims the source makes, and the questions it leaves open. Each claim carries the exact words that make it. You do not judge whether a claim is true; that is a later stage.
 
 ## Inputs
 
@@ -15,6 +15,7 @@ You read one source that intake stored and write one findings file about it: a s
 | What other subjects have parsed, only for "all the new ones" | Working | `02-parsing/INDEX.md` in every other subject folder |
 | Earlier findings | Working | `<subject folder>/02-parsing/INDEX.md` and `<subject folder>/02-parsing/findings/` |
 | What the findings file, check file and index look like; what to take and how to quote | Reference | `stages/02-parsing/references/findings.md` |
+| How to reread a claim before saving it | Reference, step 5 and Coverage check | `stages/02-parsing/references/reread.md` |
 | Earlier check files | Working | `check*.md` and `recheck*.md` beside the findings they check |
 | How to start a fresh reader | Reference, step 7 | `stages/_shared/fresh-reader.md` |
 | What the fresh reader does | Reference, only when you are the fresh reader | `stages/02-parsing/references/coverage-check.md` |
@@ -33,7 +34,7 @@ In every run:
 2. **Choose the source** from its row in `<storage>/01-intake/INDEX.md`. When there is no row, or several, follow "Choosing the source" in `references/cases.md`.
 3. **Look for findings already there** in `<subject folder>/02-parsing/findings/<id>/`. If there are any, follow "Findings already there" in `references/cases.md`.
 4. **Read the source.** Open `sources/<id>/source.md`, then `check.md` if there is one, then the whole stored file named on the record's `File` line; for a web page that is `page.md`, never `page.html`. Follow "What the stored text lost" in `references/findings.md`. If the file is missing, is not `.md` or `.txt`, or holds no claim to take, follow "When a file cannot be used" in `references/cases.md`.
-5. **Write the findings file** `<subject folder>/02-parsing/findings/<id>/findings.md`, as `references/findings.md` shows. When parsing again, name it as "Parsing a source again" in `references/cases.md` says.
+5. **Write the findings file** `<subject folder>/02-parsing/findings/<id>/findings.md`, as `references/findings.md` shows. Before saving, follow `references/reread.md`. When parsing again, name it as "Parsing a source again" in `references/cases.md` says.
 6. **Check the quotes:**
 
    ```bash
@@ -56,7 +57,7 @@ In every run:
 
    Ask them to review it as `## Check` says.
 
-When the owner asks for corrections, make them in a temporary copy of the findings file under review, kept outside the storage folder, and do step 6 on the copy. Once it passes, put it in place of that file, delete the copy, and do step 8 again. A run that stops halfway then leaves the file ranking reads as it was. Step 7 runs again only when they ask for a coverage check.
+When the owner asks for corrections, make them in a temporary copy of the findings file under review, kept outside the storage folder, and do step 6 on the copy. Once it passes, put it in place of that file, delete the copy, and do step 8 again. Step 7 runs again only when they ask for a coverage check.
 
 ## Several sources at once
 
@@ -79,7 +80,7 @@ When the owner also asked what to explore, ask nothing now: go on to `stages/03-
 1. **Create the check file,** which opens pass 1: `update_check.py start <findings file>`. It prints its path and the fresh reader's prompt.
 2. **Start a fresh reader** with that prompt, as `stages/_shared/fresh-reader.md` says. If no pass could run, end the loop with `update_check.py no-reader <check file>`.
 3. **Answer every suggestion** once the reader's section is there. Judge each one against the source and "What to take" in `references/findings.md`, and change the findings as you decide:
-   - **A missed claim:** add it with the next new number, or turn it down with a reason. Being less significant than the claims already taken is a reason; how many claims there are never is.
+   - **A missed claim:** add it with the next new number after following `references/reread.md`, or turn it down with a reason. Being less significant than the claims already taken is a reason; how many claims there are never is.
    - **An unsupported claim:** narrow it to what its quote says, add a quote, drop it, or turn the suggestion down with a reason.
 4. **Run the quote check again** if the findings changed, and correct the file until it passes.
 5. **Record the outcomes,** one per suggestion in the reader's order, worded as "The check file" in `references/findings.md` lists them: `update_check.py answer <check file> "<outcome>" "<outcome>"`.
