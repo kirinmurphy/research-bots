@@ -15,19 +15,22 @@ All settings are in one file, `~/.config/research-bots/settings.yml`, shaped lik
 1. Read `~/.config/research-bots/settings.yml` and use its `storage_folder` value.
 2. Expand a leading `~` to the home folder. Check that the folder exists.
 3. If no path was found, or the folder does not exist, stop and run **Create the settings** below. Do not pick a folder yourself.
+4. Look for the old layout: a folder directly inside the storage folder that holds its own `01-intake/`. Sources were kept there before every subject shared them. If there is one, stop, create and move nothing, and give the owner the move from the entry about it in `CHANGELOG.md`.
 
 ## Find the subject folder
 
-A subject is one research domain. Each has its own folder in the storage folder, holding its stored sources, its findings and a subject file, `subject.md`, that says what the subject covers. Every stage starts from that folder and writes only inside it, with one exception: the review page, `viewer.html`, sits at the top of the storage folder because it shows every subject.
+A subject is one research domain. Each has its own folder in the storage folder, holding a subject file, `subject.md`, that says what the subject covers, and its findings, recommendations and answers. Every stage after intake starts from that folder and writes only inside it.
+
+Stored sources belong to no subject: they are in `<storage>/01-intake/`, and any subject can parse any of them. A request that only takes in, finds or shows sources needs no subject, so choose none and ask for none.
 
 1. Find the storage folder as **Read the settings** says. Call it `<storage>`.
-2. Find the subjects: the folders directly inside `<storage>` that hold a `subject.md` or a `01-intake/` folder.
+2. Find the subjects: the folders directly inside `<storage>` that hold a `subject.md` or a `02-parsing/` folder.
 3. Choose the subject by the first row that fits:
 
    | Situation | Subject |
    | --- | --- |
    | The request or prompt names a subject | That one. When it is not on the list, do not take a near match without asking: show the owner the list, and ask whether they mean one of those or want to add it |
-   | What the request names, such as a source id or a recommendation, is stored in exactly one of them | That one |
+   | The request is about findings, a recommendation or an answer that is already there, such as rejecting the findings for a source, and exactly one of them has it | That one. A request to parse a source is not such a request: its id does not decide, because every subject can parse every source |
    | This conversation is already working in one | The same one, until the owner names another |
    | There is one subject | That one |
    | There are none | Follow **Add a subject** below, then go on |
@@ -37,7 +40,7 @@ A subject is one research domain. Each has its own folder in the storage folder,
 4. The subject folder is `<storage>/<subject>/`. If its `subject.md` exists, use it as it is and ask nothing; only ranking may ask for a project that is missing from it. If not, write it as steps 2 and 3 of **Add a subject** say.
 5. When there are several subjects, name the one you used in the report.
 
-A request for several subjects, such as taking one source in for two of them, is done for each in turn. Each keeps its own copy and its own findings, because what a subject covers decides which claims are taken.
+A request for several subjects, such as parsing one source for two of them, is done for each in turn. The source is stored once, and each subject keeps its own findings, because what a subject covers decides which claims are taken.
 
 ## List the subjects
 
@@ -50,7 +53,7 @@ Follow this when the owner asks for a new subject. It changes nothing in this re
 1. Agree on a name: lower case with hyphens, such as `home-energy`, and not the name of anything already in `<storage>`.
 2. Show the owner a copy of `setup/subject.example.md` with the subject's name filled in, and ask them to fill in every section. You may suggest wording from what they have told you, but write nothing they have not agreed to.
 3. Once they agree, create `<storage>/<subject>/` if it does not exist, and write `subject.md` there without the template's guidance in angle brackets.
-4. Go on with the action they asked for. If they asked only for the subject, say that it is ready to take in sources. A source stored under another subject is not shared: to use it here, take it in again for this one.
+4. Go on with the action they asked for. If they asked only for the subject, say that it is ready, and that it can parse any source already stored.
 
 ## Create the settings
 

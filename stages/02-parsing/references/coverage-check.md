@@ -10,10 +10,10 @@ Read these and nothing else. The prompt gives the subject, `<id>`, the findings 
 
 | Input | Why |
 | --- | --- |
-| `setup/AGENTS.md` (Read the settings, Find the subject folder) | Where `<subject folder>` is |
+| `setup/AGENTS.md` (Read the settings, Find the subject folder) | Where `<storage>` and `<subject folder>` are |
 | `<subject folder>/02-parsing/findings/<id>/<findings file>` | What was taken, and the stored file's name on its `File` line |
-| `<subject folder>/01-intake/sources/<id>/<stored file>` | The whole source: a missed claim can be anywhere in it |
-| `<subject folder>/01-intake/sources/<id>/check.md`, when there is one | What the stored text lost |
+| `<storage>/01-intake/sources/<id>/<stored file>` | The whole source: a missed claim can be anywhere in it |
+| `<storage>/01-intake/sources/<id>/check.md`, when there is one | What the stored text lost |
 | `<subject folder>/subject.md`: `## What it covers` and `## What to skip` | The scope claims are taken by. The owner's priorities are for a later stage; do not judge by them |
 | `stages/02-parsing/references/findings.md` | What to take, how to quote, and the check file's format |
 | `<subject folder>/02-parsing/findings/<id>/<check file>` | What earlier passes raised, and how each was answered |

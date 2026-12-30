@@ -1,8 +1,8 @@
 """Bring INDEX.md in line with the stored sources: one row for each, saying what its record says.
 
-Usage: python3 -I stages/01-intake/index/build_index.py <subject folder>
+Usage: python3 -I stages/01-intake/index/build_index.py <storage>
 
-Reads the records in <subject folder>/01-intake/sources/ and writes only INDEX.md beside it.
+Reads the records in <storage>/01-intake/sources/ and writes only INDEX.md beside it.
 Adds missing rows at the end, corrects rows that differ from their record, and drops a second
 row for the same source. It never removes the last trace of a source: a row whose folder is
 gone, or whose record cannot be read, stays as it is and is named. A source with no row gets none
@@ -34,19 +34,19 @@ Source = namedtuple("Source", "row problem", defaults=(None, None))
 
 
 class CannotRun(Exception):
-    """The subject folder needs correcting before the script can run."""
+    """The storage folder needs correcting before the script can run."""
 
 
 def main(argv):
     if len(argv) != 1:
-        say("Usage: build_index.py <subject folder>", sys.stderr)
+        say("Usage: build_index.py <storage>", sys.stderr)
         return 2
     # Resolving the path is inside the try: Python would exit 1, which means "ask the owner".
     try:
         intake = Path(argv[0]).expanduser().resolve() / "01-intake"
         if not intake.is_dir():
             raise CannotRun(
-                f"No 01-intake folder in {intake.parent}. Check the subject folder path, or take in a source first.")
+                f"No 01-intake folder in {intake.parent}. Check the storage folder path, or take in a source first.")
         index = read_index(read_if_stored(intake / "INDEX.md"))
         rows, changes, questions = update(index.rows, load_sources(intake / "sources"))
         write_index(intake / "INDEX.md", index._replace(rows=rows), "Sources", COLUMNS)
@@ -68,7 +68,7 @@ def load_sources(parent):
     """Each source folder's name, with its Source."""
     if parent.exists() and not parent.is_dir():
         raise CannotRun(f"{parent} is not a folder")
-    # A new subject folder has no sources/ yet.
+    # There is no sources/ until a first copy passes its check.
     folders = sorted(parent.iterdir()) if parent.is_dir() else []
     # stat() rather than is_dir(): from Python 3.14, is_dir() answers False when it cannot look,
     # which would take a source for one whose folder is gone.

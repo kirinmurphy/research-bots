@@ -20,10 +20,10 @@ class BuildViewerTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.storage = Path(temp.name).resolve() / "storage"
-        self.intake = self.storage / "programming" / "01-intake"
+        self.intake = self.storage / "01-intake"
 
-    def add(self, source, files, parent="sources", subject="programming"):
-        folder = self.storage / subject / "01-intake" / parent / source
+    def add(self, source, files, parent="sources"):
+        folder = self.storage / "01-intake" / parent / source
         folder.mkdir(parents=True, exist_ok=True)
         for name, content in files.items():
             (folder / name).write_bytes(content.encode() if isinstance(content, str) else content)
@@ -32,16 +32,32 @@ class BuildViewerTest(unittest.TestCase):
         command = [sys.executable, "-I", str(SCRIPT), str(storage or self.storage)]
         return subprocess.run(command, capture_output=True, check=False, text=True)
 
-    def build_subjects(self):
+    def build_stored(self):
+        """The page and all the data in it."""
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stderr)
         html = (self.storage / "viewer.html").read_text(encoding="utf-8")
-        return html, json.loads(re.search(r"^const SUBJECTS = (.*);$", html, re.MULTILINE).group(1))
+        return html, json.loads(re.search(r"^const STORED = (.*);$", html, re.MULTILINE).group(1))
 
     def build(self):
-        """The page and the copies of its only subject."""
-        html, [subject] = self.build_subjects()
-        return html, subject["copies"]
+        """The page and its copies."""
+        html, stored = self.build_stored()
+        return html, stored["copies"]
+
+    def add_subject(self, name, *files):
+        for file in ("subject.md", *files):
+            path = self.storage / name / file
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("x")
+        return self.storage / name
+
+    def assert_refused(self, message, storage=None):
+        """The script stops with message and changes no file."""
+        before = self.stored_files()
+        result = self.run_script(storage)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(message, result.stderr)
+        self.assertEqual(self.stored_files(), before)
 
     def index(self, *rows):
         header = "# Sources\n\n| Id | Kind | Title | Taken in |\n| --- | --- | --- | --- |\n"
@@ -131,7 +147,7 @@ class BuildViewerTest(unittest.TestCase):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})
         self.index("| web-1 | document file | Another title | 2026-12-16 |", "| web-3 | web page | Gone | 2026-12-15 |")
         self.assertEqual(self.output_lines(), [
-            "programming: 1 source(s) and 0 copy(ies) in failed/", f"Built {self.storage / 'viewer.html'}"])
+            "1 source(s) and 0 copy(ies) in failed/", f"Built {self.storage / 'viewer.html'}"])
 
     def test_builds_in_a_storage_folder_whose_name_the_terminal_cannot_show(self):
         self.storage = self.storage.with_name("日本")
@@ -181,9 +197,9 @@ class BuildViewerTest(unittest.TestCase):
                 self.add(f"web-{name}", files)
                 path = self.make_unreadable(self.intake / "sources" / f"web-{name}" / name)
                 self.assertIn(f"Could not read {path}: Permission denied\n", self.run_script().stdout)
-                _, [subject] = self.build_subjects()
-                self.assertEqual(subject["problems"], [])
-                by_id = {s["id"]: s for s in subject["copies"]}
+                _, stored = self.build_stored()
+                self.assertEqual(stored["problems"], [])
+                by_id = {s["id"]: s for s in stored["copies"]}
                 self.assertEqual(by_id["web-readable"]["text"]["content"], "text")
                 self.assertEqual(by_id["web-readable"]["unreadable"], [])
                 source = by_id[f"web-{name}"]
@@ -211,93 +227,68 @@ class BuildViewerTest(unittest.TestCase):
         sources = self.make_unreadable(self.intake / "sources", left=0o444)
         copies = [sources / "web-1", sources / "web-2"]
         self.assertEqual(self.output_lines(), [
-            "programming: sources not read and 0 copy(ies) in failed/", f"Built {self.storage / 'viewer.html'}",
+            "sources not read and 0 copy(ies) in failed/", f"Built {self.storage / 'viewer.html'}",
             *(f"Could not read {copy}: Permission denied" for copy in copies)])
-        _, [subject] = self.build_subjects()
-        self.assertEqual((subject["filed"], subject["failed"], subject["copies"]), (None, 0, []))
-        self.assertEqual(subject["problems"], [{"path": str(copy), "reason": "Permission denied"} for copy in copies])
+        _, stored = self.build_stored()
+        self.assertEqual((stored["filed"], stored["failed"], stored["copies"]), (None, 0, []))
+        self.assertEqual(stored["problems"], [{"path": str(copy), "reason": "Permission denied"} for copy in copies])
 
     def test_names_an_index_it_cannot_read_on_the_page_and_in_the_output(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})
         self.index(ROW)
         path = self.make_unreadable(self.intake / "INDEX.md")
         self.assertEqual(self.output_lines(), [
-            "programming: 1 source(s) and 0 copy(ies) in failed/",
+            "1 source(s) and 0 copy(ies) in failed/",
             f"Built {self.storage / 'viewer.html'}",
             f"Could not read {path}: Permission denied",
         ])
-        _, [subject] = self.build_subjects()
-        self.assertEqual([copy["id"] for copy in subject["copies"]], ["web-1"])
-        self.assertEqual(subject["problems"], [{"path": str(path), "reason": "Permission denied"}])
+        _, stored = self.build_stored()
+        self.assertEqual([copy["id"] for copy in stored["copies"]], ["web-1"])
+        self.assertEqual(stored["problems"], [{"path": str(path), "reason": "Permission denied"}])
 
-    def test_puts_every_subject_on_one_page_in_name_order(self):
-        self.add("web-1", {"source.md": RECORD, "page.md": "code"})
-        self.add("web-2", {"source.md": RECORD, "page.md": "code"}, "failed")
-        self.add("web-3", {"source.md": RECORD, "page.md": "food"}, subject="cooking")
-        self.assertEqual(self.output_lines(), [
-            "cooking: 1 source(s) and 0 copy(ies) in failed/",
-            "programming: 1 source(s) and 1 copy(ies) in failed/",
-            f"Built {self.storage / 'viewer.html'}"])
-        _, subjects = self.build_subjects()
-        self.assertEqual(
-            [(s["name"], s["filed"], s["failed"], [c["id"] for c in s["copies"]]) for s in subjects],
-            [("cooking", 1, 0, ["web-3"]), ("programming", 1, 1, ["web-1", "web-2"])])
+    def test_lists_every_copy_once_whatever_subjects_there_are(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
+        self.add("web-2", {"source.md": RECORD, "page.md": "x"}, "failed")
+        for subject in (None, "programming", "cooking"):
+            with self.subTest(added_subject=subject):
+                if subject:
+                    self.add_subject(subject, "02-parsing/findings/web-1/findings.md")
+                self.assertEqual(self.output_lines(), [
+                    "1 source(s) and 1 copy(ies) in failed/", f"Built {self.storage / 'viewer.html'}"])
+                _, stored = self.build_stored()
+                self.assertEqual([copy["id"] for copy in stored["copies"]], ["web-1", "web-2"])
+                self.assertEqual((stored["filed"], stored["failed"], stored["problems"]), (1, 1, []))
         self.assertEqual(list(self.storage.rglob("viewer.html")), [self.storage / "viewer.html"])
 
-    def test_links_copies_only_within_a_subject(self):
-        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
-        self.add("web-1-2", {"source.md": RECORD + "- Earlier copy: web-1\n", "page.md": "x"})
-        self.add("web-1", {"source.md": RECORD, "page.md": "x"}, subject="cooking")
-        _, [cooking, programming] = self.build_subjects()
-        self.assertEqual({c["id"]: c["copies"] for c in cooking["copies"]}, {"web-1": []})
-        self.assertEqual({c["id"]: c["copies"] for c in programming["copies"]}, {
-            "web-1": [{"label": "Later copy", "id": "web-1-2", "stored": True}],
-            "web-1-2": [{"label": "Earlier copy", "id": "web-1", "stored": True}]})
+    def test_builds_an_empty_page_when_intake_holds_nothing(self):
+        self.intake.mkdir(parents=True)
+        _, stored = self.build_stored()
+        self.assertEqual(stored, {"filed": 0, "failed": 0, "copies": [], "problems": []})
 
-    def test_finds_a_subject_by_its_subject_file_or_its_intake_folder(self):
-        self.add("web-1", {"source.md": RECORD, "page.md": "x"}, subject="no-subject-file")
-        (self.storage / "nothing-stored").mkdir()
-        (self.storage / "nothing-stored" / "subject.md").write_text("# Nothing stored\n")
-        _, subjects = self.build_subjects()
-        self.assertEqual([(s["name"], s["filed"], s["failed"], s["problems"]) for s in subjects],
-                         [("no-subject-file", 1, 0, []), ("nothing-stored", 0, 0, [])])
-
-    def test_ignores_what_is_not_a_subject(self):
-        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
-        self.add("web-2", {"source.md": RECORD, "page.md": "x"}, subject=".hidden")
-        (self.storage / "photos").mkdir()
-        (self.storage / "photos" / "notes.md").write_text("x")
-        (self.storage / "loose.md").write_text("x")
-        (self.storage / "gone").symlink_to(self.storage / "nowhere")
-        self.assertEqual(self.output_lines(), [
-            "programming: 1 source(s) and 0 copy(ies) in failed/", f"Built {self.storage / 'viewer.html'}"])
-        _, subjects = self.build_subjects()
-        self.assertEqual([s["name"] for s in subjects], ["programming"])
-
-    def test_names_a_folder_it_cannot_read_once_and_builds_the_rest(self):
-        unread = "sources not read and failed/ not read"
+    def test_names_an_intake_folder_it_cannot_read_once_and_builds_the_rest(self):
         cases = {
-            "": (None, None, unread),
-            "01-intake": (None, None, unread),
-            "01-intake/sources": (None, 1, "sources not read and 1 copy(ies) in failed/"),
-            "01-intake/failed": (1, None, "1 source(s) and failed/ not read"),
+            "": (None, None, [], "sources not read and failed/ not read"),
+            "sources": (None, 1, ["web-2"], "sources not read and 1 copy(ies) in failed/"),
+            "failed": (1, None, ["web-1"], "1 source(s) and failed/ not read"),
         }
-        for number, (folder, (filed, failed, line)) in enumerate(cases.items()):
-            with self.subTest(folder or "the subject folder"):
+        for number, (folder, (filed, failed, ids, line)) in enumerate(cases.items()):
+            with self.subTest(folder or "01-intake"):
                 self.storage = self.storage.with_name(f"storage-{number}")
-                for subject in ("cooking", "programming"):
-                    self.add("web-1", {"source.md": RECORD, "page.md": "x"}, subject=subject)
-                    self.add("web-2", {"source.md": RECORD, "page.md": "x"}, "failed", subject)
-                    (self.storage / subject / "01-intake" / "INDEX.md").write_text("# Sources\n")
-                path = self.make_unreadable(self.storage / "cooking" / folder)
+                self.add("web-1", {"source.md": RECORD, "page.md": "x"})
+                self.add("web-2", {"source.md": RECORD, "page.md": "x"}, "failed")
+                path = self.make_unreadable(self.storage / "01-intake" / folder)
                 self.assertEqual(self.output_lines(), [
-                    f"cooking: {line}", "programming: 1 source(s) and 1 copy(ies) in failed/",
-                    f"Built {self.storage / 'viewer.html'}", f"Could not read {path}: Permission denied"])
-                _, [cooking, programming] = self.build_subjects()
-                self.assertEqual((cooking["filed"], cooking["failed"]), (filed, failed))
-                self.assertEqual(cooking["problems"], [{"path": str(path), "reason": "Permission denied"}])
-                self.assertEqual((programming["filed"], programming["failed"], programming["problems"]), (1, 1, []))
-                self.assertEqual(len(programming["copies"]), 2)
+                    line, f"Built {self.storage / 'viewer.html'}", f"Could not read {path}: Permission denied"])
+                _, stored = self.build_stored()
+                self.assertEqual((stored["filed"], stored["failed"]), (filed, failed))
+                self.assertEqual([copy["id"] for copy in stored["copies"]], ids)
+                self.assertEqual(stored["problems"], [{"path": str(path), "reason": "Permission denied"}])
+
+    def test_builds_the_page_when_a_subject_folder_cannot_be_read(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
+        self.make_unreadable(self.add_subject("programming"))
+        self.assertEqual(self.output_lines(), [
+            "1 source(s) and 0 copy(ies) in failed/", f"Built {self.storage / 'viewer.html'}"])
 
     def test_keeps_the_earlier_page_when_writing_fails(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "text"})
@@ -351,32 +342,42 @@ class BuildViewerTest(unittest.TestCase):
                 repo = self.storage.parent / f"repo-{contract}"
                 (repo / "stages" / "01-intake").mkdir(parents=True)
                 (repo / "stages" / "01-intake" / contract).write_text("procedure")
-                (repo / "content" / "programming" / "01-intake").mkdir(parents=True)
+                (repo / "content" / "01-intake").mkdir(parents=True)
                 result = self.run_script(repo / "content")
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("inside a copy of the research-bots repository", result.stderr)
                 self.assertFalse((repo / "content" / "viewer.html").exists())
 
-    def test_refuses_a_subject_folder_and_asks_for_the_storage_folder(self):
-        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
-        (self.storage / "programming" / "subject.md").write_text("# Programming\n")
-        before = self.stored_files()
-        for locked in (False, True):
-            with self.subTest(locked=locked):
-                if locked:
-                    self.make_unreadable(self.intake)
-                result = self.run_script(self.storage / "programming")
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn("holds a subject.md", result.stderr)
-                self.assertIn("Give the storage folder", result.stderr)
-                self.assertFalse((self.storage / "programming" / "viewer.html").exists())
-        self.intake.chmod(0o755)
-        self.assertEqual(self.stored_files(), before)
 
-    def test_refuses_a_folder_without_subjects_or_that_it_cannot_look_into(self):
+    def test_refuses_storage_whose_sources_are_still_in_a_subject_folder(self):
+        self.add_subject("programming", "01-intake/sources/web-1/source.md")
+        (self.storage / "viewer.html").write_text("the earlier page")
+        message = f"{self.storage / 'programming'} holds its own 01-intake/"
+        self.assert_refused(message)
+        self.add("web-2", {"source.md": RECORD, "page.md": "x"})
+        self.assert_refused(message)
+
+    def test_refuses_storage_whose_intake_folder_was_moved_into_another(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
+        (self.intake / "01-intake").mkdir()
+        self.assert_refused(f"{self.intake} holds its own 01-intake/")
+
+    def test_refuses_storage_without_an_intake_folder(self):
+        self.add_subject("programming", "02-parsing/INDEX.md")
+        (self.storage / "viewer.html").write_text("the earlier page")
+        self.assert_refused(f"No 01-intake folder in {self.storage}")
+
+    def test_refuses_a_subject_folder_and_asks_for_the_storage_folder(self):
+        for number, mark in enumerate(("subject.md", "02-parsing/INDEX.md")):
+            with self.subTest(mark):
+                subject = self.storage / f"subject-{number}"
+                (subject / "01-intake").mkdir(parents=True)
+                (subject / mark).parent.mkdir(exist_ok=True)
+                (subject / mark).write_text("x")
+                self.assert_refused("Give the storage folder", subject)
+
+    def test_refuses_a_folder_it_cannot_look_into(self):
         self.storage.mkdir()
-        self.assertIn("No subject folder in", self.run_script().stderr)
-        self.assertEqual(self.stored_files(), {})
         for path in (self.storage.with_name("missing"), self.make_unreadable(self.storage)):
             with self.subTest(path.name):
                 result = self.run_script(path)

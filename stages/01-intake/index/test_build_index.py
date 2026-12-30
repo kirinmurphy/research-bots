@@ -19,18 +19,18 @@ class BuildIndexTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.subject = Path(temp.name).resolve() / "programming"
-        self.index = self.subject / "01-intake" / "INDEX.md"
+        self.storage = Path(temp.name).resolve() / "storage"
+        self.index = self.storage / "01-intake" / "INDEX.md"
 
     def add(self, source, record=RECORD, check="pass\n", parent="sources"):
-        folder = self.subject / "01-intake" / parent / source
+        folder = self.storage / "01-intake" / parent / source
         folder.mkdir(parents=True, exist_ok=True)
         for name, text in (("source.md", record), ("check.md", check)):
             if text is not None:
                 (folder / name).write_text(text, encoding="utf-8")
 
     def run_script(self, *args):
-        return subprocess.run([sys.executable, "-I", str(SCRIPT), *(args or [str(self.subject)])],
+        return subprocess.run([sys.executable, "-I", str(SCRIPT), *(args or [str(self.storage)])],
                               capture_output=True, check=False, text=True)
 
     def build(self, returncode=0):
@@ -109,9 +109,9 @@ class BuildIndexTest(unittest.TestCase):
         self.assertEqual(result.stdout, "")
         self.assertIn(message, result.stderr)
 
-    def test_cannot_run_without_exactly_one_subject_folder_that_holds_intake(self):
-        self.assert_cannot_run(self.run_script("one", "two"), "Usage: build_index.py <subject folder>")
-        self.assert_cannot_run(self.run_script(), f"No 01-intake folder in {self.subject}")
+    def test_cannot_run_without_exactly_one_storage_folder_that_holds_intake(self):
+        self.assert_cannot_run(self.run_script("one", "two"), "Usage: build_index.py <storage>")
+        self.assert_cannot_run(self.run_script(), f"No 01-intake folder in {self.storage}")
         self.assert_cannot_run(self.run_script("~no-such-user-for-this-test/storage"), "The index was not built")
 
     def test_cannot_run_when_the_index_or_sources_cannot_be_read(self):
@@ -133,7 +133,7 @@ class BuildIndexTest(unittest.TestCase):
     def test_prints_a_title_or_name_the_terminal_cannot_show(self):
         self.add("日本")
         # Without -I, which makes Python ignore PYTHONIOENCODING.
-        result = subprocess.run([sys.executable, str(SCRIPT), str(self.subject)], capture_output=True, check=False,
+        result = subprocess.run([sys.executable, str(SCRIPT), str(self.storage)], capture_output=True, check=False,
                                 env={**os.environ, "PYTHONIOENCODING": "ascii"})
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(b"Added ", result.stdout)
