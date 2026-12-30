@@ -22,17 +22,17 @@ The guest argues that a small team already running Postgres can delay adding a m
 
 ## Claims
 
-### 1. A Postgres jobs table can take a team that already runs Postgres a long way.
+### 1. If you already run Postgres, keep jobs in a table and lock rows with SKIP LOCKED; that will carry you a long way.
 
-- Quote: "If you already run Postgres, a jobs table with row locks will carry you a long way."
-- Kind: opinion
+- Quote: "If you already run Postgres, put the jobs in a table and lock the rows with SKIP LOCKED, and that will carry you a long way."
+- Kind: recommendation
 - Basis: asserted; Ana
 - Status: unverified
 
-### 2. QueueCo's free plan stops at 10,000 jobs a day, so a busier team has to pay or host its own.
+### 2. On QueueCo's free plan, set the daily cap to 10,000 jobs, because past that you pay.
 
-- Quote: "The free plan stops at ten thousand jobs a day, and past that you pay or you run it yourself."
-- Kind: fact
+- Quote: "Go into settings and put the daily cap at ten thousand jobs, because past that the free plan starts charging you."
+- Kind: recommendation
 - Basis: asserted; Ana, who works on it
 - Goes stale with: QueueCo's price list
 - Status: unverified
@@ -64,36 +64,42 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 
 ### What to take
 
-- Take the claims that fall within the subject file's `## What it covers`, leaving out what its `## What to skip` names and what fails the test below: about 10, and up to 20 for a long source. Fewer is fine.
+- Take the claims that fall within the subject file's `## What it covers`, leaving out what its `## What to skip` names and what fails the test below: at most about 10, or 20 for a long source. Never take a weaker claim to reach a number.
 - Claims the coverage check adds may take the file past 20. That limit is for the first draft only.
-- Take what the source advises as well as what it reports. State advice as advice, with the kind `recommendation`, instead of keeping only the fact or reason behind it. A description of how the source's own tool or method works is not advice unless the source recommends doing it.
+- State advice as advice, with the kind `recommendation`, instead of keeping only the fact or reason behind it. A description of how the source's own tool or method works is not advice unless the source recommends doing it.
 - A claim says no more than its quote does. Keep the source's own limits and hedges, such as "for small teams".
 - A transcript does not mark who is speaking. When the words do not make it clear, write "a speaker", never a guessed name.
 - Skip greetings, sponsor segments and calls to subscribe.
 - The summary is two or three sentences on what the source argues, in our words.
 - Keep open questions to about 5, each one something the source raises or leaves unanswered. Write `None.` when there are none.
 
-**Could someone act on it?** Take a claim only when you can finish this sentence: "If this is true, someone would … instead of …". The someone does the work the subject covers, or decides about it. The first gap names a step, setting, tool, limit or design they would choose, change, avoid or check; its exact value can be missing. The second names what they would otherwise do.
+**Could someone put it in place?** Take a claim only when it is an initiative: a specific technique, tool, setting or protocol that someone who does the work the subject covers could set up, run, change or stop. Both of these must hold:
 
-Leave the claim out when the best ending you can write:
+1. You can finish "Someone would put this in place by …" with a concrete first step, using only what the claim and its quotes say.
+2. It tells them more than they would do anyway. Common knowledge fails, however true it is.
 
-- is empty: "know more about it", "keep it in mind", "be more careful", "look into it";
-- only says the claim again and adds no specific step;
-- would fit almost any claim on the topic;
-- needs a detail that neither the claim nor its quotes give.
+Leave the claim out when it is only:
 
-What people think, want or expect is not enough unless it changes a choice in this way. Advice has to pass too, and passes when it names the step itself. A fact, price, limit or measurement passes when it would tip a choice. A measurement also passes when it makes a choice in another claim you took stronger or weaker. One more example of a claim already taken does not.
+- general advice: it names a goal or a quality, such as "keep it simple" or "be specific", and no method for reaching it;
+- an observation, a result or a benchmark, such as how a model or tool behaves, what something cost, or which model did better;
+- what people think, do or expect: "many people", "most teams", "teams now", or a prediction;
+- a story about one case, unless it gives steps that someone else could repeat;
+- a step with its key detail missing: which setting, which tool, or what to do with it.
 
-If the source says the missing specific part elsewhere, add it to the claim with its quote. Never stretch a claim to make it pass. Do not write the ending in the findings file.
+An observation, limit or measurement that supports an initiative belongs in that initiative's claim, with its own quote, and in `Basis`. It is not a claim by itself. If the source says a missing detail elsewhere, add it to the claim with its quote. Never stretch a claim to make it pass, and do not write the ending in the findings file.
+
+Many sources hold only a few initiatives, and some hold none. The summary says what else the source argues.
 
 These examples are invented:
 
-| Claim | Best ending | Result |
+| Claim | First step | Result |
 | --- | --- | --- |
-| QueueCo's free plan stops at 10,000 jobs a day | Someone with more jobs than that would budget for the paid plan or host their own, instead of building on the free one | Take |
-| In the speaker's logs, half the failed jobs had been retried more than ten times | Someone would set a retry limit, instead of leaving retries open | Take |
-| Teams now care more about reliable queues | "Pick a reliable queue": the claim again, and it does not say which or how | Leave out |
-| Good queue design makes a system easier to maintain | "Design the queue well": fits any claim about queues | Leave out |
+| Keep an attempts column on each job and move a job to a failed table after five tries; in the speaker's logs, half the failed jobs had been retried more than ten times | Add the column and the check in the worker | Take: a method with its details, and the measurement that supports it |
+| Set QueueCo's daily cap to 10,000 jobs, because past that you pay | Change the cap in the settings | Take: a named setting and its value |
+| Half the failed jobs in the speaker's logs had been retried more than ten times | None: it says what happened, not what to do | Leave out by itself |
+| Retry limits should be sensible | None: which limit, and where? | Leave out: general advice |
+| Many teams now care more about reliable queues than fast ones | None | Leave out: what people think |
+| A simpler queue has fewer bugs | None: "simplify it" names no method | Leave out: common knowledge |
 
 ### Who speaks and what they gain
 
@@ -113,13 +119,15 @@ These examples are invented:
 | `repeated` | They pass on someone else's result or opinion | Who they credit, and whether that was measured |
 | `asserted` | They give no support, whoever they are | Optional: an argument they make, or that they build the thing |
 
-- When the text does not settle which word fits, use the weakest one it supports and say what is missing, such as `first-hand; the speaker's own runs; no measurement shown`. A stronger word needs words in the source that show it.
+- When it is in doubt whether a word fits, use the weaker one and say what is missing, such as `first-hand; the speaker's own runs; no measurement shown`. A stronger word needs words in the source that show it.
 - Someone who builds a product and only says it is good gets `asserted; builds it`, not `first-hand`: their position is not evidence.
-- When several fit, use the first in the table's order and name the others in the detail.
+- When the source clearly gives several kinds of support, use the first in the table's order and name the others in the detail.
+- When the support covers only part of the claim, say which part, such as `measured; the cost only, not the quality`.
+- Someone who describes a setup they run themselves gets `first-hand`; say so when they show no result.
 
 ### What can go out of date
 
-Add `Goes stale with` only when a new model, version, price or default could make the claim wrong. A dated measurement that only names a model gets no line. Most claims need none. It never removes a claim: a later stage reads it with the record's `Published` line and decides what to check.
+Add `Goes stale with` only when a new model, version, price or default could make the claim wrong. What a product does today counts as its version. A method that works with any tool needs no line, and neither does a dated measurement that only names a model. It never removes a claim: a later stage reads it with the record's `Published` line and decides what to check.
 
 ### What the stored text lost
 
@@ -160,7 +168,7 @@ pass
 ### Missed
 
 - Retrying a failed job needs a visible attempt count. Quote: "Keep an attempts column, or you will retry a poison job forever." Added as claim 3.
-- Teams now care more about reliable queues. Quote: "Everybody wants a queue they can trust now." Turned down: nobody could act on it, because it does not say which queue or how.
+- Teams now care more about reliable queues. Quote: "Everybody wants a queue they can trust now." Turned down: it says what people think and gives nothing to put in place.
 
 ### Unsupported
 

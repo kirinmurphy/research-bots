@@ -1,6 +1,6 @@
 # Reread a claim before saving it
 
-For the parsing agent. Do this for every claim of a first draft before saving the file, and for each claim the coverage check adds or narrows. It takes two passes, because narrowing a claim to its quotes can remove the part someone would act on.
+For the parsing agent. Do this for every claim of a first draft before saving the file, and for each claim the coverage check adds or narrows. It takes two passes, because narrowing a claim to its quotes can remove the part someone would put in place.
 
 ## First pass: does it say more than its quotes?
 
@@ -18,9 +18,9 @@ A name corrected from a transcript, or "a speaker" for someone the source does n
 | A limit or hedge was left out | Put it back in the claim |
 | Nothing worth keeping would be left | In a first draft, drop the claim and number the rest without a gap. In the coverage check, turn a suggested claim down with that reason, and drop one that is already in the findings |
 
-## Second pass: could someone act on it?
+## Second pass: could someone put it in place?
 
-Start once every claim has been compared with its quotes. Finish the sentence in "What to take" in `references/findings.md` for each claim as it now reads. This pass may also look at the other claims and at the source. Judge measurements last, since one can pass by supporting a claim that has just been dropped.
+Start once every claim has been compared with its quotes. Apply both parts of the test in "What to take" in `references/findings.md` to each claim as it now reads. This pass may also look at the other claims and at the source: move an observation or measurement into the claim it supports before you drop it.
 
 | Where a claim fails | What to do |
 | --- | --- |

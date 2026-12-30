@@ -12,7 +12,7 @@ One per copy, in its folder.
 - Id: <id>
 - Kind: YouTube video | web page | document file | pasted text
 - Source: <URL, or a document's original full path; "pasted by the owner" for pasted text>
-- Published: <YYYY-MM-DD, YYYY-MM or YYYY, with " (updated)" after it when the source gives only a last-changed date; or "unknown">
+- Published: <YYYY-MM-DD, YYYY-MM or YYYY, with " (updated)" after it when it is a last-changed date; or "unknown">
 - Publisher: <the channel, site or organization that put it out, after a written source's named author, such as "Ana Example, on Small Team Notes"; or "unknown">
 - Taken in: <YYYY-MM-DD>
 - How: <the exact commands, with the tool's version, such as "trafilatura 2.4.0"; or "copied" or "pasted">
@@ -33,7 +33,7 @@ One per copy, in its folder.
 | Source | `Published` | `Publisher` |
 | --- | --- | --- |
 | YouTube video | The command below | `author_name` in the answer that gave the title |
-| Web page | The date the page shows for this version, in `page.md` or `page.html` | The author, and the site or organization the page names. Look in `page.html` too, since the extracted text can lose the author |
+| Web page | The date the page shows, in `page.md` or `page.html`. When it shows a last-changed date, use that one with ` (updated)`, even beside a first date, because the stored text is that version | The author, and the site or organization the page names. Look in `page.html` too, since the extracted text can lose the author |
 | Document file | The date it states, never the file's own date | The author, and the organization it names |
 | Pasted text | What the text or the owner says | What the text or the owner says |
 

@@ -120,7 +120,7 @@ All in the storage folder, never in this repository:
 
 ## Check
 
-The owner reads each claim beside its quote and confirms that the quote supports it, that someone could act on it and that it is worth keeping. They also look at `Speakers`, `Stake`, `Basis` and `Goes stale with`. The quote check judges none of this: it shows only that the fields are filled in and the source says the words. They read the check file too, turned-down suggestions first. A first line starting with `fail` does not stop the review: claims may be missing, and they may ask for another coverage check.
+The owner reads each claim beside its quote and confirms that the quote supports it, that someone could put it in place and it is worth keeping. They also look at `Speakers`, `Stake`, `Basis` and `Goes stale with`. The quote check judges none of this: it shows only that the fields are filled in and the source says the words. They read the check file too, turned-down suggestions first. A first line starting with `fail` does not stop the review: claims may be missing, and they may ask for another coverage check.
 
 Ranking may use a findings file as soon as its index row exists. The owner's review can come before or after, and only a rejection takes the file out of use. When the index script leaves the row alone because it names another file, say that ranking does not read the reviewed one.
 

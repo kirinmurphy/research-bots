@@ -110,7 +110,7 @@ def read_record(folder):
     if not is_published(record.get("Published", "")):
         raise CannotCheck(
             f'the Published line in {path} must be YYYY-MM-DD, YYYY-MM or YYYY, with " (updated)" after it '
-            'when the source gives only a last-changed date, or "unknown"')
+            'when it is a last-changed date, or "unknown"')
     if not record.get("Publisher"):
         raise CannotCheck(f'the Publisher line in {path} must name who put the source out, or say "unknown"')
     return record
