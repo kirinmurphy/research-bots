@@ -8,6 +8,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Added
 
+- Intake can list a playlist or channel with `yt-dlp`, leave out the videos you already have, and take the ones you ask for. It needs `yt-dlp` only for that, and asks before installing it ([PR 21](https://github.com/kirinmurphy/research-bots/pull/21)).
 - You can ask for research on one suggestion before you act on it. A research stage (`stages/04-research/`) agrees on a question with you, reads primary sources and your project, and writes a one-page answer with a quote and a link behind each fact. A second reader tries to prove it wrong, then you go ahead, change something or drop the idea ([ADR 0021](docs/adr/0021-answer-one-question-about-a-chosen-suggestion-from-primary-sources.md)).
 - You can ask what to explore next, alone or in the same request as a batch of sources. A ranking stage (`stages/03-ranking/`) matches your findings to a short profile of each project in `subject.md`, checks the key facts online, and suggests up to five things to explore with the reason for each. You choose or decline, and later runs remember ([ADR 0020](docs/adr/0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md)).
 - You can name several sources in one request, to take in, parse or both. Each gets every check, one that fails does not stop the others, and you get one report at the end ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).
@@ -31,6 +32,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Changed
 
+- The check for missed claims ends in `fail` only when its last pass still added or dropped a claim. When that pass only corrected claims, it ends in `pass` and names them. A script now writes the check file, apart from what the fresh readers write ([ADR 0026](docs/adr/0026-keep-the-coverage-check-s-file-with-a-script-and-fail-it-only-for-a-late-claim.md)).
 - The README shows what to ask for instead of describing each stage, and explains the words the procedures use. `docs/icm.md` lists where this repository differs from ICM on purpose ([PR 20](https://github.com/kirinmurphy/research-bots/pull/20)).
 - An ordinary run reads fewer rules: about 30% fewer for parsing and research, and 10% fewer for intake. Ranking reads about the same. Rules several stages follow are in `stages/_shared/`, and rare cases and recording a choice have their own files ([ADR 0025](docs/adr/0025-keep-rules-that-several-stages-follow-in-a-shared-folder.md)).
 - Scripts now write both indexes: intake's from the stored records, parsing's from the findings file. Before, the agent edited them by hand. A row whose source folder is gone is kept, and you are asked about it ([ADR 0024](docs/adr/0024-have-scripts-keep-the-indexes-and-read-the-records.md)).
@@ -55,6 +57,8 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Fixed
 
+- Intake says how to run the transcript tool, and read its version, in a sandbox that hides certificate files or blocks `pipx`'s log ([PR 21](https://github.com/kirinmurphy/research-bots/pull/21)).
+- When a fresh reader has written nothing after a few minutes, you may be asked to look for a permission request it is waiting on ([PR 21](https://github.com/kirinmurphy/research-bots/pull/21)).
 - The quote check exits with 2 when it could not run, such as for a mistyped path, as intake's checks do. Before, it exited with 1, which tells the agent to correct the findings ([PR 20](https://github.com/kirinmurphy/research-bots/pull/20)).
 - Intake takes in a YouTube video whose id starts with a hyphen. Before, the transcript command in the procedure read such an id as an option and failed ([PR 16](https://github.com/kirinmurphy/research-bots/pull/16)).
 - A `sources/` or `failed/` folder that cannot be read no longer stops the review page: the page and the script's output name it, and the page does not count it as empty ([ADR 0018](docs/adr/0018-build-one-review-page-for-all-subjects.md)).

@@ -61,7 +61,7 @@ When the owner asks for corrections, make them in a temporary copy of the findin
 
 When the owner names several sources in one request, parse only those. "All the new ones" means every row in intake's `INDEX.md` with no row in parsing's: list them for the owner before starting. Before parsing the first, say how many there are and that each can take up to three fresh readers, then go on without waiting.
 
-Do steps 2 to 8 for one source at a time, its coverage check included, finishing each before the next, so that a run that stops leaves whole results. A source that cannot be parsed or needs the owner's answer waits; go on to the next.
+Do steps 2 to 8 for one source at a time, its coverage check included, finishing each before the next, so that a run that stops leaves whole results. While a fresh reader works, you may draft the next source's findings outside the storage folder. A source that cannot be parsed or needs the owner's answer waits; go on to the next.
 
 Report once: a table with one row per named source, giving its findings path, number of claims and check verdict, or why it was not parsed. Under it, put the rest of what step 9 asks for, by source, and every question for the owner. The owner still reviews each findings file on its own, as `## Check` says.
 
@@ -73,30 +73,23 @@ When the owner also asked what to explore, ask nothing now: go on to `stages/03-
 
 **If the owner asks to check findings already there,** follow "Checking findings already there" in `references/cases.md`, which leads back here.
 
-**If you are the parsing agent,** run this loop once the quote check passes, at most three passes:
+**If you are the parsing agent,** run this loop once the quote check passes. `update_check.py` below is short for `python3 -I stages/02-parsing/coverage-check/update_check.py`. On exit code 1 it changed nothing: fix what it names and run it again.
 
-1. **Create the check file** beside the findings file, as "The check file" in `references/findings.md` shows.
-2. **Open the pass:** set the check file's first line to `fail: pass <n> not yet answered`, and count the pass on its `Passes` line.
-3. **Start a fresh reader,** as `stages/_shared/fresh-reader.md` says, with this prompt. Name the files without their folder:
-
-   ```text
-   Follow stages/02-parsing/references/coverage-check.md in the research-bots folder for source <id>, findings file <findings file>, check file <check file>, pass <n>.
-   ```
-
-   If no pass could run, set the check file's first line to `fail: no fresh reader could be run`, and take that pass off its `Passes` line. The loop has ended.
-4. **Answer every suggestion** once the reader's section is there. Judge each one against the source and "What to take" in `references/findings.md`:
-   - **A missed claim:** add it to the findings with the next new number, or turn it down with a reason. Being less significant than the claims already taken is a reason; how many claims there are never is.
+1. **Create the check file,** which opens pass 1: `update_check.py start <findings file>`. It prints its path and the fresh reader's prompt.
+2. **Start a fresh reader** with that prompt, as `stages/_shared/fresh-reader.md` says. If no pass could run, end the loop with `update_check.py no-reader <check file>`.
+3. **Answer every suggestion** once the reader's section is there. Judge each one against the source and "What to take" in `references/findings.md`, and change the findings as you decide:
+   - **A missed claim:** add it with the next new number, or turn it down with a reason. Being less significant than the claims already taken is a reason; how many claims there are never is.
    - **An unsupported claim:** narrow it to what its quote says, add a quote, drop it, or turn the suggestion down with a reason.
-
-   End the suggestion's line in the check file with its outcome.
-5. **Run the quote check again** if the findings changed, and correct the file until it passes. If that changes an outcome you wrote, correct the outcome too.
-6. **Go on or stop:**
+4. **Run the quote check again** if the findings changed, and correct the file until it passes.
+5. **Record the outcomes,** one per suggestion in the reader's order, worded as "The check file" in `references/findings.md` lists them: `update_check.py answer <check file> "<outcome>" "<outcome>"`.
+6. **Go on or stop:** `update_check.py next <check file>`. It opens the next pass and prints its prompt, for a new reader in step 2, or ends the loop and prints the verdict:
 
    | This pass | Then |
    | --- | --- |
-   | Changed nothing in the findings | Set the first line to `pass`. The loop has ended |
-   | Changed the findings, and it was pass 1 or 2 | Open the next pass, with a new reader |
-   | Changed the findings, and it was pass 3 | Set the first line to `fail: three passes and pass 3 still changed the findings`. The loop has ended |
+   | Changed nothing in the findings | `pass` |
+   | Changed the findings, and it was pass 1 or 2 | The next pass |
+   | Was pass 3, and only narrowed claims or added quotes | `pass: no reader has read pass 3's corrections to claims <n>` |
+   | Was pass 3, and added or dropped a claim | `fail: the last allowed pass still added or dropped a claim` |
 
 ## Copies that could not be parsed
 
