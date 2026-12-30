@@ -12,7 +12,7 @@ worktree:
 
 ## Summary
 
-After parsing, up to three fresh readers reread the whole source for claims the findings missed or overstated. Every stored check so far ran on Claude Opus 5.6, and six videos took 18 readers. This plan gives the same three sources and the same starting findings to Opus 5.6 and Sonnet 5.6, has every suggestion judged without showing which model made it, and compares what holds up with what it cost. Haiku 5.5 is tried only if Sonnet passes. The limits for adopting are fixed here, before any result. If a model passes and the owner agrees, a personal setting names the model that parsing's fresh reader uses, so the repository still names no vendor.
+After parsing, up to three fresh readers reread the whole source for claims the findings missed or overstated. Every stored check so far ran on Claude Opus 5.6, and six videos took 18 readers. This plan gives the same three sources and the same starting findings to Opus 5.6 and Sonnet 5.6, has every suggestion judged without showing which model made it, and compares what holds up with what it cost. Haiku 5.5 is tried only if Sonnet passes. The limits for adopting are fixed here, before any result. If a model passes and the owner agrees, the fresh reader's step names a level of work, such as light or standard, and each person's settings say which model does that level. No procedure names a model or a vendor.
 
 ## Terms
 
@@ -25,6 +25,7 @@ After parsing, up to three fresh readers reread the whole source for claims the 
 | Starting findings | A findings file as parsing first wrote it, before any reader changed it |
 | Startup text | What the agent tool loads into every new session before it opens a file: its own instructions, tools, and the owner's rules |
 | Run folder | One reader's own small storage folder, `<trial folder>/runs/<run code>/` |
+| Level | How capable a model a job needs: `light`, `standard` or `strong`. A procedure names the level; a person's settings match it to a model |
 | Trial folder | The folder `roborepo scratch 6jd0wyp9` prints, outside this repository and the storage folder. It is removed 14 days after its last change |
 
 ## Context
@@ -81,7 +82,7 @@ The recommendation proposes one source, one reader per model, and stopping when 
 - Know how many sound points Sonnet 5.6 finds compared with Opus 5.6, how many of its suggestions are wrong, and what each reader cost.
 - Know how much two Opus readers differ, so that a small gap between models is not mistaken for a real one.
 - Record the owner's decision with its numbers.
-- If a model passes, let a person choose the reader's model without editing the procedure.
+- If a model passes, let a person choose the reader's model, from any vendor or an open-weight one, without editing the procedure.
 - Know how much of a reader's cost is startup text today.
 
 ## Non-goals
@@ -89,6 +90,8 @@ The recommendation proposes one source, one reader per model, and stopping when 
 - **A cheaper parser.** First drafts have no sound baseline to compare with, a weak draft harms every later stage, and a separate plan is being written to change how they are drafted. The same trial method can be used once that has settled.
 - **Research's second reader.** It uses `stages/_shared/fresh-reader.md` too, but tries to prove an answer wrong, which this test says nothing about.
 - **Judging finished claims with a cheap model.** Backlog plan `ayjubbfg` tests that: one claim beside its quotes, never the whole source.
+- **Levels for every stage.** The levels are defined here and used only by the fresh reader. Intake, first drafts, ranking and research keep whatever model the owner's tool runs, until a later plan gives them levels.
+- **Testing open-weight models.** The setting can name one if the owner's tool can start it. Any model should pass this plan's kind of test before it is relied on.
 - **Making startup text smaller.** This plan only measures it.
 - **Checking or changing stored findings.** The trial works on copies. The nine unchecked files stay unchecked.
 - Changing the three-pass limit or the verdict rules.
@@ -104,7 +107,7 @@ flowchart TD
     D -->|judge blind, owner checks| E{Which result?}
     E -->|Sonnet passes: repeat with Haiku| B
     E -->|Sonnet fails or undecided, or Haiku is done| O
-    O -->|adopts a model| S[Add the setting to parsing]
+    O -->|adopts a model| S[Give the fresh reader a level]
     O -->|every decision| R[Write the decision record]
 ```
 
@@ -257,30 +260,47 @@ If the share is over half, offer the owner a follow-up plan. It is a separate ch
 
 ### If the owner adopts a model
 
-One optional personal setting names it, in `~/.config/research-bots/settings.yml`:
+The procedure says how capable a model the job needs, and the person's settings say which model that is for them. `setup/AGENTS.md` defines the levels in words, with no model named:
+
+| Level | The model to put there |
+| --- | --- |
+| `light` | The cheapest one that follows written steps reliably |
+| `standard` | A mid-priced one for everyday work |
+| `strong` | The most capable one you are willing to pay for |
+
+A job gets the lowest level a test has shown to be good enough, not one guessed from how hard it looks. The fresh reader gets `light` if Haiku is adopted, or `standard` if Sonnet is. The decision record names the models that were tested, as evidence.
+
+One optional group in `~/.config/research-bots/settings.yml` matches levels to models:
 
 ```yaml
-# Optional. The model parsing's fresh readers use, by the name your agent tool knows it by.
-# Without it, your tool chooses.
-# coverage_reader_model: <model name>
+# Optional. Which model does each level of work, by the name your agent tool knows it by.
+# Leave out a level, or all of them, to let your tool choose.
+# So far only parsing's fresh reader uses one: <light or standard, as adopted>.
+# models:
+#   light: <model name>
+#   standard: <model name>
+#   strong: <model name>
 ```
 
 | File | Change |
 | --- | --- |
 | `setup/settings.example.yml` | The lines above, commented out |
-| `setup/AGENTS.md` | A row in the settings table marked optional. A missing value is never asked for |
-| `stages/02-parsing/CONTEXT.md` | A row in Inputs. Step 2 of the Coverage check loop says: start the reader on the model the setting names; if there is no setting, or the tool cannot start that model, let the tool choose, and say in the report when the setting was not followed |
+| `setup/AGENTS.md` | A row in the settings table marked optional, and a short section, "Choose a model for an agent you start": the table of levels, which jobs use one so far, and the rule. Start the agent on the model the settings give for its level. If they give none, or the tool cannot start that model, let the tool choose. Say in the report when a model was set but not used. A missing value is never asked for |
+| `stages/02-parsing/CONTEXT.md` | A row in Inputs for that section, and in step 2 of the Coverage check loop only the reader's level and a pointer to it. The file is at 1,999 words, and the repository check warns above 2,000, so shorten something nearby to make room |
 
-- The stages name no model, so nothing depends on one vendor (`GOALS.md`). A person who parses with another tool leaves the setting out or uses that tool's name for a model.
+- Only the agent that starts a reader can follow this. The model of a session already running is the owner's choice in their tool, and no procedure can change it.
+- When a level has no model, do not take another level's: the owner did not choose that.
+- `strong` has no user yet. It is defined now so that a later plan for the other stages does not have to change the setting's shape.
 - `stages/_shared/fresh-reader.md` stays as it is, because research reads it too.
 - `update_check.py` stays as it is. The reader already writes its model in its pass heading, and the parsing report already gives it.
 - The owner's own settings file is changed only after the merge and with their yes.
 
-A setting is chosen over the alternatives:
+Levels are chosen over the alternatives:
 
 | Alternative | Why not |
 | --- | --- |
 | Name the model in the procedure | Ties the repository to a vendor, and goes stale with each release |
+| One setting for the fresh reader's model | Works for this step, but each further step would need a setting of its own |
 | Say "use a low-cost model" in the procedure | Each agent would guess which, and an untested one could be picked |
 | Pass it as an argument to `update_check.py` | The script starts no reader, so it could only repeat the name |
 
@@ -288,8 +308,9 @@ A setting is chosen over the alternatives:
 
 | Work | Relation | What to do |
 | --- | --- | --- |
-| A plan for better first drafts of claims, being written in another session on 2026-12-29 and not in the plan store yet | It may change how many suggestions a reader makes | Neither depends on the other. Run this test first if both are ready: it is small, and needs only drafts that exist. While that plan compares drafts, the reader's model must be the same on both sides, so do not switch the setting partway through. If better drafts leave pass 1 with fewer than about five suggestions a source, half of today's, the gap measured here may no longer hold: repeat the test |
-| `ayjubbfg`, a judge of finished claims | It also tests Haiku, on another job | Neither result stands in for the other. If a judge is adopted later, readers need to look less for unsupported claims, which is why those are counted apart here |
+| A plan for better first drafts of claims, being written in another session on 2026-12-29 and not in the plan store yet | It may change how many suggestions a reader makes | Neither depends on the other. Run this test first if both are ready: it is small, and needs only drafts that exist. While that plan compares drafts, the reader's model must be the same on both sides, so do not change its level or the settings partway through. If better drafts leave pass 1 with fewer than about five suggestions a source, half of today's, the gap measured here may no longer hold: repeat the test |
+| Levels for the other stages, with no plan yet | It would use the levels defined here | The owner expects simple stages to need less capable models, and ranking and research stronger ones. Offer that plan once this one is decided. Each stage needs its own measure of good work before its level is lowered |
+| `ayjubbfg`, a judge of finished claims | It also tests Haiku, on another job | Neither result stands in for the other. Its outline puts the judge's model name in the settings file; an adopted judge should use a level instead. If a judge is adopted later, readers need to look less for unsupported claims, which is why those are counted apart here |
 | Pull request 22, choosing a subject | On 2026-12-29 it was open and edited `setup/AGENTS.md`, `coverage-check.md` and the prompt `update_check.py` prints | Run every reader on one commit, before or after it merges. For the implementation, start from the `main` of that day |
 
 ## Implementation plan
@@ -321,15 +342,16 @@ A setting is chosen over the alternatives:
 
 - [ ] Write `report.md` with the measures, the result by the limits, the startup share and a recommendation. This plan gets the counts only, never a claim or quote
 - [ ] Check the storage hashes, then ask the owner to decide
-- [ ] Write the decision record with `scripts/new-adr.sh "<decision>"`: the models and date tested, the numbers, what was not tested, and when to test again
+- [ ] Write the decision record with `scripts/new-adr.sh "<decision>"`: the models and date tested, the numbers, what was not tested, and when to test again. If a model is adopted, the same record covers the levels, the alternatives turned down, and what happens when a level has no model
+- [ ] Offer the owner a plan for giving the other stages levels, whatever the result; if no model was adopted, that plan also defines the levels
 - [ ] If startup text is over half of a reader's cost, offer the owner a follow-up plan
 
 ### 5. Put the model into use, only if the owner adopts one
 
 - [ ] Make the changes under "If the owner adopts a model", in the same pull request as the decision record
-- [ ] Try the changed step on an invented source: with the setting, without it, and with a model name the tool does not know
+- [ ] Try the changed step on an invented source: with a model for the reader's level, with a model only for another level, with no `models` group, and with a model name the tool does not know
 - [ ] Update the changelog and the other documents below
-- [ ] Add a `## Post-merge checks` entry to this plan: the owner's settings name the model, and the next real coverage check's pass headings show it
+- [ ] Add a `## Post-merge checks` entry to this plan: the owner's settings give the reader's level a model, and the next real coverage check's pass headings show it
 
 ## Validation
 
@@ -341,7 +363,7 @@ A setting is chosen over the alternatives:
 - [ ] The storage hashes match, apart from files another session is known to have changed
 - [ ] The pull request holds no claim, quote or stored text
 - [ ] `python3 scripts/check_repo.py` passes
-- [ ] If a model was adopted, all three cases in part 5 did what the procedure says
+- [ ] If a model was adopted, all four cases in part 5 did what the procedure says
 
 If the test stops early, tick what did not run with "not run: stopped after the first source".
 
@@ -350,9 +372,10 @@ If the test stops early, tick what did not run with "not run: stopped after the 
 | Document | Update |
 | --- | --- |
 | `docs/adr/` | One new record in every case. If a model is adopted it amends 0019, which says nothing about the reader's model |
-| `CHANGELOG.md` | Only if adopted: a line under Added for the setting. Otherwise the pull request says why none is needed |
+| `CHANGELOG.md` | Only if adopted: a line under Added for the levels and their setting. Otherwise the pull request says why none is needed |
 | `setup/AGENTS.md`, `setup/settings.example.yml`, `stages/02-parsing/CONTEXT.md` | Only if adopted, as listed above |
-| `README.md`, `GOALS.md`, `docs/workflow.html` | None: the last two already say cheaper models can do bulk work, and the README says nothing about models |
+| `README.md` | Only if adopted: "Level" in its list of words |
+| `GOALS.md`, `docs/workflow.html` | None: both already say cheaper models can do bulk work |
 
 ## Risks
 
@@ -382,4 +405,4 @@ None blocks preparing the plan. The defaults apply unless the owner changes them
 - 2026-12-29: The sources are ones never checked, because a checked file no longer holds its starting findings.
 - 2026-12-29: The recommendation's limits were tightened from two thirds found and half wrong to 80% found and 20% wrong.
 - 2026-12-29: Startup text is measured here and changed elsewhere.
-- 2026-12-29: A personal setting was chosen over naming a model in the procedure.
+- 2026-12-29: The owner chose levels of work, matched to models in personal settings, over one setting for the fresh reader. They want no vendor's models in the procedures, may try open-weight models, and expect stages to need different models. Only the fresh reader uses a level under this plan.
