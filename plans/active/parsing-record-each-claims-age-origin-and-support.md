@@ -1,6 +1,6 @@
 ---
 id: frc50xez
-next_action: Run /plan-execute on this plan. The owner has settled the rule for which claims to take; what is left is checking the last two fixes on two videos, finishing the independent review, and handing the pull request over for the owner's review.
+next_action: The work is finished and checked. Run /plan-review on this plan to look through the 36 sample claims and approve the pull request.
 blocked_by: []
 depends_on: [6jd0wyp9]
 related: [ix8i4hoe, j7bymsx8, ar2oc5nr, 1e5moj03, ayjubbfg]
@@ -251,7 +251,7 @@ How `ayjubbfg` and this plan touch:
 - [x] `stages/02-parsing/CONTEXT.md`, `## Check`: the owner also looks at `Speakers`, `Stake`, `Basis` and `Goes stale with`, and at whether someone could act on the claim
 - [x] `check_quotes.py`: require the new fields, and add `--older`, with tests
 - [x] Run trial 1, the rule alone, and settle its wording with the owner's reasons
-- [ ] Run trial 2, whole sources, and correct the wording of the fields where it goes wrong
+- [x] Run trial 2, whole sources, and correct the wording of the fields where it goes wrong
 - [x] Write the decision record and the other changes under Documentation impact
 
 Parsing's contract needs only the edit to `## Check`, because it already sends the agent to these references. It is at 1,994 words, and the repository check warns above 2,000, so cut as many words as the edit adds.
@@ -355,6 +355,10 @@ The owner's real storage folder must be unchanged after both trials.
 
 None.
 
+## Not tested
+
+- [ ] The owner agrees with the claims and `Basis` words that the final wording gives. Open `/Users/esteban/.roborepo/scratch/frc50xez/fresh-hIS2lF/claims-to-check.md`, which lists 36 claims from the three trial sources. If that folder has been cleaned up, parse the three sources again in a copy of storage. Expected: for each source, at most one claim nobody could put in place, and at most two `Basis` words the owner disagrees with. Needs a person: whether a claim is worth having is the owner's judgment.
+
 ## Review
 
 ### Findings
@@ -375,7 +379,8 @@ None.
 - Validation: pass 3 (7ddec8b) by a fresh-context subagent: one actionable finding and three notes, all fixed in 458e18d.
 - Validation: pass 4 (458e18d) by a fresh-context subagent: two actionable findings and two notes, all fixed in b4ec09c.
 - Validation: pass 5 (b4ec09c) by a fresh-context subagent: one actionable finding and one note, both fixed in e0ca155.
-- CI passed at b4ec09c, 458e18d, f6da9fc, 604c06b, cf323e9 and 7ddec8b.
+- Validation: clean on pass 6 at 0c7fae2 (fresh-context subagent), with one optional note, not taken.
+- CI passed at 0c7fae2, b4ec09c, 458e18d, f6da9fc, 604c06b, cf323e9 and 7ddec8b.
 - All 18 stored findings files that an index names pass with `--older`.
 - Trial 1: a new session judged the 51 claims, and 20 were drawn. It left out fewer than 10, so all of those are in the 20.
 - Trial 2: three new sessions parsed the sources, 20 claims each, and every quote check passed. Met: no claim like stored claim 13 of `yt-VLonoD9m4VY`, and its `Stake` names the language; the default that changed in `yt-H2nWsau3ItE` has `Goes stale with`; `Speakers` in `yt-pz74r-4dGfQ` names the speaker and `Stake` the employer's product. One cited claim is missing, `yt-H2nWsau3ItE` 3; its session reported leaving it out for the limit of 20, so it does not count. Still to judge by the owner: `Basis` words, claims nobody could act on, and claims wrongly left out.
@@ -387,6 +392,8 @@ None.
 - Trial 2 with the owner's two fixes (7ddec8b): `yt-H2nWsau3ItE` gave 17 claims, all written as steps, with the update step that the lower limit had squeezed out. `yt-VLonoD9m4VY` gave 11, without the description of how a detector was built, but four were still observations about how models behave.
 - Trial 2, `yt-VLonoD9m4VY` at 458e18d: 7 claims. The verdict on Fable was gone, but the detector's description was back, and two claims were results written as someone's habit or plan.
 - Trial 2, `yt-VLonoD9m4VY` at b4ec09c: 4 claims, each a step or a followed practice. It left out "make the linter an LLM command, as a skill", which the owner had seen and not rejected, because the speaker said "you can".
+- Trial 2 at the final wording (0c7fae2): `yt-VLonoD9m4VY` gave 8 claims and `yt-pz74r-4dGfQ` 11, each a step or a followed practice. `yt-H2nWsau3ItE` was last parsed at 7ddec8b (17 claims, all steps) and not again. Three of the 8 are small code-style rules that some readers would call common knowledge.
+- Of the ten cited claims, none is lost against the owner's view: `yt-H2nWsau3ItE` 3, a bare measurement the owner rejected, is gone; 5 is now support inside a claim, and so are `yt-pz74r-4dGfQ` 1 and 2. The owner's storage folder is unchanged.
 
 ## Decision log
 
