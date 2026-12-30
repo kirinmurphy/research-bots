@@ -37,7 +37,7 @@ In every run:
    - **No findings to rank:** look at the parsing index now, unless sources are being taken in or parsed in the same request. If it has no row, or every row is marked ` (rejected)`, say which and stop.
 2. **Prepare the profiles.** Draft one for a project that has none, show it to the owner and wait for their corrections. Bring the others up to date without asking. `references/projects.md` says how to do both.
 3. **Read each project's open work, briefly:** the title, summary and next action of each open plan, or whatever its profile names.
-4. **Read what earlier runs left.** Read every file in `recommendations/`, and repair what a run that stopped early left, as "What may change" in `references/recommendations.md` says. Read the newest shortlist and its reasoning file. For which sources are new, read `## Sources read` in every reasoning file, and in the shortlist of a run that has none.
+4. **Read what earlier runs left.** Read every file in `recommendations/`, and repair what a run that stopped early left, as "What may change" in `references/recommendations.md` says. Read the newest shortlist and its reasoning file, if it has one. For which sources are new, read `## Sources read` in the reasoning file of every run that has a shortlist, or in the shortlist when it has no such file.
 5. **Read every findings file** the parsing index names, except in rows whose `Parsed` cell ends with ` (rejected)`. If none is left to read, say why and stop.
 6. **Group the claims into topics** and match them to projects and to earlier recommendations. Note each claim's place as you go, and each disagreement between sources, as `references/reasoning.md` says.
 7. **Place each match in a group,** after searching the project's plans and decisions for it. `references/shortlist.md` holds the rules for steps 6 to 9.
@@ -61,7 +61,7 @@ Next comes the first Explore entry in full: what to do and its type, the six lin
 
 Do not list every other group in the report: say how many are in each and where the shortlist is. Give the path of the review page, and say which run to open on it. End by asking which entries to choose, decline or leave.
 
-The owner may challenge a position, ask for the claims behind an entry, or correct a profile. Explain, or revise the recommendation files, the reasoning file and the shortlist together, and run the reasoning check again. When an entry leaves the shortlist, change its History line for that list to `<date>: suggested, then removed in the conversation`. When a correction belongs in a profile, offer to add it. Record each decision as "Record a choice" in `references/choices.md` says.
+The owner may challenge a position, ask for the claims behind an entry, or correct a profile. Explain, or revise the recommendation files, the reasoning file and the shortlist together, run the reasoning check again, and build the review page again. When an entry leaves the shortlist, change its History line for that list to `<date>: suggested, then removed in the conversation`. When a correction belongs in a profile, offer to add it. Record each decision as "Record a choice" in `references/choices.md` says.
 
 ## Find past recommendations
 

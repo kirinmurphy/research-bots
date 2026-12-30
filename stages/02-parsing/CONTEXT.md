@@ -19,7 +19,7 @@ You read one source that intake stored and write one findings file about it: a s
 | Earlier check files | Working | `check*.md` and `recheck*.md` beside the findings they check |
 | How to start a fresh reader | Reference, step 7 | `stages/_shared/fresh-reader.md` |
 | What the fresh reader does | Reference, only when you are the fresh reader | `stages/02-parsing/references/coverage-check.md` |
-| The review page | Reference, step 8 | `stages/_shared/review-page.md` |
+| The review page | Reference, step 9 | `stages/_shared/review-page.md` |
 | What to do in unusual cases | Reference, when a step sends you there | `stages/02-parsing/references/cases.md` |
 
 ## Process
@@ -27,7 +27,7 @@ You read one source that intake stored and write one findings file about it: a s
 In every run:
 
 - Only read `<storage>/01-intake/` and `<subject folder>/subject.md`.
-- Write only inside `<subject folder>/02-parsing/`, except for the review page and the temporary copy a correction uses.
+- Write only inside `<subject folder>/02-parsing/`, except for the review page, a draft of the next source and the temporary copy a correction uses.
 - Never change or delete an earlier run's findings file, unless the owner asks you to correct, check or finish it.
 - End every report with the line under "Copies that could not be parsed", even when you stop at an earlier step.
 
@@ -51,9 +51,7 @@ In every run:
    ```
 
    Add `--replace` only when this run wrote or finished a newer file than the one the row names, or the owner asks to point the row elsewhere. Never add it for a correction or for the owner's review. On exit code 1 it left the row alone: give the owner its message, and edit `INDEX.md` yourself only to remove a row they tell you to. On exit code 2 it did not run: correct what its message names.
-
-   Then build the review page, as `stages/_shared/review-page.md` says.
-9. **Report** to the owner:
+9. **Build the review page,** as `stages/_shared/review-page.md` says, then **report**:
    - the findings path, the number of claims and the quote check's last line;
    - the check file's path and first line, the number of passes, each reader's model and how it was started, and how many claims were added, claims corrected and suggestions turned down;
    - which of several copies was read, and anything the stored text seemed to be missing;
@@ -99,7 +97,7 @@ When the owner also asked what to explore, ask nothing now: go on to `stages/03-
 
 ## Copies that could not be parsed
 
-Once everything else is done, list the folders in `<storage>/01-intake/failed/` and end the report with one line naming each of them. This example is invented:
+Once everything else is done, list the folders in `<storage>/01-intake/failed/` and end the report with one line naming each of them. For example:
 
 ```text
 2 stored copies could not be parsed because intake has not passed them: web-2026-12-18-example, yt-INVENTEDvid
@@ -128,11 +126,13 @@ The owner reads each claim beside its quote and confirms that the quote supports
 
 Ranking may use a findings file as soon as its index row exists. The owner's review can come before or after, and only a rejection takes the file out of use. When the index script leaves the row alone because it names another file, say so: ranking does not read the file they reviewed.
 
+After recording any of these, build the review page again.
+
 | Result | What it means |
 | --- | --- |
 | The owner accepts the findings | Nothing changes, unless its row is marked ` (rejected)`: then do step 8 with `--accept` |
 | The owner asks for corrections | Make them as Process says; the row stays, since its quotes still pass |
-| The owner rejects the findings | Do step 8 with `--reject`, which marks the row so that ranking skips it. Then ask whether to parse the source again or leave it, and change nothing else until they answer |
+| The owner rejects the findings | Do step 8 with `--reject`, which marks the row so that ranking skips it. Then ask whether to parse the source again, and change nothing else until they answer |
 
 ## Find findings
 

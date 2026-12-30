@@ -440,7 +440,7 @@ class Subject:
             return ""
         if name in self.positions(run):
             return f"Explore {self.positions(run)[name]}"
-        return next((topic.went.partition(":")[0] for topic in topics_of(self.topics(run), name)), "no longer listed")
+        return next((topic.went.partition(":")[0] for topic in topics_of(self.topics(run), name)), "not under Explore")
 
     def answers_to(self, name):
         said = {answer for _, text in self.ideas[name].history for answer in re.findall(r"answers/([\w.-]+)\.md", text)}

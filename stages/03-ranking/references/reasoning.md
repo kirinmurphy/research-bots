@@ -73,9 +73,9 @@ Keep every heading, and write a claim as its source's id and number, with `;` be
 | Where sources disagree | One heading for each disagreement, as "Disagreements" below says. With none, `- None found.` |
 | Topics | One row for each topic and project, so a topic that fits two projects has two rows. The next table lists what `Where it went` can say. `Claims against` argue against the idea. `Claims on method` only say how to do or test it. Several topics may name the same recommendation |
 | Claims in no topic | Claims that suggest no decision to anyone, grouped under a few shared reasons. One that suggests a decision no project needs belongs to a `No match` topic instead. When the owner named only some projects, a claim that bears only on another one goes here, under the reason `For a project not in this run`. With none, `- None.` |
-| How the candidates compare | Every candidate checked online, listed or not, by its short name, or its topic number when it has no file. Each cell starts with a word from the list below, then `:` and the fact behind it |
+| How the candidates compare | Every Explore entry, and every other candidate checked online, by its short name, or its topic number when it has no file. Each cell starts with a word from the list below, then `:` and the fact behind it |
 | What moved | One line for every idea under Explore in this shortlist or the one compared with: its short name, the cause from the list below, then the detail. Positions are not repeated here. On a first run, `- Nothing to compare with.` |
-| Sources read | Every source read, with the name of its findings file, which says what each claim number means. Add ` (new)` when no earlier run names that source with that file |
+| Sources read | Every source read, with the name of its findings file, which says what each claim number means. Add ` (new)` when no earlier run with a shortlist names that source with that file |
 
 | `Where it went` | Use it for |
 | --- | --- |
@@ -86,7 +86,7 @@ Keep every heading, and write a claim as its source's id and number, with `;` be
 | `Not listed` | Anything else under Considered, not listed |
 | `No match` | A decision no project needs |
 
-In every group, a topic that has a recommendation file ends with its short name, as in `Not listed: candidate: <short-name>`.
+In every group, a topic whose recommendation file exists when the run ends has its short name last, as in `Not listed: candidate: <short-name>`.
 
 | Compared on | The words |
 | --- | --- |
@@ -101,7 +101,7 @@ In every group, a topic that has a recommendation file ends with its short name,
 | `Corrected fact` | The online check changed a fact it rests on |
 | `Your decision` | The owner chose, declined or finished it, or asked for the change |
 | `Not in this run` | The owner did not ask to rank its project this time. Also for its return in the next run that does |
-| `Judged again` | Nothing outside the run changed. This is the honest answer then; do not look for a better-sounding one |
+| `Judged again` | Nothing outside the run changed for this idea, even when the others rose or fell past it. This is the honest answer then; do not look for a better-sounding one |
 
 ## Disagreements
 
@@ -145,4 +145,4 @@ python3 -I stages/03-ranking/reasoning-check/check_reasoning.py <subject folder>
 
 Run it before the shortlist is written, and again after. Correct what it names and run it until it exits with 0; a shortlist that has not passed is not finished. On exit code 2 it did not run: correct what its message names. The second run also prints each idea's earlier and current position, for the report.
 
-It proves that nothing recorded was left unlinked. It cannot see a disagreement you did not write down, or a claim in the wrong place. Never put a claim somewhere only to make it pass.
+It proves that nothing recorded was left unlinked. It cannot see a disagreement you did not write down, or a claim in the wrong place. Never put a claim somewhere, or leave it out of a topic it bears on, only to make the check pass or to avoid naming a disagreement.

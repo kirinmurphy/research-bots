@@ -7,14 +7,16 @@ How the owner's decision about a recommendation is written down, whether it come
 | Recommendation files | `<subject folder>/03-ranking/recommendations/` |
 | The newest shortlist | `<subject folder>/03-ranking/shortlists/` |
 | The claims behind its topics, to write a missing file | The file of the same name in `<subject folder>/03-ranking/reasoning/`, when there is one |
-| The project's profile, to reopen an idea | `<subject folder>/03-ranking/projects/` |
+| The project's profile, to reopen an idea or write a missing file | `<subject folder>/03-ranking/projects/` |
 | A research answer to the idea, if there is one | The file in `<subject folder>/04-research/answers/` whose `Suggestion` line names the recommendation |
+
+To write a missing file, also follow "Look for past decisions" in `references/shortlist.md` and "Commands you may run in a project" in `stages/_shared/projects-and-web-pages.md`.
 
 Change only what this file names and the review page, and nothing in the owner's projects.
 
 ## Record a choice
 
-1. Find the recommendation's file. For a quick check or any other listed idea without one, write it first, as "The file" in `references/recommendations.md` shows, from its line and its topic's claims in the reasoning file, and compare its claims with the findings file as `## Check` in `stages/03-ranking/CONTEXT.md` says.
+1. Find the recommendation's file. For a quick check or any other listed idea without one, write it first, as "The file" in `references/recommendations.md` shows: `suggested`, with the History line `<date>: suggested in shortlists/<name>.md`. Take its claims from its topic in the reasoning file, or from its own line when the run has none, and compare its claims with the findings file as `## Check` in `stages/03-ranking/CONTEXT.md` says.
 2. Look for a research answer to the idea. If one is there and not yet `decided`, follow "What research led to" below; when they go ahead or drop the idea, it replaces step 3.
 3. Change its status and add the History line, as "Statuses" in `references/recommendations.md` says. Leaving an idea changes nothing in its file: write it on the `Settled` line of the newest shortlist instead, as `not yet; left: 2`, so that a later session knows. Correct the numbers when positions change. The reasoning file stays as it is.
 4. Once the owner has chosen, declined or left every Explore entry of the newest shortlist, put today's date on its `Settled` line. An older shortlist stays as it is, settled or not: only the newest one counts.

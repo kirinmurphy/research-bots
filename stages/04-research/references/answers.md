@@ -154,7 +154,7 @@ Write it for an owner who has forgotten the idea and has not opened the file. Us
 2. What the idea is and why it was suggested, in one or two sentences, and what is being decided: whether its first step is worth taking.
 3. The answer, how sure it is, what speaks against it and what is still open.
 4. The first step before and now, and what it would take from the owner. When nothing says how long it takes, say that.
-5. What the second reader changed, facts it could not open, any outcome marked `not rechecked`, and anything in the profile that is wrong.
+5. What the second reader changed, facts it could not open, any outcome marked `not rechecked`, anything in the profile that is wrong, and what `stages/_shared/review-page.md` says to tell the owner.
 6. The choices, each with what it means for this idea, and the one you would pick with the reason. For the invented example above:
 
 | Choice | What it means |

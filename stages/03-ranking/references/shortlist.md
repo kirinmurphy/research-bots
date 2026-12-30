@@ -113,7 +113,7 @@ This order is a judgment; another run may differ.
 
 | Part | Rule |
 | --- | --- |
-| `Settled` | `not yet` until the owner has chosen, declined or left every Explore entry, then the date. While some are open, name the ones left by their position: `not yet; left: 2`. With no Explore entry, the date it is written |
+| `Settled` | `not yet` until the owner has chosen, declined or left every Explore entry, then the date. While some are open, name by position the ones the owner chose to leave: `not yet; left: 2`. With no Explore entry, the date it is written |
 | `Procedure` | The line `python3 -I _tools/records/procedure_line.py 03-ranking` prints |
 | `Type` | The `Type` line of its recommendation file. It never affects the order |
 | `Disagreement` | Each disagreement that affects the entry, or `none`, as "Disagreements" in `references/reasoning.md` says |
