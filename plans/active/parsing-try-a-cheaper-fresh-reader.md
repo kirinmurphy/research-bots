@@ -470,3 +470,10 @@ None blocks starting the work. The owner is asked about them in the first task, 
 - [x] The decision record gave the reason the judge and owner differed as a fact — fixed, marked as likely
 - [x] The decision record gave Sonnet's saving as the most any cheaper reader could save — fixed
 - [x] A ticked check said the parser's model had written none of the judged items, but Opus readers wrote 78 of them — fixed
+
+### Verification
+
+- Validation pass 1 at e54e48c (fresh-context subagent): three actionable findings and two notes, all fixed in 6c35035
+- Validation pass 2 at 6c35035 (fresh-context subagent): two actionable findings and four notes, all fixed in 3a896ce
+- Validation: clean on pass 3 at 3a896ce (fresh-context subagent), with three optional notes. They were applied afterwards as wording only, and not validated again
+- `python3 scripts/check_repo.py` passes. The trial script's worked example passes (12 tests)
