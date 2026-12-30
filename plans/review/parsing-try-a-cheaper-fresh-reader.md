@@ -1,6 +1,6 @@
 ---
 id: 6jd0wyp9
-next_action: Decide whether to approve the reviewed decision record, which keeps Opus 5.6 as the fresh reader because the test was undecided; run /plan-review to resume, then merge the pull request.
+next_action: Merge pull request 25, which adds the approved decision record keeping Opus 5.6 as the fresh reader, then run /plan-close.
 blocked_by: []
 depends_on: []
 related: [2ipfjk5n, ayjubbfg, jpvg4qad, u0qhrwmp]
@@ -480,6 +480,7 @@ None blocks starting the work. The owner is asked about them in the first task, 
 - Human-review pass at 8aada44 (fresh-context validator): clean, including the wording applied after pass 3. It recomputed every number in the decision record from the raw trial files, and all matched
 - CI passed at 8aada44 (tests on Python 3.9 and 3.13, ruff). `python3 scripts/check_repo.py` and the trial script's 12 tests passed in this review
 - Stored content compared again with the hashes from before the test: only the known file moves, the rebuilt review page and the separate `consulting/` subject differ
+- The owner approved the reviewed commit in the review session on 2026-12-30: "Approve 8aada44"
 
 ### Result
 
