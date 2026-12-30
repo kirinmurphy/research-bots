@@ -1,8 +1,8 @@
 ---
 id: ar2oc5nr
-next_action: Wait until "See how old, how independent and how well supported each claim is" (frc50xez) and "See how each recommendation was reached" (ix8i4hoe) are built, because this plan uses the fields and the comparison they add, then run /plan-promote on this plan.
+next_action: Wait until three plans are built, because this one uses what they add - "See how old, how independent and how well supported each claim is" (frc50xez), the update of stored claims (1e5moj03) and "See how each recommendation was reached" (ix8i4hoe) - then run /plan-promote on this plan.
 blocked_by: []
-depends_on: [frc50xez, ix8i4hoe]
+depends_on: [frc50xez, 1e5moj03, ix8i4hoe]
 related: [j7bymsx8, vk3t8m2z]
 reviewed_commit: e134127d2b908341638b6a33e147365fff20e83c
 worktree:
@@ -73,12 +73,7 @@ Step 2 of "Order", the strength of the evidence, becomes this sequence, stronges
 - The same sequence applies to claims against an idea. An opinion does not cancel a measured one.
 - A `repeated` claim whose detail credits a measured result comes first within `Only said`. The run has not seen that measurement.
 
-**Claims stored before these fields.** The 312 claims already stored will have neither `Basis` nor the mark, so ranking has to judge both, or nothing would change for them. It does so only for the claims a candidate or quick check rests on, or that argue against one:
-
-- It reads `Evidence offered` and picks the row it fits. `none` is `Only said`.
-- It treats the claim as marked by the test `frc50xez` uses: a new model, version, price or default could make it wrong. A dated measurement that only names a model is not marked.
-
-It judges only for this run, and changes no findings file. In the reasoning file, a claim it treats as marked carries `judged here` beside its result, such as `yt-INVENTEDvid 9 (not checked, judged here)`.
+**Findings without these fields.** "See how old and how well supported every stored claim is, without parsing the sources again" (`1e5moj03`) gives stored claims the same fields before this plan is built, so ranking does not judge them itself. If a findings file still has no `Basis`, count its claims as `Only said`, and name the file in the report: nobody has judged what they rest on or whether they can go stale.
 
 ### Claims that can go stale
 
@@ -128,7 +123,7 @@ It is used last: when two ideas are still level after effect, evidence, cost and
 
 ## Implementation plan
 
-- [ ] Confirm that the two plans this one waits for are built with the fields and values used here
+- [ ] Confirm that the three plans this one waits for are built with the fields and values used here
 - [ ] Update `stages/03-ranking/references/shortlist.md`: From claims to topics, The short online check, and Order
 - [ ] Update `stages/03-ranking/references/reasoning.md`: the evidence words and the four results
 - [ ] Extend the completeness check with the two cases above, with tests
@@ -150,7 +145,7 @@ It is used last: when two ideas are still level after effect, evidence, cost and
 | The only claim against an idea is marked, and is still true | It counts, and the entry says it was confirmed |
 | The only support for an idea is marked and cannot be confirmed | Not under Explore. Listed with the reason |
 | Nine possible candidates, two of which depend on marked claims | One of those two is the one left out, and is listed as not checked |
-| A stored claim with no `Basis` and no mark, naming a tool's default, argues against an idea | It is treated as marked, and carries `judged here` |
+| A findings file has no `Basis` lines | Its claims count as `Only said`, and the report names the file |
 | Three opinions for idea B, one of them confirmed as current, against a source's measurement for idea A | A is still above B |
 | The one fact a quick check depends on is not confirmed | It is under `## Considered, not listed` |
 | Two ideas level on everything, one backed by a trusted person | That one is first, and the entry says why |
@@ -186,7 +181,7 @@ None block preparation. The real trial settles one: do eight places leave room f
 
 ## Decision Log
 
-Settled with the owner on 2026-12-30:
+Proposed by an agent. The owner was told on 2026-12-30 and did not object:
 
 | Decision | Choice |
 | --- | --- |
