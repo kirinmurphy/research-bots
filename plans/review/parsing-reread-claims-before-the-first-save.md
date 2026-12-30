@@ -1,6 +1,6 @@
 ---
 id: jpvg4qad
-next_action: Pull request 23 is approved; merge it, then run /plan-close on this plan.
+next_action: The change is merged; parse five new programming sources in the ordinary way, then run /plan-close on this plan to count them and decide whether the instruction stays.
 blocked_by: []
 depends_on: []
 related: [ayjubbfg, 6jd0wyp9, 2ipfjk5n, u0qhrwmp]
@@ -223,7 +223,7 @@ This is enough for an instruction that is cheap to keep and easy to remove, not 
 
 ## Post-merge checks
 
-- [ ] Count the first five sources that qualify under "Measuring it", add their rows to a table in this plan, and give the owner the recommendation. Expected: 20% or less flagged. Needs the merge: ordinary parsing runs follow the merged procedure. This waits for the owner to parse five new sources.
+- [ ] Count the first five sources that qualify under "Measuring it", add their rows to a table in this plan, and give the owner the recommendation. Expected: 20% or less flagged. Needs the merge: ordinary parsing runs follow the merged procedure. This waits for the owner to parse five new sources. On 2026-12-29, at 965e25b, none of the 16 stored findings files was made with the merged procedure, so 0 of 5 are ready.
 - [ ] Record the owner's decision here. If they remove the instruction, open a pull request that deletes `reread.md` and the three places that name it. Expected: the decision is written down, and any removal is merged. Needs the merge: it depends on the count above.
 
 ## Documentation impact
@@ -284,3 +284,9 @@ None: the change is instructions only. The cold read and `scripts/check_repo.py`
 - Decision: approved
 - Reviewed implementation commit: 0f0efc70e929a64095d6805a09e4671e1c4b4b98
 - Confirmed by: human
+
+## Verification
+
+- Absorbing commit: 965e25b4cd446b2b2c63226c5350a85e795f02cf
+- CI: the Tests workflow passed on `main` at 965e25b (run 52676107102)
+- `python3 scripts/check_repo.py` passed on `main` at 965e25b during /plan-close on 2026-12-29
