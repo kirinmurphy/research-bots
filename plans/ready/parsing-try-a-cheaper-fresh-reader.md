@@ -178,7 +178,7 @@ For each source, `reader_trial.py` puts every suggestion from its readers in one
 One new session judges one source, from its own `judging/<id>/` folder, which holds everything it needs. `what-to-take.md` is a copy of `stages/02-parsing/references/findings.md`.
 
 ```bash
-claude -p "<judge's prompt>" --model claude-opus-5-5 --effort high --output-format json \
+claude -p "<judge's prompt>" --model claude-opus-5-6 --effort high --output-format json \
   --permission-mode acceptEdits --safe-mode
 ```
 
@@ -193,7 +193,7 @@ This command has not been run either. `--safe-mode` keeps the owner's rules out.
 - An **unsupported claim** is sound when the claim does say more than its quotes.
 - A wrong or repeated quote does not make a point unsound, because the parsing agent can copy the quote again. Count it apart.
 
-The judge is Claude Opus 5.5. It is not one of the models compared, so it never judges its own suggestions, but it is the version before Opus 5.6 and may share its taste. The owner's check watches for that.
+The judge is Claude Opus 5.6, by the owner's choice. It is also the model the others are compared with, so it judges its own suggestions beside theirs and may favor them, even without being told who wrote what. Such a lean would make a cheaper model look worse, not better: a pass stands in spite of it, while a fail or an undecided result could be partly due to it. The owner's check watches for that.
 
 **The judge is checked before any limit is applied:**
 
@@ -222,7 +222,7 @@ A cheaper model may find sound points that Opus missed. They count for it in ful
 
 ### What the test should cost
 
-By the price table, and not measured: an Opus reader that writes about 95,000 tokens to the cache, rereads them over some ten steps and produces about 10,000 tokens costs roughly $1, and a Sonnet reader half that. So the first source is about $3 for four readers, and all three about $9 for twelve, plus one to three judge sessions on Opus 5.5, which has the same prices as Opus 5.6. The first tries of the commands give real figures. Tell the owner if they come out more than twice as high, before going on.
+By the price table, and not measured: an Opus reader that writes about 95,000 tokens to the cache, rereads them over some ten steps and produces about 10,000 tokens costs roughly $1, and a Sonnet reader half that. So the first source is about $3 for four readers, and all three about $9 for twelve, plus one to three judge sessions, also on Opus 5.6. The first tries of the commands give real figures. Tell the owner if they come out more than twice as high, before going on.
 
 ### Limits, fixed before any result
 
@@ -391,7 +391,7 @@ If the test stops early, tick what did not run with "not run: stopped after the 
 | Risk | Response |
 | --- | --- |
 | Three sources by one parser are still a small sample | Report counts beside percentages, use the gap between Opus readers as the measure of noise, and claim nothing about web pages or other subjects |
-| The judge prefers a style of writing | It is not one of the compared models, though it is close to Opus 5.6. It gives a reason for each verdict, must reject planted items, and is checked blind by the owner |
+| The judge prefers a style of writing | It is Opus 5.6, so it may prefer Opus's suggestions. It does not see who wrote them, gives a reason for each verdict, must reject planted items, and is checked blind by the owner |
 | A cheap reader looks good because it finds little | Sound points are compared before cost |
 | Sonnet or Haiku takes more steps and uses up its lower price | Dollars are compared, not the reported token count |
 | A Haiku prompt passes 100,000 tokens, where its price is five times higher | Use a cost that prices each request by its own size, and report how many passed it |
@@ -405,7 +405,6 @@ None blocks starting the work. The owner is asked about them in the first task, 
 | --- | --- |
 | Is finding 80% of what Opus finds good enough to adopt? | Yes. Raise it if a missed claim matters more than the saving |
 | Are two readers per model on three sources worth it? One each would halve the cost, but would not show how much two Opus readers differ | Yes, with the early stop |
-| Is Opus 5.5 acceptable as the judge? | Yes: three sessions, up to three more for Haiku, and at most three if sources are judged again. A model from another vendor would be more independent, but the stored text would go to that vendor |
 
 ## Decision Log
 
@@ -419,3 +418,4 @@ None blocks starting the work. The owner is asked about them in the first task, 
 - 2026-12-29: Every reader runs on one commit with the storage layout that commit expects, because `u0qhrwmp` may move the sources while the test runs.
 - 2026-12-29: Case study: write. The test method and the choice of levels over named models could help readers outside the project.
 - 2026-12-29: The owner does not want Fable used in this test. The judge is Opus 5.5 instead: capable, not compared, and at Opus 5.6's prices. Because the two are close relatives, the owner's check now also looks for verdicts that favor Opus 5.6.
+- 2026-12-30: The owner chose Opus 5.6 as the judge, in place of Opus 5.5. It is also the baseline, so the plan says which way that could tilt the result, and keeps the owner's blind check and its count of which model each disagreement favored.
