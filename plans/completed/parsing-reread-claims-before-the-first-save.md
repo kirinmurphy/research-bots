@@ -1,6 +1,6 @@
 ---
 id: jpvg4qad
-next_action: The count is done, 6% flagged against 32% before, and the recommendation is to keep the instruction; decide whether to keep it, then run /plan-close on this plan.
+next_action:
 blocked_by: []
 depends_on: []
 related: [ayjubbfg, 6jd0wyp9, 2ipfjk5n, u0qhrwmp]
