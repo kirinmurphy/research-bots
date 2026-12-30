@@ -1,6 +1,6 @@
 ---
 id: jpvg4qad
-next_action: Five of the baseline sources are being parsed again to measure the merged instruction; run /plan-close on this plan to finish the count and decide whether the instruction stays.
+next_action: The count is done, 6% flagged against 32% before, and the recommendation is to keep the instruction; decide whether to keep it, then run /plan-close on this plan.
 blocked_by: []
 depends_on: []
 related: [ayjubbfg, 6jd0wyp9, 2ipfjk5n, u0qhrwmp]
@@ -180,6 +180,22 @@ Show the missed claims beside the share. The baseline average is 6 a source; if 
 - **Decision:** 20% or less, keep; 30% or more, remove; in between, parse sources 6 and 7 again too, then keep at 20% or less over all seven and otherwise remove. The warning about more than 8 missed claims a source stays.
 - **Weaker than new sources in one way:** the session that runs the count also judges the readers' suggestions, and it knows the baseline. Every suggestion turned down is therefore reported to the owner.
 
+**Result, 2026-12-29:** 6 of 100 first-draft claims flagged (6%), so the recommendation is to keep the instruction.
+
+| Source | Flagged before | Flagged after | Missed claims before | Missed claims after |
+| --- | --- | --- | --- | --- |
+| 1 | 6 of 12 | 1 of 20 | 3 | 4 |
+| 2 | 8 of 18 | 1 of 20 | 7 | 5 |
+| 3 | 2 of 20 | 2 of 20 | 10 | 7 |
+| 4 | 9 of 18 | 0 of 20 | 7 | 3 |
+| 5 | 1 of 14 | 2 of 20 | 4 | 4 |
+| **All** | **26 of 82 (32%)** | **6 of 100 (6%)** | **31** | **23** |
+
+- Every suggestion was counted and none turned down, so the judging did not lower the numbers. Missed claims average 4.6 a source, under the limit of 8.
+- The gain comes from sources 1, 2 and 4. Sources 3 and 5 were low before and did not improve.
+- Every new draft holds 20 claims, the most a first draft may, where the old ones held 12 to 20. The cause was not looked into. The number of flagged claims fell too, not only the share.
+- Each source was parsed once each way, so some of the difference may be chance.
+
 **How far to trust the result.** Sources differ a lot, from 7% to 50%. Applying the rule above to sources drawn at random, with repeats, from the seven baseline ones gives:
 
 | If the instruction | Kept after five | Kept in the end |
@@ -231,7 +247,7 @@ This is enough for an instruction that is cheap to keep and easy to remove, not 
 
 ## Post-merge checks
 
-- [ ] Count baseline sources 1 to 5, parsed again as "Measuring it" says, add their rows to a table in this plan, and give the owner the recommendation. Expected: 20% or less flagged. Needs the merge: ordinary parsing runs follow the merged procedure.
+- [x] Count baseline sources 1 to 5, parsed again as "Measuring it" says, add their rows to a table in this plan, and give the owner the recommendation. Expected: 20% or less flagged. Needs the merge: ordinary parsing runs follow the merged procedure. — Verified by agent 2026-12-29 at 965e25b: parsed sources 1 to 5 again with the merged procedure and ran one fresh reader on each → 6 of 100 claims flagged (6%); recommended keeping the instruction.
 - [ ] Record the owner's decision here. If they remove the instruction, open a pull request that deletes `reread.md` and the three places that name it. Expected: the decision is written down, and any removal is merged. Needs the merge: it depends on the count above.
 
 ## Documentation impact
