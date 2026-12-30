@@ -36,7 +36,7 @@ In every run:
      1. `curl -L --fail -o <copy>/page.html <url>`.
      2. `trafilatura --markdown --formatting < <copy>/page.html > <copy>/page.md`. Give trafilatura only the saved file, never the URL, so it does not go online.
 
-     `page.md` is the file everyone reads. `page.html` is a backup for content the extraction dropped, such as a code example; open it only when `page.md` seems to be missing something.
+     `page.md` is the file everyone reads. `page.html` is a backup for content the extraction dropped, such as a code example; open it only when `page.md` seems to be missing something, or to find the author and date for the record.
    - **Document file:** copy the file the owner names into the folder, keeping its name. Store a file named `source.md` or `check.md`, in any mix of capitals, or one whose name starts with a dot, as `original-<name>`.
    - **Pasted text:** write it, exactly as given, to `pasted.md`.
 5. **Write the record** `<copy>/source.md` as `stages/01-intake/references/records.md` shows. When an earlier copy of the source is stored, name it on the `Earlier copy` line.

@@ -1,6 +1,9 @@
-"""Check that every quote in a findings file is found exactly once in the stored source.
+"""Check a findings file: its fields, and that every quote is found exactly once in the stored source.
 
-Usage: python3 -I stages/02-parsing/quote-check/check_quotes.py <findings file> <stored source file>
+Usage: python3 -I stages/02-parsing/quote-check/check_quotes.py [--older] <findings file> <stored source file>
+
+--older is only for findings written before Basis replaced Evidence offered: it checks them by the
+fields of that time, and refuses the newer ones.
 
 Opens both files for reading only and never goes online. Exit codes: 0 every quote was found
 once; 1 a problem in the findings file, with a line for each; 2 the check could not run, and the
@@ -13,7 +16,13 @@ from pathlib import Path
 CLAIMS_HEADING = "## Claims"
 CLAIM_HEADING = re.compile(r"### (\d+)\. \S")
 QUOTE_FIELD = "- Quote:"
-CLAIM_FIELDS = (QUOTE_FIELD, "- Section:", "- Kind:", "- Evidence offered:", "- Status:")
+BASIS, GOES_STALE, OLDER_SUPPORT = "Basis", "Goes stale with", "Evidence offered"
+CLAIM_FIELDS = (
+    QUOTE_FIELD, "- Section:", "- Kind:", f"- {BASIS}:", f"- {GOES_STALE}:", f"- {OLDER_SUPPORT}:", "- Status:",
+)
+HEADER_FIELDS = ("Speakers", "Stake")
+BASIS_WORDS = ("measured", "first-hand", "repeated", "asserted")
+BASIS_VALUE = re.compile(rf"(?:{'|'.join(BASIS_WORDS)}); \S.*|asserted")
 QUOTE_MARKS = "\"\u201c\u201d"
 # Curly marks count as straight ones, in the quote and in the source alike.
 STRAIGHT_MARKS = str.maketrans({
@@ -25,10 +34,12 @@ WHITESPACE = re.compile(r"\s+")
 
 
 def main(argv):
-    if len(argv) != 2:
-        print("Usage: check_quotes.py <findings file> <stored source file>", file=sys.stderr)
+    older = "--older" in argv
+    paths = [argument for argument in argv if argument != "--older"]
+    if len(paths) != 2:
+        print("Usage: check_quotes.py [--older] <findings file> <stored source file>", file=sys.stderr)
         return 2
-    findings_path, source_path = Path(argv[0]), Path(argv[1])
+    findings_path, source_path = Path(paths[0]), Path(paths[1])
     try:
         findings_text = read_text(findings_path)
         source_text = read_text(source_path)
@@ -39,6 +50,7 @@ def main(argv):
     problems = header_problems(findings_text, source_path)
     claims, line_problems = read_claims(findings_text)
     problems += line_problems
+    problems += newer_field_problems(findings_text) if older else field_problems(findings_text)
     if not claims and not line_problems:
         problems.append("The findings file has no claims under ## Claims.")
 
@@ -80,16 +92,96 @@ def read_text(path):
 
 def header_problems(findings_text, source_path):
     """The Source and File lines must name the stored file the quotes are checked against."""
-    header = findings_text.split("\n## ", 1)[0]
+    header = read_header(findings_text)
     expected = {"Source": source_path.resolve().parent.name, "File": source_path.name}
     problems = []
     for field, value in expected.items():
-        found = re.search(rf"^- {field}:[ \t]*(.*?)[ \t]*$", header, re.MULTILINE)
-        if not found or not found.group(1):
+        found = header_value(header, field)
+        if not found:
             problems.append(f"The findings file has no {field} line.")
-        elif found.group(1) != value:
-            problems.append(f"{field} names {found.group(1)}, but the stored file is {value}.")
+        elif found != value:
+            problems.append(f"{field} names {found}, but the stored file is {value}.")
     return problems
+
+
+def read_header(findings_text):
+    return findings_text.split("\n## ", 1)[0]
+
+
+def header_value(header, field):
+    """The field's value, empty when the line is, or None when there is no such line."""
+    found = re.search(rf"^- {field}:[ \t]*(.*?)[ \t]*$", header, re.MULTILINE)
+    return found.group(1) if found else None
+
+
+def field_problems(findings_text):
+    """What is missing or wrong in who speaks, what they gain, and how each claim is supported."""
+    header = read_header(findings_text)
+    problems = [
+        f"The findings file has no {field} line, or it is empty."
+        for field in HEADER_FIELDS if not header_value(header, field)
+    ]
+    older_claims = []
+    for number, fields in read_claim_fields(findings_text):
+        bases = [value for name, value in fields if name == BASIS]
+        if any(name == OLDER_SUPPORT for name, _ in fields):
+            older_claims.append(number)
+        elif not bases:
+            problems.append(f"Claim {number}: no {BASIS} line.")
+        if len(bases) > 1:
+            problems.append(f"Claim {number}: more than one {BASIS} line.")
+        problems += [
+            f'Claim {number}: {BASIS} must be one of {", ".join(BASIS_WORDS)}, then "; " and the detail, '
+            f'which only asserted can leave out: "{value}"'
+            for value in bases if not BASIS_VALUE.fullmatch(value)
+        ]
+        stale = [value for name, value in fields if name == GOES_STALE]
+        if len(stale) > 1:
+            problems.append(f"Claim {number}: more than one {GOES_STALE} line.")
+        if not all(stale):
+            problems.append(f"Claim {number}: {GOES_STALE} is empty. Leave the line out when nothing would date the claim.")
+    if older_claims:
+        problems.append(
+            f"Claims with {OLDER_SUPPORT}, which {BASIS} replaced: {', '.join(older_claims)}. The option --older "
+            "allows it, only for findings that were there before this run, or a copy of them being corrected.")
+    return problems
+
+
+def newer_field_problems(findings_text):
+    """An older file keeps one shape, so that a claim without a newer field is never read as judged."""
+    header = read_header(findings_text)
+    problems = [
+        f"{field} is not a field of older findings; leave out --older for new ones."
+        for field in HEADER_FIELDS if header_value(header, field) is not None
+    ]
+    return problems + [
+        f"Claim {number}: {name} is not a field of older findings; leave out --older for new ones."
+        for number, fields in read_claim_fields(findings_text)
+        for name, _ in fields if name in (BASIS, GOES_STALE)
+    ]
+
+
+def claim_lines(findings_text):
+    """The lines under ## Claims that are not blank."""
+    in_claims = False
+    for line in findings_text.splitlines():
+        if line.startswith("## "):
+            in_claims = line.rstrip() == CLAIMS_HEADING
+        elif in_claims and line.strip():
+            yield line
+
+
+def read_claim_fields(findings_text):
+    """Each claim's number and its (name, value) lines. read_claims reports lines that are neither."""
+    claims = []
+    for line in claim_lines(findings_text):
+        heading = CLAIM_HEADING.match(line)
+        if heading:
+            claims.append((heading.group(1), []))
+        elif claims and line.startswith(CLAIM_FIELDS):
+            name, _, value = line[2:].partition(":")
+            claims[-1][1].append((name, value.strip()))
+    return claims
 
 
 def read_claims(findings_text):
@@ -101,13 +193,7 @@ def read_claims(findings_text):
     heading or field cannot hide a quote from the check.
     """
     claims, problems = [], []
-    in_claims = False
-    for line in findings_text.splitlines():
-        if line.startswith("## "):
-            in_claims = line.rstrip() == CLAIMS_HEADING
-            continue
-        if not in_claims or not line.strip():
-            continue
+    for line in claim_lines(findings_text):
         heading = CLAIM_HEADING.match(line)
         if heading:
             if any(number == heading.group(1) for number, _ in claims):

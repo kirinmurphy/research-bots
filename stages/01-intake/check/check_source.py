@@ -13,6 +13,7 @@ import re
 import sys
 import unicodedata
 from collections import namedtuple
+from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -39,6 +40,7 @@ EXCERPT_CHARACTERS = 120
 WEB_PAGE, VIDEO, DOCUMENT, PASTED = "web page", "YouTube video", "document file", "pasted text"
 KINDS = (VIDEO, WEB_PAGE, DOCUMENT, PASTED)
 OWN_FILES = {"source.md", "check.md"}
+PUBLISHED = re.compile(r"([0-9]{4})(?:-([0-9]{2})(?:-([0-9]{2}))?)?(?: \(updated\))?")
 NOT_CHECKED = {
     VIDEO: "whether the transcript covers the whole video",
     PASTED: "whether the text matches the original",
@@ -105,7 +107,26 @@ def read_record(folder):
     record = read_fields(text)
     if record.get("Kind") not in KINDS:
         raise CannotCheck(f"the Kind line in {path} must be one of: {', '.join(KINDS)}")
+    if not is_published(record.get("Published", "")):
+        raise CannotCheck(
+            f'the Published line in {path} must be YYYY-MM-DD, YYYY-MM or YYYY, with " (updated)" after it '
+            'when the source gives only a last-changed date, or "unknown"')
+    if not record.get("Publisher"):
+        raise CannotCheck(f'the Publisher line in {path} must name who put the source out, or say "unknown"')
     return record
+
+
+def is_published(value):
+    if value == "unknown":
+        return True
+    parts = PUBLISHED.fullmatch(value)
+    if not parts:
+        return False
+    try:
+        date(*(int(part or 1) for part in parts.groups()))
+    except ValueError:  # Such as month 13.
+        return False
+    return True
 
 
 def check(folder, record):

@@ -36,7 +36,7 @@ Look in `<subject folder>/02-parsing/findings/<source id>/`, not only in the ind
 
 ## Finishing a run that stopped
 
-When the owner wants the newest findings file finished, read the source as step 4 of Process says, then run the quote check on the file and correct what fails. Then look at the newest check file whose `Findings` line names it, and carry on:
+When the owner wants the newest findings file finished, read the source as step 4 of Process says, then run the quote check on the file and correct what fails; for a file that has `Evidence offered`, "Older findings" under "When a quote fails" says how. Then look at the newest check file whose `Findings` line names it, and carry on:
 
 | What the check file shows | Carry on by |
 | --- | --- |
@@ -60,7 +60,7 @@ When the owner asks to check findings that are already there, such as ones parse
 2. Run the Coverage check loop in `stages/02-parsing/CONTEXT.md`, adding `--again` to its `start` command when these findings already have a check file. Never change an earlier check file.
 3. Do steps 8 and 9 of Process, without `--replace`: a row that names another file stays as it is.
 
-Findings written under older rules can draw suggestions those rules never asked for. Answer them by today's rules.
+Findings written under older rules can draw suggestions those rules never asked for. Answer them by today's rules, but write any change in the file's own fields, as "Older findings" under "When a quote fails" says.
 
 ## Parsing a source again
 
@@ -74,7 +74,7 @@ Corrections from the owner's review are different: make them in a temporary copy
 | --- | --- |
 | The `File` line of `source.md` names a file that is not `.md` or `.txt`, such as a PDF | Say so and stop. Parsing reads only text |
 | The file it names is not in the folder | Say so and stop |
-| Reading the whole text, no claim is left once the subject file's `## What it covers` and `## What to skip` are both applied | Tell the owner why and stop. Write no findings file and no row |
+| Reading the whole text, no claim is left once the subject file's `## What it covers`, its `## What to skip` and the test in "What to take" in `references/findings.md` are all applied | Tell the owner why and stop. Write no findings file and no row |
 
 ## When a quote fails
 
@@ -83,5 +83,7 @@ The check lists each quote it could not find once. For each one:
 - **Not found:** copy the words again from the stored file. If the claim has no words in the file that make it, drop the claim.
 - **Found more than once:** add the sentence before or after it, on the same line, until it is found once.
 - **Any other line:** correct the heading or field the line names.
+
+**Older findings.** Findings written before `Basis` have `Evidence offered` in its place, and keep that shape. When the owner asks to correct, check or finish such a file, run the quote check with `--older` before the two paths, and give any claim you add `Evidence offered`: what the source gives to support the claim, or `none`. Add none of the newer fields. Never use `--older` on findings this run parsed; a temporary copy made to correct an older file is allowed.
 
 Run the check again until it passes. If dropping claims would leave none, stop and tell the owner. Keep the file, and add or change no row. If a row already names this file, ask the owner what it should name.

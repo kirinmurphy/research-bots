@@ -1,6 +1,6 @@
 # 0016. Parse each source into one findings file whose quotes are their own pointers
 
-- Status: Accepted; amended by [0019](0019-have-a-fresh-reader-look-for-missed-claims-before-the-owner-s-review.md) and [0020](0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md)
+- Status: Accepted; amended by [0019](0019-have-a-fresh-reader-look-for-missed-claims-before-the-owner-s-review.md), [0020](0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md) and [0030](0030-record-the-evidence-behind-each-claim-instead-of-scoring-its-speaker.md)
 - Date: 2026-12-21
 
 ## Context
