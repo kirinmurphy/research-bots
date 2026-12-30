@@ -33,7 +33,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Changed
 
-- Before saving a claim, the parsing agent rereads it against its own quotes, then adds a quote, narrows the claim or drops it. In the first seven sources checked, 30% of first-draft claims said more than their quotes ([`reread.md`](stages/02-parsing/references/reread.md)).
+- Before saving a claim, the parsing agent rereads it against its own quotes, then adds a quote, narrows the claim or drops it. In the first seven sources checked, 30% of first-draft claims said more than their quotes ([PR 23](https://github.com/kirinmurphy/research-bots/pull/23)).
 - The check for missed claims ends in `fail` only when its last pass still added or dropped a claim. When that pass only corrected claims, it ends in `pass` and names them. A script now writes the check file, apart from what the fresh readers write ([ADR 0026](docs/adr/0026-keep-the-coverage-check-s-file-with-a-script-and-fail-it-only-for-a-late-claim.md)).
 - The README shows what to ask for instead of describing each stage, and explains the words the procedures use. `docs/icm.md` lists where this repository differs from ICM on purpose ([PR 20](https://github.com/kirinmurphy/research-bots/pull/20)).
 - An ordinary run reads fewer rules: about 30% fewer for parsing and research, and 10% fewer for intake. Ranking reads about the same. Rules several stages follow are in `stages/_shared/`, and rare cases and recording a choice have their own files ([ADR 0025](docs/adr/0025-keep-rules-that-several-stages-follow-in-a-shared-folder.md)).
