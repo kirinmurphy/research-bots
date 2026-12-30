@@ -538,8 +538,10 @@ Decided while building, on 2026-12-30:
 - [x] The page says a quote is marked in the stored text when it was not found — fixed (10efdf3)
 - [x] A run whose reasoning file is damaged is shown as not recorded, and its claims as Not ranked yet — fixed (10efdf3)
 - [x] Intake's "Several sources at once" lost its page build when the build moved to step 9 — fixed (10efdf3)
+- [x] A run does not link to a quick check whose file was written after it — fixed (71c91a9)
 
 ### Verification
 
 - Pass 1 at 3229521: 6 actionable findings and 8 notes, no blocking. All fixed in 10efdf3 except one note: the page's size in ADR 0031 is right for the owner's content (1.4 MB); the reviewer measured the trial copy
 - The post-merge check's expected output was tried on an unmodified copy of the owner's storage on 2026-12-30: three runs say the reasoning was not recorded, `consulting` shows findings and nothing later, and no link is unresolved. Only the rebuild of the real page is left for after the merge
+- Pass 2 at 10efdf3: 1 actionable finding and 1 note, no blocking. Both fixed in 71c91a9
