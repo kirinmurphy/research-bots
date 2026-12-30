@@ -10,7 +10,7 @@ You answer one question about one recommendation the owner chose, from primary s
 | Subject folder | Setting | `setup/AGENTS.md` (Find the subject folder) |
 | The recommendation | Working | `<subject folder>/03-ranking/recommendations/<short-name>.md` |
 | The newest shortlist, when the idea has no file of its own or a choice is recorded | Working | `<subject folder>/03-ranking/shortlists/` |
-| The findings files its line there names, only to write that missing file | Working | `<subject folder>/02-parsing/findings/` |
+| The reasoning file of the same name, and the findings files its topic or its line names, only to write that missing file | Working | `<subject folder>/03-ranking/reasoning/`, `<subject folder>/02-parsing/findings/` |
 | The project's profile, named on the recommendation's `Target` line | Working | `<subject folder>/03-ranking/projects/<project>.md` |
 | Earlier answers to the same recommendation | Working | `<subject folder>/04-research/answers/` |
 | The project's own files | Working | The project's folder, where its profile says |

@@ -4,12 +4,12 @@ What one ranking run decides and how it writes it down: how claims become topics
 
 ## From claims to topics
 
-A topic is a decision worth thinking about, drawn from claims in one or more sources. Group the claims again on every run; topics are not stored.
+A topic is a decision worth thinking about, drawn from claims in one or more sources. Group the claims again on every run. Each run records its topics in its reasoning file, as `references/reasoning.md` shows; none is carried over to the next run.
 
 - A claim may support several topics. Sources by the same speaker or author, or repeating the same origin, count as one source.
 - A topic goes on only when it would change something in a project's goals, open work or measurements. List each of the others in one line under `## No match`.
 - A recommendation is a topic applied to one project, with one first step and one result that would stop it. Topics that share a first step become one recommendation. So do topics that would move the same measurement by changing the same part of the project, such as two ways to send fewer delivery alerts: that is one decision for the owner. Take the first step that finds out most for the least.
-- Count a source as support only when it recommends the idea or reports a result that favors it. One that only says how to test or do it is counted apart, as support for the method. When a source argues against the idea, say so in the entry.
+- Count a source as support only when it recommends the idea or reports a result that favors it. One that only says how to test or do it is counted apart, as support for the method. When a source argues against the idea, say so in the entry, and look for a disagreement as `references/reasoning.md` says.
 - Search the project before writing that it does not use or do something, in any group. An earlier shortlist is not proof.
 - Leave out an idea that `## Owner's corrections` in the project's profile rules out, and list it in one line under `## Considered, not listed`.
 
@@ -69,7 +69,7 @@ Say why each entry is above the next one, and what would move it. Mark neighbors
 
 ## The shortlist file
 
-`<subject folder>/03-ranking/shortlists/<YYYY-MM-DD>.md`, with `-2`, `-3` added when that name is taken. It is an overview: what a recommendation file says is linked, not repeated. This example is invented:
+`<subject folder>/03-ranking/shortlists/<YYYY-MM-DD>.md`. The reasoning file has the same name. Add `-2`, `-3` when the name is taken in `shortlists/` or in `reasoning/`, where an unfinished run leaves its file. The shortlist is an overview: what a recommendation file or the reasoning file says is linked or named by its topic, not repeated. This example is invented:
 
 ```markdown
 # Shortlist, 2026-12-28
@@ -80,10 +80,10 @@ Say why each entry is above the next one, and what would move it. Mark neighbors
 
 ## Explore
 
-| # | Recommendation | Project | Origin | File |
-| --- | --- | --- | --- | --- |
-| 1 | Move courier polling to a jobs table | Parcel tracker | Request count, one video, plan k3x9 | [file](../recommendations/courier-jobs-table.md) |
-| 2 | Send delivery alerts in batches | Parcel tracker | One page | [file](../recommendations/batch-alerts.md) |
+| # | Recommendation | Project | Type | Disagreement | Origin | File |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Move courier polling to a jobs table | Parcel tracker | practice to change | none | Request count, one video, plan k3x9 | [file](../recommendations/courier-jobs-table.md) |
+| 2 | Send delivery alerts in batches | Parcel tracker | practice to change | D1, depends | One page | [file](../recommendations/batch-alerts.md) |
 
 - 1 is above 2 because it has the larger effect on requests per day. Close call: a complaint about alerts would swap them.
 - 2 is last because no figure supports it yet.
@@ -92,7 +92,7 @@ This order is a judgment; another run may differ.
 
 ## Quick checks
 
-- Parcel tracker: turn on compression for label images. Claims: web-invented-page, findings.md, claim 4. Confirmed: the setting exists. <link>, 2026-12-28. Undo it if labels print less clearly.
+- Parcel tracker: turn on compression for label images (T4). Confirmed: the setting exists. <link>, 2026-12-28. Undo it if labels print less clearly.
 
 ## Already under way
 
@@ -108,20 +108,17 @@ This order is a judgment; another run may differ.
 
 ## No match
 
-- Choosing a font for printed labels: nothing in the project's goals or work.
-
-## Sources read
-
-- yt-INVENTEDvid, findings.md (new)
-- web-invented-page, findings.md
+- Choosing a font for printed labels (T5): nothing in the project's goals or work.
 ```
 
 | Part | Rule |
 | --- | --- |
 | `Settled` | `not yet` until the owner has chosen, declined or left every Explore entry, then the date. While some are open, name the ones left by their position: `not yet; left: 2`. With no Explore entry, the date it is written |
 | `Procedure` | The line `python3 -I _tools/records/procedure_line.py 03-ranking` prints |
+| `Type` | The `Type` line of its recommendation file. It never affects the order |
+| `Disagreement` | Each disagreement that affects the entry, or `none`, as "Disagreements" in `references/reasoning.md` says |
 | `Origin` | Where the idea came from, in a few words, with what decided its rank first: how many sources, any plan or measurement, and `mostly the agent's idea` when that is so |
-| A quick check | Its project, what to do, the claims it rests on, the fact checked online with its link and date, and what would show it is not worth keeping. When it would disturb a change still being measured, say to wait |
-| `Sources read` | Every source read, with the name of its findings file. Add ` (new)` when no earlier shortlist names that source with that file |
+| Every line outside Explore | Its topic's number in brackets, such as `(T4)`, instead of its claims, with any disagreement that affects it: `(T4; D1, depends)`. Every topic is on one line; a line may name several, as in `(T7, T9)`. A line that rests on no claim from this run, such as an old decision with no new evidence, names none |
+| A quick check | Its project, what to do, its topic, the fact checked online with its link and date, and what would show it is not worth keeping. When it would disturb a change still being measured, say to wait |
 
 Keep every heading, and write `- Nothing.` under one with no entry.
