@@ -6,7 +6,7 @@ You must be a subagent or a new session that starts with none of the research ag
 
 ## Inputs
 
-Read these and nothing else. The answer file and the pass number come from the prompt.
+Read these and nothing else. The subject, the answer file and the pass number come from the prompt.
 
 | Input | Why |
 | --- | --- |

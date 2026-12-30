@@ -10,7 +10,7 @@ You need an agent tool that can read files and run commands, and [pipx](https://
 
 1. Choose a storage folder for your content, outside this repository: a Git repository, a Google Drive or Dropbox folder synced to your computer, or a plain folder.
 2. Open this repository (not the storage folder) in your agent tool and ask, for example: "Take in https://www.youtube.com/watch?v=VIDEO_ID". The first time, it asks for your storage folder and what your research subject covers, and remembers both.
-3. Open `viewer.html` in your storage folder and choose the subject, `programming` for now, to read what was stored.
+3. Open `viewer.html` in your storage folder and choose the subject to read what was stored.
 4. Ask for the next step in your own words:
 
    | Ask | You get |
@@ -21,6 +21,8 @@ You need an agent tool that can read files and run commands, and [pipx](https://
    | "Research the jobs table idea" | A one-page answer to one open question, to decide from. Optional, for when a recommendation still rests on guesses |
 
 [GOALS.md](GOALS.md) says what happens in each stage and how its result is checked.
+
+To research another field, ask "Add a subject for home energy". Once you have several, say which one you mean, as in "Take this in for home energy".
 
 Your content stays in your storage folder; this repository holds only the workflow.
 

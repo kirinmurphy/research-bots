@@ -8,6 +8,7 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Added
 
+- You can have several research subjects. Ask to add one, and it gets its own folder and `subject.md` in your storage folder; name the subject in a request when you have more than one, or the agent asks which you mean ([ADR 0027](docs/adr/0027-choose-the-subject-from-the-request-and-the-storage-folder.md)).
 - Intake can list a playlist or channel with `yt-dlp`, leave out the videos you already have, and take the ones you ask for. It needs `yt-dlp` only for that, and asks before installing it ([PR 21](https://github.com/kirinmurphy/research-bots/pull/21)).
 - You can ask for research on one suggestion before you act on it. A research stage (`stages/04-research/`) agrees on a question with you, reads primary sources and your project, and writes a one-page answer with a quote and a link behind each fact. A second reader tries to prove it wrong, then you go ahead, change something or drop the idea ([ADR 0021](docs/adr/0021-answer-one-question-about-a-chosen-suggestion-from-primary-sources.md)).
 - You can ask what to explore next, alone or in the same request as a batch of sources. A ranking stage (`stages/03-ranking/`) matches your findings to a short profile of each project in `subject.md`, checks the key facts online, and suggests up to five things to explore with the reason for each. You choose or decline, and later runs remember ([ADR 0020](docs/adr/0020-suggest-what-to-explore-from-every-checked-claim-and-let-the-owner-choose.md)).

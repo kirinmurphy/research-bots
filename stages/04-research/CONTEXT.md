@@ -78,7 +78,7 @@ Take the first row that fits the `open` answer, do it, and look again:
 1. **Start one,** as `stages/_shared/fresh-reader.md` says, with this prompt. Name the file without its folder:
 
    ```text
-   Follow stages/04-research/references/second-reader.md in the research-bots folder for answer file <answer file>, pass <n>.
+   Follow stages/04-research/references/second-reader.md in the research-bots folder for subject <subject>, answer file <answer file>, pass <n>.
    ```
 
    If the first pass, or the first one after a `Changed` line, could not run, write `- not checked by a second reader` under `## Second reader`.

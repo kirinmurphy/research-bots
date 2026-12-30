@@ -15,6 +15,7 @@ the files must be put right first, and the message says what; 2 the script could
 stages/02-parsing/references/findings.md describes the check file.
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -64,7 +65,8 @@ def main(argv):
         commands.add_parser(name, help=words).add_argument("file", metavar="check_file")
     options = parser.parse_args(argv)
     try:
-        path = Path(options.file).expanduser().resolve()
+        # Not resolve(): a subject folder may be a link, and the reader needs the name it has in storage.
+        path = Path(os.path.abspath(Path(options.file).expanduser()))
         if options.command == "start":
             message = start_check(path, options.again)
         elif options.command == "answer":
@@ -89,6 +91,7 @@ def main(argv):
 def start_check(findings, again):
     if not FINDINGS_NAME.fullmatch(findings.name):
         raise CannotRun(f"{findings} is not named findings.md or findings-<YYYY-MM-DD>.md")
+    subject_of(findings)  # refuse a misplaced file before anything is written
     title = read_title(findings.read_text(encoding="utf-8-sig"))
     if not title.startswith(TITLE_START):
         raise CannotRun(f'{findings} needs a "# {TITLE_START}<title>" heading')
@@ -213,8 +216,16 @@ def compare_with_findings(findings, changes):
 
 def reader_prompt(path, findings, number):
     return (f"Start a fresh reader for pass {number} with this prompt:\n"
-            f"Follow stages/02-parsing/references/coverage-check.md in the research-bots folder for source {path.parent.name}, "
+            f"Follow stages/02-parsing/references/coverage-check.md in the research-bots folder for subject {subject_of(path)}, "
+            f"source {path.parent.name}, "
             f"findings file {findings}, check file {path.name}, pass {number}.")
+
+
+def subject_of(path):
+    """The subject folder's name, from <subject>/02-parsing/findings/<id>/<file>. The reader starts without it."""
+    if len(path.parents) < 4 or path.parents[1].name != "findings" or path.parents[2].name != "02-parsing":
+        raise CannotRun(f"{path} is not in <subject folder>/02-parsing/findings/<id>/")
+    return path.parents[3].name
 
 
 def procedure_line():

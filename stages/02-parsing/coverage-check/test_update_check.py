@@ -25,8 +25,8 @@ class CheckFileCase(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.folder = Path(temp.name).resolve() / "web-1"
-        self.folder.mkdir()
+        self.folder = Path(temp.name).resolve() / "home-energy" / "02-parsing" / "findings" / "web-1"
+        self.folder.mkdir(parents=True)
         self.findings = self.folder / "findings.md"
         self.findings.write_text(findings(1, 2), encoding="utf-8")
         self.check = self.folder / "check.md"
@@ -61,10 +61,23 @@ class CheckFileCase(unittest.TestCase):
 class StartTest(CheckFileCase):
     def test_start_writes_the_file_and_the_readers_prompt(self):
         output = self.run_script("start", self.findings)
-        self.assertIn("for source web-1, findings file findings.md, check file check.md, pass 1.", output)
+        self.assertIn("for subject home-energy, source web-1, findings file findings.md, check file check.md, pass 1.", output)
         text = self.check.read_text(encoding="utf-8")
         self.assertTrue(text.startswith("fail: pass 1 not yet answered\n\n# Coverage check: Queues\n\n- Findings: findings.md\n- Procedure: research-bots@"))
         self.assertTrue(text.endswith("\n- Passes: 1 of at most 3\n"))
+
+    def test_names_a_linked_subject_folder_as_storage_does(self):
+        subject = self.folder.parents[2]
+        link = subject.with_name("garden")
+        link.symlink_to(subject, target_is_directory=True)
+        output = self.run_script("start", link / self.findings.relative_to(subject))
+        self.assertIn("for subject garden, source web-1", output)
+
+    def test_refuses_findings_outside_a_subject_folder(self):
+        misplaced = self.folder.parents[2] / "findings.md"
+        misplaced.write_text(findings(1), encoding="utf-8")
+        self.refuses("start", misplaced, saying="is not in <subject folder>", returncode=2)
+        self.assertFalse(misplaced.with_name("check.md").exists())
 
 
 class VerdictTest(CheckFileCase):
