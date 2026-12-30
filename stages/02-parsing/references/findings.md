@@ -81,7 +81,7 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 
 ## The check file
 
-What the fresh readers of the coverage check raised about one findings file, and how the parsing agent answered. It sits beside that file:
+What the fresh readers of the coverage check raised about one findings file, and how the parsing agent answered. `stages/02-parsing/coverage-check/update_check.py` writes everything in it but the readers' passes. It sits beside that file:
 
 | The check | Its name |
 | --- | --- |
@@ -117,14 +117,14 @@ Nothing to add.
 
 | Part | Written by | Rule |
 | --- | --- | --- |
-| First line | The parsing agent | `fail: pass <n> not yet answered` from the moment a pass opens, so a run that stops leaves a fail. When the loop ends, `pass` if the last pass changed nothing in the findings, or `fail: <why>` |
+| First line | The parsing agent | `fail: pass <n> not yet answered` from the moment a pass opens, so a run that stops leaves a fail. When the loop ends, `pass`, with a note when pass 3 corrected claims, or `fail: <why>` |
 | Title, `Findings` | The parsing agent | `# Coverage check: <the source's title>`, and the name of the findings file checked |
 | `Procedure` | The parsing agent | As in the findings file, but printed when this check runs |
 | `Passes` | The parsing agent | How many passes have opened, `of at most 3` |
 | Pass heading and suggestions | The fresh reader | The pass number, its model, and `as a subagent` or `as a new session`; then one line for each suggestion |
-| Outcome, at the end of each suggestion's line | The parsing agent | `Added as claim <n>.`, `Narrowed claim <n>.`, `Added a quote to claim <n>.`, `Dropped claim <n>.` or `Turned down: <reason>.` |
+| Outcome, at the end of each suggestion's line | The parsing agent | `Added as claim <n>.`, `Narrowed claim <n>.`, `Added a quote to claim <n>.`, `Dropped claim <n>.` or `Turned down: <reason>.` One suggestion can have several changes: `Narrowed claim 1. Added a quote to claim 1.` |
 
-`pass` means the last pass changed nothing, not that the reader agreed with every answer. The reasons for turning suggestions down are kept only here.
+`pass` means the last pass added and dropped no claim, not that the reader agreed with every answer. Older check files say `fail: three passes and pass 3 still changed the findings` even when pass 3 only corrected a claim; its outcomes show which. The reasons for turning suggestions down are kept only here.
 
 ## The index
 
