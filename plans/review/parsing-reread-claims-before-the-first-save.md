@@ -1,6 +1,6 @@
 ---
 id: jpvg4qad
-next_action: The change is merged; parse five new programming sources in the ordinary way, then run /plan-close on this plan to count them and decide whether the instruction stays.
+next_action: Five of the baseline sources are being parsed again to measure the merged instruction; run /plan-close on this plan to finish the count and decide whether the instruction stays.
 blocked_by: []
 depends_on: []
 related: [ayjubbfg, 6jd0wyp9, 2ipfjk5n, u0qhrwmp]
@@ -172,6 +172,14 @@ Add up the claims of all counted sources, then take the share flagged:
 
 Show the missed claims beside the share. The baseline average is 6 a source; if it is above 8, say so before recommending "keep", because the agent may be dropping claims to pass its own reread.
 
+**Changed on 2026-12-29: the count uses baseline sources parsed again.** The owner has no new sources waiting and chose this instead of waiting. These rules were written before any of them was parsed again:
+
+- **Sources:** 1 to 5 in the baseline table, in its order. Before the change, 26 of their 82 first-draft claims were flagged (32%), and pass 1 gave 31 missed claims.
+- **Same as before:** `claude-opus-5-6` parses and reads, each source gets a new agent for each, and only pass 1 is run and counted, by the table above.
+- **Kept apart:** each source is parsed from a temporary copy that holds no earlier findings or check file, so the parsing agent cannot see the old answers. Stored content does not change.
+- **Decision:** 20% or less, keep; 30% or more, remove; in between, parse sources 6 and 7 again too, then keep at 20% or less over all seven and otherwise remove. The warning about more than 8 missed claims a source stays.
+- **Weaker than new sources in one way:** the session that runs the count also judges the readers' suggestions, and it knows the baseline. Every suggestion turned down is therefore reported to the owner.
+
 **How far to trust the result.** Sources differ a lot, from 7% to 50%. Applying the rule above to sources drawn at random, with repeats, from the seven baseline ones gives:
 
 | If the instruction | Kept after five | Kept in the end |
@@ -223,7 +231,7 @@ This is enough for an instruction that is cheap to keep and easy to remove, not 
 
 ## Post-merge checks
 
-- [ ] Count the first five sources that qualify under "Measuring it", add their rows to a table in this plan, and give the owner the recommendation. Expected: 20% or less flagged. Needs the merge: ordinary parsing runs follow the merged procedure. This waits for the owner to parse five new sources. On 2026-12-29, at 965e25b, none of the 16 stored findings files was made with the merged procedure, so 0 of 5 are ready.
+- [ ] Count baseline sources 1 to 5, parsed again as "Measuring it" says, add their rows to a table in this plan, and give the owner the recommendation. Expected: 20% or less flagged. Needs the merge: ordinary parsing runs follow the merged procedure.
 - [ ] Record the owner's decision here. If they remove the instruction, open a pull request that deletes `reread.md` and the three places that name it. Expected: the decision is written down, and any removal is merged. Needs the merge: it depends on the count above.
 
 ## Documentation impact
@@ -241,7 +249,7 @@ Neither blocks the start.
 | Question | Default |
 | --- | --- |
 | Are the limits right: keep at 20% or less, remove at 30% or more? | Yes; change them only before the first new source is counted |
-| May the seven baseline sources be parsed again for a closer comparison, if the owner doubts the count? | No, unless the owner agrees to the cost then |
+| May the seven baseline sources be parsed again for a closer comparison, if the owner doubts the count? | Yes: the owner agreed on 2026-12-29, for five, or seven if five do not settle it |
 
 ## Decision Log
 
@@ -251,6 +259,7 @@ Neither blocks the start.
 - 2026-12-29: Only sources parsed for `programming` count, because the baseline has no other subject and a second one is about to be added.
 - 2026-12-29: The instruction has its own file, so that the fresh reader's rules stay the same.
 - 2026-12-29: The wording of `reread.md` stays as planned after the cold read. That reader answered every question as intended, and noted that a claim corrected after an "unsupported" suggestion gets no reread. That is the planned scope (first drafts and added claims), and widening it would change what is measured.
+- 2026-12-29: The owner chose to parse baseline sources again instead of waiting for five new ones, because none are waiting. The first five in the table are used, not picked by result.
 
 ## Not tested
 
