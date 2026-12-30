@@ -20,7 +20,7 @@ A name corrected from a transcript, or "a speaker" for someone the source does n
 
 ## Second pass: could someone put it in place?
 
-Start once every claim has been compared with its quotes. Apply both parts of the test in "What to take" in `references/findings.md` to each claim as it now reads. This pass may also look at the other claims and at the source: move an observation or measurement into the claim it supports before you drop it.
+Start once every claim has been compared with its quotes. Apply everything under "Could someone put it in place?" in `references/findings.md` to each claim as it now reads: both parts of the test, how to word the claim, and the list of what to leave out. Reword a claim that passes but is not worded as a step, without going beyond its quotes. This pass may also look at the other claims and at the source: move an observation or measurement into the claim it supports before you drop it.
 
 | Where a claim fails | What to do |
 | --- | --- |

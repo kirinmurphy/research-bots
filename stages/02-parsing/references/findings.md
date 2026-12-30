@@ -78,7 +78,7 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 1. You can finish "Someone would put this in place by …" with a concrete first step, using only what the claim and its quotes say.
 2. It tells them more than they would do anyway. Common knowledge fails, however true it is.
 
-Write the claim as that step. When the source advises it, say what to do: "Set the daily cap to 10,000 jobs". When the source only shows a practice someone already follows in their own work, in enough detail to copy, say who does it: "Ana's team caps retries at five", with the kind `fact`. When its quotes support neither, leave it out, even if a step could be guessed from it. A plan to try something is not a practice, and neither is a habit mentioned beside a result.
+Write the claim as that step. When the source advises it, say what to do: "Set the daily cap to 10,000 jobs". Offering a named technique, as in "you can make the check a script", counts as advice; saying that a tool is good does not. When the source only shows a practice someone already follows in their own work, in enough detail to copy, say who does it: "Ana's team caps retries at five", with the kind `fact`. When its quotes support neither, leave it out, even if a step could be guessed from it. A plan to try something is not a practice, and neither is a habit mentioned beside a result.
 
 Leave the claim out when it is only:
 
@@ -102,7 +102,7 @@ These examples are invented:
 | Half the failed jobs in the speaker's logs had been retried more than ten times | None: it says what happened, not what to do | Leave out by itself |
 | Retry limits should be sensible | None: which limit, and where? | Leave out: general advice |
 | Many teams now care more about reliable queues than fast ones | None | Leave out: what people think |
-| QueueCo rebuilt its dashboard on top of its own queue | None: it says what they built, and gives no step to copy | Leave out: a description |
+| QueueCo rebuilt its dashboard on top of its own queue | None: it says what they built, and advises nobody to do the same | Leave out: a description |
 | QueueCo is great for small jobs, but not for large ones | None: nobody is told to use it, or shown using it | Leave out: how a tool behaves |
 | A simpler queue has fewer bugs | None: "simplify it" names no method | Leave out: common knowledge |
 
