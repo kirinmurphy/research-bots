@@ -50,7 +50,7 @@ In every run:
 
 ## Several sources at once
 
-When the owner names several sources, take in only those. For a playlist or channel, follow "List a playlist or channel" in `stages/01-intake/references/tools.md`. Do steps 1 and 3 once, steps 2 and 4 to 7 for each source in turn, then step 8 once. One that fails or needs an answer waits while the rest go on, but when YouTube refuses the connection, leave the other videos too. Report once: a table with each source's result, then every question. If the owner also asked for parsing, parse those now in `INDEX.md`, the ones that were already stored included, before reporting, and end with this stage's closing line, then parsing's.
+When the owner names several sources, take in only those. For a playlist or channel, follow "List a playlist or channel" in `stages/01-intake/references/tools.md`. Do steps 1 and 3 once, steps 2 and 4 to 7 for each source in turn, then steps 8 and 9 once. One that fails or needs an answer waits while the rest go on, but when YouTube refuses the connection, leave the other videos too. Report once: a table with each source's result, then every question. If the owner also asked for parsing, parse those now in `INDEX.md`, the ones that were already stored included, before step 9, and end with this stage's closing line, then parsing's.
 
 When the owner also asked what to explore, for one source or several, first follow "With intake or parsing in the same request" in `stages/03-ranking/CONTEXT.md`, which asks every question before anything is taken in. Then take in, parse and rank, and report once, as it says.
 

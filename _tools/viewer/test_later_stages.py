@@ -354,7 +354,11 @@ class LaterStagesTest(unittest.TestCase):
     def test_names_a_quote_that_is_not_in_the_stored_text(self):
         self.copies[1] = self.copy(PAGE, "Changed. Alerts exist.")
         page = self.load()
-        self.assertIsNone(self.item("claims", PAGE, "findings.md", 1, page=page)["quotes"][0]["at"])
+        claim = self.item("claims", PAGE, "findings.md", 1, page=page)
+        self.assertIsNone(claim["quotes"][0]["at"])
+        self.assertEqual(links(claim["from"], "Source")[0]["note"], "1 quote(s), 0 marked in the stored text")
+        self.assertEqual(links(self.item("claims", PAGE, "findings.md", 2, page=page)["from"], "Source")[0]["note"],
+                         "1 quote(s), marked in the stored text")
         self.assertEqual([lost["target"] for lost in page["broken"]], ["the quote of claim 1 in the stored text"])
 
     # Waiting for the owner
@@ -395,7 +399,37 @@ class LaterStagesTest(unittest.TestCase):
         [uncited] = self.item("claims", VIDEO, "findings.md", 2, page=page)["to"]
         self.assertEqual(cited["text"], "")
         self.assertEqual(uncited["text"], "What became of this claim was not recorded.")
-        self.assertEqual(self.item("claims", PAGE, "findings.md", 2, page=page)["to"][0]["text"], "Not ranked yet")
+        self.assertIn("Not known", self.item("claims", PAGE, "findings.md", 2, page=page)["to"][0]["text"])
+        (self.subject / f"03-ranking/shortlists/{RUN}.md").unlink()
+        self.assertEqual(self.item("claims", PAGE, "findings.md", 2)["to"][0]["text"], "Not ranked yet")
+
+    def test_a_damaged_reasoning_file_is_not_taken_for_a_run_that_recorded_none_or_read_nothing(self):
+        path = f"03-ranking/reasoning/{RUN}.md"
+        self.change(path, "## Sources read", "## Sources")
+        self.assertIn("Not known", self.item("claims", PAGE, "findings.md", 2)["to"][0]["text"])
+        file = self.write(path, REASONING)
+        file.chmod(0)
+        try:
+            if os.access(file, os.R_OK):
+                self.skipTest("this user can read every file")
+            page = self.load()
+        finally:
+            file.chmod(0o644)
+        self.assertEqual(self.item("runs", RUN, page=page)["warnings"], ["The reasoning for this run could not be read."])
+        self.assertIn("Not known", self.item("claims", PAGE, "findings.md", 2, page=page)["to"][0]["text"])
+
+    def test_names_a_claim_line_it_cannot_read_and_findings_the_index_leaves_out(self):
+        idea_path = self.change("03-ranking/recommendations/batch-alerts.md", ", findings.md, claim 1", " findings.md claim 1")
+        (self.subject / "02-parsing/INDEX.md").write_text(self.index().replace(f"| {PAGE} |", "| web-invented-other |"), encoding="utf-8")
+        problems = {problem["path"]: problem["reason"] for problem in self.load()["problems"]}
+        self.assertIn("Cannot read this line under Claims", problems[str(idea_path)])
+        self.assertEqual(problems[str(self.subject / "02-parsing/findings" / PAGE)], "parsing's index has no row for it")
+
+    def test_only_the_owners_decisions_are_shown_as_theirs(self):
+        self.write("03-ranking/recommendations/batch-alerts.md", idea("Send alerts in batches", (PAGE, "findings.md", 1), history=[
+            f"{EARLIER}: suggested in shortlists/{EARLIER}.md", f"{RUN}: not suggested: every source it cites was rejected"]))
+        decision = next(group for group in self.item("ideas", "batch-alerts")["to"] if group["label"] == "Your decision")
+        self.assertEqual((decision["links"], decision["text"]), ([], "Not made yet"))
 
     def test_a_run_without_a_shortlist_is_unfinished_and_nothing_waits_on_it(self):
         (self.subject / f"03-ranking/shortlists/{RUN}.md").unlink()

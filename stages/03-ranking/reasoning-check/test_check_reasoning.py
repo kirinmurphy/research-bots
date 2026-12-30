@@ -250,9 +250,46 @@ class ReasoningCheckTest(unittest.TestCase):
 
     def test_compared_with_names_the_run_before(self):
         self.reason(("Compared with: 2026-12-28", "Compared with: none"))
-        self.assert_problems("there is a shortlist 2026-12-28")
+        self.assert_problems('says "none", but the newest earlier shortlist is 2026-12-28')
         self.reason(("Compared with: none", "Compared with: 2026-12-27"))
-        self.assert_problems('names "2026-12-27", which is not an earlier shortlist')
+        self.assert_problems('says "2026-12-27", but the newest earlier shortlist is 2026-12-28')
+        self.write("shortlists", "2026-12-27", EARLIER)
+        self.write("shortlists", "2027-01-11", EARLIER)
+        self.assert_problems('says "2026-12-27", but the newest earlier shortlist is 2026-12-28')
+        self.write_shortlist()
+        self.reason(("Compared with: 2026-12-27", f"Compared with: {RUN}"))
+        self.assert_problems(f'says "{RUN}", but the newest earlier shortlist is 2026-12-28')
+
+    def test_an_idea_listed_twice_is_named(self):
+        self.reason(("- batch-alerts: New source", "- batch-alerts: Bogus cause\n- batch-alerts: New source"),
+                    ("| batch-alerts | Medium", "| batch-alerts | Bogus | Bogus | Bogus |\n| batch-alerts | Medium"))
+        self.assert_problems("batch-alerts is listed twice under What moved", '"Bogus cause" is not a cause',
+                             "batch-alerts has more than one row under How the candidates compare")
+
+    def test_a_row_of_the_index_that_cannot_be_read_is_named(self):
+        index = self.subject / "02-parsing" / "INDEX.md"
+        index.write_text(index.read_text(encoding="utf-8") + "| web-invented-three | Invented |\n", encoding="utf-8")
+        self.assert_problems("a row that cannot be read: web-invented-three | Invented")
+
+    def test_a_recommendation_needs_claims_that_can_be_read_and_a_known_status(self):
+        self.change("recommendations", "batch-alerts", ("- web-invented-page, findings.md, claim 6:", "- web-invented-page findings.md claim 6:"))
+        self.assert_problems("batch-alerts.md: Cannot read this line under Claims: - web-invented-page findings.md claim 6")
+        self.write("recommendations", "batch-alerts", idea(disagree=(ON_YES,)))
+        self.assert_problems("batch-alerts.md names no claim it rests on")
+        self.write("recommendations", "batch-alerts", idea(("web-invented-page", 6), status="Suggested"))
+        self.assert_problems('batch-alerts.md: its Status is "Suggested". Use suggested, chosen, declined or done')
+
+    def test_a_disagreement_affects_only_topics_that_hold_its_claims(self):
+        self.reason(("Affects: T2 (Yes)", "Affects: T2 (Yes), T4 (both)"))
+        self.assert_problems("D1 says that it affects T4, which holds none of its claims for or against")
+
+    def test_a_shortlist_that_repeats_a_position_or_a_disagreement_or_links_another_idea_is_named(self):
+        self.write_shortlist(("| 2 | Cache", "| 1 | Cache"))
+        self.assert_problems("Shortlist: Explore 1 is used for more than one entry")
+        self.write_shortlist(("| D1, depends |", "| D1, unresolved / D1, depends |"))
+        self.assert_problems("Shortlist: Explore 1 names D1 more than once")
+        self.write_shortlist(("[chosen](../recommendations/courier-jobs-table.md)", "[chosen](../recommendations/batch-alerts.md)"))
+        self.assert_problems("a line for T1 links batch-alerts, which is not its idea")
 
     # Disagreements in the reasoning file.
 

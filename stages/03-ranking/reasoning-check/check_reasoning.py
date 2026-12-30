@@ -12,6 +12,7 @@ a disagreement nobody wrote down. stages/03-ranking/references/reasoning.md desc
 import re
 import sys
 from collections import namedtuple
+from itertools import chain
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "_tools" / "records"))
@@ -22,8 +23,10 @@ from ranking import (
     EXPLORE,
     LABELS,
     MOVES,
+    RUN_NAME,
     SECTION_OF,
     SOURCES,
+    STATUSES,
     TYPES,
     UNPLACED,
     claims_of,
@@ -32,6 +35,7 @@ from ranking import (
     read_reasoning,
     read_recommendation,
     read_shortlist,
+    repeated,
     run_order,
     side_of,
     topics_of,
@@ -110,15 +114,12 @@ def load_run(folder, name):
         shortlist = read_shortlist(read_needed(ranking / "shortlists" / f"{name}.md"))
         problems += [f"Shortlist: {problem}" for problem in shortlist.problems]
     compared_with = reasoning.fields.get("Compared with", "")
-    earlier = None
-    if (ranking / "shortlists" / f"{compared_with}.md").is_file():
-        earlier = read_shortlist(read_needed(ranking / "shortlists" / f"{compared_with}.md"))
-    elif compared_with != "none":
-        problems.append(f'Compared with names "{compared_with}", which is not an earlier shortlist or none')
-    else:
-        before = [path.stem for path in (ranking / "shortlists").glob("*.md") if run_order(path.stem) < run_order(name)]
-        if before:
-            problems.append(f"Compared with says none, but there is a shortlist {max(before, key=run_order)}")
+    before = [path.stem for path in (ranking / "shortlists").glob("*.md")
+              if RUN_NAME.match(path.stem) and run_order(path.stem) < run_order(name)]
+    newest = max(before, key=run_order, default="none")
+    if compared_with != newest:
+        problems.append(f'Compared with says "{compared_with}", but the newest earlier shortlist is {newest}')
+    earlier = read_shortlist(read_needed(ranking / "shortlists" / f"{newest}.md")) if before else None
     return Run(folder, name, reasoning, shortlist, earlier), problems
 
 
@@ -162,15 +163,14 @@ def source_problems(run, claims):
 
 def index_problems(run):
     """Compared only before the shortlist exists: a source parsed or rejected later must not fail a finished run."""
-    in_use, rejected = {}, set()
+    in_use, rejected, problems = {}, set(), []
     for row in read_index(read_needed(run.folder / "02-parsing" / "INDEX.md")).rows:
         if len(row) < 5:
-            continue
-        if row[4].endswith(REJECTED):
+            problems.append(f"Parsing's index has a row that cannot be read: {' | '.join(row)}")
+        elif row[4].endswith(REJECTED):
             rejected.add(row[0])
         else:
             in_use[row[0]] = Path(row[2]).name
-    problems = []
     for source, file in in_use.items():
         listed = run.reasoning.sources.get(source)
         if listed is None:
@@ -248,6 +248,8 @@ def disagreement_problems(run):
         for number, side in found.affects.items():
             if number not in topics:
                 problems.append(f"{found.number} affects {number}, but there is no such topic")
+            elif not {*topics[number].claims_for, *topics[number].claims_against} & {*chain(*found.sides.values())}:
+                problems.append(f"{found.number} says that it affects {number}, which holds none of its claims for or against")
             elif side != side_from_claims(topics[number], found):
                 problems.append(f"{found.number} puts {number} on side {side}, but its Claims for put it on "
                                 f"{side_from_claims(topics[number], found)}")
@@ -296,6 +298,11 @@ def idea_problems(run, idea):
             for topic in topics for source, number in claims_of(topic)}
     problems = [f"{idea}.md cites {claim.source}, {claim.file}, claim {claim.number}, which none of its topics holds"
                 for claim in file.claims if claim[:3] not in held]
+    problems += [f"{idea}.md: {problem}" for problem in file.problems]
+    if not file.claims and not file.problems:
+        problems.append(f"{idea}.md names no claim it rests on")
+    if file.fields.get("Status") not in STATUSES:
+        problems.append(f'{idea}.md: its Status is "{file.fields.get("Status", "")}". Use {listing(STATUSES, "or")}')
     if file.fields.get("Type") not in TYPES:
         problems.append(f'{idea}.md: its Type is "{file.fields.get("Type", "")}". Use {listing(TYPES, "or")}')
     # A file the owner has decided on stays as it was.
@@ -377,14 +384,19 @@ def read_entries(run):
             own = [topics[number] for number in numbers if number in topics]
             if own:
                 entries.append(Entry(listing(numbers), section, own, mentions))
-            problems += misplaced_ideas(run, section, line) if not numbers else []
+            problems += misplaced_ideas(run, section, line, own)
     return entries, problems
 
 
-def misplaced_ideas(run, section, line):
-    """A line that names no topic may still link an idea that this run put in another group."""
+def misplaced_ideas(run, section, line, own):
+    """An idea the line links must be its topics' own. A line with no topic may link one this run put in the same group."""
+    linked = dict.fromkeys(re.findall(r"recommendations/([\w.-]+)\.md", line))
+    ideas = {topic.idea for topic in own if topic.idea}
+    if ideas:
+        return [f"Shortlist: a line for {listing(topic.number for topic in own)} links {idea}, which is not its idea"
+                for idea in linked if idea not in ideas]
     return [f"Shortlist: {idea} is under {section}; the reasoning file puts it under {SECTION_OF[topic.group]}"
-            for idea in dict.fromkeys(re.findall(r"recommendations/([\w.-]+)\.md", line))
+            for idea in linked
             for topic in topics_of(run.reasoning.topics, idea)[:1]
             if topic.group and SECTION_OF[topic.group] != section]
 
@@ -407,6 +419,8 @@ def place_problems(run, entries):
 def entry_problems(run, entry, entries):
     problems = []
     named = {mention.number: mention for mention in entry.mentions}
+    problems += [f"Shortlist: {entry.name} names {number} more than once"
+                 for number in repeated([mention.number for mention in entry.mentions])]
     affecting = {found.number: found for found in run.reasoning.disagreements if side_of(entry.topics, found)}
     for number in sorted(named.keys() - affecting.keys()):
         problems.append(f"Shortlist: {entry.name} names {number}, which does not affect it")

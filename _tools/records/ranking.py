@@ -24,6 +24,7 @@ CANDIDATE = "candidate"
 LABELS = ("depends", "superseded", "unresolved")
 BOTH = "both"
 TYPES = ("tool to try", "practice to change", "experiment to run")
+STATUSES = ("suggested", "chosen", "declined", "done")
 
 TOGETHER = "What the sources say together"
 DISAGREEMENTS = "Where sources disagree"
@@ -64,7 +65,7 @@ Shortlist = namedtuple("Shortlist", "fields explore lines sources sections probl
 Suggestion = namedtuple("Suggestion", "position title idea project type disagreement")
 # One disagreement an entry names, with the entries it names on the other side: ("Explore", 1) or ("T", "T4").
 Mention = namedtuple("Mention", "number label others")
-Recommendation = namedtuple("Recommendation", "title fields sections claims disagreements history")
+Recommendation = namedtuple("Recommendation", "title fields sections claims disagreements history problems")
 IdeaClaim = namedtuple("IdeaClaim", "source file number text")
 
 
@@ -222,7 +223,9 @@ def read_comparison(lines, problems):
     columns, rows = read_table(lines)
     if columns:
         problems += missing_columns(COMPARISON, COMPARISON_COLUMNS, columns)
-    return {row.get("Candidate", ""): row for row in rows}
+    names = [row.get("Candidate", "") for row in rows]
+    problems += [f"{name} has more than one row under {COMPARISON}" for name in repeated(names)]
+    return dict(zip(names, rows))
 
 
 def read_moves(lines, problems):
@@ -231,7 +234,9 @@ def read_moves(lines, problems):
         match = MOVE_LINE.match(line)
         if line in EMPTY_LINES:
             continue
-        if match:
+        if match and match.group(1) in moves:
+            problems.append(f"{match.group(1)} is listed twice under {MOVES}")
+        elif match:
             moves[match.group(1)] = (match.group(2).strip(), match.group(3) or "")
         else:
             problems.append(f"Cannot read this line under {MOVES}: {line}")
@@ -266,6 +271,8 @@ def read_shortlist(text):
         explore.append(Suggestion(
             int(row["#"]), row.get("Recommendation", ""), idea.group(1), row.get("Project", ""),
             row.get("Type", ""), row.get("Disagreement", "")))
+    problems += [f"Explore {position} is used for more than one entry"
+                 for position in repeated([suggestion.position for suggestion in explore])]
     lines = {
         section: [line for line in sections.get(section, []) if line.startswith("- ") and line not in EMPTY_LINES]
         for section in SECTION_OF.values() if section != EXPLORE}
@@ -313,12 +320,17 @@ def is_settled(settled):
 
 def read_recommendation(text):
     header, sections = read_sections(text)
-    claims = [IdeaClaim(match.group(1), match.group(2), int(match.group(3)), match.group(4))
-              for match in map(IDEA_CLAIM.match, sections.get("Claims", [])) if match]
+    claims, problems = [], []
+    for line in sections.get("Claims", []):
+        match = IDEA_CLAIM.match(line)
+        if match:
+            claims.append(IdeaClaim(match.group(1), match.group(2), int(match.group(3)), match.group(4)))
+        elif line.startswith("- "):  # A claim's quotes are indented under it.
+            problems.append(f"Cannot read this line under Claims: {line}")
     disagreements = [match.group(1) for match in map(IDEA_DISAGREEMENT.match, sections.get("Where this comes from", []))
                      if match]
     history = [match.groups() for match in map(HISTORY_LINE.match, sections.get("History", [])) if match]
-    return Recommendation(read_title(text), read_fields(header), sections, claims, disagreements, history)
+    return Recommendation(read_title(text), read_fields(header), sections, claims, disagreements, history, problems)
 
 
 def topics_of(topics, idea):

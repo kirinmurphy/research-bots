@@ -105,7 +105,7 @@ Before using a `suggested` file again, look at each source it cites in the parsi
 - **Parsed again since:** copy its claims afresh from the findings file the row names now, and drop one that is no longer there.
 - **Marked ` (rejected)`:** drop its claims.
 
-If that would leave none, keep them, do not suggest the idea, and add a History line saying why.
+If that would leave none, keep them, do not suggest the idea, and add the History line `<date>: not suggested: <why>`.
 
 ## What may change
 

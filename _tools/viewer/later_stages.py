@@ -51,7 +51,7 @@ FILE_LINK = re.compile(
     r"|(?<![\w/(`\[])((?:\.\./)*(?:0\d-[a-z]+/)?(?:shortlists|reasoning|recommendations|answers)/[\w.-]+\.md)")
 STORED_FILE = re.compile(r"(shortlists|reasoning|recommendations|answers)/([\w.-]+)\.md$")
 VIEW_OF_FOLDER = {"shortlists": "runs", "reasoning": "runs", "recommendations": "ideas", "answers": "research"}
-NOT_A_DECISION = ("suggested", "first step rewritten")
+NOT_A_DECISION = ("suggested", "not suggested", "first step rewritten")
 LABEL_WORDS = {
     "depends": "Both hold, under different conditions",
     "superseded": "One side has been replaced",
@@ -110,8 +110,11 @@ class Subject:
     def __init__(self, folder, texts, problems, broken):
         self.folder, self.name, self.texts = folder, folder.name, texts
         self.problems, self.broken = problems, broken
+        self.unreadable = set()
+        self.parsing_index = folder / "02-parsing" / "INDEX.md"
         self.in_use, self.rejected = self.read_parsing_index()
         self.findings = self.read_findings()
+        self.name_findings_without_a_row()
         ranking = folder / "03-ranking"
         self.reasonings = self.read_each(ranking / "reasoning", read_reasoning, RUN_NAME)
         self.shortlists = self.read_each(ranking / "shortlists", read_shortlist, RUN_NAME)
@@ -129,6 +132,7 @@ class Subject:
             return ""
         except OSError as error:
             self.problems.append(problem(path, error))
+            self.unreadable.add(path)
             return None
 
     def files(self, folder):
@@ -138,6 +142,7 @@ class Subject:
             return []
         except OSError as error:
             self.problems.append(problem(folder, error))
+            self.unreadable.add(folder)
             return []
 
     def read_each(self, folder, reader, names=None):
@@ -150,13 +155,13 @@ class Subject:
             if text is None:
                 continue
             found[path.stem] = read = reader(text)
-            unread = getattr(read, "problems", []) if names else [] if read_title(text) else ["it has no heading"]
+            unread = [*getattr(read, "problems", []), *([] if names or read_title(text) else ["it has no heading"])]
             self.problems += [{"path": str(path), "reason": reason} for reason in unread]
         return found
 
     def read_parsing_index(self):
         """The findings file each source's row names, and the sources whose findings were rejected."""
-        rows = [row for row in read_index(self.read(self.folder / "02-parsing" / "INDEX.md") or "").rows if len(row) >= 5]
+        rows = [row for row in read_index(self.read(self.parsing_index) or "").rows if len(row) >= 5]
         return ({row[0]: row[2].rpartition("/")[2] for row in rows}, {row[0] for row in rows if row[4].endswith(REJECTED)})
 
     def read_findings(self):
@@ -174,6 +179,12 @@ class Subject:
                     self.problems.append({"path": str(path), "reason": "it holds no claims"})
                 findings[folder.name, path.name] = (read_fields(text.partition("\n## ")[0]), claims)
         return findings
+
+    def name_findings_without_a_row(self):
+        """The overview counts what the index names, so stored findings it leaves out must not go unseen."""
+        if self.parsing_index not in self.unreadable:
+            self.problems += [{"path": str(self.folder / "02-parsing" / "findings" / source), "reason": "parsing's index has no row for it"}
+                              for source in dict.fromkeys(source for source, _ in self.findings) if source not in self.in_use]
 
     # Links
 
@@ -239,9 +250,23 @@ class Subject:
         return self.shortlists[run].explore if run in self.shortlists else []
 
     def sources_read(self, run):
-        """The findings file the run read for each source. Runs before reasoning files list them in the shortlist."""
-        kept_in = self.reasonings.get(run) or self.shortlists[run]
-        return kept_in.sources
+        """The findings file the run read for each source."""
+        return self.kept_in(run).sources
+
+    def kept_in(self, run):
+        """The file that lists the run's sources: runs before reasoning files list them in the shortlist."""
+        return self.reasonings.get(run) or self.shortlists[run]
+
+    def reasoning_is_unreadable(self, run):
+        return bool({self.reasoning_path(run), self.reasoning_path(run).parent} & self.unreadable)
+
+    def may_have_read_more(self):
+        """Whether a file that could not be read, or only in part, may hide that a run read a claim."""
+        reasoning, shortlists = self.folder / "03-ranking" / "reasoning", self.folder / "03-ranking" / "shortlists"
+        hidden = any(path in (reasoning, shortlists) or path.parent == reasoning
+                     or (path.parent == shortlists and path.stem not in self.reasonings) for path in self.unreadable)
+        return hidden or any(not self.sources_read(run) or any(SOURCES in reason for reason in self.kept_in(run).problems)
+                             for run in self.runs)
 
     def positions(self, run):
         return {suggestion.idea: suggestion.position for suggestion in self.explore(run)}
@@ -287,7 +312,7 @@ class Subject:
         header = [[name, value] for name, value in fields.items() if name not in ("Source", "File")]
         return self.item(
             "claim", claim.text, [f"Claim {claim.number}", f"{source}, {file}"],
-            [group("Source", [self.link_to_source(source, where, f"{len(quotes)} quote(s), marked in the stored text")])],
+            [group("Source", [self.link_to_source(source, where, marked_quotes(quotes))])],
             self.claim_led_to(source, file, claim.number),
             source=source, quotes=quotes, fields=[*map(list, claim.fields), *header], warnings=warnings)
 
@@ -299,14 +324,15 @@ class Subject:
                 continue
             if run in self.reasonings:
                 groups.append(self.claim_in_run(run, (source, number)))
-            else:
+            elif not self.reasoning_is_unreadable(run):
                 unrecorded.append(link(f"Run of {run}", address("subjects", self.name, "runs", run)))
         if citing:
             groups.append(group("Ideas that quote it", [self.idea_link(name, "") for name in citing]))
         if unrecorded:
             groups.append(group("Read by runs that recorded no reasoning", unrecorded,
                                 "" if citing else "What became of this claim was not recorded."))
-        return groups or [group("Ranking", text="Not ranked yet")]
+        unranked = "Not known: which sources a ranking run read is missing or cannot be read" if self.may_have_read_more() else "Not ranked yet"
+        return groups or [group("Ranking", text=unranked)]
 
     def claim_in_run(self, run, claim):
         reasoning, to = self.reasonings[run], address("subjects", self.name, "runs", run)
@@ -354,6 +380,8 @@ class Subject:
             warnings.append("This run is unfinished: it has no shortlist.")
         if reasoning:
             blocks += self.reasoning_blocks(run)
+        elif self.reasoning_is_unreadable(run):
+            warnings.append("The reasoning for this run could not be read.")
         else:
             warnings.append("The reasoning was not recorded for this run.")
         fields = (shortlist or reasoning).fields
@@ -511,6 +539,11 @@ def read_answer(text):
 def counted(*counts):
     """Such as ["2 runs", "1 idea"], or an empty list when there is nothing at all."""
     return [f"{count} {one if count == 1 else many}" for count, one, many in counts] if any(each[0] for each in counts) else []
+
+
+def marked_quotes(quotes):
+    marked = sum(1 for each in quotes if each["at"])
+    return f"{len(quotes)} quote(s), " + ("marked in the stored text" if marked == len(quotes) else f"{marked} marked in the stored text")
 
 
 def unique(links):
