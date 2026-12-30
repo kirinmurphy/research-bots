@@ -12,6 +12,8 @@ One per copy, in its folder.
 - Id: <id>
 - Kind: YouTube video | web page | document file | pasted text
 - Source: <URL, or a document's original full path; "pasted by the owner" for pasted text>
+- Published: <YYYY-MM-DD, YYYY-MM or YYYY, with " (updated)" after it when it is a last-changed date; or "unknown">
+- Publisher: <the channel, site or organization that put it out, after a written source's named author, such as "Ana Example, on Small Team Notes"; or "unknown">
 - Taken in: <YYYY-MM-DD>
 - How: <the exact commands, with the tool's version, such as "trafilatura 2.4.0"; or "copied" or "pasted">
 - File: <the stored file's name; for a web page, "page.md (backup: page.html)">
@@ -22,8 +24,27 @@ One per copy, in its folder.
 ```
 
 - **Title:** take it from the source itself (the first heading of a web page's `page.md`, a document's heading). For pasted text, use the name the owner gave it, if any. For a YouTube video, run `curl -sS --fail "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=<video id>"` and use its `title`, even when a playlist shows another; if that fails, use the id.
+- **Published and Publisher:** find them as "The date and the publisher" below says.
 - **Procedure:** the line `python3 -I _tools/records/procedure_line.py 01-intake` prints. It tells a later reader which version of these rules produced the record.
 - **Earlier copy:** write it when `sources/` or `failed/` already holds a copy of the same source: the same video id, URL or file path, or the page a saved PDF was made from. Of several, name the newest one in `sources/`, or the newest in `failed/` when `sources/` has none, because a failed copy may be deleted later. For pasted text, write it only when the owner says it is the same source. Never edit the earlier copy's record: the review page works out the link back.
+
+### The date and the publisher
+
+| Source | `Published` | `Publisher` |
+| --- | --- | --- |
+| YouTube video | The command below | `author_name` in the answer that gave the title |
+| Web page | The date the page shows, in `page.md` or `page.html`. When it shows a last-changed date, use that one with ` (updated)`, even beside a first date, because the stored text is that version | The author, and the site or organization the page names. Look in `page.html` too, since the extracted text can lose the author |
+| Document file | The date it states, never the file's own date | The author, and the organization it names |
+| Pasted text | What the text or the owner says | What the text or the owner says |
+
+```bash
+curl -sS -L --fail -H "Accept-Language: en-US" "https://www.youtube.com/watch?v=<video id>" \
+  | grep -oE '"publishDate":\{"simpleText":"[^"]*"' | head -1
+```
+
+It prints a date such as `Nov 6, 2026`, which the record writes as `2026-11-06`. Without the language header the date can come as `06.11.2026`, which could be read as June 11.
+
+Write `unknown` for a date or publisher the source does not give, or when the command prints nothing or no full date with the month's name. Say so in the report and carry on: neither ever stops a source from being stored. Never guess one.
 
 ## `check.md`
 

@@ -34,7 +34,7 @@ Your content stays in your storage folder; this repository holds only the workfl
 | Source | One video, web page, document or pasted text |
 | Copy | A source as it was stored on one day. Taking the source in again makes a second copy |
 | Record | `source.md`, beside each copy: where it came from, when and how |
-| Claim | One thing a source says, with the exact words that say it. It may be wrong: parsing records it and does not judge it |
+| Claim | One thing a source says, with the exact words that say it and how the speaker knows it. It may be wrong: parsing records it and does not judge it |
 | Findings | All the claims taken from one copy for one subject, in one file |
 | Fresh reader | An agent that checks work without having seen how it was made. In research it is called the second reader |
 | Profile | A page about one of your projects: its goals, open work and past decisions, which ranking compares claims with |

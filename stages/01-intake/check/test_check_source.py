@@ -67,8 +67,9 @@ class CheckSourceTest(unittest.TestCase):
         self.folder = self.temp / "copy"
         self.folder.mkdir()
 
-    def record(self, kind, file, source="https://example.com"):
-        self.write("source.md", f"# A title\n\n- Kind: {kind}\n- Source: {source}\n- File: {file}\n")
+    def record(self, kind, file, source="https://example.com",
+               dated="- Published: 2026-11-06\n- Publisher: Small Team Talks\n"):
+        self.write("source.md", f"# A title\n\n- Kind: {kind}\n- Source: {source}\n{dated}- File: {file}\n")
 
     def write(self, name, content):
         (self.folder / name).write_bytes(content.encode() if isinstance(content, str) else content)
@@ -130,6 +131,28 @@ class CheckSourceTest(unittest.TestCase):
         self.record("podcast", "pasted.md")
         self.write("pasted.md", "text")
         self.assert_does_not_run("Kind")
+
+    def test_every_allowed_form_of_published_passes(self):
+        self.write("pasted.md", "text")
+        for value in ("2026-11-06", "2026-11", "2026", "2026-11-06 (updated)", "2026 (updated)", "unknown"):
+            with self.subTest(value):
+                self.record("pasted text", "pasted.md", dated=f"- Published: {value}\n- Publisher: unknown\n")
+                self.assert_passes()
+
+    def test_does_not_run_without_a_usable_published_line(self):
+        self.write("pasted.md", "text")
+        for line in ("", "- Published:\n", *(f"- Published: {value}\n" for value in (
+                "Nov 6, 2026", "06.11.2026", "2026-13-01", "2026-02-30", "2026-11-06 (guess)", "unknown (updated)"))):
+            with self.subTest(line):
+                self.record("pasted text", "pasted.md", dated=f"{line}- Publisher: Small Team Talks\n")
+                self.assert_does_not_run("Published line")
+
+    def test_does_not_run_without_a_publisher(self):
+        self.write("pasted.md", "text")
+        for line in ("", "- Publisher:\n", "- Publisher:  \n"):
+            with self.subTest(line):
+                self.record("pasted text", "pasted.md", dated=f"- Published: 2026-11-06\n{line}")
+                self.assert_does_not_run("Publisher line")
 
     def test_does_not_run_when_the_file_line_names_another_file(self):
         self.record("pasted text", "other.md")

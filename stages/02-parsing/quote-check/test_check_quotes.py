@@ -20,21 +20,30 @@ SOURCE_TEXT = (
 )
 
 
-def claim(number, *quotes, text="An invented claim."):
+SPEAKERS = "- Speakers: Ana Example (works at QueueCo)"
+STAKE = "- Stake: Ana's employer sells a hosted queue"
+QUOTE = "The cat sat down."
+
+
+def claim(number, *quotes, text="An invented claim.", support=("- Basis: asserted",)):
     lines = [f"### {number}. {text}", ""]
     lines += [f'- Quote: "{quote}"' for quote in quotes]
-    lines += ["- Kind: fact", "- Evidence offered: none", "- Status: unverified", ""]
+    lines += ["- Kind: fact", *support, "- Status: unverified", ""]
     return "\n".join(lines)
 
 
-def findings(*claims, source=SOURCE_ID, file=SOURCE_FILE, extra_header=""):
+def older_findings(*claims):
+    return findings(*claims, about=())
+
+
+def findings(*claims, source=SOURCE_ID, file=SOURCE_FILE, about=(SPEAKERS, STAKE)):
     header = ["# Findings: An invented video", ""]
     if source is not None:
         header.append(f"- Source: {source}")
     if file is not None:
         header.append(f"- File: {file}")
-    header += ["- Parsed: 2026-12-18, by an invented model", "- Procedure: research-bots@abc1234"]
-    body = "\n".join(header) + "\n" + extra_header + "\n## Summary\n\nAn invented summary.\n\n## Claims\n\n"
+    header += [*about, "- Parsed: 2026-12-18, by an invented model", "- Procedure: research-bots@abc1234"]
+    body = "\n".join(header) + "\n\n## Summary\n\nAn invented summary.\n\n## Claims\n\n"
     body += "\n".join(claims)
     return body + "\n## Open questions\n\n- An invented question?\n"
 
@@ -120,7 +129,7 @@ class QuoteCheckTest(unittest.TestCase):
     def test_claim_without_quote_fails(self):
         result = self.run_check(findings(
             claim(1, "The cat sat down."),
-            "### 2. A claim with nothing behind it.\n\n- Kind: opinion\n- Evidence offered: none\n- Status: unverified\n",
+            "### 2. A claim with nothing behind it.\n\n- Kind: opinion\n- Basis: asserted\n- Status: unverified\n",
         ))
         self.assert_fails(result, "Claim 2", "no quote")
 
@@ -204,6 +213,83 @@ class QuoteCheckTest(unittest.TestCase):
     def test_file_naming_another_file_fails(self):
         result = self.run_check(findings(claim(1, "The cat sat down."), file="page.md"))
         self.assert_fails(result, "File", "page.md", SOURCE_FILE)
+
+    # Who speaks, what they gain, and how each claim is supported.
+
+    def assert_passes(self, result):
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def run_older(self, text):
+        self.findings.write_text(text, encoding="utf-8")
+        return self.run_check(None, "--older", str(self.findings), str(self.source))
+
+    def test_a_complete_file_passes(self):
+        self.assert_passes(self.run_check(findings(
+            claim(1, QUOTE, support=("- Basis: measured; the speaker's own logs", "- Goes stale with: QueueCo's price list")),
+            claim(2, QUOTE, support=("- Basis: first-hand; runs it",)),
+            claim(3, QUOTE, support=("- Basis: repeated; credits a survey",)),
+            claim(4, QUOTE, support=("- Basis: asserted; builds it",)),
+            claim(5, QUOTE, support=("- Basis: asserted",)),
+        )))
+
+    def test_speakers_and_stake_must_be_there_and_not_empty(self):
+        for field, about in (
+            ("Speakers", (STAKE,)), ("Speakers", ("- Speakers:", STAKE)),
+            ("Stake", (SPEAKERS,)), ("Stake", (SPEAKERS, "- Stake:  ")),
+        ):
+            with self.subTest(about):
+                self.assert_fails(self.run_check(findings(claim(1, QUOTE), about=about)), f"no {field} line")
+
+    def test_speakers_and_stake_are_written_once(self):
+        for field, line in (("Speakers", SPEAKERS), ("Stake", STAKE)):
+            with self.subTest(field):
+                result = self.run_check(findings(claim(1, QUOTE), about=(SPEAKERS, STAKE, line)))
+                self.assert_fails(result, f"more than one {field} line")
+
+    def test_each_claim_needs_one_basis_in_the_allowed_form(self):
+        for support, expected in (
+            ((), "no Basis line"),
+            (("- Basis: asserted", "- Basis: asserted"), "more than one Basis line"),
+            (("- Basis:",), "Basis must be one of"),
+            (("- Basis: none",), "Basis must be one of"),
+            (("- Basis: Measured; in logs",), "Basis must be one of"),
+            (("- Basis: measured",), "Basis must be one of"),
+            (("- Basis: first-hand;",), "Basis must be one of"),
+            (("- Basis: asserted;",), "Basis must be one of"),
+            (("- Basis: repeated, credits a survey",), "Basis must be one of"),
+        ):
+            with self.subTest(support):
+                result = self.run_check(findings(claim(1, QUOTE), claim(2, QUOTE, support=support)))
+                self.assert_fails(result, "Claim 2", expected)
+                self.assertNotIn("Claim 1", result.stdout)
+
+    def test_goes_stale_with_is_written_once_and_not_empty(self):
+        stale = "- Goes stale with: QueueCo's price list"
+        for lines, expected in (((stale, stale), "more than one Goes stale with"), (("- Goes stale with:",), "is empty")):
+            with self.subTest(lines):
+                result = self.run_check(findings(claim(1, QUOTE, support=("- Basis: asserted", *lines))))
+                self.assert_fails(result, "Claim 1", expected)
+
+    def test_an_older_file_passes_only_with_the_option(self):
+        text = older_findings(claim(1, QUOTE, support=("- Evidence offered: none",)))
+        self.assert_passes(self.run_older(text))
+        self.assert_fails(self.run_check(text), "Evidence offered", "--older", "before this run")
+
+    def test_the_option_still_checks_quotes(self):
+        text = older_findings(claim(1, "Kafka is always the answer.", support=("- Evidence offered: none",)))
+        self.assert_fails(self.run_older(text), "Claim 1", "not found")
+
+    def test_a_file_that_mixes_both_shapes_fails_either_way(self):
+        older = "- Evidence offered: none"
+        for text, expected in (
+            (findings(claim(1, QUOTE), claim(2, QUOTE, support=(older,))), "Claim 1: Basis"),
+            (findings(claim(1, QUOTE, support=(older,))), "Speakers is not"),
+            (older_findings(claim(1, QUOTE, support=(older, "- Goes stale with: a price"))), "Claim 1: Goes stale with"),
+            (findings(claim(1, QUOTE, support=("- Basis: asserted", older))), "Stake is not"),
+        ):
+            with self.subTest(expected):
+                self.assert_fails(self.run_check(text), "Write Basis instead", "--older refuses")
+                self.assert_fails(self.run_older(text), expected)
 
     # Wrong arguments, or a file that cannot be read as text.
 
