@@ -1,6 +1,6 @@
 ---
 id: 6jd0wyp9
-next_action: Get the owner's yes to the limits, the number of readers, the judge and the expected cost of testing a cheaper reader for missed claims, then resume with /plan-execute; the copies and the trial script are ready, and no model has been run.
+next_action: Resume with /plan-execute: judge and score the other two videos' readers, then have the owner judge eight more items; Sonnet 5.6 passed the early stop on the first video.
 blocked_by: []
 depends_on: []
 related: [2ipfjk5n, ayjubbfg, jpvg4qad, u0qhrwmp]
@@ -325,18 +325,18 @@ Levels are chosen over the alternatives:
 ### 1. Prepare
 
 - [x] Get the owner's yes to copy the three findings files, leaving the originals unchanged (2026-12-29)
-- [ ] Show the owner the limits, the number of readers (12, or 4 after an early stop, and up to 6 more for Haiku), the judge and the expected cost, and get their yes to start the test. Start no reader or judge before it
+- [x] Show the owner the limits, the number of readers (12, or 4 after an early stop, and up to 6 more for Haiku), the judge and the expected cost, and get their yes to start the test. Start no reader or judge before it
 - [x] Hash the owner's storage into `before.json`, then copy the three sources and their findings
 - [x] Write `reader_trial.py`. It takes this repository's path as an argument and adds `stages/02-parsing/coverage-check/` to its import path, so that it can use `suggestions` from `update_check.py`. That function gives line numbers and text only, so look up the heading above each line to tell missed from unsupported
 - [x] Check its scoring on a small example worked out by hand
-- [ ] Try the reader command once on an invented source, settle where the cost comes from, and record the startup text for Opus and Sonnet
-- [ ] Try the judge command once on an invented list, and check that it writes `verdicts.json`
+- [x] Try the reader command once on an invented source, settle where the cost comes from, and record the startup text for Opus and Sonnet
+- [x] Try the judge command once on an invented list, and check that it writes `verdicts.json`
 
 ### 2. Compare Opus and Sonnet
 
-- [ ] Run two Opus and two Sonnet readers on `yt-VsPfCtHwNQQ`, then have them judged
-- [ ] Check the planted items, and have the owner judge eight items; if either check fails, judge again as "Judging" says
-- [ ] Score the source, copy the counts into this plan, and apply the early stop
+- [x] Run two Opus and two Sonnet readers on `yt-VsPfCtHwNQQ`, then have them judged
+- [x] Check the planted items, and have the owner judge eight items; if either check fails, judge again as "Judging" says
+- [x] Score the source, copy the counts into this plan, and apply the early stop
 - [ ] If it goes on, run the other eight readers and have them judged
 - [ ] Do both checks again on the new sources
 - [ ] Score all three sources, copy the counts into this plan, and take the result from the limits
@@ -386,6 +386,24 @@ If the test stops early, tick what did not run with "not run: stopped after the 
 | `README.md` | Only if adopted: "Level" in its list of words |
 | `GOALS.md`, `docs/workflow.html` | None: both already say cheaper models can do bulk work |
 
+## Results
+
+Counts only. A cost is dollars per reader by the price table, which agreed with what Claude Code reported in every session.
+
+| Source | Model | Sound points, each reader | Average: all, missed, unsupported | Wrong suggestions | Cost per reader |
+| --- | --- | --- | --- | --- | --- |
+| `yt-VsPfCtHwNQQ` | Opus 5.6 | 13, 13 | 13, 5, 8 | 0 of 26 | $0.58 |
+| `yt-VsPfCtHwNQQ` | Sonnet 5.6 | 16, 19 | 17.5, 9, 8.5 | 3 of 38 | $0.32 |
+
+After the first source: 135% of Opus's sound points and 8% wrong, so the test went on.
+
+| Check of the judge | First judging | After the rules were corrected |
+| --- | --- | --- |
+| Planted items refused on `yt-VsPfCtHwNQQ` | 4 of 4 | 4 of 4, new ones |
+| The owner's first eight that differ from the judge | 3, a fail; each time the judge had turned down a Sonnet suggestion the owner accepted | 0. The same eight answers shaped the corrected rules, so this is weak evidence |
+
+Startup text, in tokens, measured on 2026-12-30: Opus 42,471 (21,264 with `--safe-mode`), Sonnet 54,570 (30,084 with `--safe-mode`).
+
 ## Risks
 
 | Risk | Response |
@@ -423,3 +441,7 @@ None blocks starting the work. The owner is asked about them in the first task, 
 - 2026-12-30: A `frozen/` folder in the trial folder holds the one copy that every run folder is made from, so that no run is copied from storage later than another.
 - 2026-12-30: Readers and judges start without the `CLAUDE*` variables of the session that starts them, because one of those sets the effort level. The alternative, leaving them, could have changed what the flags ask for.
 - 2026-12-30: Each session has a spending stop of $5, about five times what a reader should cost, so that a runaway session cannot spend without limit.
+- 2026-12-30: The owner approved the limits, the readers, the judge and the expected cost of about $15 as shown: "Yes, start as described". The limits did not change.
+- 2026-12-30: Readers and judges run outside the agent's sandbox, which hides Claude Code's sign-in.
+- 2026-12-30: Readers run in one lane for each model, two lanes side by side, and one after another within a lane. Running all of them in turn would take twice as long, and the plan's reason for it, that readers on the same model share cached startup text, only concerns readers within a lane.
+- 2026-12-30: The judge failed the owner's first check, so its rules were corrected once, with the owner (user decision). Added: leaving out a hedge, condition or limit that a quote holds counts as saying more than the quote, whatever the claim's kind; and a step the source says a developer has to take is significant even when it is routine, while a detail of a tool's inner workings is not. No further correction is allowed: if a later check fails, the model being tested is undecided and testing ends.
