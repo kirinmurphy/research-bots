@@ -1,11 +1,12 @@
 ---
 id: 6jd0wyp9
-next_action: Run /plan-promote on this plan to prepare the test; the owner has allowed copies of the three findings files, so its first hands-on step is confirming the limits and number of readers with them.
+next_action: Run /plan-execute on this plan to test a cheaper model as the reader that looks for missed claims; it first asks the owner to approve the limits, the number of readers and the judge, and runs no reader before their yes.
 blocked_by: []
 depends_on: []
-related: [2ipfjk5n, ayjubbfg]
-reviewed_commit:
+related: [2ipfjk5n, ayjubbfg, jpvg4qad, u0qhrwmp]
+reviewed_commit: 0426e82aeaa5309cae9523a22a078e924df34f88
 worktree:
+case_study: write
 ---
 
 # Find out whether a cheaper model can look for missed claims, and use it if it can
@@ -35,6 +36,7 @@ After parsing, up to three fresh readers reread the whole source for claims the 
 - `stages/02-parsing/CONTEXT.md` (Coverage check) starts the readers, and `coverage-check/update_check.py` prints each one's prompt. Neither says which model to use, so a subagent usually gets the parsing agent's model.
 - The parsing agent judges every suggestion against the source before it changes the findings. A wrong suggestion therefore costs work but not correctness. A missed one costs correctness, and nobody sees it.
 - On 2026-12-29 storage held 16 findings files. Seven have a check file. Nine do not, `yt-VsPfCtHwNQQ` among them. The request for this plan says those nine are unchecked on purpose, and must not be checked without the owner's yes.
+- The repository was read at the commit in `reviewed_commit`, where pull request 22 merged. Since then the reader's prompt also names the subject.
 
 What the readers of the six videos parsed on 2026-12-29 suggested, all on Opus 5.6, counted from their check files:
 
@@ -87,7 +89,7 @@ The recommendation proposes one source, one reader per model, and stopping when 
 
 ## Non-goals
 
-- **A cheaper parser.** First drafts have no sound baseline to compare with, a weak draft harms every later stage, and a separate plan is being written to change how they are drafted. The same trial method can be used once that has settled.
+- **A cheaper parser.** First drafts have no sound baseline to compare with, a weak draft harms every later stage, and `jpvg4qad` is changing how they are drafted. The same trial method can be used once that has settled.
 - **Research's second reader.** It uses `stages/_shared/fresh-reader.md` too, but tries to prove an answer wrong, which this test says nothing about.
 - **Judging finished claims with a cheap model.** Backlog plan `ayjubbfg` tests that: one claim beside its quotes, never the whole source.
 - **Levels for every stage.** The levels are defined here and used only by the fresh reader. Intake, first drafts, ranking and research keep whatever model the owner's tool runs, until a later plan gives them levels.
@@ -113,7 +115,7 @@ flowchart TD
 
 ### The three sources
 
-All three were parsed by Opus 5.6 and never checked, so their findings are untouched first drafts:
+All three were parsed by Opus 5.6 on 2026-12-25 and never checked, so their findings are untouched first drafts. The rules for taking claims have gained two lines since then, on naming speakers and on claims added by a check. Both models read the same drafts, so this does not favor either:
 
 | Source | Words | Claims | Why |
 | --- | --- | --- | --- |
@@ -132,8 +134,9 @@ Each reader gets its own run folder, so none sees another's pass:
 ```text
 <trial folder>/
   before.json                        a hash of every file in the owner's storage except .DS_Store
-  runs/<run code>/programming/       one per reader: subject.md, 01-intake/sources/<id>/,
-                                     and 02-parsing/findings/<id>/ with findings.md and check.md
+  runs/<run code>/                   one per reader: programming/subject.md,
+                                     programming/02-parsing/findings/<id>/ with findings.md and check.md,
+                                     and 01-intake/sources/<id>/ where the chosen commit expects it
   keys/runs.json                     run code -> source, model, effort, tokens, cost
   keys/<id>.json                     item number -> run code, or planted
   judging/<id>/                      all the judge gets: the source, starting-findings.md,
@@ -144,7 +147,7 @@ Each reader gets its own run folder, so none sees another's pass:
   report.md                          results, recommendation, and the owner's decision
 ```
 
-1. Copy the files, then create each run's check file with `update_check.py start` on the copied findings. Use one commit of this repository for every reader, and record it.
+1. Copy the files, then create each run's check file with `update_check.py start` on the copied findings. Use one commit of this repository for every reader, Haiku's included, and record it. Do not merge `main` into this plan's branch or edit the procedures there until the last reader has finished. Put `01-intake/` where that commit's `setup/AGENTS.md` says: inside `programming/` at `0426e82`, or beside it once `u0qhrwmp` has merged.
 2. Start each reader with the prompt that command prints, plus one line: `This is a trial: use <absolute path of the run folder> as <storage>, not the one in the settings.` An earlier trial did the same. Never edit the owner's settings file for this.
 3. Run each reader as a new session from the top of the repository, with the model's full name and the same effort for all (`medium`, the default for all three):
 
@@ -217,6 +220,10 @@ For each model, over the sources judged so far:
 
 A cheaper model may find sound points that Opus missed. They count for it in full, so the share can pass 100%.
 
+### What the test should cost
+
+By the price table, and not measured: an Opus reader that writes about 95,000 tokens to the cache, rereads them over some ten steps and produces about 10,000 tokens costs roughly $1, and a Sonnet reader half that. So the first source is about $3 for four readers, and all three about $9 for twelve, plus one to three judge sessions on a model that costs twice as much per token as Opus. The first tries of the commands give real figures. Tell the owner if they come out more than twice as high, before going on.
+
 ### Limits, fixed before any result
 
 These may change only before the first reader starts. They apply to Sonnet, and then to Haiku if it is tried.
@@ -286,14 +293,14 @@ One optional group in `~/.config/research-bots/settings.yml` matches levels to m
 | --- | --- |
 | `setup/settings.example.yml` | The lines above, commented out |
 | `setup/AGENTS.md` | A row in the settings table marked optional, and a short section, "Choose a model for an agent you start": the table of levels, which jobs use one so far, and the rule. Start the agent on the model the settings give for its level. If they give none, or the tool cannot start that model, let the tool choose. Say in the report when a model was set but not used. A missing value is never asked for |
-| `stages/02-parsing/CONTEXT.md` | A row in Inputs for that section, and in step 2 of the Coverage check loop only the reader's level and a pointer to it. The file is at 1,999 words, and the repository check warns above 2,000, so shorten something nearby to make room |
+| `stages/02-parsing/CONTEXT.md` | A row in Inputs for that section, and in step 2 of the Coverage check loop only the reader's level and a pointer to it. The file is at 1,999 words at `0426e82` and 1,998 once pull request 23 merges, and the repository check warns above 2,000. Count again after merging `main`, and shorten something nearby to make room |
 
 - Only the agent that starts a reader can follow this. The model of a session already running is the owner's choice in their tool, and no procedure can change it.
 - When a level has no model, do not take another level's: the owner did not choose that.
 - `strong` has no user yet. It is defined now so that a later plan for the other stages does not have to change the setting's shape.
 - `stages/_shared/fresh-reader.md` stays as it is, because research reads it too.
 - `update_check.py` stays as it is. The reader already writes its model in its pass heading, and the parsing report already gives it.
-- The owner's own settings file is changed only after the merge and with their yes.
+- The owner's own settings file is changed only after the merge, with their yes, and once `jpvg4qad` has counted its new sources. Until then no level has a model, so their tool chooses the reader's model as it does today.
 
 Levels are chosen over the alternatives:
 
@@ -308,21 +315,22 @@ Levels are chosen over the alternatives:
 
 | Work | Relation | What to do |
 | --- | --- | --- |
-| A plan for better first drafts of claims, being written in another session on 2026-12-29 and not in the plan store yet | It may change how many suggestions a reader makes | Neither depends on the other. Run this test first if both are ready: it is small, and needs only drafts that exist. While that plan compares drafts, the reader's model must be the same on both sides, so do not change its level or the settings partway through. If better drafts leave pass 1 with fewer than about five suggestions a source, half of today's, the gap measured here may no longer hold: repeat the test |
+| "Write claims that their quotes already support, before a fresh reader sees them" (`jpvg4qad`), in review as pull request 23 | It has the parsing agent reread its claims before saving, then counts what pass 1 flags in the next five sources parsed, or ten if the result is unclear. That count is fair only while Opus 5.6 reads pass 1. It also edits `stages/02-parsing/CONTEXT.md`: Inputs, step 5 and step 3 of the Coverage check | The test can run before or after it merges, because it uses drafts made earlier. A level can be merged too, since it changes nothing until the settings name a model. **Give the reader's level a model only after that count is finished.** Merge `main` before editing the contract; this plan changes step 2 of the Coverage check, not step 3. If better drafts leave pass 1 with fewer than about five suggestions a source, half of today's, the gap measured here may no longer hold: repeat the test |
+| "Store each source once and parse it for any subject" (`u0qhrwmp`), started | It moves `01-intake/` out of the subject folder, and edits `setup/AGENTS.md` and `stages/02-parsing/CONTEXT.md` | Either order works. The run folders follow the layout of the readers' commit, wherever the sources were copied from. If the owner's sources are moved during the test, compare the storage hashes by content, not by path. Whichever changes the contract second merges `main` first and counts its words again |
 | Levels for the other stages, with no plan yet | It would use the levels defined here | The owner expects simple stages to need less capable models, and ranking and research stronger ones. Offer that plan once this one is decided. Each stage needs its own measure of good work before its level is lowered |
 | `ayjubbfg`, a judge of finished claims | It also tests Haiku, on another job | Neither result stands in for the other. Its outline puts the judge's model name in the settings file; an adopted judge should use a level instead. If a judge is adopted later, readers need to look less for unsupported claims, which is why those are counted apart here |
-| Pull request 22, choosing a subject | On 2026-12-29 it was open and edited `setup/AGENTS.md`, `coverage-check.md` and the prompt `update_check.py` prints | Run every reader on one commit, before or after it merges. For the implementation, start from the `main` of that day |
 
 ## Implementation plan
 
 ### 1. Prepare
 
 - [x] Get the owner's yes to copy the three findings files, leaving the originals unchanged (2026-12-29)
-- [ ] Show the owner the limits and the number of readers (12, or 4 after an early stop, and up to 6 more for Haiku), and get their yes to start the test
+- [ ] Show the owner the limits, the number of readers (12, or 4 after an early stop, and up to 6 more for Haiku), the judge and the expected cost, and get their yes to start the test. Start no reader or judge before it
 - [ ] Hash the owner's storage into `before.json`, then copy the three sources and their findings
 - [ ] Write `reader_trial.py`. It takes this repository's path as an argument and adds `stages/02-parsing/coverage-check/` to its import path, so that it can use `suggestions` from `update_check.py`. That function gives line numbers and text only, so look up the heading above each line to tell missed from unsupported
 - [ ] Check its scoring on a small example worked out by hand
 - [ ] Try the reader command once on an invented source, settle where the cost comes from, and record the startup text for Opus and Sonnet
+- [ ] Try the judge command once on an invented list, and check that it writes `verdicts.json`
 
 ### 2. Compare Opus and Sonnet
 
@@ -349,10 +357,10 @@ Levels are chosen over the alternatives:
 
 ### 5. Put the model into use, only if the owner adopts one
 
-- [ ] Make the changes under "If the owner adopts a model", in the same pull request as the decision record
+- [ ] Merge `main`, then make the changes under "If the owner adopts a model", in the same pull request as the decision record
 - [ ] Try the changed step on an invented source: with a model for the reader's level, with a model only for another level, with no `models` group, and with a model name the tool does not know
 - [ ] Update the changelog and the other documents below
-- [ ] Add a `## Post-merge checks` entry to this plan: the owner's settings give the reader's level a model, and the next real coverage check's pass headings show it
+- [ ] Add a `## Post-merge checks` entry to this plan: once the count in `jpvg4qad` is finished, and with the owner's yes, their settings give the reader's level a model, and the next real coverage check's pass headings show it. The entry says that it waits for that count
 
 ## Validation
 
@@ -361,7 +369,7 @@ Levels are chosen over the alternatives:
 - [ ] Nothing in a `judging/` folder says which model or run wrote an item
 - [ ] Scoring gives the right counts on the worked example, which includes a point raised by two readers, a wrong suggestion, a planted item, and a reader with nothing to add
 - [ ] Both checks of the judge passed before each limit was applied (for Haiku's early stop, the planted items alone), or the model was reported as undecided
-- [ ] The storage hashes match, apart from files another session is known to have changed
+- [ ] The storage hashes match, apart from files another session is known to have changed or moved
 - [ ] The pull request holds no claim, quote or stored text
 - [ ] `python3 scripts/check_repo.py` passes
 - [ ] If a model was adopted, all four cases in part 5 did what the procedure says
@@ -372,7 +380,7 @@ If the test stops early, tick what did not run with "not run: stopped after the 
 
 | Document | Update |
 | --- | --- |
-| `docs/adr/` | One new record in every case. If a model is adopted it amends 0019, which says nothing about the reader's model |
+| `docs/adr/` | One new record in every case. If a model is adopted it amends 0019, which says nothing about the reader's model. Take the next free number after merging `main`: `u0qhrwmp` adds a record too |
 | `CHANGELOG.md` | Only if adopted: a line under Added for the levels and their setting. Otherwise the pull request says why none is needed |
 | `setup/AGENTS.md`, `setup/settings.example.yml`, `stages/02-parsing/CONTEXT.md` | Only if adopted, as listed above |
 | `README.md` | Only if adopted: "Level" in its list of words |
@@ -391,7 +399,7 @@ If the test stops early, tick what did not run with "not run: stopped after the 
 
 ## Open questions
 
-None blocks preparing the plan. The defaults apply unless the owner changes them before the first reader starts.
+None blocks starting the work. The owner is asked about them in the first task, and the defaults apply unless the owner changes them before the first reader starts.
 
 | Question | Default |
 | --- | --- |
@@ -407,3 +415,6 @@ None blocks preparing the plan. The defaults apply unless the owner changes them
 - 2026-12-29: Startup text is measured here and changed elsewhere.
 - 2026-12-29: The owner chose levels of work, matched to models in personal settings, over one setting for the fresh reader. They want no vendor's models in the procedures, may try open-weight models, and expect stages to need different models. Only the fresh reader uses a level under this plan.
 - 2026-12-29: The owner allowed copying the three unchecked findings files, with the originals left unchanged: "Yes, allow copies". The answer was given in another session and passed on to this one. It does not cover starting the test, adopting a model or promoting this plan.
+- 2026-12-29: An adopted model waits for the count in `jpvg4qad` before the owner's settings use it. That plan had already decided that the reader's model must not change during its count, and an unset level changes nothing, so the pull request itself need not wait.
+- 2026-12-29: Every reader runs on one commit with the storage layout that commit expects, because `u0qhrwmp` may move the sources while the test runs.
+- 2026-12-29: Case study: write. The test method and the choice of levels over named models could help readers outside the project.
