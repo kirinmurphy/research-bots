@@ -5,8 +5,8 @@ Usage: python3 -I stages/02-parsing/quote-check/check_quotes.py [--older] <findi
 --older is only for findings written before Basis replaced Evidence offered: it checks them by the
 fields of that time, and refuses the newer ones.
 
-Opens both files for reading only and never goes online. Exit codes: 0 every quote was found
-once; 1 a problem in the findings file, with a line for each; 2 the check could not run, and the
+Opens both files for reading only and never goes online. Exit codes: 0 no problem was
+found; 1 a problem in the findings file, with a line for each; 2 the check could not run, and the
 message says why. stages/02-parsing/references/findings.md describes the findings file.
 """
 import re
@@ -141,9 +141,11 @@ def field_problems(findings_text):
         if not all(stale):
             problems.append(f"Claim {number}: {GOES_STALE} is empty. Leave the line out when nothing would date the claim.")
     if older_claims:
-        problems.append(
-            f"Claims with {OLDER_SUPPORT}, which {BASIS} replaced: {', '.join(older_claims)}. The option --older "
-            "allows it, only for findings that were there before this run, or a copy of them being corrected.")
+        advice = (
+            f"Write {BASIS} instead: --older refuses a file that also has newer fields." if newer_field_problems(findings_text)
+            else "The option --older allows it, only for findings that were there before this run, or a copy of them "
+            "being corrected.")
+        problems.append(f"Claims with {OLDER_SUPPORT}, which {BASIS} replaced: {', '.join(older_claims)}. {advice}")
     return problems
 
 

@@ -282,7 +282,7 @@ class QuoteCheckTest(unittest.TestCase):
             (findings(claim(1, QUOTE, support=("- Basis: asserted", older))), "Stake is not"),
         ):
             with self.subTest(expected):
-                self.assert_fails(self.run_check(text), "--older")
+                self.assert_fails(self.run_check(text), "Write Basis instead", "--older refuses")
                 self.assert_fails(self.run_older(text), expected)
 
     # Wrong arguments, or a file that cannot be read as text.

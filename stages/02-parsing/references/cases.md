@@ -56,7 +56,7 @@ The loop ends all the same, with `fail` when that pass added or dropped a claim.
 
 When the owner asks to check findings that are already there, such as ones parsed before this check existed, that request also allows you to correct that file. Use the file the index row names, or the newest findings file when there is no row, unless they name another. If its newest check file starts with `fail: pass`, a run stopped partway: finish that one instead, as "Finishing a run that stopped" says.
 
-1. Run the quote check on the findings file. If it fails, tell the owner and correct it as "When a quote fails" says.
+1. Run the quote check on the findings file, with `--older` when it has `Evidence offered`. If it fails, tell the owner and correct it as "When a quote fails" says.
 2. Run the Coverage check loop in `stages/02-parsing/CONTEXT.md`, adding `--again` to its `start` command when these findings already have a check file. Never change an earlier check file.
 3. Do steps 8 and 9 of Process, without `--replace`: a row that names another file stays as it is.
 

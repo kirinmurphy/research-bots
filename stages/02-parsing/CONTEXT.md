@@ -79,8 +79,8 @@ When the owner also asked what to explore, ask nothing now: go on to `stages/03-
 
 1. **Create the check file,** which opens pass 1: `update_check.py start <findings file>`. It prints its path and the fresh reader's prompt.
 2. **Start a fresh reader** with that prompt, as `stages/_shared/fresh-reader.md` says. If no pass could run, end the loop with `update_check.py no-reader <check file>`.
-3. **Answer every suggestion** once the reader's section is there. Judge each one against the source and "What to take" in `references/findings.md`, and change the findings as you decide:
-   - **A missed claim:** add it with the next new number after following `references/reread.md`, or turn it down with a reason. Being less significant than the claims already taken is a reason; how many claims there are never is.
+3. **Answer every suggestion** once the reader's section is there. Judge each one against the source and "What to take" in `references/findings.md`, and follow `references/reread.md` for each claim you add or narrow:
+   - **A missed claim:** add it with the next new number, or turn it down with a reason. Being less significant than the claims already taken is a reason; how many claims there are never is.
    - **An unsupported claim:** narrow it to what its quote says, add a quote, drop it, or turn the suggestion down with a reason.
 4. **Run the quote check again** if the findings changed, and correct the file until it passes.
 5. **Record the outcomes,** one per suggestion in the reader's order, worded as "The check file" in `references/findings.md` lists them: `update_check.py answer <check file> "<outcome>" "<outcome>"`.
@@ -120,7 +120,7 @@ All in the storage folder, never in this repository:
 
 ## Check
 
-The owner reads each claim beside its quote and confirms that the quote supports it, that someone could act on it and that it is worth keeping. They also look at `Speakers`, `Stake`, `Basis` and `Goes stale with`. The quote check judges none of this: it shows only that the source says the words. They read the check file too, starting with the suggestions turned down. A first line starting with `fail` does not stop the review: claims may be missing, and the owner may ask for another coverage check.
+The owner reads each claim beside its quote and confirms that the quote supports it, that someone could act on it and that it is worth keeping. They also look at `Speakers`, `Stake`, `Basis` and `Goes stale with`. The quote check judges none of this: it shows only that the fields are filled in and the source says the words. They read the check file too, turned-down suggestions first. A first line starting with `fail` does not stop the review: claims may be missing, and they may ask for another coverage check.
 
 Ranking may use a findings file as soon as its index row exists. The owner's review can come before or after, and only a rejection takes the file out of use. When the index script leaves the row alone because it names another file, say that ranking does not read the reviewed one.
 

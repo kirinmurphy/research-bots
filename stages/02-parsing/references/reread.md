@@ -16,7 +16,7 @@ A name corrected from a transcript, or "a speaker" for someone the source does n
 | The source says that part elsewhere | Add that sentence as another quote |
 | The source does not say it, or says less | Narrow the claim |
 | A limit or hedge was left out | Put it back in the claim |
-| Nothing worth keeping would be left | In a first draft, drop the claim and number the rest without a gap. In the coverage check, turn the suggestion down with that reason |
+| Nothing worth keeping would be left | In a first draft, drop the claim and number the rest without a gap. In the coverage check, turn a suggested claim down with that reason, and drop one that is already in the findings |
 
 ## Second pass: could someone act on it?
 
