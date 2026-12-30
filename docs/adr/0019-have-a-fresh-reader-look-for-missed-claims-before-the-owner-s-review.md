@@ -1,6 +1,6 @@
 # 0019. Have a fresh reader look for missed claims before the owner's review
 
-- Status: Accepted
+- Status: Accepted; amended by [0026](0026-keep-the-coverage-check-s-file-with-a-script-and-fail-it-only-for-a-late-claim.md)
 - Date: 2026-12-25
 - Amends: [0016](0016-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md) (what is checked before the owner's review, and what parsing writes)
 

@@ -32,21 +32,21 @@ When the owner wants the newest findings file finished, read the source as step 
 | There is no check file | Starting the coverage check at pass 1 |
 | `fail: pass <n> not yet answered`, and that pass has a suggestion without an outcome | Answering those suggestions, then going on with the loop. First look in the findings for a claim already added for one, so that it is not added twice |
 | The same line, and no section for that pass, or only its heading | Starting that pass again with a new reader. Remove a heading left without suggestions first. The pass counts once, so leave `Passes` as it is |
-| The same line, and that pass says `Nothing to add.` or has an outcome on every suggestion | Going on from the quote check in the loop. The pass changed the findings if any outcome is not `Turned down` |
-| `pass`, or any other `fail:` | Nothing more: the loop has ended |
+| The same line, and that pass says `Nothing to add.` or has an outcome on every suggestion | Going on from the quote check in the loop, then its last step |
+| A first line that starts with `pass`, or any other `fail:` | Nothing more: the loop has ended |
 
 Then do steps 8 and 9 of Process; for a file that is not the newest, leave out `--replace`. Leave the findings file's `Parsed` and `Procedure` lines as the first run wrote them. The report's counts cover the whole check, not only what this run did.
 
 ## When the third pass still changed the findings
 
-The loop ends with a `fail` line all the same. Never start a fourth pass. Go on to the index row, and say in the report that the last changes were not read by a fresh reader. The owner may ask for another check, which is a new check file with its own three passes.
+The loop ends all the same, with `fail` when that pass added or dropped a claim. Never start a fourth pass. Go on to the index row, and say in the report that the last changes were not read by a fresh reader. The owner may ask for another check, which is a new check file with its own three passes.
 
 ## Checking findings already there
 
 When the owner asks to check findings that are already there, such as ones parsed before this check existed, that request also allows you to correct that file. Use the file the index row names, or the newest findings file when there is no row, unless they name another. If its newest check file starts with `fail: pass`, a run stopped partway: finish that one instead, as "Finishing a run that stopped" says.
 
 1. Run the quote check on the findings file. If it fails, tell the owner and correct it as "When a quote fails" says.
-2. Run the Coverage check loop in `stages/02-parsing/CONTEXT.md`, writing a new check file named as "The check file" in `references/findings.md` says. Never change an earlier check file.
+2. Run the Coverage check loop in `stages/02-parsing/CONTEXT.md`, adding `--again` to its `start` command when these findings already have a check file. Never change an earlier check file.
 3. Do steps 8 and 9 of Process, without `--replace`: a row that names another file stays as it is.
 
 Findings written under older rules can draw suggestions those rules never asked for. Answer them by today's rules.
