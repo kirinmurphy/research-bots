@@ -364,11 +364,13 @@ None.
 - [x] The check file example turned a usable claim down for lacking a figure — fixed (604c06b)
 - [x] The findings example did not say whose word claim 1 is — fixed (604c06b)
 - [x] Which date to record for a web page that shows two — the last-changed one, marked ` (updated)` (cf323e9)
+- [x] An example in "What to take" was left out for not being advice, which the rule does not ask — fixed (458e18d)
 
 ### Verification
 
 - Validation: passes 1 (284865f) and 2 (f6da9fc) by fresh-context subagents, nothing blocking. The fixes in 604c06b have not been validated. The loop goes on once the trials have settled the wording.
-- CI passed at f6da9fc.
+- Validation: pass 3 (7ddec8b) by a fresh-context subagent: one actionable finding and three notes, all fixed in 458e18d.
+- CI passed at f6da9fc, 604c06b, cf323e9 and 7ddec8b.
 - All 18 stored findings files that an index names pass with `--older`.
 - Trial 1: a new session judged the 51 claims, and 20 were drawn. It left out fewer than 10, so all of those are in the 20.
 - Trial 2: three new sessions parsed the sources, 20 claims each, and every quote check passed. Met: no claim like stored claim 13 of `yt-VLonoD9m4VY`, and its `Stake` names the language; the default that changed in `yt-H2nWsau3ItE` has `Goes stale with`; `Speakers` in `yt-pz74r-4dGfQ` names the speaker and `Stake` the employer's product. One cited claim is missing, `yt-H2nWsau3ItE` 3; its session reported leaving it out for the limit of 20, so it does not count. Still to judge by the owner: `Basis` words, claims nobody could act on, and claims wrongly left out.
@@ -377,6 +379,7 @@ None.
 - Trial 1, first rule: too loose. The owner gave reasons for 15 of the 20 claims; the form did not pass on their yes or no. Of the claims the session had taken, their reasons reject at least nine (9, 10, 11, 12, 13, 14, 15, 17 and 18 as drawn), against a limit of two. They also reject both that it left out.
 - Trial 1, repeat with the new rule: a new session judged 89 claims and left out 48, among them claim 13 of `yt-VLonoD9m4VY`. Of the ten cited claims it left out four: `yt-H2nWsau3ItE` 3 and 5, and `yt-pz74r-4dGfQ` 1 and 2. The owner had rejected the first and third.
 - Trial 2, repeat: three new sessions took 9, 12 and 11 claims, against 20 each before, and every quote check passed. `Speakers` and `Stake` were again as required. The owner's storage folder is unchanged.
+- Trial 2 with the owner's two fixes (7ddec8b): `yt-H2nWsau3ItE` gave 17 claims, all written as steps, with the update step that the lower limit had squeezed out. `yt-VLonoD9m4VY` gave 11, without the description of how a detector was built, but four were still observations about how models behave.
 
 ## Decision log
 
@@ -400,3 +403,4 @@ None.
 - 2026-12-30, `/plan-execute`: The repeat shows the owner the claims taken, in the open, instead of 20 more to mark blind. They had already given the principle, and a second form would cost more than it adds. The cost: their answer is no longer independent of the session's.
 - 2026-12-30, user decision: Make both fixes the repeat suggested: leave out a description of a tool, or of how someone built theirs, when it gives no step; and let the first draft take up to 20 claims from any source (7ddec8b). The owner saw all 32 claims in short form, was asked which others to reject, and named none.
 - 2026-12-30, `/plan-execute`: Parse `yt-VLonoD9m4VY` and `yt-H2nWsau3ItE` once more, because those are the two sources the fixes concern.
+- 2026-12-30, `/plan-execute`: A claim is written as the step itself, or as who takes it, and an observation is left out even if a step could be guessed from it (458e18d). This applies the owner's standard to the four observations above. The alternative, to leave the choice to the parsing agent, had just let them through.
