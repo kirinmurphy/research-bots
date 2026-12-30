@@ -348,7 +348,6 @@ class BuildViewerTest(unittest.TestCase):
                 self.assertIn("inside a copy of the research-bots repository", result.stderr)
                 self.assertFalse((repo / "content" / "viewer.html").exists())
 
-
     def test_refuses_storage_whose_sources_are_still_in_a_subject_folder(self):
         self.add_subject("programming", "01-intake/sources/web-1/source.md")
         (self.storage / "viewer.html").write_text("the earlier page")
