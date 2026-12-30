@@ -5,30 +5,53 @@
 <!-- No network at all: everything the page shows is inside it. Stored pages in the frame inherit this. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stored sources</title>
+<title>Research</title>
 <style>
-:root{--bg:#f6f7f8;--panel:#fff;--ink:#1c1f23;--dim:#5d6670;--line:#dde1e5;--accent:#0b6b5d;--code:#eef1f3;--warn:#8a5200;--warnbg:#fff4df}
-@media (prefers-color-scheme:dark){:root{--bg:#15181b;--panel:#1d2125;--ink:#e6e9ec;--dim:#9aa4ae;--line:#32383e;--accent:#5ec9b5;--code:#272c31;--warn:#f0bd6b;--warnbg:#35290f}}
+:root{--bg:#f6f7f8;--panel:#fff;--ink:#1c1f23;--dim:#5d6670;--line:#dde1e5;--accent:#0b6b5d;--code:#eef1f3;--warn:#8a5200;--warnbg:#fff4df;--mark:#ffe58a}
+@media (prefers-color-scheme:dark){:root{--bg:#15181b;--panel:#1d2125;--ink:#e6e9ec;--dim:#9aa4ae;--line:#32383e;--accent:#5ec9b5;--code:#272c31;--warn:#f0bd6b;--warnbg:#35290f;--mark:#6b5410}}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#page{height:100vh;display:grid;grid-template-columns:280px minmax(0,1fr)}
+#page{height:100vh;display:grid;grid-template-columns:270px minmax(0,1fr)}
 nav{border-right:1px solid var(--line);overflow:auto;padding:16px 12px}
-nav h1{font-size:15px;margin:8px 8px 12px}
-nav button{display:block;width:100%;text-align:left;padding:10px;border-radius:8px;line-height:1.35}
-nav button:hover{background:var(--code)}
-nav button[aria-current=true]{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
-nav small{display:block;color:var(--dim);margin-top:4px}
+nav h1{font-size:15px;margin:16px 8px 4px}nav h1:first-child{margin-top:0}
+nav summary{padding:6px 8px;cursor:pointer;color:var(--dim)}
+nav a{display:block;padding:7px 10px;border-radius:8px;line-height:1.35;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+nav a:hover{background:var(--code)}
+nav a[aria-current=page]{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+nav small{display:block;color:var(--dim);font-weight:400}
+nav p{margin:4px 10px;color:var(--dim);font-size:13px}
 main{display:flex;flex-direction:column;min-width:0;min-height:0}
 header{padding:16px 24px 0;border-bottom:1px solid var(--line);background:var(--panel)}
+header h2:focus{outline:0}
 header h2{margin:0;font-size:20px;line-height:1.3;text-wrap:balance}
 header p{margin:4px 0 0;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
 a{color:var(--accent)}
+.stages{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 8px;padding:0;list-style:none;font-size:12px;color:var(--dim)}
+.stages li[aria-current]{color:var(--accent);font-weight:700}
+#body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px}
+#body.alone{grid-template-columns:minmax(0,1fr)}
+aside{order:2;border-left:1px solid var(--line);overflow:auto;padding:16px 18px;font-size:14px}
+aside h3{margin:0 0 6px;font-size:15px}aside section+section{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+aside h4,.sides h4{margin:12px 0 2px;font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+.links{margin:4px 0;padding:0;list-style:none}.links li{padding:3px 0;line-height:1.4;overflow-wrap:anywhere}
+.links small{color:var(--dim)}.links .lost,.links .lost small{color:var(--warn)}
+.inline .links{display:inline}.inline .links li{display:inline-block;padding:0 10px 0 0}.inline .links small{display:none}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:12px 16px;margin:12px 0}
+.card h4{margin:0 0 4px;font-size:15px}.card p{margin:4px 0}
+.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 24px}
+.stagecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}.stagecards .card{margin:0}
+.dim{color:var(--dim)}
+.timeline{list-style:none;padding:0 0 0 16px;border-left:2px solid var(--line)}.timeline li{margin:8px 0}
+blockquote{margin:12px 0;padding:4px 0 4px 14px;border-left:3px solid var(--accent)}
+blockquote button{color:var(--accent);text-decoration:underline;padding:0;font-size:13px}
+mark{background:var(--mark);color:inherit;border-radius:2px;padding:1px 0}
+.wide{max-width:60rem}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
 .tabs button{padding:8px 12px;border-bottom:2px solid transparent;color:var(--dim)}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
-#view{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#view{min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .pane{overflow:auto;min-height:0;padding:20px 24px}
 .pane+.pane,.pane+iframe{border-left:1px solid var(--line)}
 iframe{width:100%;height:100%;border:0;background:#fff}
@@ -41,38 +64,48 @@ code{padding:1px 4px}pre{padding:12px;overflow:auto}pre code{padding:0}
 .scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px}
 td,th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
 .note{background:var(--code);padding:8px 12px;border-radius:6px;font-size:14px;margin-bottom:16px}
-#copies button{color:var(--accent);text-decoration:underline;padding:0}
 .note ul{margin:4px 0;padding-left:20px;overflow-wrap:anywhere}
-.note.warn{background:var(--warnbg)}nav .warn,header .warn,.note.warn{color:var(--warn)}
+.note.warn{background:var(--warnbg)}nav .warn,header .warn,.warn,.note.warn{color:var(--warn)}
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}
-@media(max-width:760px){#page{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--line);max-height:30vh}#view{grid-auto-flow:row;grid-auto-rows:minmax(0,1fr)}.pane,header{padding-left:16px;padding-right:16px}}
+dl.stacked{display:block}.stacked dd{margin:0 0 12px}
+@media(max-width:900px){
+#page,#body,#body.alone{display:block;height:auto}
+nav{border-right:0;border-bottom:1px solid var(--line);max-height:32vh}
+aside{border-left:0;border-bottom:1px solid var(--line);max-height:45vh}
+#view{grid-auto-flow:row;grid-auto-columns:auto}#view iframe{height:80vh}
+.pane+.pane,.pane+iframe{border-left:0;border-top:1px solid var(--line)}
+.pane,header{padding-left:16px;padding-right:16px}}
 </style>
 </head>
 <body>
 <div id="page">
-<nav aria-label="Sources"><h1>Stored sources</h1><div id="problems"></div><div id="list"></div></nav>
-<main><header><h2 id="title"></h2><p id="meta"></p><p id="copies"></p><div class="tabs" role="tablist" id="tabs"></div></header><div id="view"></div></main>
+<nav aria-label="Everything stored" id="nav"></nav>
+<main><header><ol class="stages" id="stages" aria-label="Stage"></ol><h2 id="title" tabindex="-1"></h2><p id="meta"></p><p id="copies"></p><div class="tabs" role="tablist" id="tabs"></div></header>
+<div id="body"><aside id="links" aria-label="Where this comes from and what it led to"></aside><div id="view"></div></div></main>
 </div>
 <script>
 const STORED = /*STORED*/null;
-const {filed, failed, copies, problems} = STORED;
+const {filed, failed, copies, problems, later} = STORED;
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const kb = n => n < 1024 ? n + ' B' : Math.round(n / 1024) + ' KB';
 
 // Everything is escaped before any markup is added, so stored text cannot inject HTML.
-function inline(s) {
+// Only our own text, with links worked out as the page was built, may point inside the page.
+function inline(s, linked) {
   const codes = [];
   s = esc(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
   s = s.replace(/&lt;(\/?)sup&gt;/g, '<$1sup>')
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer noopener">$1</a>')
+    .replace(/\[([^\]]+)\]\((#\/[^)\s]+)\)/g, (all, text, to) => linked ? `<a href="${to}">${text}</a>` : all)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>')
     .replace(/\\([_*|\[\]])/g, '$1');
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => '<code>' + codes[i] + '</code>');
 }
-function markdown(src) {
+function markdown(src, linked) {
+  const line = s => inline(s, linked);
   const lines = src.split('\n'), html = [];
   const special = l => /^(#{1,6} |```|\||\s*([-*]|\d+\.) )/.test(l);
   for (let i = 0; i < lines.length;) {
@@ -83,13 +116,13 @@ function markdown(src) {
       while (i < lines.length && !lines[i].startsWith('```')) body.push(lines[i++]);
       i++; html.push('<pre><code>' + esc(body.join('\n')) + '</code></pre>');
     } else if ((m = l.match(/^(#{1,6}) (.*)/))) {
-      html.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); i++;
+      html.push(`<h${m[1].length}>${line(m[2])}</h${m[1].length}>`); i++;
     } else if (l.startsWith('|')) {
       const rows = [];
       while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
       const cells = rows.filter(r => !/^\|[\s:|-]+$/.test(r)).map((r, n) => {
         const row = r.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/), tag = n ? 'td' : 'th';
-        return '<tr>' + row.map(c => `<${tag}>${inline(c.trim())}</${tag}>`).join('') + '</tr>';
+        return '<tr>' + row.map(c => `<${tag}>${line(c.trim())}</${tag}>`).join('') + '</tr>';
       }).join('');
       html.push(`<div class="scroll"><table>${cells}</table></div>`);
     } else if (/^\s*([-*]|\d+\.) /.test(l)) {
@@ -99,11 +132,11 @@ function markdown(src) {
         else items[items.length - 1] += ' ' + lines[i].trim();
         i++;
       }
-      html.push(`<${tag}>${items.map(x => '<li>' + inline(x) + '</li>').join('')}</${tag}>`);
+      html.push(`<${tag}>${items.map(x => '<li>' + line(x) + '</li>').join('')}</${tag}>`);
     } else {
       const body = [l]; i++;
       while (i < lines.length && lines[i].trim() && !special(lines[i])) body.push(lines[i++]);
-      html.push(`<p>${inline(body.join('\n').trim())}</p>`);
+      html.push(`<p>${line(body.join('\n').trim())}</p>`);
     }
   }
   return html.join('');
@@ -141,16 +174,54 @@ function recordPane(s) {
   return el('div', {className: 'pane', tabIndex: 0}, doc);
 }
 
-function show(s, tabName) {
-  [...$('list').children].forEach((b, i) => b.setAttribute('aria-current', copies[i] === s));
-  $('title').textContent = s.title;
+// Moving around: each item has an address after the #, so Back, Forward and bookmarks work.
+const OVERVIEW = '#/';
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const sourceAddress = id => '#/sources/' + encodeURIComponent(id);
+function findSource(hash) {
+  const match = hash.match(/^#\/sources\/([^/]+)$/);
+  try { return match && copies.find(s => s.id === decodeURIComponent(match[1])); } catch { return null; }
+}
+const linkTo = ({text, to, note}) => {
+  const row = el('li', {className: note === 'leads nowhere' ? 'lost' : ''}, to ? el('a', {href: to, textContent: text, title: note || ''}) : text);
+  if (note) row.append(' ', el('small', {textContent: note}));
+  return row;
+};
+const linkList = links => el('ul', {className: 'links'}, ...links.map(linkTo));
+const inlineLinks = links => el('span', {className: 'inline'}, links.length ? linkList(links) : 'none');
+
+function head(stage, title, facts, warnings = []) {
+  $('stages').replaceChildren(...['Take in', 'Parse', 'Rank', 'Research'].map((name, n) => {
+    const step = el('li', {textContent: `${n + 1}. ${name}`});
+    if (n + 1 === stage) step.setAttribute('aria-current', 'step');
+    return step;
+  }));
+  $('title').textContent = title;
+  document.title = title;
+  $('meta').replaceChildren(facts.join('. '), ...warnings.map(text => el('span', {className: 'warn', textContent: ' ' + text})));
+  $('copies').replaceChildren(); $('tabs').replaceChildren();
+}
+function panels(from, to) {
+  const panel = (name, groups) => el('section', {}, el('h3', {textContent: name}), ...groups.flatMap(g => [
+    el('h4', {textContent: g.label}), ...(g.text ? [el('p', {textContent: g.text, className: 'dim'})] : []), linkList(g.links)]));
+  $('links').hidden = !from; $('body').className = from ? '' : 'alone';
+  $('links').replaceChildren(...(from ? [panel('Comes from', from), panel('Led to', to)] : []));
+}
+const docPane = (...kids) => el('div', {className: 'pane', tabIndex: 0}, el('div', {className: 'doc wide'}, ...kids));
+
+function showSource(s, tabName) {
+  head(1, s.title, []);
   const url = s.fields.Source || '';
   $('meta').replaceChildren(`${s.fields.Kind || 'source'}, taken in ${s.fields['Taken in'] || 'unknown'}. `,
-    /^https?:/.test(url) ? el('a', {href: url, textContent: url, target: '_blank', rel: 'noreferrer noopener'}) : url,
-    el('span', {className: warnIf(s), textContent: ` Check: ${stateOf(s)}.`}));
+    el('span', {className: warnIf(s), textContent: `Check: ${stateOf(s)}.`}));
   $('copies').replaceChildren(...s.copies.flatMap(c => [`${c.label}: `, c.stored
-    ? el('button', {textContent: c.id, onclick: () => show(copies.find(o => o.id === c.id))})
+    ? el('a', {textContent: c.id, href: sourceAddress(c.id)})
     : `${c.id} (${problems.length ? 'not found, but not everything was read' : 'no longer stored'})`, '. ']));
+  const claims = has(later.sources, s.id) ? later.sources[s.id] : [];
+  panels([{label: 'The original', text: url ? '' : 'No address recorded', links: []}],
+    claims.length ? claims : [{label: 'Claims', text: 'Not parsed yet', links: []}]);
+  if (url) $('links').querySelector('ul').append(el('li', {}, /^https?:/.test(url)
+    ? el('a', {href: url, textContent: url, target: '_blank', rel: 'noreferrer noopener'}) : url));
   const {text, page} = s, tabs = {};
   if (text) tabs['Stored text'] = () => [textPane(s)];
   if (text && page) tabs['Side by side'] = () => [textPane(s), framePane(page)];
@@ -159,18 +230,124 @@ function show(s, tabName) {
   // Without a stored text, only the Record tab can say what the check found.
   const active = tabs[tabName] ? tabName : !text && warnIf(s) ? 'Record' : Object.keys(tabs)[0];
   $('tabs').replaceChildren(...Object.keys(tabs).map(name => {
-    const b = el('button', {textContent: name, onclick: () => show(s, name)});
+    const b = el('button', {textContent: name, onclick: () => { showSource(s, name); $('tabs').querySelector('[aria-selected=true]').focus(); }});
     b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', name === active); return b;
   }));
   $('view').replaceChildren(...tabs[active]());
 }
-if (problems.length) $('problems').append(el('div', {className: 'note warn'}, 'Not every file was read',
-  el('ul', {}, ...problems.map(f => el('li', {textContent: `Could not read ${f.path}: ${f.reason}`})))));
-$('list').append(...copies.map(s => el('button', {onclick: () => show(s)}, s.title,
-  el('small', {textContent: `${s.fields.Kind || 'source'}, ${s.fields['Taken in'] || ''}`}),
-  el('small', {className: warnIf(s), textContent: stateOf(s)}))));
-if (copies.length) show(copies[0]);
-else $('title').textContent = filed === null || failed === null ? 'The sources could not be read' : 'No sources stored yet';
+
+// Shown as it is stored, not as Markdown, so that the quotes' positions match the file.
+function markedText(content, quotes) {
+  const box = el('pre', {className: 'plain'}); let at = 0;
+  for (const [start, end] of quotes.map(q => q.at).filter(Boolean).sort((a, b) => a[0] - b[0])) {
+    if (end <= at) continue;
+    box.append(content.slice(at, Math.max(at, start)));
+    box.append(el('mark', {textContent: content.slice(Math.max(at, start), end)}));
+    box.lastChild.dataset.start = start; at = end;
+  }
+  box.append(content.slice(at));
+  return box;
+}
+function showClaim(item) {
+  const s = copies.find(copy => copy.id === item.source), content = s && s.text && s.text.content;
+  const placed = content ? item.quotes.filter(q => q.at) : [];
+  const text = placed.length ? docPane(el('p', {className: 'dim', textContent: 'The stored text, with the quotes marked'}), markedText(content, placed)) : null;
+  const find = q => { const marks = [...text.querySelectorAll('mark')]; return marks.filter(m => m.dataset.start <= q.at[0]).pop() || marks[0]; };
+  const quotes = item.quotes.map(q => el('blockquote', {}, el('div', {textContent: q.text}), text && q.at
+    ? el('button', {textContent: 'Show it in the stored text', onclick: () => find(q).scrollIntoView({block: 'center'})})
+    : el('small', {className: 'warn', textContent: 'This quote could not be marked in the stored text.'})));
+  const fields = el('dl', {className: 'stacked'}, ...item.fields.flatMap(([k, v]) => [el('dt', {textContent: k}), el('dd', {innerHTML: inline(v)})]));
+  $('view').replaceChildren(docPane(...quotes, fields), ...(text ? [text] : []));
+  const first = text && text.querySelector('mark');
+  if (first) text.scrollTop = first.getBoundingClientRect().top - text.getBoundingClientRect().top - text.clientHeight / 3;
+}
+
+const blockViews = {
+  text: b => [el('div', {innerHTML: markdown(b.text, true)})],
+  disagreements: b => [...b.items.map(d => el('div', {className: 'card'}, el('h4', {textContent: d.title}),
+    el('p', {}, el('strong', {textContent: d.label + '. '}), d.detail),
+    el('p', {className: 'dim', textContent: 'Based on: ' + d.basis}),
+    el('div', {className: 'sides'}, ...d.sides.map(side => el('div', {}, el('h4', {textContent: side.name === 'both' ? 'On both sides' : 'Side: ' + side.name}),
+      inlineLinks(side.claims), el('h4', {textContent: 'Entries on this side'}), side.entries.length ? linkList(side.entries) : 'none'))))),
+    ...(b.notes.length ? [el('ul', {}, ...b.notes.map(text => el('li', {textContent: text})))] : [])],
+  topics: b => b.items.map(t => el('div', {className: 'card'}, el('h4', {textContent: t.title}),
+    el('p', {className: 'dim', textContent: `${t.went}. Project: ${t.project}`}), ...(t.idea ? [linkList([t.idea])] : []),
+    ...[['Claims for', t.for], ['Claims against', t.against], ['Claims on method', t.method]].filter(([, c]) => c.length)
+      .map(([name, claims]) => el('div', {}, name + ': ', inlineLinks(claims))))),
+  claims: b => b.items.map(c => el('div', {className: 'card'}, el('h4', {textContent: c.title}), inlineLinks(c.claims))),
+};
+function showBlocks(item) {
+  const reasoned = item.blocks.some(b => b.kind === 'topics');
+  $('view').replaceChildren(docPane(
+    ...(reasoned ? [el('div', {className: 'note', textContent: 'A script checks that every claim has a place here. Whether it is the right place, and whether a disagreement was missed, is a judgment.'})] : []),
+    ...(item.history ? [el('h2', {textContent: 'History'}), el('ol', {className: 'timeline'}, ...item.history.map(h =>
+      el('li', {}, el('strong', {textContent: h.date + ' '}), el('span', {innerHTML: inline(h.text, true)}))))] : []),
+    ...item.blocks.flatMap(b => [el('h2', {textContent: b.heading}), ...blockViews[b.kind](b)])));
+}
+
+function showOverview(message) {
+  head(0, 'Where things stand', ['From a source, to its claims, to ideas, to a decision']);
+  panels(null);
+  const waiting = [...copies.filter(s => !s.ready).map(s => ({text: s.title, to: sourceAddress(s.id), note: 'Not ready to use: decide what to do with this copy'})),
+    ...later.subjects.flatMap(s => s.waiting.map(w => ({...w, note: `${s.name}. ${w.note}`})))];
+  const count = (n, words) => n === null ? 'Not read' : `${n} ${words}`;
+  const stage = (name, lines) => el('div', {className: 'card'}, el('h4', {textContent: name}),
+    ...(lines.length ? lines : ['Nothing here yet']).map(text => el('p', {textContent: text})));
+  const warnings = [...problems, ...later.problems].map(f => `Could not read ${f.path}: ${f.reason}`)
+    .concat(later.broken.map(b => `Leads nowhere, in ${b.path}: ${b.target}`));
+  $('view').replaceChildren(docPane(
+    ...(message ? [el('div', {className: 'note warn', textContent: message})] : []),
+    el('h2', {textContent: 'Waiting for you'}), waiting.length ? linkList(waiting) : el('p', {textContent: 'Nothing is waiting.'}),
+    ...(warnings.length ? [el('details', {className: 'note warn', open: warnings.length < 6}, el('summary', {textContent: `${warnings.length} problem(s) in the stored files`}),
+      el('ul', {}, ...warnings.map(text => el('li', {textContent: text}))))] : []),
+    el('h2', {textContent: 'Sources, shared by every subject'}),
+    el('div', {className: 'stagecards'}, stage('1. Take in', [count(filed, 'ready to use'), count(failed, 'not ready')])),
+    ...later.subjects.flatMap(s => [el('h2', {textContent: s.name}),
+      el('div', {className: 'stagecards'}, stage('2. Parse', s.parsing), stage('3. Rank', s.ranking), stage('4. Research', s.research)),
+      ...(s.ideas.length ? [positions(s)] : [])])));
+}
+function positions(s) {
+  const row = (tag, cells) => el('tr', {}, ...cells.map(c => el(tag, {}, c)));
+  const run = r => el('span', {}, el('a', {href: r.to, textContent: r.text}), r.note ? ` (${r.note})` : '');
+  return el('div', {}, el('h3', {textContent: 'Position under Explore in each run'}), el('div', {className: 'scroll'}, el('table', {},
+    row('th', ['Idea', 'Status', ...s.runs.map(run)]),
+    ...s.ideas.map(i => row('td', [el('a', {href: i.to, textContent: i.text}), i.note, ...i.positions.map(p => p === null ? '–' : String(p))])))));
+}
+
+function buildNav() {
+  const entry = (to, text, ...small) => el('a', {href: to}, text, ...small);
+  const list = (name, links, open) => links.length
+    ? el('details', {open}, el('summary', {textContent: `${name} (${links.length})`}), ...links)
+    : el('p', {textContent: `${name}: nothing here yet`});
+  const item = l => entry(l.to, l.text, ...(l.note ? [el('small', {textContent: l.note})] : []));
+  $('nav').replaceChildren(el('h1', {textContent: 'Research'}), entry(OVERVIEW, 'Overview'),
+    list('Sources', copies.map(s => entry(sourceAddress(s.id), s.title,
+      el('small', {textContent: `${s.fields.Kind || 'source'}, ${s.fields['Taken in'] || ''}`}),
+      el('small', {className: warnIf(s), textContent: stateOf(s)}))), !later.subjects.length),
+    ...later.subjects.flatMap(s => [el('h1', {textContent: s.name}), list('Runs', [...s.runs].reverse().map(item), true),
+      list('Ideas', s.ideas.map(item), true), list('Research', s.answers.map(item), true)]));
+}
+
+const STAGE = {claim: 2, run: 3, idea: 3, answer: 4};
+function route(moved) {
+  const hash = location.hash, s = findSource(hash);
+  if (s) showSource(s);
+  else if (has(later.items, hash)) {
+    const item = later.items[hash];
+    head(STAGE[item.kind], item.title, [item.subject, ...item.facts], item.warnings);
+    panels(item.from, item.to);
+    (item.kind === 'claim' ? showClaim : showBlocks)(item);
+  } else showOverview(hash.length > 2 ? 'Nothing on this page has the address ' + hash : '');
+  for (const a of $('nav').querySelectorAll('a')) {
+    const here = a.getAttribute('href') === (hash.length > 2 ? hash : OVERVIEW);
+    if (here) { a.setAttribute('aria-current', 'page'); const box = a.closest('details'); if (box) box.open = true; } else a.removeAttribute('aria-current');
+  }
+  $('links').scrollTop = 0;
+  if (moved) { scrollTo(0, 0); $('title').focus({preventScroll: true}); }
+}
+buildNav();
+addEventListener('hashchange', () => route(true));
+route(false);
 </script>
 </body>
 </html>

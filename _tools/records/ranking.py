@@ -260,7 +260,7 @@ def read_shortlist(text):
     explore = []
     for row in read_table(sections.get(EXPLORE, []))[1]:
         idea = IDEA_LINK.search(row.get("File", ""))
-        if not row.get("#", "").isdigit() or not idea:
+        if not row.get("#", "").isdecimal() or not idea:
             problems.append(f"Cannot read this row under {EXPLORE}: {' | '.join(row.values())}")
             continue
         explore.append(Suggestion(
