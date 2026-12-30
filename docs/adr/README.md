@@ -73,3 +73,4 @@ Records 0001–0005 predate this repository and stay in [codethings-research](ht
 | [0026](0026-keep-the-coverage-check-s-file-with-a-script-and-fail-it-only-for-a-late-claim.md) | Keep the coverage check's file with a script and fail it only for a late claim | Accepted | 2026-12-29 |
 | [0027](0027-choose-the-subject-from-the-request-and-the-storage-folder.md) | Choose the subject from the request and the storage folder | Accepted; amended by [0028](0028-store-each-source-once-for-every-subject.md) | 2026-12-29 |
 | [0028](0028-store-each-source-once-for-every-subject.md) | Store each source once for every subject | Accepted | 2026-12-29 |
+| [0029](0029-keep-the-fresh-reader-s-model-as-it-is-until-a-trusted-judge-can-compare-a-cheaper-one.md) | Keep the fresh reader's model as it is until a trusted judge can compare a cheaper one | Accepted | 2026-12-30 |
