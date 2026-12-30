@@ -38,6 +38,8 @@ CHANGE = r"(?:Added as|Narrowed|Added a quote to|Dropped) claim \d+\."
 OUTCOME = re.compile(rf"(?:{CHANGE}(?: {CHANGE})*|Turned down: \S.*\.)")
 # After the space, so that a suggestion that mentions an earlier outcome partway is not taken as answered.
 ANSWERED = re.compile(rf" (?:{CHANGE}(?: {CHANGE})*|Turned down: [^\n]*\.)$")
+# A reason may not name a change, so a line that ends with changes was never turned down.
+CHANGED = re.compile(rf" {CHANGE}(?: {CHANGE})*$")
 EACH_CHANGE = re.compile(r"(Added as|Narrowed|Added a quote to|Dropped) claim (\d+)\.")
 
 
@@ -115,6 +117,8 @@ def answer_pass(path, outcomes):
     for outcome in outcomes:
         if not OUTCOME.fullmatch(outcome):
             raise NotYet(f'"{outcome}" is not an outcome that references/findings.md lists')
+        if outcome.startswith("Turned down") and EACH_CHANGE.search(outcome):
+            raise NotYet(f'"{outcome}" reads as a change too. Give the reason without the words of another outcome')
     lines = text.splitlines()
     waiting = [at for at, line in suggestions(text, number) if not ANSWERED.search(line)]
     if len(waiting) != len(outcomes):
@@ -132,7 +136,7 @@ def go_on(path):
     waiting = [line for _, line in found if not ANSWERED.search(line)]
     if waiting:
         raise NotYet(f"pass {number} has {len(waiting)} suggestions without an outcome, starting with: {waiting[0]}")
-    changes = [change for _, line in found for change in EACH_CHANGE.findall(outcome_of(line))]
+    changes = [change for _, line in found for change in changes_in(line)]
     compare_with_findings(path.with_name(findings), changes)
     if changes and number < MOST_PASSES:
         text = PASSES.sub(f"- Passes: {number + 1} of", text, count=1)
@@ -140,7 +144,7 @@ def go_on(path):
         return reader_prompt(path, findings, number + 1)
     verdict = "pass"
     if any(kind in ("Added as", "Dropped") for kind, _ in changes):
-        verdict = f"fail: pass {number}, the last allowed, still added or dropped a claim"
+        verdict = "fail: the last allowed pass still added or dropped a claim"
     elif changes:
         claims = ", ".join(str(claim) for claim in sorted({int(claim) for _, claim in changes}))
         verdict = f"pass: no reader has read pass {number}'s corrections to claims {claims}"
@@ -189,8 +193,10 @@ def suggestions(text, number):
     return found
 
 
-def outcome_of(line):
-    return ANSWERED.search(line).group()
+def changes_in(line):
+    """Each change at the end of an answered suggestion: its kind and claim number."""
+    changed = CHANGED.search(line)
+    return EACH_CHANGE.findall(changed.group()) if changed else []
 
 
 def compare_with_findings(findings, changes):

@@ -97,8 +97,8 @@ class VerdictTest(CheckFileCase):
 class LastPassTest(CheckFileCase):
     def test_the_last_pass_fails_only_when_it_adds_or_drops_a_claim(self):
         for outcome, claims, verdict in (
-            ("Added as claim 3.", (1, 2, 3), "fail: pass 3, the last allowed, still added or dropped a claim"),
-            ("Dropped claim 2.", (1,), "fail: pass 3, the last allowed, still added or dropped a claim"),
+            ("Added as claim 3.", (1, 2, 3), "fail: the last allowed pass still added or dropped a claim"),
+            ("Dropped claim 2.", (1,), "fail: the last allowed pass still added or dropped a claim"),
             ("Narrowed claim 2. Added a quote to claim 2.", (1, 2), "pass: no reader has read pass 3's corrections to claims 2"),
             ("Turned down: too small.", (1, 2), "pass"),
         ):
@@ -121,6 +121,18 @@ class AnswerTest(CheckFileCase):
         self.refuses("next", self.check, saying="2 suggestions without an outcome")
         self.refuses("answer", self.check, "Narrowed claim 1.", saying="1 outcomes were given")
         self.refuses("answer", self.check, "Narrowed claim 1.", "Declined.", saying="is not an outcome")
+
+    def test_a_reason_cannot_pass_for_a_change(self):
+        self.run_script("start", self.findings)
+        self.read_pass(1, MISSED)
+        self.refuses("answer", self.check, "Turned down: pass 1 already has it as Added as claim 1.", saying="reads as a change too")
+
+    def test_counts_a_change_after_a_suggestion_that_quotes_a_rejection(self):
+        self.run_script("start", self.findings)
+        self.read_pass(1, "- Pass 1 wrote Turned down: too small, but the source stresses it.")
+        text = self.check.read_text(encoding="utf-8")
+        self.check.write_text(text.replace("stresses it.", "stresses it. Narrowed claim 1."), encoding="utf-8")
+        self.assertIn("pass 2.", self.run_script("next", self.check))
 
     def test_answers_only_what_an_interrupted_run_left(self):
         self.run_script("start", self.findings)

@@ -89,7 +89,7 @@ When the owner also asked what to explore, ask nothing now: go on to `stages/03-
    | Changed nothing in the findings | `pass` |
    | Changed the findings, and it was pass 1 or 2 | The next pass |
    | Was pass 3, and only narrowed claims or added quotes | `pass: no reader has read pass 3's corrections to claims <n>` |
-   | Was pass 3, and added or dropped a claim | `fail: pass 3, the last allowed, still added or dropped a claim` |
+   | Was pass 3, and added or dropped a claim | `fail: the last allowed pass still added or dropped a claim` |
 
 ## Copies that could not be parsed
 

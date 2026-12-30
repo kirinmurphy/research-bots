@@ -36,7 +36,7 @@ That path is for macOS; most Linux systems have `/etc/ssl/certs/ca-certificates.
 yt-dlp --flat-playlist --print "%(playlist_index)s %(id)s %(title)s" "<playlist or channel URL>"
 ```
 
-1. Leave out every video whose id a record in `sources/` or `failed/` already names.
+1. Leave out every video whose id a record in `sources/` or `failed/` already names, unless the owner asks for those videos too, or to take them in again. Step 2 of Process then says what to do with each.
 2. Take the ones the request picks out, such as "the five newest not yet captured". When it does not say which, show the list and ask.
 3. The list is in the playlist's own order, which need not be by date. When the owner asked for the newest, say in the report which order you used.
 4. Say in the report how many videos were left out and why: already stored, unavailable, or not asked for.
