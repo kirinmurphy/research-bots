@@ -367,13 +367,15 @@ None.
 - [x] An example in "What to take" was left out for not being advice, which the rule does not ask — fixed (458e18d)
 - [x] The check file example added a claim worded as an observation — fixed (b4ec09c)
 - [x] The pull request text described the first rule — fixed (text updated with b4ec09c)
+- [x] The second pass in `reread.md` pointed to only two parts of the rule — fixed (e0ca155)
 
 ### Verification
 
 - Validation: passes 1 (284865f) and 2 (f6da9fc) by fresh-context subagents, nothing blocking. The fixes in 604c06b have not been validated. The loop goes on once the trials have settled the wording.
 - Validation: pass 3 (7ddec8b) by a fresh-context subagent: one actionable finding and three notes, all fixed in 458e18d.
 - Validation: pass 4 (458e18d) by a fresh-context subagent: two actionable findings and two notes, all fixed in b4ec09c.
-- CI passed at 458e18d, f6da9fc, 604c06b, cf323e9 and 7ddec8b.
+- Validation: pass 5 (b4ec09c) by a fresh-context subagent: one actionable finding and one note, both fixed in e0ca155.
+- CI passed at b4ec09c, 458e18d, f6da9fc, 604c06b, cf323e9 and 7ddec8b.
 - All 18 stored findings files that an index names pass with `--older`.
 - Trial 1: a new session judged the 51 claims, and 20 were drawn. It left out fewer than 10, so all of those are in the 20.
 - Trial 2: three new sessions parsed the sources, 20 claims each, and every quote check passed. Met: no claim like stored claim 13 of `yt-VLonoD9m4VY`, and its `Stake` names the language; the default that changed in `yt-H2nWsau3ItE` has `Goes stale with`; `Speakers` in `yt-pz74r-4dGfQ` names the speaker and `Stake` the employer's product. One cited claim is missing, `yt-H2nWsau3ItE` 3; its session reported leaving it out for the limit of 20, so it does not count. Still to judge by the owner: `Basis` words, claims nobody could act on, and claims wrongly left out.
@@ -384,6 +386,7 @@ None.
 - Trial 2, repeat: three new sessions took 9, 12 and 11 claims, against 20 each before, and every quote check passed. `Speakers` and `Stake` were again as required. The owner's storage folder is unchanged.
 - Trial 2 with the owner's two fixes (7ddec8b): `yt-H2nWsau3ItE` gave 17 claims, all written as steps, with the update step that the lower limit had squeezed out. `yt-VLonoD9m4VY` gave 11, without the description of how a detector was built, but four were still observations about how models behave.
 - Trial 2, `yt-VLonoD9m4VY` at 458e18d: 7 claims. The verdict on Fable was gone, but the detector's description was back, and two claims were results written as someone's habit or plan.
+- Trial 2, `yt-VLonoD9m4VY` at b4ec09c: 4 claims, each a step or a followed practice. It left out "make the linter an LLM command, as a skill", which the owner had seen and not rejected, because the speaker said "you can".
 
 ## Decision log
 
@@ -409,3 +412,4 @@ None.
 - 2026-12-30, `/plan-execute`: Parse `yt-VLonoD9m4VY` and `yt-H2nWsau3ItE` once more, because those are the two sources the fixes concern.
 - 2026-12-30, `/plan-execute`: A claim is written as the step itself, or as who takes it, and an observation is left out even if a step could be guessed from it (458e18d). This applies the owner's standard to the four observations above. The alternative, to leave the choice to the parsing agent, had just let them through.
 - 2026-12-30, `/plan-execute`: A practice counts only when someone already follows it and it can be copied, and how a tool, study or benchmark was made is left out unless the source advises doing the same (b4ec09c). The owner asked for the second; "with no step to take" had not been enough to keep it out.
+- 2026-12-30, `/plan-execute`: Offering a named technique ("you can make the check a script") counts as advice; saying a tool is good does not (e0ca155). Otherwise techniques were lost for how the speaker phrased them.
