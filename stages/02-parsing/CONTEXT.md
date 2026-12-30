@@ -80,7 +80,7 @@ When the owner also asked what to explore, ask nothing now: go on to `stages/03-
 3. **Start a fresh reader,** as `stages/_shared/fresh-reader.md` says, with this prompt. Name the files without their folder:
 
    ```text
-   Follow stages/02-parsing/references/coverage-check.md in the research-bots folder for source <id>, findings file <findings file>, check file <check file>, pass <n>.
+   Follow stages/02-parsing/references/coverage-check.md in the research-bots folder for subject <subject>, source <id>, findings file <findings file>, check file <check file>, pass <n>.
    ```
 
    If no pass could run, set the check file's first line to `fail: no fresh reader could be run`, and take that pass off its `Passes` line. The loop has ended.

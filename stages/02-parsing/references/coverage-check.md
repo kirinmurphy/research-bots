@@ -6,7 +6,7 @@ You must be a subagent or a new session that starts with none of the parsing age
 
 ## Inputs
 
-Read these and nothing else. The prompt gives `<id>`, the findings file, the check file and the pass number.
+Read these and nothing else. The prompt gives the subject, `<id>`, the findings file, the check file and the pass number.
 
 | Input | Why |
 | --- | --- |

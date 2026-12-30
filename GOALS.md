@@ -13,7 +13,7 @@ It works in stages, each with its own numbered folder under `stages/`. A stage r
 3. **Ranking:** match claims to the owner's projects, check the few facts that matter online, and suggest what to explore next, with the reason for each. The owner chooses. Built.
 4. **Research:** answer one open question about a recommendation the owner chose, and record what primary sources say. Ranking only asks whether a few facts are still true. A second reader tries to prove the answer wrong, and the owner decides whether to go ahead. Built.
 
-Sources and findings belong to a research subject, such as programming. Each subject has its own folder in the storage folder, with a subject file that says what it covers, what the owner cares about and what to skip. The one subject for now is `programming`; choosing between several is not built yet.
+Sources and findings belong to a research subject, such as programming. Each subject has its own folder in the storage folder, with a subject file that says what it covers, what the owner cares about and what to skip. The owner adds a subject by asking for it, and names one in a request when there are several.
 
 ## What matters
 
