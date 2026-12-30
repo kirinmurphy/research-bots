@@ -1,11 +1,12 @@
 ---
 id: ix8i4hoe
-next_action: Run /plan-promote on this plan to check it against the current repository, and to prepare it for implementation.
+next_action: The plan is ready to build; run /plan-execute on it to record how each ranking run reached its list, then show all four stages on the review page.
 blocked_by: []
 depends_on: []
-related: [frc50xez, 1e5moj03, j7bymsx8, ar2oc5nr, vk3t8m2z]
-reviewed_commit: e134127d2b908341638b6a33e147365fff20e83c
+related: [frc50xez, 1e5moj03, j7bymsx8, ar2oc5nr, vk3t8m2z, ayjubbfg]
+reviewed_commit: 9088a9f99165c4511fd876f5504d1041469f46d9
 worktree:
+case_study: write
 ---
 
 # See how each recommendation was reached, from source to decision
@@ -44,7 +45,7 @@ On 2026-12-30 they reviewed that shortlist with an agent and added a worry: oppo
 
 ### Current state
 
-Measured in the owner's `programming` subject on 2026-12-29, and checked against the repository at the commit in `reviewed_commit`:
+Measured in the owner's `programming` subject, whose newest ranking run is from 2026-12-29. The counts and the repository were checked again on 2026-12-30, at the commit in `reviewed_commit`:
 
 | The owner wants | What exists |
 | --- | --- |
@@ -55,6 +56,8 @@ Measured in the owner's `programming` subject on 2026-12-29, and checked against
 | Why the order is what it is | One sentence comparing each entry with the next. How each candidate did on effect, evidence and cost is not written down |
 | What changed between runs | Three shortlists to compare by hand, and a History section in each recommendation file |
 | One place to look | The review page reads `<storage>/01-intake/`, which every subject shares, and nothing in the subject folders |
+
+There are two subjects now. `consulting` was added on 2026-12-30. It has parsed two of the same 16 sources, taking 20 claims from each, and has never been ranked. So one source can have a findings file with the same name in two subjects, where claim 1 says two different things, and a subject can have nothing in its later stages.
 
 The rules for judging already exist: `stages/03-ranking/references/shortlist.md` orders candidates by effect, then evidence, then the cost of the first step. What is missing is the record of applying them.
 
@@ -129,13 +132,13 @@ flowchart LR
 - No: yt-INVENTEDvid 9
 - Label: depends. Yes for routine updates; no for a failed delivery, which the customer must act on
 - Based on: the agent's reading; no source states the condition
-- Affects: T2
+- Affects: T2 (Yes)
 
 ## Topics
 
 | # | Topic | Project | Where it went | Claims for | Claims against | Claims on method |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | Use a jobs table instead of polling | parcel-tracker | Under way | yt-INVENTEDvid 1, 4 | yt-INVENTEDvid 2 | yt-INVENTEDvid 3, 5 |
+| T1 | Use a jobs table instead of polling | parcel-tracker | Under way: courier-jobs-table | yt-INVENTEDvid 1, 4 | yt-INVENTEDvid 2 | yt-INVENTEDvid 3, 5 |
 | T2 | Send delivery alerts in batches | parcel-tracker | Explore: batch-alerts | web-invented-page 6; web-invented-two 1 | yt-INVENTEDvid 9 | none |
 | T3 | Cache courier replies | parcel-tracker | Explore: cache-courier-replies | yt-INVENTEDvid 8 | none | none |
 | T4 | Compress label images | parcel-tracker | Quick check | web-invented-page 4 | none | none |
@@ -170,10 +173,10 @@ flowchart LR
 | --- | --- |
 | What the sources say together | Three to seven lines, each marked `Agree`, `Disagree` or `Only one source`, and naming its topics or disagreements. Sources by the same speaker or with the same origin count as one, as ranking already says |
 | Where sources disagree | One heading for each disagreement, as "Disagreements" below says. With none, `- None found.` |
-| Topics | One row for each topic and project, so a topic that fits two projects has two rows. `Where it went` is `Explore: <short-name>`, `Quick check`, `Under way`, `Decided`, `Not listed: candidate` (checked online, then missed the limit), `Not listed` or `No match`. Several topics may name the same recommendation |
-| Claims in no topic | Claims that suggest no decision to anyone, grouped under a few shared reasons. A claim that suggests a decision no project needs belongs to a `No match` topic instead |
-| How the candidates compare | Every candidate, listed or not, by its short name, or its topic number when it has no file. Each cell starts with a word. Effect: `High`, `Medium`, `Low` or `Unknown`. Evidence: `Measured`, `Several sources` or `One source`. Cost: `Low`, `Medium` or `High`. The fact behind it follows |
-| What moved | One line for every idea under Explore in this shortlist or the one compared with. The cause is `New source`, `New project figure`, `Corrected fact`, `Your decision` or `Judged again`, then the detail. `Judged again` is the honest answer when nothing outside the run changed. The positions are not repeated here: they are in the two shortlists. On a first run, write `- Nothing to compare with.` |
+| Topics | One row for each topic and project, so a topic that fits two projects has two rows. `Where it went` is `Explore: <short-name>`, `Quick check`, `Under way`, `Decided`, `Not listed: candidate` (checked online, then missed the limit), `Not listed` or `No match`. In every group, a topic that has a recommendation file ends with its short name, as in `Not listed: candidate: <short-name>`, so that the check can find the file. `Claims against` are claims that argue against the idea. Several topics may name the same recommendation |
+| Claims in no topic | Claims that suggest no decision to anyone, grouped under a few shared reasons. A claim that suggests a decision no project needs belongs to a `No match` topic instead. When the owner named only some projects, a claim that bears only on another one goes here, under the reason `For a project not in this run`, so that it is not taken for useless |
+| How the candidates compare | Every candidate, listed or not, by its short name, or its topic number when it has no file. Each cell starts with a word. Effect: `High`, `Medium`, `Low` or `Unknown`. Evidence: `Measured` (in the project), `Confirmed online`, `Several sources`, `One source` or `No source`, for an idea that is the agent's own. Cost: `Low`, `Medium` or `High`. The fact behind it follows |
+| What moved | One line for every idea under Explore in this shortlist or the one compared with. The cause is `New source`, `New project figure`, `Corrected fact`, `Your decision`, `Not in this run` or `Judged again`, then the detail. `Not in this run` is for an idea whose project the owner did not ask to rank this time, and for its return in the next run that does rank it. `Judged again` is the honest answer when nothing outside the run changed. The positions are not repeated here: they are in the two shortlists. On a subject's first run, the `Compared with` line says `none`, and this part says `- Nothing to compare with.` |
 | Sources read | Moves here from the shortlist, because it says which findings file each claim number belongs to. Earlier shortlists keep theirs |
 
 **One home for each fact.** The reasoning file owns which claims a topic rests on, what a disagreement is about, and which sources were read. The shortlist owns the order. A shortlist line outside Explore names its topic, such as `(T4)`, instead of repeating claims. A line that rests on no claim from this run, such as an old decision with no new evidence, names none. A topic's group shows in both files, so the check compares them. A recommendation file keeps its own few claims with their quotes, because it lasts longer than any run.
@@ -182,7 +185,7 @@ flowchart LR
 
 ### Disagreements
 
-Each disagreement is a question with two sides, named in a word or two (`Yes` and `No`, or `Keep adding` and `Prune`), and one label:
+Each disagreement is a question with two sides, named in a word or two (`Yes` and `No`, or `Batch` and `Send at once`), and one label:
 
 | Label | Use it when | What the line must say |
 | --- | --- | --- |
@@ -194,7 +197,11 @@ A later date alone does not make a claim win: two opinions a month apart are sti
 
 Disagreements are looked for twice: while claims are grouped into topics, and again once the entries are placed, by asking of every two entries whether following both would have the owner do opposite things. The second look is the one that would have caught the case in Context, which `depends` then settles.
 
-Like topics, their numbers mean something only within one run.
+**Claims for and against that do not conflict.** A claim can count against an idea while both stay true, such as a cost that comes with a benefit. That is not a disagreement. Write `- T3: no conflict: <reason>` under Where sources disagree instead.
+
+**Sides.** `Affects` gives each topic's side in brackets: the side its `Claims for` are on, or `both` when they are on both sides or on neither. A recommendation whose topics are on different sides is `both`. An entry that is `both` names the disagreement and no other entry, and no other entry names it.
+
+Like topics, disagreement numbers mean something only within one run.
 
 **Each affected entry names the disagreement,** in every group:
 
@@ -202,8 +209,10 @@ Like topics, their numbers mean something only within one run.
 | --- | --- |
 | The Explore table in the shortlist | A `Disagreement` column: `D1, depends`, or `none` |
 | Any other line in the shortlist | The number beside its topic, `(T4; D1, depends)` |
-| Either of those, when another listed entry rests on the other side | That entry too, by its position under Explore or its topic number elsewhere: `D1, depends; other side: Explore 1`, or `(T4; D1, depends; other side: T6)` |
-| The recommendation file | A new line under `## Where this comes from`, after "The sources say". It gives the question, the label, the side this idea is on and its condition, and the reasoning file. With none, `none found` |
+| Either of those, when other listed entries rest on the other side | Every one of them, by its position under Explore or its topic number elsewhere: `D1, depends; other side: Explore 1`, or `(T4; D1, depends; other side: T6)` |
+| The recommendation file | A new line under `## Where this comes from`, after "The sources say": `- **Sources disagree:** D1 in reasoning/2027-01-10.md, depends. Should delivery alerts be sent in batches? This idea is on Yes, for routine updates.` With none, `- **Sources disagree:** none found in reasoning/2027-01-10.md`. The file's name says which run the number belongs to |
+
+An entry in two disagreements names both, separated by ` / ` in the shortlist, as in `D1, depends; other side: Explore 1 / D3, unresolved`, and on a line each in its file.
 
 A recommendation the owner has already decided on keeps its file as it is, and only its shortlist line names the disagreement.
 
@@ -236,21 +245,25 @@ python3 -I stages/03-ranking/reasoning-check/check_reasoning.py <subject folder>
 
 It reads the reasoning file, the parsing index, the findings files that index names, the recommendation files, the shortlist compared with and, on the second run, this run's own shortlist. It changes nothing, prints one line for each problem, and uses the quote check's exit codes: 0 for complete, 1 for problems, 2 when it could not run. It reports:
 
+- a word outside the fixed lists: where a topic went, the first word of a comparison cell, the cause of a move, or a disagreement's label;
 - a claim with no place, or both in a topic and under Claims in no topic;
 - a claim or source that does not exist, or whose findings were rejected;
-- a topic under Explore with no recommendation file, or a recommendation file citing a claim that none of its topics holds;
+- a topic under Explore with no recommendation file, or the file of an Explore entry citing a claim that none of its topics holds. Other files may cite claims from earlier runs;
 - a topic marked Explore or `Not listed: candidate` that is missing from the comparison;
-- a source the parsing index names that is missing from Sources read, or listed there with another findings file;
+- a source the parsing index names, and does not mark ` (rejected)`, that is missing from Sources read or listed there with another findings file;
 - an idea missing from What moved;
-- a topic with claims for and against it from different sources that is in no disagreement;
-- a disagreement with an unknown label, a side with no claims, or a topic missing from `Affects` that holds one of its claims;
-- a recommendation file, still `suggested`, whose topic a disagreement affects and that does not name it, or that names one that does not affect it;
+- a topic with claims for and against it from different sources that is in no disagreement and has no `no conflict` line;
+- a disagreement with a side that has no claims, a topic missing from `Affects` that holds one of its claims for or against, or a topic given a side its `Claims for` are not on;
+- the file of an Explore entry, still `suggested`, whose Sources disagree line does not name this run, or differs from this run's disagreements in number, label or side. Other files keep the line of the run that last suggested them;
 - an Explore entry's file with no type, or an unknown one;
 - once the shortlist exists:
   - a topic or idea the two files put in different groups;
   - a line that does not name a disagreement affecting its topic, or names one that does not affect it;
-  - a line that does not name a listed entry on the other side of the same disagreement, or names a wrong one. An entry's side is the one its topic's `Claims for` are on;
+  - a label in the shortlist that differs from the reasoning file's;
+  - a line that leaves out a listed entry on the other side of the same disagreement, or names a wrong one;
   - a type in the Explore table that differs from the recommendation file.
+
+The parsing index is compared only on the first run, before the shortlist exists. After that, Sources read says what the run used. Otherwise a source parsed or rejected while the owner is still deciding would make a finished run fail.
 
 When the second run reports a problem, correct the files and run it again before reporting to the owner. A shortlist that has not passed is not finished.
 
@@ -268,12 +281,12 @@ The first Explore entry in full, the short lines for the others and the quick ch
 
 ### Part 2: the review page
 
-It stays one local file with no network access, built by the same command. Each item has its own address inside the page, such as `#/programming/claims/<source id>/<findings file>/11`, or `#/sources/<source id>` for a source, which belongs to no subject, so the browser's Back and Forward buttons work and an item can be bookmarked.
+It stays one local file with no network access, built by the same command. Each item has its own address inside the page, such as `#/subjects/programming/claims/<source id>/<findings file>/11`, or `#/sources/<source id>` for a source, which belongs to no subject. The word `subjects` keeps a subject named `sources` from clashing. With an address for each item, the browser's Back and Forward buttons work, and an item can be bookmarked.
 
 | View | Shows | Comes from | Led to |
 | --- | --- | --- | --- |
-| Overview | The four stages in order, with counts, what is waiting for the owner, and how each idea's position changed from run to run | Nothing: it is the start | Every item |
-| Source | What the page shows today, and its claims in each subject | The original address | Claims |
+| Overview | Intake once, because every subject shares it. Then the three later stages for each subject, with counts and how each idea's position changed from run to run. What is waiting for the owner comes first | Nothing: it is the start | Every item |
+| Source | What the page shows today | The original address | Its claims, under the name of each subject that parsed it, or `Not parsed yet` |
 | Claim | The claim, its quotes, kind and evidence, the date, channel, speakers and stake where they are recorded, and any disagreement it takes a side in | The quote, marked in the stored text | Topics and ideas in each run, or the reason it was in no topic |
 | Run | The reasoning file and the shortlist together. Each disagreement links to its claims and to the entries on each side | Sources and claims read | Ideas |
 | Idea | The recommendation with its type and any disagreement, and its history as a timeline | Claims, and the runs that suggested it | Research and the decision |
@@ -281,9 +294,13 @@ It stays one local file with no network access, built by the same command. Each 
 
 Every view except the overview has the same two panels, **Comes from** and **Led to**, and a strip that shows which stage it belongs to.
 
-**Waiting for the owner** is worked out from files, never stored: copies not ready to use, ideas on the newest shortlist that are still `suggested` and that its `Settled` line does not say were left, chosen ideas with no research yet (marked optional) and answers with `Status: ready`.
+**Waiting for the owner** is worked out from files, never stored: copies not ready to use, and for each subject, the Explore entries of its newest shortlist that are still `suggested`, unless its `Settled` line says they were left or holds a date, which means that the owner has settled them all, chosen ideas with no research yet (marked optional) and answers with `Status: ready`.
 
-**Runs from before this change** show their shortlist and "The reasoning was not recorded for this run". Their ideas still link to the claims in their recommendation files. A claim with no known outcome says so, and is never shown as unused.
+**A subject with nothing in a stage** still shows that stage, with `Nothing here yet`.
+
+**Which folders are subjects** follows `setup/AGENTS.md` (Find the subject folder): those directly inside storage that hold `subject.md` or `02-parsing/`. The page reads only the files each stage's contract names, so a folder such as the owner's `03-ranking/trial/` is left out. A subject folder that cannot be read is named on the page and in the build's output, and the rest is built.
+
+**Runs from before this change** show their shortlist and "The reasoning was not recorded for this run". Their ideas still link to the claims in their recommendation files. A claim that one of them read, and no recommendation file cites, says that its outcome was not recorded. A claim no run has read says `Not ranked yet`. Neither is ever shown as unused.
 
 **An unfinished run,** a reasoning file with no shortlist, is shown as unfinished.
 
@@ -305,12 +322,12 @@ _tools/viewer/template.html         shows what it is given
 stages/03-ranking/reasoning-check/  new: check_reasoning.py and its tests
 ```
 
-- Reading claims and matching quotes moves out of `stages/02-parsing/quote-check/check_quotes.py`, because the quote check, the new check and the page all need it. The quote check behaves as before.
+- Reading claims and matching quotes moves out of `stages/02-parsing/quote-check/check_quotes.py`, because the quote check, the new check and the page all need it. The quote check behaves as before, and `read_claims` can still be imported from it with the same result, because "Find out whether an automatic judge can catch claims that say more than their quotes" (`ayjubbfg`) and `1e5moj03` use it from there.
 - Links are resolved in Python, where they can be tested. The page's JavaScript only displays them, because no automated test covers it.
 
 ### Who rebuilds the page
 
-Today only intake does. Each stage now rebuilds it once, before it reports, and again after a decision is recorded. The command, when to run it and what to tell the owner go in one shared file, `stages/_shared/review-page.md`, which replaces "Review sources" in intake's contract. A failed build never undoes stored work: the stage reports it and goes on.
+Today only intake does. Each stage now rebuilds it once, before it reports, and again after a decision is recorded. The command, when to run it and what to tell the owner go in one shared file, `stages/_shared/review-page.md`, which replaces "Review sources" in intake's contract. It keeps that section's warning about sharing the page, and adds that the page now also holds facts about the owner's projects. A failed build never undoes stored work: the stage reports it and goes on.
 
 Parsing, ranking and research each say to write only inside their own folder, and `stages/03-ranking/references/choices.md` says to change only what it names. Each needs the page added as an exception, as intake has.
 
@@ -322,9 +339,9 @@ Parsing, ranking and research each say to write only inside their own folder, an
 | Every working folder has a contract | Ranking's `CONTEXT.md` gains the input, step, output and check. No new stage is added, because the same reading produces both files |
 | Rules apart from each run's work | The file's format is in `stages/03-ranking/references/reasoning.md`; each run's file is in storage |
 | Every step ends at a check | A script checks completeness, then the owner judges |
-| One home for each fact; a link beats a copy | A topic's claims have one home, and links back are worked out, not stored |
+| One home for each fact; a link beats a copy | A topic's claims have one home, and links back are worked out, not stored. A disagreement's label and an idea's type are also shown in the shortlist, so that it can be read alone, and the check compares the copies |
 | Status lives on disk | The overview and the waiting list are read from files each time |
-| Load only what the step needs | The new reference is read only in the steps that write the file. The page is for the owner and is never an input to a stage |
+| Load only what the step needs | The new reference is read only in the steps that write the file. Ranking's rules are already over ICM's 8,000 tokens, a difference `docs/icm.md` lists, and this adds to them. The page is for the owner and is never an input to a stage |
 | The entry file routes and holds no content | The root map changes one row and gains none |
 
 Two differences are on purpose and go in `docs/icm.md`: ranking gets a script check before the owner's, as parsing and research have a check before theirs; and that script prints its result instead of writing `check.md`, because the shortlist is written only after its first run passes, and reported only after its second.
@@ -336,7 +353,7 @@ Part 1, recording:
 - [ ] Move claim reading and quote matching to `_tools/records/findings.py`, with the quote check's tests still passing unchanged. `frc50xez` adds rules to the same script, and a second shape of claim with `Basis` in place of `Evidence offered`: whichever is built second keeps both. The page shows either shape, unless `1e5moj03` has already brought every stored file to the new one
 - [ ] Write `stages/03-ranking/references/reasoning.md`: the format, its rules, disagreements and the invented example
 - [ ] Write `check_reasoning.py` with tests
-- [ ] Update `stages/03-ranking/CONTEXT.md`: inputs, step 4, which reads the newest reasoning file, and Sources read from reasoning files or, for runs without one, from shortlists; the steps that look for disagreements, write the file and check it, the report, outputs, what may change in a stored file, and the check. A run picks a name that is free in both `reasoning/` and `shortlists/`, so an unfinished run's file is never overwritten
+- [ ] Update `stages/03-ranking/CONTEXT.md`, which has about 390 words left under its 2,000-word guideline, and `vk3t8m2z` will need some of them: inputs, step 4, which reads the newest reasoning file, and Sources read from reasoning files or, for runs without one, from shortlists; the steps that look for disagreements, write the file and check it, the report, outputs, what may change in a stored file, and the check. A run picks a name that is free in both `reasoning/` and `shortlists/`, so an unfinished run's file is never overwritten
 - [ ] Update `stages/03-ranking/references/shortlist.md`: topics are recorded for each run but still not kept between runs, how a run is named, topic numbers instead of claims on its lines, the two new columns, naming a disagreement and the entry on its other side, and Sources read
 - [ ] Update the three places that write a missing recommendation file from a shortlist line's claims, so that they use the reasoning file when the run has one: `recommendations.md` and `choices.md` in `stages/03-ranking/references/`, and `stages/04-research/CONTEXT.md` (Inputs)
 - [ ] Update `stages/03-ranking/references/recommendations.md`: the `Type` line, the "Sources disagree" line, and every place that counts five lines, `stages/03-ranking/CONTEXT.md` (The conversation) included
@@ -344,7 +361,7 @@ Part 1, recording:
 
 Part 2, the page:
 
-- [ ] Write `later_stages.py` with tests, and add its result to what the page receives
+- [ ] Write `later_stages.py` with tests, and add its result to what the page receives. Bring the docstring of `build_viewer.py` up to date, and the tests in `_tools/viewer/test_build_viewer.py` that expect the page and the build's output to ignore subject folders
 - [ ] Add the views, the two panels, the addresses and the overview to `template.html`
 - [ ] Mark a claim's quotes in the stored text, shown as plain text so that positions match the file
 - [ ] Write `stages/_shared/review-page.md`, and point the four contracts, `stages/03-ranking/references/choices.md` and the root map at it, with the exception to each one's rule on what it may write. Parsing's contract is six words under its 2,000-word guideline, so move at least as many words out as go in; research's has about 120 to spare
@@ -364,22 +381,26 @@ To finish:
 
 | Area | Cases |
 | --- | --- |
-| Reasoning check | A complete file passes. Two topics behind one recommendation pass. One case fails for each problem listed under The completeness check. Opposing claims from one source need no disagreement; from two sources they do. A quick check on the other side of a disagreement from an Explore entry fails until both name the disagreement and each other. Two entries on the same side, with the same claim against them, pass without naming each other. A file the owner has already decided on passes without naming the disagreement. A claim in two topics passes. A first run with nothing to compare passes. A missing file exits 2 |
-| Links | Each kind resolves both ways. A second findings file for one source resolves to the file that was named. The same id in two subjects does not cross over. A link to nothing is reported |
+| Reasoning check | A complete file passes. Two topics behind one recommendation pass. One case fails for each problem listed under The completeness check. Opposing claims from one source need no disagreement; from two sources they need one, or a `no conflict` line. A candidate that missed the limit and has an earlier file is matched to it. An entry on both sides passes without naming another. An entry in two disagreements passes when it names both, and fails when it names one. A decided file that cites a claim its topic does not hold passes. A quick check on the other side of a disagreement from an Explore entry fails until both name the disagreement and each other. Two entries on the same side, with the same claim against them, pass without naming each other. A file the owner has already decided on passes without naming the disagreement. A claim in two topics passes. A first run with nothing to compare passes. A run for one of two projects passes when the other project's ideas say `Not in this run`. A source parsed, or rejected, after the shortlist was written changes nothing. A missing file exits 2 |
+| Links | Each kind resolves both ways. A second findings file for one source resolves to the file that was named. A source parsed by two subjects leads to both, and claim 1 of each leads only to its own subject's ideas. A link to nothing is reported |
+| Subjects | None at all, one with only `subject.md`, one with findings and no run, and one named `sources` all build. An unreadable one is named, and the rest is built. An extra folder inside a stage is ignored |
 | Quote positions | Found across line breaks and curly quotation marks, in text and Markdown sources |
+| Waiting for the owner | An open shortlist lists its undecided entries. One that says `left: 2` leaves out the second. One settled with a date lists none, though an idea that was left is still `suggested` |
 | Older content | A shortlist without a reasoning file; recommendation files with the earlier `## Why` and `## Origin` headings |
 | Damaged content | An unreadable or malformed file in each stage is named, and the rest is built |
 | Untrusted content | Text from each stage cannot close the script element that holds the page's data |
 
 ### Trial on real content
 
-Copy the storage folder to a scratch folder. In the copy, remove the 2026-12-29 shortlist, the recommendation file it introduced and the History lines that name it, so that the run compares 16 sources with the 10 of the run before. The session's prompt gives the copy as the storage folder and says not to read the settings file, which points to the owner's real content.
+Copy the storage folder to the folder `roborepo scratch ix8i4hoe` prints. In the copy, remove `programming/03-ranking/trial/`, which holds the results of an earlier trial. Also remove the 2026-12-29 shortlist, the recommendation file it introduced and the History lines that name it, so that the run compares 16 sources with the 10 of the run before. Then remove the line about PR agent under `## No match` in both shortlists that are left: it says that its speaker has replaced it, which is one of the answers below. Before starting, search `stages/` and `roborepo`'s open plans for either disagreement below. Reword what gives one away in `stages/`. Change nothing in `roborepo`'s plans: record instead that finding that disagreement proves less. The session's prompt gives the copy as the storage folder, names the subject `programming`, asks for suggestions for `roborepo` only, and says not to read the settings file, which points to the owner's real content.
 
-The copy cannot fully go back in time: four recommendation files and both project profiles were updated on 2026-12-29 with facts from the new videos. So this trial shows whether the report can be followed, not whether each cause is right. Test the causes on a small invented subject folder with two runs, where the right cause for each move is known: one new source, one new project figure, one corrected fact, one owner's decision and one idea only judged again.
+Only `roborepo`, because ranking reads the open plans of each project it ranks for. For `research-bots` that includes this plan, which names the disagreements the run is meant to find by itself. The one idea for `research-bots` on the earlier list is then `Not in this run`.
+
+The copy cannot fully go back in time: four recommendation files and both project profiles were updated on 2026-12-29, when the new videos were ranked, and the projects themselves have moved on since. So this trial shows whether the report can be followed, not whether each cause is right. Test the causes on a small invented subject folder with two runs, where the right cause for each move is known: one new source, one new project figure, one corrected fact, one owner's decision and one idea only judged again.
 
 What must hold:
 
-- The reasoning check passes with all 312 claims placed.
+- The reasoning check passes with every claim placed: 312, unless the copy's parsing index adds up to another number by then.
 - The report answers these without opening another file: what do the sources agree and disagree on, why is the first idea first, and what moved since the earlier run and why.
 - The prompt does not mention disagreements. The run still finds these two, which are known to be in the 16 sources:
 
@@ -391,8 +412,9 @@ What must hold:
 - Every entry that rests on either side of the first one names it. If the run lists both an idea that adds rules and one that prunes them, each names the other.
 - Every suggestion has a type the owner agrees with.
 - On the invented folder, each of the five moves gets its known cause.
+- On the page built from the copy, a source both subjects parsed leads to its claims in each, and `consulting` shows its claims, 40 on 2026-12-30, as not ranked yet, if it still has no run.
 - After the run, decline one idea. The page shows the decision, and the reasoning file still matches the shortlist.
-- The owner's real storage folder is unchanged.
+- The trial changed nothing in the owner's real storage folder. Compare a list of its files, sizes and times from before and after, and find out what caused any difference: another session may be working there.
 - Record how much longer the reasoning file made the run, and its size.
 
 ### Browser check
@@ -410,18 +432,18 @@ The owner opens the page, picks one recommendation, and can say why it ranked wh
 
 ## Post-merge checks
 
-- [ ] Rebuild the owner's real page with `python3 -I _tools/viewer/build_viewer.py <storage>`. Expected: it lists all four stages for `programming`, says that the reasoning was not recorded for the three earlier runs, and prints no unresolved link. Needs the merge: the owner's sessions run the procedures and tools from the main checkout.
+- [ ] Rebuild the owner's real page with `python3 -I _tools/viewer/build_viewer.py <storage>`. Expected: it lists all four stages for `programming` and says that the reasoning was not recorded for the three earlier runs, shows `consulting` with findings and nothing in its later stages, unless it has been ranked by then, and prints no unresolved link. Needs the merge: the owner's sessions run the procedures and tools from the main checkout.
 
 ## Documentation impact
 
 | File | Change |
 | --- | --- |
-| `docs/adr/` | Two records. One: each ranking run records its reasoning, and a script checks it is complete (amends 0020). It says why this reopens neither of that record's choices: topics are still not carried from run to run, and copied quotes are still compared by the agent. It also records the three disagreement labels. Two: the review page covers every stage and works out links back (amends 0012, 0014, 0018 and 0028, which says its script reads nothing in the subject folders) |
+| `docs/adr/` | Two records. One: each ranking run records its reasoning, and a script checks it is complete (amends 0020). It says why this reopens neither of that record's choices: topics are still not carried from run to run, and copied quotes are still compared by the agent. It also records the three disagreement labels. Two: the review page covers every stage and works out links back (amends 0012, 0018 and 0028, which says its script reads nothing in the subject folders). It says why a local file the owner opens is not one of the dashboards `GOALS.md` leaves out |
 | `docs/icm.md` | The two differences named above |
 | `GOALS.md` | Stage 3 also records how it reached its list |
 | `AGENTS.md` | "Look at stored sources in a browser" becomes looking at any stage, and points to the shared file |
 | `README.md` | Step 3 says what the page shows; "Reasoning file" and "Disagreement" join the list of words |
-| `setup/AGENTS.md` | Every stage builds the page, not only intake |
+| `setup/AGENTS.md` | Every stage builds the page, not only intake (Create the settings). Under Find the subject folder, the rule that a later stage writes only inside its subject folder gets the page as its exception |
 | `docs/workflow.html` | Shows the reasoning and the page that covers every stage |
 | `CHANGELOG.md` | Lines under Added and Changed |
 
@@ -434,7 +456,7 @@ The owner opens the page, picks one recommendation, and can say why it ranked wh
 | A complete file is taken for a correct one | The check's message and the page both say that placement is a judgment |
 | The agent finds disagreements where there is only a different emphasis, and the list becomes noise | The definition asks that both cannot be followed as stated, and the report spells out only those that affect an entry |
 | `depends` becomes the polite answer to every conflict | It needs a named condition for each side, and `Based on` shows when the condition is only the agent's reading |
-| The page grows from about 800 KB as findings and reasoning are added | The 16 findings files total about 157 KB, so growth is modest. ADR 0018 says to split the page if it becomes slow |
+| The page grows from about 800 KB as findings and reasoning are added | The 18 findings files in both subjects total about 180 KB, so growth is modest. ADR 0018 says to split the page if it becomes slow |
 | `vk3t8m2z` changes the same contract and recommendation files | Whichever is built second is checked against the first; that plan reads Sources read from the shortlist, which moves. The page shows sections it does not know as they are written, so a new `## Result` appears without a change |
 
 ## Open questions
@@ -469,4 +491,6 @@ Chosen while writing, open to change:
 | A later date alone does not settle a disagreement | Otherwise the newest opinion always wins | Newer always supersedes older |
 | A separate reasoning file | The shortlist is meant to be read in a few minutes, and several hundred claim numbers would bury it | More sections in the shortlist |
 | The summary across sources is written by ranking | Ranking already reads every findings file together | A new stage before ranking: a summary without ranking, at the cost of reading everything twice and renumbering stages |
+| The page opens on the overview, not on the list of sources | The list answers what was taken in; the owner asked where things stand | Open on the list, as [ADR 0028](https://github.com/kirinmurphy/research-bots/blob/main/docs/adr/0028-store-each-source-once-for-every-subject.md) chose, with a link to the overview |
+| The trial ranks for `roborepo` only | Ranking for `research-bots` would let the session read this plan, and the answers in it | Both projects, with a prompt that tells the session which plan to avoid |
 | Old shortlists' claim mentions are not turned into links | They are free text, and later runs use a table instead | Read them with a pattern, for three files |
