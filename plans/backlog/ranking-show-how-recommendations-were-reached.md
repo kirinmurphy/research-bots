@@ -3,7 +3,7 @@ id: ix8i4hoe
 next_action: Run /plan-promote on this plan to check it against the current repository, and to prepare it for implementation.
 blocked_by: []
 depends_on: []
-related: [frc50xez, j7bymsx8, ar2oc5nr, vk3t8m2z]
+related: [frc50xez, 1e5moj03, j7bymsx8, ar2oc5nr, vk3t8m2z]
 reviewed_commit: e134127d2b908341638b6a33e147365fff20e83c
 worktree:
 ---
@@ -224,7 +224,7 @@ Every first step is a test, so that alone does not make something an experiment.
 Everything in this plan can be built now. Two parts get better once "See how old, how independent and how well supported each claim is" (`frc50xez`) is built, with no change to the format here:
 
 - **Dates.** That plan adds a `Published` line to a source's record, `source.md`, which becomes an input to ranking here. Where the line is missing, write `date not recorded`. Then use `superseded` only when a source says itself that it replaces the other claim, or the online check shows what changed. The day a source was taken in says nothing about its age.
-- **Speakers.** It also adds a `Speakers` line to each new findings file, and a `Publisher` line to each record. Compare speakers first, and use the publisher only as a hint. Where both are missing, sources count as the same speaker only when their findings say so.
+- **Speakers.** It also adds a `Speakers` line to each new findings file, and a `Publisher` line to each new record. "See how old and how well supported every stored claim is, without parsing the sources again" (`1e5moj03`) adds dates, speakers and channels to what is already stored. Compare speakers first, and use the publisher only as a hint. Where both are missing, sources count as the same speaker only when their findings say so.
 
 ### The completeness check
 
@@ -274,7 +274,7 @@ It stays one local file with no network access, built by the same command. Each 
 | --- | --- | --- | --- |
 | Overview | The four stages in order, with counts, what is waiting for the owner, and how each idea's position changed from run to run | Nothing: it is the start | Every item |
 | Source | What the page shows today, and its claims in each subject | The original address | Claims |
-| Claim | The claim, its quotes, kind and evidence, and any disagreement it takes a side in | The quote, marked in the stored text | Topics and ideas in each run, or the reason it was in no topic |
+| Claim | The claim, its quotes, kind and evidence, the date, channel, speakers and stake where they are recorded, and any disagreement it takes a side in | The quote, marked in the stored text | Topics and ideas in each run, or the reason it was in no topic |
 | Run | The reasoning file and the shortlist together. Each disagreement links to its claims and to the entries on each side | Sources and claims read | Ideas |
 | Idea | The recommendation with its type and any disagreement, and its history as a timeline | Claims, and the runs that suggested it | Research and the decision |
 | Research | The answer and its second reader's points | The idea | The decision |
@@ -333,7 +333,7 @@ Two differences are on purpose and go in `docs/icm.md`: ranking gets a script ch
 
 Part 1, recording:
 
-- [ ] Move claim reading and quote matching to `_tools/records/findings.py`, with the quote check's tests still passing unchanged. `frc50xez` adds rules to the same script, and a second shape of claim with `Basis` in place of `Evidence offered`: whichever is built second keeps both, and the page shows either shape
+- [ ] Move claim reading and quote matching to `_tools/records/findings.py`, with the quote check's tests still passing unchanged. `frc50xez` adds rules to the same script, and a second shape of claim with `Basis` in place of `Evidence offered`: whichever is built second keeps both. The page shows either shape, unless `1e5moj03` has already brought every stored file to the new one
 - [ ] Write `stages/03-ranking/references/reasoning.md`: the format, its rules, disagreements and the invented example
 - [ ] Write `check_reasoning.py` with tests
 - [ ] Update `stages/03-ranking/CONTEXT.md`: inputs, step 4, which reads the newest reasoning file, and Sources read from reasoning files or, for runs without one, from shortlists; the steps that look for disagreements, write the file and check it, the report, outputs, what may change in a stored file, and the check. A run picks a name that is free in both `reasoning/` and `shortlists/`, so an unfinished run's file is never overwritten
