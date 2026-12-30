@@ -1,6 +1,6 @@
 ---
 id: jpvg4qad
-next_action: The instruction is written and in a draft pull request; /plan-execute is checking it with a fresh reader before it goes to review.
+next_action: The reread instruction is finished in pull request 23 with checks passing; run /plan-review on this plan to review and approve it before merging.
 blocked_by: []
 depends_on: []
 related: [ayjubbfg, 6jd0wyp9, 2ipfjk5n, u0qhrwmp]
@@ -261,3 +261,10 @@ None: the change is instructions only. The cold read and `scripts/check_repo.py`
 ### Findings
 
 - [x] The changelog entry linked the new procedure file, not the pull request, which breaks the project's changelog rule and would leave a broken link if the instruction is removed — fixed (0f0efc7)
+
+### Verification
+
+- Validation: clean on pass 2 at 0f0efc7 (fresh-context subagent)
+- CI: test (3.9), test (3.13) and ruff passed at 0f0efc7
+- `python3 scripts/check_repo.py` passed with no warning at 0f0efc7; the contract is 1,998 words
+- No file in the storage folder changed between the start of the session and the implementation commit, and no source id from storage appears in the diff
