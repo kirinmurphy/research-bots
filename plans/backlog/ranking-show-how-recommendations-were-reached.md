@@ -108,22 +108,22 @@ flowchart LR
 
 - **Agree:** two separate sources say to send alerts in batches (T2).
 - **Disagree:** a third says batching annoys customers (T2).
-- **Only one source:** a jobs table can replace polling (T1); courier replies can be cached (T3).
+- **Only one source:** a jobs table can replace polling, up to a limit (T1); courier replies can be cached (T3).
 
 ## Topics
 
 | # | Topic | Project | Where it went | Claims for | Claims against | Claims on method |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | Use a jobs table instead of polling | parcel-tracker | Under way | yt-INVENTEDvid 1, 2, 4 | none | yt-INVENTEDvid 5 |
+| T1 | Use a jobs table instead of polling | parcel-tracker | Under way | yt-INVENTEDvid 1, 4 | yt-INVENTEDvid 2 | yt-INVENTEDvid 3, 5 |
 | T2 | Send delivery alerts in batches | parcel-tracker | Explore: batch-alerts | web-invented-page 6; web-invented-two 1 | yt-INVENTEDvid 9 | none |
-| T3 | Cache courier replies | parcel-tracker | Explore: cache-courier-replies | yt-INVENTEDvid 3 | none | none |
+| T3 | Cache courier replies | parcel-tracker | Explore: cache-courier-replies | yt-INVENTEDvid 8 | none | none |
 | T4 | Compress label images | parcel-tracker | Quick check | web-invented-page 4 | none | none |
 | T5 | Choose a font for labels | none | No match | web-invented-page 7 | none | none |
 
 ## Claims in no topic
 
 - Describes how a product works and suggests nothing to do: yt-INVENTEDvid 6, 7; web-invented-page 1, 2, 3, 5
-- Predicts something with nothing to decide yet: yt-INVENTEDvid 8; web-invented-two 2
+- Predicts something with nothing to decide yet: web-invented-two 2
 
 ## How the candidates compare
 
@@ -166,14 +166,17 @@ This runs twice, before the shortlist is written and again after:
 python3 -I stages/03-ranking/reasoning-check/check_reasoning.py <subject folder> <name>
 ```
 
-It reads the reasoning file, the parsing index, the findings files that index names, the recommendation files and the shortlist compared with. It changes nothing, prints one line for each problem, and uses the quote check's exit codes: 0 for complete, 1 for problems, 2 when it could not run. It reports:
+It reads the reasoning file, the parsing index, the findings files that index names, the recommendation files, the shortlist compared with and, on the second run, this run's own shortlist. It changes nothing, prints one line for each problem, and uses the quote check's exit codes: 0 for complete, 1 for problems, 2 when it could not run. It reports:
 
 - a claim with no place, or both in a topic and under Claims in no topic;
 - a claim or source that does not exist, or whose findings were rejected;
 - a topic under Explore with no recommendation file, or a recommendation file citing a claim that none of its topics holds;
 - a topic marked Explore or `Not listed: candidate` that is missing from the comparison;
-- an idea missing from What moved, naming its earlier position;
+- a source the parsing index names that is missing from Sources read, or listed there with another findings file;
+- an idea missing from What moved;
 - once the shortlist exists, a topic or idea the two files put in different groups.
+
+On the second run it also prints each idea's earlier and current position, for the report to use.
 
 An agent cannot be trusted to account for several hundred claims by eye, which is the need [ADR 0008](https://github.com/kirinmurphy/research-bots/blob/main/docs/adr/0008-restart-as-plain-folders-built-one-stage-at-a-time.md) asks a script to have. The check proves that nothing is missing. Whether a claim was put in the right place stays the owner's judgment.
 
@@ -182,7 +185,7 @@ An agent cannot be trusted to account for several hundred claims by eye, which i
 The first Explore entry in full, the short lines for the others and the quick checks stay. Three things are added, each copied or shortened from the reasoning file:
 
 1. Before the entries: what the sources say together.
-2. After the entries: the candidate comparison, and what moved.
+2. After the entries: the candidate comparison, and what moved, with the positions the check printed.
 3. At the end: the path of the review page, and which run to open on it.
 
 ### Part 2: the review page
@@ -253,9 +256,9 @@ Part 1, recording:
 - [ ] Move claim reading and quote matching to `_tools/records/findings.py`, with the quote check's tests still passing unchanged
 - [ ] Write `stages/03-ranking/references/reasoning.md`: the format, its rules and the invented example
 - [ ] Write `check_reasoning.py` with tests
-- [ ] Update `stages/03-ranking/CONTEXT.md`: inputs, the steps that write and check the file, the report, outputs, what may change in a stored file, and the check. A run picks a name that is free in both `reasoning/` and `shortlists/`, so an unfinished run's file is never overwritten
+- [ ] Update `stages/03-ranking/CONTEXT.md`: inputs, step 4, which reads the newest reasoning file, and Sources read from reasoning files or, for the three older runs, from shortlists; the steps that write and check the file, the report, outputs, what may change in a stored file, and the check. A run picks a name that is free in both `reasoning/` and `shortlists/`, so an unfinished run's file is never overwritten
 - [ ] Update `stages/03-ranking/references/shortlist.md`: topics are recorded for each run but still not kept between runs, how a run is named, topic numbers instead of claims on its lines, and Sources read
-- [ ] Update the two places that write a missing recommendation file from a shortlist line's claims, so that they use the reasoning file when the run has one: `stages/03-ranking/references/recommendations.md` and `stages/04-research/CONTEXT.md` (Inputs)
+- [ ] Update the three places that write a missing recommendation file from a shortlist line's claims, so that they use the reasoning file when the run has one: `recommendations.md` and `choices.md` in `stages/03-ranking/references/`, and `stages/04-research/CONTEXT.md` (Inputs)
 - [ ] Trial: have a fresh session rank a copy of the owner's subject folder, and fix the instructions where it stumbles. Trial on real content, below, says how to set it up
 
 Part 2, the page:
@@ -263,7 +266,7 @@ Part 2, the page:
 - [ ] Write `later_stages.py` with tests, and add its result to what the page receives
 - [ ] Add the views, the two panels, the addresses and the overview to `template.html`
 - [ ] Mark a claim's quotes in the stored text, shown as plain text so that positions match the file
-- [ ] Write `stages/_shared/review-page.md`, and point the four contracts and the root map at it. Parsing's contract is one word under its 2,000-word guideline, so move at least as many words out as go in; research's has about 120 to spare
+- [ ] Write `stages/_shared/review-page.md`, and point the four contracts, `stages/03-ranking/references/choices.md` and the root map at it, with the exception to each one's rule on what it may write. Parsing's contract is one word under its 2,000-word guideline, so move at least as many words out as go in; research's has about 120 to spare
 - [ ] Build the page from the trial's folder and do the browser check
 
 To finish:
@@ -291,9 +294,12 @@ To finish:
 
 Copy the storage folder to a scratch folder. In the copy, remove the 2026-12-29 shortlist, the recommendation file it introduced and the History lines that name it, so that the run compares 16 sources with the 10 of the run before. The session's prompt gives the copy as the storage folder and says not to read the settings file, which points to the owner's real content.
 
+The copy cannot fully go back in time: four recommendation files and both project profiles were updated on 2026-12-29 with facts from the new videos. So this trial shows whether the report can be followed, not whether each cause is right. Test the causes on a small invented subject folder with two runs, where the right cause for each move is known: one new source, one new project figure, one corrected fact, one owner's decision and one idea only judged again.
+
+
 - The reasoning check passes with all 312 claims placed.
 - The report answers these without opening another file: what do the sources agree and disagree on, why is the first idea first, and what moved since the earlier run and why.
-- What moved uses `New source` where one of the six new videos made the difference, and `Judged again` where none did.
+- On the invented folder, each of the five moves gets its known cause.
 - After the run, decline one idea. The page shows the decision, and the reasoning file still matches the shortlist.
 - The owner's real storage folder is unchanged.
 - Record how much longer the reasoning file made the run, and its size.
