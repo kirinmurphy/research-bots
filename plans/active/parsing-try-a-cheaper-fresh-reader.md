@@ -369,7 +369,7 @@ Levels are chosen over the alternatives:
 - [x] Nothing in a `judging/` folder says which model or run wrote an item The drafts there name the model that parsed them, which wrote none of the items
 - [x] Scoring gives the right counts on the worked example, which includes a point raised by two readers, a wrong suggestion, a planted item, and a reader with nothing to add
 - [x] Both checks of the judge passed before each limit was applied (for Haiku's early stop, the planted items alone), or the model was reported as undecided Reported as undecided
-- [x] The storage hashes match, apart from files another session is known to have changed or moved Every moved file has the content it had; the move and the rebuilt review page belong to pull request 24
+- [x] The storage hashes match, apart from files another session is known to have changed or moved Every moved file has the content it had; the move and the rebuilt review page belong to pull request 24. `consulting/subject.md`, a new subject, appeared at 11:51 on 2026-12-30; this test did not write it
 - [x] The pull request holds no claim, quote or stored text
 - [x] `python3 scripts/check_repo.py` passes
 - [x] If a model was adopted, all four cases in part 5 did what the procedure says Not run: no model was adopted
@@ -403,12 +403,12 @@ Counts only. A cost is dollars per reader by the price table, which agreed with 
 
 After the first source: 135% of Opus's sound points and 8% wrong, so the test went on.
 
-**Result: undecided.** After all three sources the judge failed the owner's second check, with its one correction already used, so its verdicts decide nothing. Taken at face value they would have been a pass: 104% of the sound points, 116% of the missed claims, 4% wrong, 58% of the cost, noise 10%.
+**Result: undecided.** After all three sources the judge failed the owner's second check, with its one correction already used, so its verdicts decide nothing. Taken at face value they would have been a pass: 104% of the sound points, 116% of the missed claims, 4% wrong, 58% of the cost, noise 10%. With the owner's six differing verdicts put in place of the judge's, the share is 101%.
 
 | Check of the judge | First judging | After the rules were corrected |
 | --- | --- | --- |
 | Planted items refused on `yt-VsPfCtHwNQQ` | 4 of 4 | 4 of 4, new ones |
-| The owner's second eight that differ from the judge | | 6, a fail: the judge favored Sonnet in 3, went against Opus in 2 and favored Opus in 1 |
+| The owner's second eight that differ from the judge | | 6, a fail. By who had raised each point: 3 tilted toward Sonnet, 1 toward Opus, and 2 made no difference because both models had raised it |
 | The owner's first eight that differ from the judge | 3, a fail; each time the judge had turned down a Sonnet suggestion the owner accepted | 0. The same eight answers shaped the corrected rules, so this is weak evidence |
 
 The planted items on the other two sources were refused too, 8 of 8. The whole test cost $9.35 by list price.
@@ -459,3 +459,12 @@ None blocks starting the work. The owner is asked about them in the first task, 
 - 2026-12-30: The owner answered item C of the second eight in words that fit either verdict, and was asked which one it was before any answer was compared with the judge's. They chose sound.
 - 2026-12-30: The judge failed the owner's second check, so Sonnet is undecided, Haiku was not tried and testing ended, as the plan's rule says.
 - 2026-12-30: The owner decided to keep Opus 5.6 for now (user decision), over adopting Sonnet anyway or extending the test.
+- 2026-12-30: The owner was first told that five of the six differences tilted toward Sonnet, which was wrong. Asked again with the corrected count, they still chose to keep Opus 5.6 (user decision).
+
+## Review
+
+### Findings
+
+- [x] The decision record said five of six differences tilted toward Sonnet; it was three, with one toward Opus and two neutral — fixed, and the owner was asked again
+- [x] The decision record overstated what loading less startup text could save — fixed with the calculated figure, about a quarter of a reader's cost
+- [x] The decision record gave the reason the judge and owner differed as a fact — fixed, marked as likely
