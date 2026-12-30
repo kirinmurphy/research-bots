@@ -51,7 +51,7 @@ So a pass 1 reader makes about 11 suggestions on one source, and about 96% of al
 | --- | --- | --- |
 | Reported for each reader in the six-video run | 87,000 to 104,000 tokens, about 1.7 million in all | The recommendation `parse-with-cheaper-model` in the owner's storage |
 | Startup text inside that count | About 63,800 tokens on 2026-12-24 | Trial results of the completed plan `2ipfjk5n` |
-| One pass in Codex on a short video | 28,808 tokens. Passes on copies of the same video in Claude Code reported 84,968 to 87,074 | The same trial results |
+| One pass in Codex on a short invented source | 28,808 tokens. Claude Code passes on a short real video reported 84,968 to 87,074, so the two are only roughly comparable | The same trial results |
 
 A reported count is the size of the reader's context at its last step, not what was billed: each step sends the context again, mostly from the cache. Startup text was about 70% of a 90,000-token reader if it is still the size it was on 2026-12-24, which nobody has checked since.
 
@@ -118,7 +118,7 @@ All three were parsed by Opus 5.6 and never checked, so their findings are untou
 | `yt-956DPSPX4wg` | 4,744 | 10 | Middle |
 | `yt-VLonoD9m4VY` | 8,458 | 16 | Long, where a smaller model is more likely to skip something |
 
-Using copies of unchecked files needs the owner's yes, which is the first task. If they say no to one, take another unchecked file of similar length that Opus 5.6 parsed.
+Using copies of unchecked files needs the owner's yes, which is the first task. If they say no to the short one, use `yt--K91f75tYjU` (2,910 words); to the long one, `yt-yeigEJPhag0` (13,297). Nothing is close to the middle one. If fewer than three sources can be used, the best result a model can get is "Undecided".
 
 The copies are frozen before the first reader. A change to how claims are drafted then cannot affect the comparison, whichever lands first.
 
@@ -132,9 +132,10 @@ Each reader gets its own run folder, so none sees another's pass:
   runs/<run code>/programming/       one per reader: subject.md, 01-intake/sources/<id>/,
                                      and 02-parsing/findings/<id>/ with findings.md and check.md
   keys/runs.json                     run code -> source, model, effort, tokens, cost
-  keys/<id>.json                     item number -> run code, missed or unsupported
-  judging/<id>/                      all the judge gets: the source, findings.md, subject.md,
-                                     the rules, to-judge.md; it writes verdicts.json here
+  keys/<id>.json                     item number -> run code, or planted
+  judging/<id>/                      all the judge gets: the source, starting-findings.md,
+                                     subject.md, what-to-take.md, to-judge.md;
+                                     it writes verdicts.json here
   owner/<id>.md                      the items the owner judges, with no verdict shown
   reader_trial.py                    prepares, collects, shuffles and scores; standard library only
   report.md                          results, recommendation, and the owner's decision
@@ -164,22 +165,40 @@ Only pass 1 is tested. Later passes depend on how the parsing agent answers pass
 
 ### Judging
 
-For each source, `reader_trial.py` puts every suggestion from its readers in one shuffled, numbered list, `to-judge.md`. It leaves out the pass headings, which name the model, and changes no wording: `yt-VLonoD9m4VY` is itself about Claude models, so their names appear in its claims. It also marks each quote as found or not found exactly once in the source.
+For each source, `reader_trial.py` puts every suggestion from its readers in one shuffled, numbered list, `to-judge.md`. Each item shows whether it is a missed or an unsupported claim, and whether its quote was found exactly once in the source. The script leaves out the pass headings, which name the model, and changes no wording: `yt-VLonoD9m4VY` is itself about Claude models, so their names appear in its claims.
 
-One new session judges one source. Start it from its own `judging/<id>/` folder with `--safe-mode`, so that it loads none of the owner's rules, and allow it no other folder. Its prompt says that several readers wrote the list, and nothing about models or a trial. For each item it writes in `verdicts.json`:
+**Planted items.** The agent running the trial adds four wrong suggestions to each list, worded like the others and marked only in `keys/`: two "missed" claims that the findings already hold in other words, and two complaints about claims that say no more than their quotes. They are left out of scoring. They catch a judge that accepts everything.
+
+One new session judges one source, from its own `judging/<id>/` folder, which holds everything it needs. `what-to-take.md` is a copy of `stages/02-parsing/references/findings.md`.
+
+```bash
+claude -p "<judge's prompt>" --model claude-fable-5-2 --effort high --output-format json \
+  --permission-mode acceptEdits --safe-mode
+```
+
+This command has not been run either. `--safe-mode` keeps the owner's rules out. The prompt holds the rules below, says that several readers wrote the list, and tells the judge to open nothing outside its folder. It mentions neither models, a trial nor planted items. For each item the judge writes in `verdicts.json`:
 
 | Field | Values |
 | --- | --- |
 | Point | A number shared by all items that say the same thing |
 | Verdict | `sound` or `not sound`, with one sentence of reason |
 
-- A **missed claim** is sound when the source makes it, "What to take" in `stages/02-parsing/references/findings.md` asks for it, it is as significant as the claims already taken, and no claim already says it.
+- A **missed claim** is sound when the source makes it, "What to take" in `what-to-take.md` asks for it, it is as significant as the claims already taken, and no claim already says it.
 - An **unsupported claim** is sound when the claim does say more than its quotes.
 - A wrong or repeated quote does not make a point unsound, because the parsing agent can copy the quote again. Count it apart.
 
 The judge is Claude Fable 5.2, which is not one of the models compared, so it cannot favor its own suggestions.
 
-**The owner checks the judge before any limit is applied.** They judge eight items after the first source and eight more after the other two, without seeing the verdicts. For Haiku they judge eight once, before its result is used; its early stop needs no check, since it can only end the extra test. Each eight are drawn at random, four the judge called sound and four it called not sound, or as many as there are. Drawing by verdict matters: few suggestions are likely to be wrong, so a plain random draw could miss a judge that accepts everything. If the owner disagrees with more than two of the eight, correct the rules together and have a new session judge those sources again, once. If they still disagree, end the test as undecided.
+**The judge is checked before any limit is applied:**
+
+| Check | Passes when |
+| --- | --- |
+| Planted items, on every source | The judge calls at least three of the four not sound |
+| The owner judges eight items after the first source, and eight more from the other two, without seeing the verdicts | They disagree with at most two of the eight |
+
+The owner's eight are drawn at random from the readers' suggestions, never the planted items, four of each verdict; when one verdict has fewer, the other fills the eight. If there are fewer than eight items, they judge them all.
+
+When a check fails, correct the rules in the judge's prompt with the owner. A new session then judges every source judged so far under the corrected rules, with new planted items, and the owner's earlier answers are compared with its verdicts. This happens once in the whole test. If a check still fails, or fails again later, the model being tested then is undecided and testing ends.
 
 ### Scoring
 
@@ -189,7 +208,7 @@ For each model, over the sources judged so far:
 | --- | --- |
 | Sound points | Distinct sound points each reader found, averaged over the model's two readers, then added up over the sources. Missed and unsupported claims are also counted apart |
 | Share of Opus | The model's sound points divided by Opus's. Leave out a source where Opus has none to compare with |
-| Wrong suggestions | Suggestions judged not sound, divided by all the model made; zero when it made none |
+| Wrong suggestions | Suggestions judged not sound, divided by all the model's readers made; zero when it made none |
 | Cost | Dollars per reader, averaged. Reported tokens are given beside it |
 | Noise | On each source, the difference between the two Opus readers' sound points. Add up the differences and divide by the sum of the larger counts |
 
@@ -210,7 +229,7 @@ These may change only before the first reader starts. They apply to Sonnet, and 
 | Pass | All of these: at least 80% of Opus's sound points; at least 80% of Opus's sound missed claims; on each source, at least half of Opus's sound points of both kinds together; at most 20% of its suggestions wrong |
 | Undecided | Anything else |
 
-**Haiku is tried only if Sonnet passes.** A new judge gets its suggestions mixed with 10 items already judged on that source, five of each verdict or as many as there are. If it disagrees with more than two of the 10, a new session judges all of that source's suggestions together, and Haiku is compared with Opus on those verdicts. Sonnet's result is settled and does not change.
+**Haiku is tried only if Sonnet passes.** A new judge gets all of a source's suggestions together, those from Opus and Sonnet included, so that Haiku and Opus are compared on the same verdicts. The same checks apply: planted items on every source, and eight of Haiku's items for the owner before its result is used. Haiku's early stop needs only the planted items checked, since it can only end the extra test. Sonnet's result is settled and does not change.
 
 Recommend to the owner the first row that fits:
 
@@ -225,14 +244,14 @@ The owner decides in every case.
 
 ### Startup text
 
-This plan measures it because the test already collects most of the numbers. For each model compared, start two sessions with the prompt `Reply with ok.` and record their tokens and cost:
+This plan measures it because the test already collects most of the numbers. For each model compared, start two sessions with the prompt `Reply with ok.` and record their tokens and cost. Price the startup tokens as a cache write even when they were read from the cache, since a session started soon after another finds them there:
 
 | Session | Shows |
 | --- | --- |
 | The reader command above | What every reader in this trial starts with |
 | The same command with `--safe-mode` | What is left without the owner's rules, skills, hooks and tool servers |
 
-The report divides the cost of the first session by the cost of a reader on the same model. That is the least startup text costs, because a reader also rereads it from the cache at every step. Writing 63,800 tokens to the cache once costs $0.32 to $0.51 at Opus prices, so starting readers with less text could save as much as changing the model does.
+The report divides the cost of the first session by the cost of a reader on the same model, with that reader's startup text priced as a cache write too. That is the least startup text costs, because a reader also rereads it from the cache at every step. Writing 63,800 tokens to the cache once costs $0.32 to $0.51 at Opus prices, so starting readers with less text could save as much as changing the model does.
 
 If the share is over half, offer the owner a follow-up plan. It is a separate change: it depends on the agent tool, would help on every model, and also touches research's second reader.
 
@@ -286,17 +305,17 @@ A setting is chosen over the alternatives:
 ### 2. Compare Opus and Sonnet
 
 - [ ] Run two Opus and two Sonnet readers on `yt-VsPfCtHwNQQ`, then have them judged
-- [ ] The owner judges eight items; if they disagree with more than two, have the source judged again
+- [ ] Check the planted items, and have the owner judge eight items; if either check fails, judge again as "Judging" says
 - [ ] Score the source, copy the counts into this plan, and apply the early stop
 - [ ] If it goes on, run the other eight readers and have them judged
-- [ ] The owner judges eight more items, under the same rule
+- [ ] Do both checks again on the new sources
 - [ ] Score all three sources, copy the counts into this plan, and take the result from the limits
 
 ### 3. Try Haiku, only if Sonnet passes
 
-- [ ] Record Haiku's startup text, then run two readers on `yt-VsPfCtHwNQQ`, judge and score them, and apply the early stop
-- [ ] If it goes on, run two on each of the other sources, then judge and score them
-- [ ] The owner judges eight of Haiku's items across the sources that ran, under the same rule, before its result is used
+- [ ] Record Haiku's startup text, then run two readers on `yt-VsPfCtHwNQQ`, have a new judge take all of that source's suggestions together, check the planted items, score, and apply the early stop
+- [ ] If it goes on, do the same on the other two sources
+- [ ] The owner judges eight of Haiku's items before its result is used
 
 ### 4. Decide and record
 
@@ -317,8 +336,8 @@ A setting is chosen over the alternatives:
 - [ ] The limits and the list of sources were not changed after the first reader started
 - [ ] Every accepted run used the model, effort and commit it was meant to, and left its findings file unchanged
 - [ ] Nothing in a `judging/` folder says which model or run wrote an item
-- [ ] Scoring gives the right counts on the worked example, which includes a point raised by two readers, a wrong suggestion, and a reader with nothing to add
-- [ ] The owner checked eight items before each limit that needs it, and disagreed on at most two each time, or the test ended as undecided
+- [ ] Scoring gives the right counts on the worked example, which includes a point raised by two readers, a wrong suggestion, a planted item, and a reader with nothing to add
+- [ ] Both checks of the judge passed before each limit was applied (for Haiku's early stop, the planted items alone), or the model was reported as undecided
 - [ ] The storage hashes match, apart from files another session is known to have changed
 - [ ] The pull request holds no claim, quote or stored text
 - [ ] `python3 scripts/check_repo.py` passes
@@ -340,7 +359,7 @@ If the test stops early, tick what did not run with "not run: stopped after the 
 | Risk | Response |
 | --- | --- |
 | Three sources by one parser are still a small sample | Report counts beside percentages, use the gap between Opus readers as the measure of noise, and claim nothing about web pages or other subjects |
-| The judge prefers a style of writing | It is not one of the compared models, gives a reason for each verdict, and the owner checks some of its verdicts blind |
+| The judge prefers a style of writing | It is not one of the compared models, gives a reason for each verdict, must reject planted items, and is checked blind by the owner |
 | A cheap reader looks good because it finds little | Sound points are compared before cost |
 | Sonnet or Haiku takes more steps and uses up its lower price | Dollars are compared, not the reported token count |
 | A Haiku prompt passes 100,000 tokens, where its price is five times higher | Use a cost that prices each request by its own size, and report how many passed it |
@@ -355,7 +374,7 @@ None blocks preparing the plan. The defaults apply unless the owner changes them
 | May the trial use copies of three findings files the owner left unchecked? | No reader starts until the owner says yes |
 | Is finding 80% of what Opus finds good enough to adopt? | Yes. Raise it if a missed claim matters more than the saving |
 | Are two readers per model on three sources worth it? One each would halve the cost, but would not show how much two Opus readers differ | Yes, with the early stop |
-| Is Fable 5.2 acceptable as the judge? It costs twice as much per token as Opus | Yes: three sessions, up to three more for Haiku, and one more for each source judged again. It is not being compared |
+| Is Fable 5.2 acceptable as the judge? It costs twice as much per token as Opus | Yes: three sessions, up to three more for Haiku, and at most three if sources are judged again. It is not being compared |
 
 ## Decision Log
 
