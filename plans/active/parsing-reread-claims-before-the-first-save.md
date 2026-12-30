@@ -1,6 +1,6 @@
 ---
 id: jpvg4qad
-next_action: Run /plan-execute on this plan to add one short file telling the parsing agent to reread each claim against its quotes before saving, and the few words in its contract that say when.
+next_action: The instruction is written and in a draft pull request; /plan-execute is checking it with a fresh reader before it goes to review.
 blocked_by: []
 depends_on: []
 related: [ayjubbfg, 6jd0wyp9, 2ipfjk5n, u0qhrwmp]
@@ -210,14 +210,14 @@ This is enough for an instruction that is cheap to keep and easy to remove, not 
 
 ## Implementation plan
 
-- [ ] Write `stages/02-parsing/references/reread.md`
-- [ ] Make the five edits to `stages/02-parsing/CONTEXT.md`
-- [ ] Add the `CHANGELOG.md` line, and the `ADR: none needed` line in the commit message
-- [ ] Run the checks under Validation and open a pull request
+- [x] Write `stages/02-parsing/references/reread.md`
+- [x] Make the five edits to `stages/02-parsing/CONTEXT.md`
+- [x] Add the `CHANGELOG.md` line, and the `ADR: none needed` line in the commit message
+- [x] Run the checks under Validation and open a pull request
 
 ## Validation
 
-- [ ] `python3 scripts/check_repo.py` passes with no word-count warning for `stages/02-parsing/CONTEXT.md`
+- [x] `python3 scripts/check_repo.py` passes with no word-count warning for `stages/02-parsing/CONTEXT.md`
 - [ ] An agent that has not seen this plan reads the changed contract and says when the reread happens, for a first draft and for an added claim, and what to do in each row of its table
 - [ ] The pull request holds no claim, quote, source id or title from storage, and no stored file changed
 
