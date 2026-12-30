@@ -1,6 +1,6 @@
 ---
 id: u0qhrwmp
-next_action: The review is complete and waits for the owner to approve it; then the owner merges pull request 24 and runs /plan-close, which moves the real sources as Post-merge checks says.
+next_action: Approved; the owner merges pull request 24, then runs /plan-close, which moves the real sources as Post-merge checks says.
 blocked_by: []
 depends_on: []
 related: [ix8i4hoe, 6jd0wyp9, jpvg4qad]
@@ -285,6 +285,7 @@ None.
 - Review pass at 14c23bd (fresh-context subagent): clean, with two notes on the changelog, both fixed
 - Last review pass at cea4b94 (fresh-context subagent): clean, with one note left as it is: an id that only an `Earlier copy` line still names is not in the search for shared ids. It combined two invented subjects by the changelog's steps and lost no source, row or finding
 - CI at cea4b94: Python 3.9 and 3.13 tests and Ruff passed
+- The owner approved cea4b94 on 2026-12-30, in the review session: "I approve"
 
 ### Result
 - Status: complete
