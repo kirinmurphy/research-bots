@@ -461,6 +461,22 @@ None blocks starting the work. The owner is asked about them in the first task, 
 - 2026-12-30: The owner decided to keep Opus 5.6 for now (user decision), over adopting Sonnet anyway or extending the test.
 - 2026-12-30: The owner was first told that five of the six differences tilted toward Sonnet, which was wrong. Asked again with the corrected count, they still chose to keep Opus 5.6 (user decision).
 
+## Completion summary
+
+Closed on 2026-12-30. The fresh reader keeps running on whatever model the agent tool chooses, which so far has been Opus 5.6. Sonnet 5.6 cost 58% as much per reader and, by the judge's count, found as much. But the judge disagreed with the owner on six of the last eight items, so by the limits set beforehand the result is undecided. Haiku 5.5 was not tried, and no levels or settings were added. Pull request 25 merged the decision record, `docs/adr/0029-keep-the-fresh-reader-s-model-as-it-is-until-a-trusted-judge-can-compare-a-cheaper-one.md`, unchanged from the approved commit.
+
+## Verification
+
+- Approved commit: 8aada446b0cd07a01aa01a0ae9f99a3728a29142, which is also the branch tip. The merged files are identical to it
+- Absorbing commit: 9088a9f99165c4511fd876f5504d1041469f46d9
+- CI: the Tests workflow passed for the absorbing commit
+- `python3 scripts/check_repo.py` on main at 9088a9f, run on 2026-12-30: all repository checks passed
+- The trial script's worked example, run again at close: passed
+- The trial's saved verdicts and costs, scored again at close: every figure for the two models in the decision record matches (78 and 82 suggestions, 38 and 39.5 sound points, 2 and 3 wrong, $0.60 and $0.34 per reader, noise 10%). The owner's second check again gives 6 of 8 differing, a fail
+- Docs of record checked against main at 9088a9f: the decision record and its row in `docs/adr/README.md`. `AGENTS.md`, `README.md`, `GOALS.md`, `setup/` and `stages/` name no Claude model, as the record says. No changelog line was needed, because no model was adopted
+- Not checked again at close: the startup text figures and the comparison of the owner's storage, whose evidence is under Results and Review
+- Never tested, as the decision record says: passes 2 and 3, web pages, other subjects, Haiku 5.5, and models from other vendors
+
 ## Review
 
 ### Findings
