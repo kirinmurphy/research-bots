@@ -1,6 +1,6 @@
 ---
 id: u0qhrwmp
-next_action: The merge is confirmed and the owner's sources are moved; run /plan-close to finish closing this plan.
+next_action:
 blocked_by: []
 depends_on: []
 related: [ix8i4hoe, 6jd0wyp9, jpvg4qad]
