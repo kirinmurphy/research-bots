@@ -1,18 +1,19 @@
 ---
 id: frc50xez
-next_action: Run /plan-promote on this plan to check it against the current repository and prepare it for implementation; the plan it waited for has finished and the owner has answered its questions.
+next_action: Run /plan-execute on this plan to add the new fields and the test for what to take; nothing blocks it, and the owner is needed only to mark 20 claims and read the trial's results.
 blocked_by: []
 depends_on: [6jd0wyp9]
 related: [ix8i4hoe, j7bymsx8, ar2oc5nr, 1e5moj03, ayjubbfg]
-reviewed_commit: e134127
+reviewed_commit: 9088a9f99165c4511fd876f5504d1041469f46d9
 worktree:
+case_study: write
 ---
 
 # See how old, how independent and how well supported each claim is, and keep only claims someone could act on
 
 ## Summary
 
-Ranking compares claims from different sources, but the stored claims do not say when they were made, who made them, whether that person has something to sell, or whether they measured it or only said it. Some are also too general to act on. This plan adds two lines to each source's record, two to each findings file, and at most one more to each claim. It also adds one test for what to take: if nobody could say what they would do differently, the claim is left out.
+Ranking compares claims from different sources, but the stored claims do not say when they were made, who made them, whether that person has something to sell, or whether they measured it or only said it. Some are also too general to act on. This plan adds two lines to each source's record, two to each findings file, and at most one more to each claim. It also adds one test for what to take: if nobody could name what they would do differently because of it, the claim is left out.
 
 This plan covers new sources and new claims, and changes nothing already stored. "See how old and how well supported every stored claim is, without parsing the sources again" (`1e5moj03`) brings stored records and claims to the same format once this plan has merged.
 
@@ -26,6 +27,8 @@ This plan covers new sources and new claims, and changes nothing already stored.
 | Fresh reader | A second agent that rereads the source and lists claims that were missed or that say more than their quotes |
 | Coverage check | The loop in which fresh readers do up to three passes over one source. A pass that changes the findings opens the next one, and the check fails when pass 3 still adds or drops a claim |
 | Quote check | `stages/02-parsing/quote-check/check_quotes.py`, which refuses a findings file with an unknown field or a quote it cannot find once |
+| Subject | One research topic, such as `programming`, with its own folder and a `subject.md` that says what it covers |
+| Recommendation | One idea that ranking suggested for a project, stored in its own file with the claims it rests on. A shortlist is the page listing what one ranking run suggested |
 | `<storage>` | The owner's content folder, outside this repository |
 
 ## Context
@@ -34,7 +37,7 @@ The owner reviewed the stored claims on 2026-12-30 and raised four concerns: cla
 
 ### Current state
 
-Read on 2026-12-30 at the commit in `reviewed_commit`. Storage held 16 sources (15 YouTube videos and one web page) and 312 claims in the `programming` subject. Later that day a second subject, `consulting`, added 2 findings files with 40 claims. The figures below cover the first 312.
+Read on 2026-12-30 and checked again at the commit in `reviewed_commit`. Storage held 16 sources (15 YouTube videos and one web page) and 312 claims in the `programming` subject. Later that day a second subject, `consulting`, added 2 findings files with 40 claims. The figures below cover the first 312.
 
 | Question about a claim | What is stored today |
 | --- | --- |
@@ -66,7 +69,7 @@ Tested on all 15 stored videos on 2026-12-30:
 
 - Each new claim can be dated, traced to a speaker, and weighed by how the speaker knows it and what they gain.
 - A claim that can go out of date says what would make it so.
-- A new findings file holds no claim that nobody could act on.
+- Parsing leaves out claims that nobody could act on, without losing ones that would change a choice.
 - A script refuses a new record or findings file that leaves these out.
 - Findings stored before this change still pass the quote check, with a temporary option, until `1e5moj03` updates them.
 
@@ -153,11 +156,41 @@ Add `Goes stale with` only when a new model, version, price or default could mak
 
 One rule joins "What to take" in `stages/02-parsing/references/findings.md`:
 
-> Take a claim only when you can finish the sentence "if this is true, someone would…" with something specific they would do or decide differently. "Know more about it" is not an answer. General knowledge stays only when it bears on such a decision.
+> Take a claim only when you can finish this sentence: "If this is true, someone would … instead of …". The someone does the work the subject covers, or decides about it. The first gap names a step, setting, tool, limit or design they would choose, change, avoid or check; its exact value can be missing. The second names what they would otherwise do.
+>
+> Leave the claim out when the best ending you can write:
+>
+> - is empty: "know more about it", "keep it in mind", "be more careful", "look into it";
+> - only says the claim again and adds no specific step;
+> - would fit almost any claim on the topic;
+> - needs a detail that neither the claim nor its quotes give.
+>
+> What people think, want or expect is not enough unless it changes a choice in this way. Advice has to pass too, and passes when it names the step itself. A fact, price, limit or measurement passes when it would tip a choice. A measurement also passes when it makes a choice in another claim you took stronger or weaker. One more example of a claim already taken does not.
+>
+> If the source says the missing specific part elsewhere, add it to the claim with its quote. Never stretch a claim to make it pass.
 
-The answer is not written down, which saves a field on every claim. A bare fact can pass: a price or a limit changes a choice.
+These invented examples go with it:
 
-**The parsing agent applies the test,** when it rereads each claim before saving and when it answers the fresh reader. `stages/02-parsing/references/reread.md` gains it. The fresh reader follows it for claims it suggests, because its contract already sends it to "What to take".
+| Claim | Best ending | Result |
+| --- | --- | --- |
+| QueueCo's free plan stops at 10,000 jobs a day | Someone with more jobs than that would budget for the paid plan or host their own, instead of building on the free one | Take |
+| In the speaker's logs, half the failed jobs had been retried more than ten times | Someone would set a retry limit, instead of leaving retries open | Take |
+| Teams now care more about reliable queues | "Pick a reliable queue": the claim again, and it does not say which or how | Leave out |
+| Good queue design makes a system easier to maintain | "Design the queue well": fits any claim about queues | Leave out |
+
+**The ending is not written down,** which saves a field on every claim.
+
+**The parsing agent applies the rule,** when it rereads each claim before saving and when it answers the fresh reader. `stages/02-parsing/references/reread.md` gains it as a second pass, once every claim has been compared with its quotes, because narrowing can remove the part someone would act on. The first pass reads only a claim and its quotes; this one may also look at the other claims and the source. Judge measurements last, since one can pass by supporting a claim that has just been dropped.
+
+| Where a claim fails | What happens |
+| --- | --- |
+| First draft | It is dropped, and the rest are numbered without a gap |
+| Coverage check, a missed claim the reader suggests | The suggestion is turned down with that reason |
+| Coverage check, a claim that fails once it has been narrowed to its quotes | It is dropped. As today, that opens another pass, or fails the check in pass 3 |
+
+If no claim is left, parsing stops and writes no file, as "When a file cannot be used" in `cases.md` already says for the subject's scope. That row gains this rule.
+
+The fresh reader follows the rule for claims it suggests, because its contract already sends it to "What to take".
 
 **The fresh reader still may not suggest cutting a claim.** Dropping one opens another pass over the whole source, or fails the check when it happens in pass 3. The parsing agent's own reread has worked for a similar fault: on five sources, claims flagged for saying more than their quotes fell from 32% to 6% (Decision Log of the completed plan "Write claims that their quotes already support", `jpvg4qad`). If the owner still finds claims nobody could act on, that decision can be looked at again.
 
@@ -175,20 +208,22 @@ curl -sS -L --fail -H "Accept-Language: en-US" "https://www.youtube.com/watch?v=
   | grep -oE '"publishDate":\{"simpleText":"[^"]*"' | head -1
 ```
 
-Write the month by its name in the result as a number. If there is no result, or it is not a full date with the month's name, write `unknown`, say so in the report and carry on. A missing date or channel never stops a source from being stored. No new script is needed: it is one command, and the intake check looks at the result.
+Write the month by its name in the result as a number. If there is no result, or it holds no full date with the month's name, write `unknown`, say so in the report and carry on. A missing date or channel never stops a source from being stored. No new script is needed: it is one command, and the intake check looks at the result.
 
 ### What scripts check
 
 | Script | New check | Older content |
 | --- | --- | --- |
-| `stages/01-intake/check/check_source.py` | The record has a `Published` line in one of the allowed forms and a `Publisher` line that is not empty. If not, it does not run and says what to correct, as it does now for `Kind` | It never runs on a copy in `sources/` |
-| `stages/02-parsing/quote-check/check_quotes.py` | `Speakers` and `Stake` are there and not empty; each claim has exactly one `Basis` that starts with one of the four words, with a detail unless it is `asserted`; no claim has `Evidence offered`; and `Goes stale with`, where used, is there once and not empty | With a new option, `--older`, a file is checked as today, and any of the four new parsing fields is refused. Without it, a file that has `Evidence offered` fails with a message that names the option and says it is only for findings written before this change |
+| `stages/01-intake/check/check_source.py` | The record has a `Published` line in one of the allowed forms and a `Publisher` line that is not empty. If not, it does not run and says what to correct, as it does now for `Kind` | It never runs on a copy in `sources/`. A copy moved back to `failed/`, or left there unfinished, needs the two lines before its check can run |
+| `stages/02-parsing/quote-check/check_quotes.py` | `Speakers` and `Stake` are there and not empty; each claim has exactly one `Basis` that starts with one of the four words, with a detail unless it is `asserted`; no claim has `Evidence offered`; and `Goes stale with`, where used, is there once and not empty | With a new option, `--older`, a file is checked as today, and any of the four new parsing fields is refused. Without it, a file that has `Evidence offered` fails with a message that names the option and says it is only for findings that were there before this run, or a copy of them being corrected |
 
-`--older` is temporary: `1e5moj03` removes it once no stored file has the older shape. An option is used because leaving the new fields out must fail. If the script guessed from the fields it found, a new file with none of them would pass as an old one.
+`--older` is temporary: `1e5moj03` removes it once no stored file has the older shape. An option is used because leaving the new fields out must fail. If the script guessed from the fields it found, a new file with none of them would pass as an old one. The option can still be misused on a new file written in the old shape, so the rule below forbids it on findings this run parsed.
 
-**Older files keep their own shape until `1e5moj03` has updated them.** It then removes this rule as well. Until then, when the owner asks to correct or check one, any claim added to it uses `Evidence offered`, and the quote check runs with `--older`. The rule goes in `stages/02-parsing/references/cases.md` under "When a quote fails", where step 6 of parsing sends the agent for every failed check, the owner's corrections included. "Checking findings already there", which today says to answer suggestions by today's rules, and "Finishing a run that stopped" each point to it. `references/findings.md` keeps one line describing the older field.
+`read_claims` in that script keeps returning claim numbers with their quotes, because the claim judge trial (`ayjubbfg`) imports it. The new field checks go beside it or add to its list of problems.
 
-A script cannot tell whether a name, stake or basis is right, whether a claim should have had `Goes stale with`, or whether anyone could act on it. The owner's review covers those.
+**Older files keep their own shape until `1e5moj03` has updated them.** It then removes this rule as well. Until then, when the owner asks to correct or check one, any claim added to it uses `Evidence offered`, and the quote check runs with `--older`. Never use the option on findings this run parsed; a temporary copy made to correct an older file is allowed. The rule goes in `stages/02-parsing/references/cases.md` under "When a quote fails", where step 6 of parsing sends the agent for every failed check, the owner's corrections included. "Checking findings already there", which today says to answer suggestions by today's rules, and "Finishing a run that stopped" each point to it. `references/findings.md` keeps one line describing the older field, and its section "What the stored text lost" names `Basis` where it now names `Evidence offered`.
+
+A script cannot tell whether a name, stake or basis is right, whether a claim should have had `Goes stale with`, or whether anyone could act on it. The owner's review covers those, so `## Check` in `stages/02-parsing/CONTEXT.md` tells them to look at these lines too.
 
 ### What happens to stored content
 
@@ -203,7 +238,7 @@ A later stage treats a missing field as not recorded, never as a mark against th
 | `ix8i4hoe`, disagreements | `Published`, `Publisher` and `Speakers`. Ranking does not read `source.md` today, so it needs that file as an input. To count the same speaker once, compare `Speakers` first, and use `Publisher` only as a hint. It also moves the reading of claims out of `check_quotes.py`, and this plan adds rules to that script: whichever merges second merges `main` first and keeps both |
 | `ar2oc5nr`, weighing claims | `Basis`, `Stake` and `Goes stale with` |
 | `j7bymsx8`, list of tools | Dates and names, from `Published` and `Publisher`. It adds a "Tools named" section to findings files. The quote check restricts only the lines under `## Claims`, so that section does not clash. Both plans edit `references/findings.md` |
-| `1e5moj03`, stored claims | All six fields |
+| `1e5moj03`, stored claims | All six fields, and the rule for what to take. That plan still quotes the rule's first wording, so it should follow "What to take" in `references/findings.md` instead |
 
 Both shapes of claim exist only until `1e5moj03` has run. A reader of claims built before then reads `Basis`, or `Evidence offered` when a file has no `Basis`.
 
@@ -211,22 +246,30 @@ Both shapes of claim exist only until `1e5moj03` has run. A reader of claims bui
 
 | Plan | Relation |
 | --- | --- |
-| "Find out whether a cheaper model can look for missed claims, and use it if it can" (`6jd0wyp9`), completed 2026-12-30 | This plan waited for its test. The result was undecided and the owner kept Opus 5.6 as the fresh reader, so it changed no parsing procedure |
-| "Trial a claim support judge" (`ayjubbfg`), backlog | It tests whether a cheap model can judge a finished claim against its quotes. This plan changes neither claims nor quotes in stored files. Only its outline was read for this plan, so `/plan-promote` should check for overlap |
+| "Find out whether a cheaper model can look for missed claims, and use it if it can" (`6jd0wyp9`), completed 2026-12-30 | This plan waited for its test. The result was undecided and the owner kept Opus 5.6 as the fresh reader, so it changed no parsing procedure. Its record, `docs/adr/0029-keep-the-fresh-reader-s-model-as-it-is-until-a-trusted-judge-can-compare-a-cheaper-one.md`, suggests, without confirming it, that a model and the owner disagreed mostly on whether a claim matters enough to take. Nobody had recorded the owner's reasons. The first trial below tests that agreement and records the reasons |
+| "Find out whether an automatic judge can catch claims that say more than their quotes" (`ayjubbfg`), backlog | No shared goal: it asks whether a claim says more than its quotes, and rules out judging whether a claim is worth keeping. Three points touch, below |
+
+How `ayjubbfg` and this plan touch:
+
+- **Its script runs the quote check on every findings file and leaves out each one that fails.** Between this plan's merge and `1e5moj03`, all 16 files in the subject it uses fail without `--older`, so it would have no claims to draw from. In that period it must pass `--older` for files that have `Evidence offered`. `/plan-promote` on that plan should add this.
+- **Its script imports `read_claims`.** This plan keeps what that function returns.
+- **It needs stored findings to stay unchanged while it runs.** This plan changes none, and its trial works on a copy.
 
 ## Implementation plan
 
 - [ ] `stages/01-intake/references/records.md`: add the two fields, how to get them and what to write when they are not found
 - [ ] `stages/01-intake/CONTEXT.md`, step 4: allow opening `page.html` for the author and date
 - [ ] `check_source.py`: check the two lines, with tests
-- [ ] `stages/02-parsing/references/findings.md`: add the four parsing fields, replace `Evidence offered`, update the invented example, and add the rule for what to take, with an invented claim that passes and one that fails
-- [ ] `stages/02-parsing/references/reread.md`: apply the test to each claim
-- [ ] `stages/02-parsing/references/cases.md`: the rule for older files, in the three sections named above
+- [ ] `stages/02-parsing/references/findings.md`: add the four parsing fields, replace `Evidence offered`, update the invented example and "What the stored text lost", and add the rule for what to take with its table of examples
+- [ ] `stages/02-parsing/references/reread.md`: apply the rule in a second pass, after every claim has been compared with its quotes
+- [ ] `stages/02-parsing/references/cases.md`: the rule for older files, in the three sections named above, and the rule for what to take in "When a file cannot be used"
+- [ ] `stages/02-parsing/CONTEXT.md`, `## Check`: the owner also looks at `Speakers`, `Stake`, `Basis` and `Goes stale with`, and at whether someone could act on the claim
 - [ ] `check_quotes.py`: require the new fields, and add `--older`, with tests
-- [ ] Run the trial below, and correct the wording where it goes wrong
+- [ ] Run trial 1, the rule alone, and settle its wording with the owner's reasons
+- [ ] Run trial 2, whole sources, and correct the wording of the fields where it goes wrong
 - [ ] Write the decision record and the other changes under Documentation impact
 
-Parsing's contract should need no edit, because it already sends the agent to these references. It is at 1,994 words, and the repository check warns above 2,000.
+Parsing's contract needs only the edit to `## Check`, because it already sends the agent to these references. It is at 1,994 words, and the repository check warns above 2,000, so cut as many words as the edit adds.
 
 ## Validation
 
@@ -240,30 +283,75 @@ Parsing's contract should need no edit, because it already sends the agent to th
 | Quote check | A complete new file passes. One case fails for each rule in the table above. A file with no support line at all fails. An older file passes with `--older` and fails without it, naming the option. A file that mixes both shapes fails either way |
 | Stored content | Every findings file that a parsing index names, in every subject, still passes the quote check with `--older`: 18 on 2026-12-30. This only reads the owner's storage |
 
-### Trial
+### Trials
 
-In a scratch copy of the storage folder, one new session for each source parses these again from the new rules. Stop after the quote check, with no fresh reader. Each prompt gives the copy as the storage folder and says not to read the settings file, which points to the owner's real content. It does not say what is expected. Before starting, add the two new lines to the copied source records, and remove the three sources' findings, check files and parsing index rows from the copy, so that no session starts from the earlier claims:
+Both use a scratch copy of the storage folder, and three sources:
 
-| Source | Why | Expected |
+| Source | Why it was chosen |
+| --- | --- |
+| `yt-VLonoD9m4VY` | Holds the vague claim the owner objected to. Two speakers, one of whom makes a language they use as the example |
+| `yt-H2nWsau3ItE` | Holds the default that changed |
+| `yt-pz74r-4dGfQ` | The speaker's employer is not the channel |
+
+No session is told what is expected. Recommendations cite ten claims from these sources: claim 14 of the first; 3, 4, 5, 13, 14 and 18 of the second; and 1, 2 and 10 of the third.
+
+#### Trial 1: the rule alone
+
+**Why it asks for "instead of".** The first wording stopped at "someone would…" and refused only "know more about it". On 2026-12-30 two new sessions each judged the 51 stored claims of the trial sources, one with each wording:
+
+| | First wording | With "instead of" and the failing endings |
 | --- | --- | --- |
-| `yt-VLonoD9m4VY` | Holds the vague claim the owner objected to; two speakers, one of whom makes a language they use as the example | No claim like the stored claim 13. `Stake` names the language |
-| `yt-H2nWsau3ItE` | Holds the default that changed | If that default is taken, it has `Goes stale with` |
-| `yt-pz74r-4dGfQ` | The speaker's employer is not the channel | `Speakers` names the speaker, not the channel, and `Stake` names the employer's product |
+| Left out | 5 | 7 |
+| The owner's vague claim, `yt-VLonoD9m4VY` 13 | Left out, but the session noted that "budget more tokens" could have passed | Left out: the claim again |
+| "Reducing a code base's complexity often reduces its bugs", `yt-VLonoD9m4VY` 16 | Taken | Left out: the claim again, and fits any claim |
+| The session's own remark | A willing reader can invent an action for almost any claim | Unsure about claims that support another claim, and about single examples |
 
-Then show the owner two lists: every stored claim with no match in the new draft, and every new claim with its `Basis`. The trial passes when:
+Both left out `yt-H2nWsau3ItE` 3, a measurement that a recommendation cites as support. The sentences about measurements and further examples were added after that, and have not been tried. One session for each wording shows where the wording is unclear, not how often it goes wrong. This trial measures that.
 
-- the expected results hold;
-- the ten claims from these sources that recommendations cite are still taken, or the owner agrees with each one left out;
-- the owner finds no more than one claim in each source that nobody could act on.
+The trial shows whether the rule is too loose or too strict, apart from the ordinary differences between two readings of a source.
 
-The owner's real storage folder must be unchanged afterwards.
+1. A new session gets only the rule, the subject's `## What it covers`, and the 51 stored claims of these sources with their quotes. For each it answers take or leave out, with the ending it wrote.
+2. Draw 20 claims at random: 10 it took and 10 it left out. When it left out fewer than 10, use all of those and fill up with taken ones. Shuffle them.
+3. Ask the owner one question about each: "Could someone act on this, whether or not it is important?" They answer yes or no, with a few words of reason, before seeing the session's answers. Then show them both side by side, with every ending for all 51.
+
+| Result | Meaning |
+| --- | --- |
+| Claim 13 of `yt-VLonoD9m4VY` is taken | Too loose |
+| More than 2 of the 20 were taken, and the owner said no | Too loose |
+| More than 2 of the 20 were left out, and the owner said yes | Too strict |
+| One of the ten cited claims is left out, and the owner does not agree | Too strict |
+| None of these | The rule stands |
+
+If it is too loose or too strict, correct the wording once from the owner's reasons, and repeat once. A new session judges every claim of `yt-oUxt3qG3QvE`, `yt-XUOJmBQdM5E` and `yt-yeigEJPhag0`, with claim 13 and the ten cited claims added, and 20 are drawn from those three sources in the same way. If that also misses, stop and give the owner both results: they choose the wording.
+
+#### Trial 2: whole sources
+
+This shows whether the fields come out right, and whether the rule works while an agent is parsing.
+
+1. In the copy, add the two new lines to the three source records. Remove the three sources' findings, check files and parsing index rows, so that no session starts from the earlier claims.
+2. One new session for each source parses it from the new rules and stops after the quote check, with no fresh reader. Its prompt gives the copy as the storage folder, and says not to read the settings file, which points to the owner's real content.
+3. After a session has stopped, ask it which claims it considered and left out because of the rule, and why.
+4. Show the owner every new claim with its `Basis` and `Goes stale with`, then every stored claim with no match in the new draft, marked with whether the rule or something else left it out.
+
+The trial passes when all of these hold:
+
+- `yt-VLonoD9m4VY` has no claim like the stored claim 13, and its `Stake` names the language.
+- In `yt-H2nWsau3ItE`, the default that changed has `Goes stale with`, if it is taken.
+- In `yt-pz74r-4dGfQ`, `Speakers` names the speaker, not the channel, and `Stake` names the employer's product.
+- The owner agrees with every cited claim that the rule left out. A cited claim missing for another reason is listed, and does not count.
+- The owner disagrees with at most two `Basis` words in each source.
+- The owner finds at most one claim in each source that nobody could act on, and at most one in each that the rule should not have left out.
+
+If it does not pass, correct the wording once and parse the affected sources again in new sessions. If it still does not pass, stop and give the owner both results.
+
+The owner's real storage folder must be unchanged after both trials.
 
 ## Documentation impact
 
 | File | Update |
 | --- | --- |
-| `stages/01-intake/references/records.md`, `stages/02-parsing/references/findings.md`, `reread.md` and `cases.md`, and step 4 of `stages/01-intake/CONTEXT.md` | As in the implementation plan; these are the documents of record for the fields |
-| `docs/adr/` | One new record: why the evidence behind a claim is recorded instead of a score for its speaker, and why speakers and stake sit with the findings |
+| `stages/01-intake/references/records.md`, `stages/02-parsing/references/findings.md`, `reread.md` and `cases.md`, step 4 of `stages/01-intake/CONTEXT.md`, and `## Check` in `stages/02-parsing/CONTEXT.md` | As in the implementation plan; these are the documents of record for the fields |
+| `docs/adr/` | One new record: why the evidence behind a claim is recorded instead of a score for its speaker, and why speakers and stake sit with the findings. It amends 0016, whose claims hold "the evidence the source offers" |
 | `CHANGELOG.md` | Lines under Added and Changed |
 | `README.md` | "Claim" in its list of words may mention the basis, if a newcomer needs it |
 | `GOALS.md`, root `AGENTS.md`, `docs/workflow.html` | None: no stage, action or step is added |
@@ -272,8 +360,9 @@ The owner's real storage folder must be unchanged afterwards.
 
 | Risk | Answer |
 | --- | --- |
-| Useful claims are left out | The trial compares with the stored claims, and with the ones recommendations cite |
-| The parsing agent answers the test with something empty, such as "be more careful" | The rule rejects that kind of answer, and the owner reads the trial's claims |
+| The rule is too strict, and useful claims are left out | Trial 1 has the owner mark claims it left out without knowing which they are. Both trials check the claims recommendations cite |
+| The rule is too loose: the parsing agent accepts an empty ending, or turns the claim itself into advice | The rule names both as failures, and trial 1 shows every ending the agent wrote. In ordinary runs endings are not stored, so only the owner's review would show it |
+| The agent stretches a vague claim so that it passes | The rule forbids it, the test comes after the claim is compared with its quotes, and the fresh reader looks for claims that say more than their quotes |
 | YouTube changes its page, or refuses a connection | `unknown` is written, and the source is still stored |
 | A speaker is named wrongly | Names come only from the stored text, the title or the publisher; otherwise `not named` |
 
@@ -291,3 +380,6 @@ None.
 - 2026-12-30: Stored records and claims are updated by `1e5moj03`, not here. The owner approved this change, which replaces this plan's first advice to leave the 312 claims as they were.
 - 2026-12-30: The fresh reader stays barred from suggesting that a claim be cut (the owner's decision). It can be looked at again if the trial or later reviews still show claims nobody could act on.
 - 2026-12-30: `Speakers` and `Stake` sit in the findings file, though the request put them on the source record, because only parsing reads the text that shows them. The owner was told and did not object, and the edits they approved rest on it. The cost: a source parsed for two subjects records them twice.
+- 2026-12-30, `/plan-promote`: The test for what to take gained "instead of …" and a list of endings that fail. As first worded, the vague claim that started this plan could pass by being repeated as advice: "someone would accept a higher token cost".
+- 2026-12-30, `/plan-promote`: The trial is split in two. The first tests the rule alone on stored claims, with the owner marking 20 of them blind, because comparing two parses cannot tell a strict rule from ordinary variation.
+- 2026-12-30, `/plan-promote`: The ending is still not stored with a claim. The first trial shows the endings, which is where the wording can be corrected.
