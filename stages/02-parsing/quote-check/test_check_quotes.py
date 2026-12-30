@@ -240,6 +240,12 @@ class QuoteCheckTest(unittest.TestCase):
             with self.subTest(about):
                 self.assert_fails(self.run_check(findings(claim(1, QUOTE), about=about)), f"no {field} line")
 
+    def test_speakers_and_stake_are_written_once(self):
+        for field, line in (("Speakers", SPEAKERS), ("Stake", STAKE)):
+            with self.subTest(field):
+                result = self.run_check(findings(claim(1, QUOTE), about=(SPEAKERS, STAKE, line)))
+                self.assert_fails(result, f"more than one {field} line")
+
     def test_each_claim_needs_one_basis_in_the_allowed_form(self):
         for support, expected in (
             ((), "no Basis line"),

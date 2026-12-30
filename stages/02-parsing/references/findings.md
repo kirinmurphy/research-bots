@@ -26,7 +26,7 @@ The guest argues that a small team already running Postgres can delay adding a m
 
 - Quote: "If you already run Postgres, a jobs table with row locks will carry you a long way."
 - Kind: opinion
-- Basis: asserted
+- Basis: asserted; Ana
 - Status: unverified
 
 ### 2. QueueCo's free plan stops at 10,000 jobs a day, so a busier team has to pay or host its own.
@@ -160,7 +160,7 @@ pass
 ### Missed
 
 - Retrying a failed job needs a visible attempt count. Quote: "Keep an attempts column, or you will retry a poison job forever." Added as claim 3.
-- Managed queues cost more than a small team expects. Quote: "The bill was the surprise, not the latency." Turned down: it needs a figure the speaker does not give, so nobody could act on it.
+- Teams now care more about reliable queues. Quote: "Everybody wants a queue they can trust now." Turned down: nobody could act on it, because it does not say which queue or how.
 
 ### Unsupported
 

@@ -121,6 +121,10 @@ def field_problems(findings_text):
         f"The findings file has no {field} line, or it is empty."
         for field in HEADER_FIELDS if not header_value(header, field)
     ]
+    problems += [
+        f"The findings file has more than one {field} line."
+        for field in HEADER_FIELDS if len(re.findall(rf"^- {field}:", header, re.MULTILINE)) > 1
+    ]
     older_claims = []
     for number, fields in read_claim_fields(findings_text):
         bases = [value for name, value in fields if name == BASIS]
