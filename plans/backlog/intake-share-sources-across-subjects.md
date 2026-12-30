@@ -14,7 +14,7 @@ worktree:
 
 The owner is about to add a second research subject, business development, that may use many of the same sources as `programming`. Today each subject takes in and stores its own copy of a source. This plan moves stored sources out of the subject folders into one shared place, so a source is taken in, checked and accepted once. Each subject still parses it separately and keeps its own findings.
 
-The change is cheapest now, while one subject exists: it is one folder move and a small update to the procedures and the review page.
+The change is cheapest now, while one subject exists: it is one folder move, an update to the procedures, and a review page that shows one list of sources instead of one for each subject.
 
 ## Terms
 
@@ -31,7 +31,7 @@ The change is cheapest now, while one subject exists: it is one folder move and 
 
 ## Context
 
-[ADR 0017](https://github.com/kirinmurphy/research-bots/blob/main/docs/adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md) gave each subject its own copy of a source. It rejected one store in which every record and index row carries a `Subject:` line, because intake, its scripts and the review page would all have to learn about subjects. This plan proposes something different: intake knows nothing about subjects at all.
+[ADR 0017](https://github.com/kirinmurphy/research-bots/blob/main/docs/adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md) gave each subject its own copy of a source. It rejected one store in which every record and index row carries a `Subject:` line, because intake, its scripts and the review page would all have to learn about subjects. This plan proposes something different: no record or index row names a subject, so none of those scripts has to learn about them.
 
 ### Current state
 
@@ -48,23 +48,23 @@ Read at the commit in `reviewed_commit`, the head of [pull request 22](https://g
 
 On 2026-12-29, fresh readers parsed three stored sources without seeing the existing findings. One used a provisional business-development scope; one used no scope and no limit on claims.
 
-| Source | Programming claims now | Business claims found | Of those, clearly in the programming findings | Claims with no scope |
-| --- | --- | --- | --- | --- |
-| `yt-KLRIjQHptxo` | 25 | 11 | 3 | 31 |
-| `yt-956DPSPX4wg` | 10 | 5 | 0 | 24 |
-| `yt-yeigEJPhag0` | 20 | 4 | 0 | 97 |
-| Total | 55 | 20 | 3 | 152 |
+| Source | Programming claims now | Business claims found | Of those, clearly in the programming findings | Claims with no scope | Business claims among those |
+| --- | --- | --- | --- | --- | --- |
+| `yt-KLRIjQHptxo` | 25 | 11 | 3 | 31 | 5 |
+| `yt-956DPSPX4wg` | 10 | 5 | 0 | 24 | 3 |
+| `yt-yeigEJPhag0` | 20 | 4 | 0 | 97 | 3 |
+| Total | 55 | 20 | 3 | 152 | 11 |
 
-The parse without a scope was almost three times as long and still held only 11 of the 20 business claims. One agent judged which claims matched, from one run of each kind, so the numbers show a direction and not a rate.
+The parse without a scope was almost three times as long and still missed 9 of the 20 business claims. One agent judged which claims matched, from one run of each kind, so the numbers show a direction and not a rate.
 
 ## Goals
 
 - A source is stored, checked and accepted once, whichever subjects use it.
-- Taking in a source never asks for a subject.
+- Taking in a source, with nothing else asked for, never asks for a subject.
 - Any subject can parse any stored source, and its findings, rejections and re-parses affect no other subject.
-- The review page shows every stored source, and which of them each subject has findings for.
+- The review page shows every stored source in one list.
 - The owner's 16 sources, their findings and everything that refers to them survive the move unchanged.
-- Someone with the old layout is told, and does not start an empty store beside it without noticing.
+- A run that finds the old layout stops, instead of starting an empty store beside it.
 
 ## Non-goals
 
@@ -72,7 +72,7 @@ The parse without a scope was almost three times as long and still held only 11 
 - Creating the business-development subject, or parsing anything for it.
 - Letting ranking read another subject's findings.
 - Making ranking suggest consulting services. It matches claims to projects, which may not fit that goal; try the second subject first.
-- Showing findings on the review page. "See how each recommendation was reached, from source to decision" (`ix8i4hoe`) covers that.
+- Showing subjects or findings on the review page. "See how each recommendation was reached, from source to decision" (`ix8i4hoe`) reworks that page around both.
 
 ## Proposed design
 
@@ -109,10 +109,13 @@ A source belongs to a subject when that subject's parsing index has a row for it
 | Request | What happens |
 | --- | --- |
 | "Take this in" | Intake runs. No subject is needed or asked for |
+| "Take this in for business development" | Intake runs, and keeps the owner's words on the record's existing `Notes` line. It does not parse; the report offers to |
 | "Take this in and parse it" | The subject is settled before anything is taken in, then intake runs, then parsing |
 | "Take this in and parse it for programming and business development" | Taken in once, parsed once for each |
-| "Parse yt-INVENTEDvid" | The subject is chosen as `setup/AGENTS.md` says. An id no longer settles it, because every subject can parse every source |
-| "Parse all the new ones" | "New" means no subject has a row for it. Sources that only another subject has parsed are listed apart, for the owner to name if they want them |
+| Any of the four above, for a source already stored | Nothing is taken in again, unless the owner asks for a new copy. If they asked for parsing, go on to it with the stored copy. If they only named a subject, say that it is stored and offer to parse it for that subject |
+| "Parse yt-INVENTEDvid" | The subject is chosen as `setup/AGENTS.md` says. The id alone does not settle it, because every subject can parse every source |
+| "Reject the findings for yt-INVENTEDvid", or find, check or correct them | The subject that has those findings, when only one does. The same goes for a recommendation or an answer, as now |
+| "Parse all the new ones" | "New" means no subject has a row for it. Sources that only another subject has parsed are listed apart, for the owner to name if they want them. Each is shown with its `Notes`, which may name the subject it was taken in for |
 
 Without the last rule, all 16 programming sources would count as new for business development.
 
@@ -123,36 +126,33 @@ Without the last rule, all 16 programming sources would count as new for busines
 | A copy fails its check, or is accepted anyway | One decision, for every subject |
 | A source is taken in again | A new copy with its own id, as now. Findings keep naming the copy they were parsed from |
 | Findings are rejected, or parsed again | Only that subject's index row and files change |
-| The owner asks to delete a copy in `sources/` | Before asking for the final yes, name every subject whose parsing index has a row for it, because their quotes could no longer be checked |
+| The owner asks to delete a copy in `sources/` | Before asking for the final yes, name every subject with a `02-parsing/findings/<id>/` folder, because those quotes could no longer be checked. The rule goes beside "Never delete a stored file" in `stages/01-intake/CONTEXT.md`, with those folders added to its Inputs |
 | A subject is listed | A folder directly inside `<storage>` that holds `subject.md` or `02-parsing/`. Today the second mark is `01-intake/` |
 
 ### The review page
 
-The page keeps its opening list, which the owner asked for. Its first entry becomes **All sources**: every copy, including those not ready to use. Each subject below it shows the sources in its parsing index.
+The page opens straight on one list of every stored source, including copies not ready to use. A source looks as it does today, with its text, original page, record and links to its other copies.
 
-- The builder embeds each copy once and gives each subject a list of ids, so the page does not grow with every subject that uses a source.
-- Links between copies look an id up in all sources, not only in the open subject, because the other copy may not be parsed for it.
-- A subject with no rows says "No findings yet". A parsing index that cannot be read is named on that subject, as an unreadable intake file is named under All sources.
-- A folder that holds only `01-intake/` is now valid storage, since a source can be taken in before any subject exists.
+- The builder reads `<storage>/01-intake/` and nothing in the subject folders. The code that finds subjects, the opening list and the button back to it are removed.
+- The page works before any subject exists.
+- The builder refuses, and leaves the earlier page as it is, when there is no `<storage>/01-intake/` or when a folder beside it still holds its own `01-intake/`. Otherwise a run on the old layout would replace a full page with an empty one.
+- A folder beside `01-intake/` that cannot be read does not stop the build.
 
 ### Finding the old layout
 
-If a folder inside `<storage>` still has its own `01-intake/`, a run would find no sources and start an empty store. **Read the settings** in `setup/AGENTS.md`, which every action follows, gains one step:
+A run on the old layout would find no sources and start an empty store. **Read the settings** in `setup/AGENTS.md`, which every action follows, gains one rule: when a folder inside `<storage>` holds its own `01-intake/`, stop, and give the owner the move written in the changelog. It applies to a fresh reader too, because it asks nothing.
 
-- **One subject has it, and `<storage>/01-intake/` does not exist:** show the owner the move, do it on their yes, then rebuild the index and the page.
-- **Anything else:** stop, name the folders and ask. Two stores can hold different copies under one id, so they are never merged by rule.
-
-[ADR 0017](https://github.com/kirinmurphy/research-bots/blob/main/docs/adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md) turned down such a step for its own move and accepted that a run would start afresh without an error. One listing of the storage folder is worth avoiding that here, because sources would then be split between two places.
+[ADR 0017](https://github.com/kirinmurphy/research-bots/blob/main/docs/adr/0017-keep-each-research-subject-in-its-own-folder-in-storage.md) turned down such a check for its own move and accepted that a run would start afresh without an error. It is worth one listing of the storage folder here, because sources would otherwise be split between two places.
 
 ## Implementation plan
 
 Work starts from `main` once pull request 22 has merged.
 
-- [ ] Write the ADR with `scripts/new-adr.sh`. It amends 0017 (where sources are stored), 0018 (what a subject on the page shows) and the record pull request 22 adds, 0027 (how a subject is recognised and chosen). It gives the reason 0017's objection does not apply and what the trial above found
-- [ ] Update `setup/AGENTS.md`: the old-layout step; which folders are subjects; the subject-choice table, where a source id no longer decides; that intake alone needs no subject; and the two passages that say each subject keeps its own copy
-- [ ] Update `stages/01-intake/`: `CONTEXT.md` and `references/` use `<storage>/01-intake/` throughout, step 1 finds only storage, a request that also parses settles the subject first, and the deletion rule. `references/source-ids.md` needs no change
+- [ ] Write the ADR with `scripts/new-adr.sh`. It amends 0017 (where sources are stored), 0018 (the page shows one list, not a list of subjects) and the record pull request 22 adds, 0027 (how a subject is recognised and chosen). It gives the reason 0017's objection does not apply and what the trial above found
+- [ ] Update `setup/AGENTS.md`: the old-layout rule; which folders are subjects; the subject-choice table, where a stored source's id no longer decides but findings, recommendations and answers still do; that intake alone needs no subject; the opening of Find the subject folder, which says a subject folder holds its stored sources and is the only place a stage writes; and the two later passages that say each subject keeps its own copy
+- [ ] Update `stages/01-intake/`: `CONTEXT.md` and `references/` use `<storage>/01-intake/` throughout, step 1 finds only storage, a request that also parses settles the subject first, a subject named for intake alone goes on the `Notes` line, the deletion rule is added, and Review sources describes one list. In `references/cases.md`, the row for a source already in `sources/` says to stop: it now goes on to parsing when that was asked for. `references/source-ids.md` needs no change
 - [ ] Update the usage text and the "no 01-intake folder" message in `check_source.py` and `build_index.py`. Their behavior does not change
-- [ ] Update `stages/02-parsing/`: `CONTEXT.md`, `references/cases.md` and `references/coverage-check.md` read sources from `<storage>/01-intake/`. Put the meaning of "all the new ones" in `cases.md`, and add other subjects' parsing indexes to the Inputs for that case only. The contract is at 1,999 words against a guideline of 2,000, so move out as many words as go in
+- [ ] Update `stages/02-parsing/`: `CONTEXT.md`, `references/cases.md` and `references/coverage-check.md` read sources from `<storage>/01-intake/`, and the choice of source shows `Notes`. Put the meaning of "all the new ones" in `cases.md`, and add other subjects' parsing indexes to the Inputs for that case only. The contract is at 1,999 words against a guideline of 2,000, so move out as many words as go in
 - [ ] Update "With intake or parsing in the same request" in `stages/03-ranking/CONTEXT.md` if its order of questions needs it. Nothing else in ranking or research names intake's folder
 - [ ] Change `_tools/viewer/build_viewer.py` and `template.html` as The review page describes, tests first
 - [ ] Update the documents under Documentation impact
@@ -162,17 +162,19 @@ Work starts from `main` once pull request 22 has merged.
 
 ### Automated
 
-`python3 scripts/run_tests.py`, `uvx ruff@0.17.8 check` and `python3 scripts/check_repo.py` pass. New or changed cases in `_tools/viewer/test_build_viewer.py`:
+`python3 scripts/run_tests.py`, `uvx ruff@0.17.8 check` and `python3 scripts/check_repo.py` pass. Cases in `_tools/viewer/test_build_viewer.py`:
 
 | Case | Expected |
 | --- | --- |
-| Two subjects have findings for one source | It is embedded once and listed under both |
-| A source no subject has parsed, and a copy in `failed/` | Only under All sources |
-| Storage with `01-intake/` and no subject | The page builds and shows All sources |
-| A subject with no parsing index | Listed with 0 sources |
-| A parsing index that cannot be read | Named on that subject; the rest builds |
-| An earlier copy not parsed for the open subject | Its link still works out as stored |
+| Sources in `sources/` and `failed/`, and two subject folders | One list holds them all; the output counts them once |
+| Storage with `01-intake/` and no subject | The page builds |
+| No `<storage>/01-intake/` | Refused; an earlier page is unchanged |
+| A subject folder that holds its own `01-intake/` | Refused with the folder named; an earlier page is unchanged |
 | A subject folder given instead of storage | Refused, as today |
+| A subject folder that cannot be read | The page builds |
+| `01-intake/`, `sources/`, `failed/` or `INDEX.md` that cannot be read | Named on the page and in the output, as today |
+
+Tests that cover only the list of subjects are removed with it.
 
 `build_index.py` and `check_source.py` keep their existing tests, which must pass without a change to what they assert.
 
@@ -180,19 +182,20 @@ Work starts from `main` once pull request 22 has merged.
 
 Copy the storage folder to a scratch folder and give each session that copy as `<storage>`, not the one in the settings.
 
-1. Start a fresh session with the old layout and ask it to list what has been taken in. It stops, shows the move and waits.
-2. After a yes, every file that was in `programming/01-intake/` except `INDEX.md` has the same hash at its new path. `INDEX.md` has the same 16 rows. No file in `02-parsing/`, `03-ranking/` or `04-research/` changed.
+1. Start a fresh session with the old layout and ask it to list what has been taken in. It stops and gives the move. Running the page builder on it is refused too, and the page there is unchanged.
+2. After the move, every file that was in `programming/01-intake/` except `INDEX.md` has the same hash at its new path. `INDEX.md` has the same 16 rows. No file in `02-parsing/`, `03-ranking/` or `04-research/` changed.
 3. Every findings file passes the quote check against the source at its new path.
-4. Add an invented second subject. Ask a fresh session to take in a short pasted text without naming a subject: it asks for none.
+4. Add an invented second subject. Ask a fresh session to take in a short pasted text "for" the second subject: it asks nothing about subjects, does not parse, and keeps the words on the `Notes` line.
 5. Ask it to parse all the new ones for the second subject. It proposes the pasted text, and lists the 16 programming sources apart.
 6. Parse one programming source for the second subject, then reject those findings. The programming row and findings are unchanged.
-7. Open the page in a browser: All sources, both subjects, a source that both share, and the way back all work, and the console shows no errors.
+7. Give the address of a different stored programming source and ask to take it in and parse it for the second subject. No second copy appears, and only the second subject gains findings.
+8. Open the page in a browser: it lists all 17 sources, a web page shows its text, original and record, and the console shows no errors.
 
 The owner's real storage folder is unchanged at the end.
 
 ## Post-merge checks
 
-- [ ] Move the owner's real sources, with their yes. Record a hash of every file, run `mv <storage>/programming/01-intake <storage>/01-intake`, then `python3 -I stages/01-intake/index/build_index.py <storage>` and `python3 -I _tools/viewer/build_viewer.py <storage>`. Expected: 16 rows and no `Ask the owner` line; all 16 findings files pass `check_quotes.py`; every file except `viewer.html` has the hash it had before; the page lists All sources and `programming` with 16 each. The counts are higher if sources were added since 2026-12-29. Needs the merge: the owner's sessions run the procedures from the main checkout, which expects the old place until then.
+- [ ] Move the owner's real sources, with their yes. Record a hash of every file, run `mv <storage>/programming/01-intake <storage>/01-intake`, then `python3 -I stages/01-intake/index/build_index.py <storage>` and `python3 -I _tools/viewer/build_viewer.py <storage>`. Expected: 16 rows and no `Ask the owner` line; all 16 findings files pass `check_quotes.py`; every file except `viewer.html` has the hash it had before; the page lists 16 sources. The counts are higher if sources were added since 2026-12-29. Needs the merge: the owner's sessions run the procedures from the main checkout, which expects the old place until then.
 
 ## Rollback
 
@@ -205,9 +208,9 @@ Move `<storage>/01-intake/` back into `programming/` and revert the pull request
 | `docs/adr/` | The new record, its index row, and the "amended by" notes on the three it amends |
 | `AGENTS.md` | The rule that says where content is stored |
 | `GOALS.md` | Sources are shared; findings belong to a subject |
-| `README.md` | The subject is asked for at parsing, not at the first intake; the example "Take this in for home energy" becomes a parsing request; step 3 and the words "Subject" and "Findings" |
+| `README.md` | The subject is asked for at parsing, not at the first intake; the example "Take this in for home energy" becomes a parsing request; step 3, which says to choose the subject on the page; and the words "Subject" and "Findings" |
 | `docs/development.md`, `docs/icm.md` | Stage output is in the subject folder, except intake's |
-| `CHANGELOG.md` | One line under Changed, with the move to make. Reword pull request 22's line if it still says that each subject keeps its own sources |
+| `CHANGELOG.md` | One line under Changed, with the exact move to make. Correct three lines still under Unreleased: the one that says to move `01-intake/` into `programming/`, the one that says the page opens on a list of subjects, and pull request 22's if it says each subject keeps its own sources |
 
 `docs/workflow.html` was searched for subjects and storage locations. It says only "your folder", so it needs no change.
 
@@ -215,11 +218,24 @@ Move `<storage>/01-intake/` back into `programming/` and revert the pull request
 
 | Risk | What limits it |
 | --- | --- |
-| Another session takes in a source between the merge and the move | The old-layout step stops it before it stores anything |
-| "See how each recommendation was reached" (`ix8i4hoe`) changes the same page and assumes each subject has its own intake folder | Build this one first, then check that plan against it when it is promoted. Its item addresses start with a subject, which still works |
+| Another session takes in a source between the merge and the move | The old-layout rule stops it before it stores anything |
+| "See how each recommendation was reached" (`ix8i4hoe`) changes the same page, and assumes a list of subjects that each have their own intake folder | Build this one first. When that plan is promoted, revise it to add subjects back and to read shared sources; its item addresses start with a subject, which still works |
 | "Find out whether a cheaper model can look for missed claims" (`6jd0wyp9`) lays out its trial folders in the old way | Its layout needs `01-intake/` beside the subject folder. Sync that plan once this one merges |
-| The owner forgets which stored sources might suit a new subject | All sources shows every one. A list of suggestions is not built until it is missed |
+| Until `ix8i4hoe` is built, the page does not show which subject parsed what | Each subject's parsing index does, and the owner can ask for it |
 
 ## Open questions
 
 None.
+
+## Decision Log
+
+### Settled by the owner, 2026-12-29
+
+- Share stored sources and keep findings separate, before the business-development subject has content.
+- The review page shows one list of all sources for now. This gives up the list of subjects they asked for earlier, until `ix8i4hoe` brings subjects back. The alternative kept that list, at the price of more code and of parsing having to rebuild the page.
+
+### Chosen while writing the plan
+
+- A subject's parsing index is the only record that it uses a source. A `Subject:` line on the source would have to be kept in step.
+- "New" means that no subject has parsed it. Otherwise every programming source would count as new for each subject added later.
+- The old-layout rule only stops and gives the move. An agent that did the move for any layout would need rules for merging two stores.
