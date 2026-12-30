@@ -19,10 +19,10 @@ A source is new when it has a row in intake's `INDEX.md` and no subject has a ro
 
 Before starting, give the owner two lists. Show each source's id and title, with the `Notes` line of its `source.md` when it has one, which may name the subject it was taken in for:
 
-- **New:** the ones you will parse now.
-- **Parsed only for another subject:** name the subject. Parse one of these only when the owner names it.
+- **To parse now:** every new source, except one whose `Notes` line names only a subject you are not parsing for.
+- **Set apart:** those new sources, and the ones only another subject has parsed. Name that subject for each. Parse one of these only when the owner names it.
 
-When nothing is new, say so, give the second list and stop.
+When the owner names several subjects, make the lists once, before parsing for the first, and parse every source on the first list for each of them. When the first list is empty, say so, give the second and stop.
 
 ## Findings already there
 

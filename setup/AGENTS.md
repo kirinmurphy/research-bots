@@ -30,7 +30,7 @@ Stored sources belong to no subject: they are in `<storage>/01-intake/`, and any
    | Situation | Subject |
    | --- | --- |
    | The request or prompt names a subject | That one. When it is not on the list, do not take a near match without asking: show the owner the list, and ask whether they mean one of those or want to add it |
-   | The request is about findings, a recommendation or an answer that is already there, such as rejecting the findings for a source, and exactly one of them has it | That one. A request to parse a source is not such a request: its id does not decide, because every subject can parse every source |
+   | The request is about something a subject already has (findings, a shortlist, a recommendation, an answer, or a project or its profile), such as rejecting the findings for a source, and exactly one of them has it | That one. A request to parse a source is not such a request: its id does not decide, because every subject can parse every source |
    | This conversation is already working in one | The same one, until the owner names another |
    | There is one subject | That one |
    | There are none | Follow **Add a subject** below, then go on |

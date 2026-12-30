@@ -39,7 +39,7 @@ What happens to sources stored before this:
 - A subject uses a source when its `02-parsing/INDEX.md` has a row for it. Nothing else records that, so nothing can drift. When the owner names a subject for a source they only take in, their words go on the record's `Notes` line.
 - Taking in, finding or showing sources needs no subject. A request to parse chooses one, and the source's id does not decide it.
 - A subject is a folder directly inside storage that holds `subject.md` or `02-parsing/`.
-- "All the new ones" are the sources that no subject has parsed. Otherwise every source stored so far would be new to each subject added later.
+- "All the new ones" are the sources that no subject has parsed. Otherwise every source stored so far would be new to each subject added later. A new source whose `Notes` line names another subject waits until the owner names it.
 - The check's result, and the owner's acceptance of a copy, hold for every subject. Rejecting findings or parsing again changes one subject only.
 - The review page is one list of every stored copy, and its script reads nothing in the subject folders.
 - When a folder inside storage holds its own `01-intake/`, every action stops, and the page's script refuses and keeps the earlier page.
