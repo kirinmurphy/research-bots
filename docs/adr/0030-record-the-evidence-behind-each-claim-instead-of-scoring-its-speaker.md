@@ -25,7 +25,7 @@ Where to record speakers and what they gain:
 How to keep vague claims out:
 
 - **Let the fresh reader suggest cuts**: a dropped claim opens another pass over the whole source, or fails the check in the last one.
-- **Take a claim when someone would do something differently because of it**: tried on 51 stored claims, it left out 2. The owner rejected at least 9 of the 18 taken claims they were shown, because an ending can be invented for almost anything.
+- **Take a claim when someone would do something differently because of it**: tried on 51 stored claims, it left out 2. The owner rejected at least 9 of the 18 taken claims they were shown. Almost any claim can be given some action that would follow from it.
 - **Take a claim only when someone could put it in place (chosen)**: a specific technique, tool, setting or protocol, with its details. The parsing agent applies the test before it saves. A result or limit is kept inside the claim it supports.
 
 How to treat findings written before this:

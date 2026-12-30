@@ -64,7 +64,7 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 
 ### What to take
 
-- Take the claims that fall within the subject file's `## What it covers`, leaving out what its `## What to skip` names and what fails the test below: at most 20, however long the source is. Never take a weaker claim to reach a number.
+- Take the claims that fall within the subject file's `## What it covers`, leaving out what its `## What to skip` names and what fails the test below: at most 20, however long the source is. When more pass, keep the ones that matter most. Never take a weaker claim to reach a number.
 - Claims the coverage check adds may take the file past 20. That limit is for the first draft only.
 - State advice as advice, with the kind `recommendation`, instead of keeping only the fact or reason behind it. A description of how the source's own tool or method works is not advice unless the source recommends doing it.
 - A claim says no more than its quote does. Keep the source's own limits and hedges, such as "for small teams".
@@ -78,10 +78,12 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 1. You can finish "Someone would put this in place by …" with a concrete first step, using only what the claim and its quotes say.
 2. It tells them more than they would do anyway. Common knowledge fails, however true it is.
 
+Write the claim as that step. When the source advises it, say what to do: "Set the daily cap to 10,000 jobs". When the source only shows someone doing it, say who does it: "Ana's team caps retries at five". When its quotes support neither, it is an observation, so leave it out even if a step could be guessed from it.
+
 Leave the claim out when it is only:
 
 - general advice: it names a goal or a quality, such as "keep it simple" or "be specific", and no method for reaching it;
-- an observation, a result or a benchmark, such as how a model or tool behaves, what something cost, or which model did better;
+- an observation, a result or a benchmark, such as how a model or tool behaves, what something cost, or which model or setting did better;
 - what people think, do or expect: "many people", "most teams", "teams now", or a prediction;
 - a story about one case, unless it gives steps that someone else could repeat;
 - a description of what a tool is or does, or of how someone built theirs, with no step for anyone else to take;
@@ -100,7 +102,8 @@ These examples are invented:
 | Half the failed jobs in the speaker's logs had been retried more than ten times | None: it says what happened, not what to do | Leave out by itself |
 | Retry limits should be sensible | None: which limit, and where? | Leave out: general advice |
 | Many teams now care more about reliable queues than fast ones | None | Leave out: what people think |
-| QueueCo built its dashboard by sampling one job in a hundred | None: it tells how they made theirs, and advises nobody to do it | Leave out: a description |
+| QueueCo rebuilt its dashboard on top of its own queue | None: it says what they built, and gives no step to copy | Leave out: a description |
+| QueueCo is great for small jobs, but not for large ones | None: nobody is told to use it, or shown using it | Leave out: how a tool behaves |
 | A simpler queue has fewer bugs | None: "simplify it" names no method | Leave out: common knowledge |
 
 ### Who speaks and what they gain
@@ -117,7 +120,7 @@ These examples are invented:
 | Word | When | The detail says |
 | --- | --- | --- |
 | `measured` | The speaker counted or tested it | What was measured, and by whom |
-| `first-hand` | They support it with what happened when they built, used or watched it, with no measurement | How close they are: built it, uses it, saw it |
+| `first-hand` | They support it with what happened when they built, used or watched it, or describe a setup they run themselves, with no measurement | How close they are: built it, uses it, saw it |
 | `repeated` | They pass on someone else's result or opinion | Who they credit, and whether that was measured |
 | `asserted` | They give no support, whoever they are | Optional: an argument they make, or that they build the thing |
 
