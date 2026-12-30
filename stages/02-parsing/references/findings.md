@@ -64,7 +64,7 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 
 ### What to take
 
-- Take the claims that fall within the subject file's `## What it covers`, leaving out what its `## What to skip` names and what fails the test below: at most about 10, or 20 for a long source. Never take a weaker claim to reach a number.
+- Take the claims that fall within the subject file's `## What it covers`, leaving out what its `## What to skip` names and what fails the test below: at most 20, however long the source is. Never take a weaker claim to reach a number.
 - Claims the coverage check adds may take the file past 20. That limit is for the first draft only.
 - State advice as advice, with the kind `recommendation`, instead of keeping only the fact or reason behind it. A description of how the source's own tool or method works is not advice unless the source recommends doing it.
 - A claim says no more than its quote does. Keep the source's own limits and hedges, such as "for small teams".
@@ -84,6 +84,7 @@ Leave the claim out when it is only:
 - an observation, a result or a benchmark, such as how a model or tool behaves, what something cost, or which model did better;
 - what people think, do or expect: "many people", "most teams", "teams now", or a prediction;
 - a story about one case, unless it gives steps that someone else could repeat;
+- a description of what a tool is or does, or of how someone built theirs, with no step for anyone else to take;
 - a step with its key detail missing: which setting, which tool, or what to do with it.
 
 An observation, limit or measurement that supports an initiative belongs in that initiative's claim, with its own quote, and in `Basis`. It is not a claim by itself. If the source says a missing detail elsewhere, add it to the claim with its quote. Never stretch a claim to make it pass, and do not write the ending in the findings file.
@@ -99,6 +100,7 @@ These examples are invented:
 | Half the failed jobs in the speaker's logs had been retried more than ten times | None: it says what happened, not what to do | Leave out by itself |
 | Retry limits should be sensible | None: which limit, and where? | Leave out: general advice |
 | Many teams now care more about reliable queues than fast ones | None | Leave out: what people think |
+| QueueCo built its dashboard by sampling one job in a hundred | None: it tells how they made theirs, and advises nobody to do it | Leave out: a description |
 | A simpler queue has fewer bugs | None: "simplify it" names no method | Leave out: common knowledge |
 
 ### Who speaks and what they gain
