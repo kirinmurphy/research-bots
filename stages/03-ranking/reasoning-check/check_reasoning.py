@@ -29,6 +29,7 @@ from ranking import (
     STATUSES,
     TYPES,
     UNPLACED,
+    UNREAD_ENTRY,
     claims_of,
     read_line_topics,
     read_mentions,
@@ -120,6 +121,8 @@ def load_run(folder, name):
     if compared_with != newest:
         problems.append(f'Compared with says "{compared_with}", but the newest earlier shortlist is {newest}')
     earlier = read_shortlist(read_needed(ranking / "shortlists" / f"{newest}.md")) if before else None
+    if earlier:  # An older shortlist may lack sections, but an entry that cannot be read would hide a move.
+        problems += [f"Shortlist {newest}: {problem}" for problem in earlier.problems if problem.startswith(UNREAD_ENTRY)]
     return Run(folder, name, reasoning, shortlist, earlier), problems
 
 

@@ -11,6 +11,7 @@ from collections import namedtuple
 from records import read_fields, read_title, split_row
 
 EXPLORE = "Explore"
+UNREAD_ENTRY = f"Cannot read this row under {EXPLORE}"
 # Where a topic can go, as the reasoning file writes it, and the shortlist section that lists it.
 SECTION_OF = {
     "Explore": EXPLORE,
@@ -266,7 +267,7 @@ def read_shortlist(text):
     for row in read_table(sections.get(EXPLORE, []))[1]:
         idea = IDEA_LINK.search(row.get("File", ""))
         if not row.get("#", "").isdecimal() or not idea:
-            problems.append(f"Cannot read this row under {EXPLORE}: {' | '.join(row.values())}")
+            problems.append(f"{UNREAD_ENTRY}: {' | '.join(row.values())}")
             continue
         explore.append(Suggestion(
             int(row["#"]), row.get("Recommendation", ""), idea.group(1), row.get("Project", ""),

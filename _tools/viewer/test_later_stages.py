@@ -249,6 +249,16 @@ class LaterStagesTest(unittest.TestCase):
             ("#/subjects/programming/ideas/batch-alerts", "Explore 1, practice to change"),
             ("#/subjects/programming/ideas/jobs-table", "Under way")])
 
+    def test_a_quick_check_chosen_after_the_run_and_its_run_lead_to_each_other(self):
+        self.write("03-ranking/recommendations/alert-at-once.md", idea(
+            "Alert at once", (VIDEO, "findings.md", 2), status="chosen",
+            history=[f"{RUN}: suggested in shortlists/{RUN}.md", f"{RUN}: chosen"]))
+        page = self.load()
+        self.assertEqual([each["to"] for each in links(self.item("ideas", "alert-at-once", page=page)["from"], "Runs that listed it")],
+                         [f"#/subjects/programming/runs/{RUN}"])
+        self.assertIn(("#/subjects/programming/ideas/alert-at-once", "not under Explore"),
+                      [(each["to"], each["note"]) for each in links(self.item("runs", RUN, page=page)["to"], "Ideas")])
+
     def test_an_idea_and_its_answer_lead_to_each_other_and_to_the_decision(self):
         page = self.load()
         chosen = self.item("ideas", "jobs-table", page=page)

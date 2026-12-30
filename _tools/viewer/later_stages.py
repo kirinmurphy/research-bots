@@ -399,6 +399,9 @@ class Subject:
                  for each in self.explore(run)]
         listed = self.positions(run)
         others = {topic.idea: topic.went.partition(":")[0] for topic in self.topics(run) if topic.idea and topic.idea not in listed}
+        # A quick check gets its file only once the owner decides, so only that file names the run.
+        others.update({name: self.place_in(run, name) for name in self.ideas
+                       if name not in listed and name not in others and run in self.runs_of(name)})
         return links + [self.idea_link(name, self.reasoning_path(run), went) for name, went in others.items()]
 
     def reasoning_blocks(self, run):

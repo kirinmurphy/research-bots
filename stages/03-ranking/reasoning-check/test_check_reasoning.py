@@ -260,6 +260,10 @@ class ReasoningCheckTest(unittest.TestCase):
         self.reason(("Compared with: 2026-12-27", f"Compared with: {RUN}"))
         self.assert_problems(f'says "{RUN}", but the newest earlier shortlist is 2026-12-28')
 
+    def test_an_entry_of_the_run_before_that_cannot_be_read_is_named(self):
+        self.write("shortlists", "2026-12-28", EARLIER + "| 3 | Shorten the guide | Handbook | One page | no file |\n")
+        self.assert_problems("Shortlist 2026-12-28: Cannot read this row under Explore: 3 | Shorten the guide")
+
     def test_an_idea_listed_twice_is_named(self):
         self.reason(("- batch-alerts: New source", "- batch-alerts: Bogus cause\n- batch-alerts: New source"),
                     ("| batch-alerts | Medium", "| batch-alerts | Bogus | Bogus | Bogus |\n| batch-alerts | Medium"))
