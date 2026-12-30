@@ -1,6 +1,6 @@
 ---
 id: frc50xez
-next_action: The owner says which of the 32 claims from the repeated trial should not have been taken, and whether to make two small changes to the rule; after that, run /plan-execute on this plan to finish the wording and validate it.
+next_action: Run /plan-execute on this plan. The owner has settled the rule for which claims to take; what is left is checking the last two fixes on two videos, finishing the independent review, and handing the pull request over for the owner's review.
 blocked_by: []
 depends_on: [6jd0wyp9]
 related: [ix8i4hoe, j7bymsx8, ar2oc5nr, 1e5moj03, ayjubbfg]
@@ -13,7 +13,7 @@ case_study: write
 
 ## Summary
 
-Ranking compares claims from different sources, but the stored claims do not say when they were made, who made them, whether that person has something to sell, or whether they measured it or only said it. Some are also too general to act on. This plan adds two lines to each source's record, two to each findings file, and at most one more to each claim. It also adds one test for what to take: if nobody could name what they would do differently because of it, the claim is left out.
+Ranking compares claims from different sources, but the stored claims do not say when they were made, who made them, whether that person has something to sell, or whether they measured it or only said it. Some are also too general to act on. This plan adds two lines to each source's record, two to each findings file, and at most one more to each claim. It also adds one test for what to take: a claim must be something a person could put in place, such as a technique, tool, setting or protocol, with the details to start.
 
 This plan covers new sources and new claims, and changes nothing already stored. "See how old and how well supported every stored claim is, without parsing the sources again" (`1e5moj03`) brings stored records and claims to the same format once this plan has merged.
 
@@ -69,7 +69,7 @@ Tested on all 15 stored videos on 2026-12-30:
 
 - Each new claim can be dated, traced to a speaker, and weighed by how the speaker knows it and what they gain.
 - A claim that can go out of date says what would make it so.
-- Parsing leaves out claims that nobody could act on, without losing ones that would change a choice.
+- Parsing takes only claims that someone could put in place, and leaves out general advice, common knowledge, anecdotes and bare results.
 - A script refuses a new record or findings file that leaves these out.
 - Findings stored before this change still pass the quote check, with a temporary option, until `1e5moj03` updates them.
 
@@ -90,7 +90,7 @@ These names and values are what other plans can rely on.
 
 | Field | Where | Values | Written by |
 | --- | --- | --- | --- |
-| `Published` | `source.md`, before `Taken in` | `YYYY-MM-DD`, or `YYYY-MM` or `YYYY` when the source gives no more; ` (updated)` added when it gives only a last-changed date; or `unknown` | Intake |
+| `Published` | `source.md`, before `Taken in` | `YYYY-MM-DD`, or `YYYY-MM` or `YYYY` when the source gives no more; ` (updated)` added when it is a last-changed date, which is used even beside a first date; or `unknown` | Intake |
 | `Publisher` | `source.md`, after `Published` | The channel, site or organization that put it out, or `unknown`. A written source's named author goes first: `Ana Example, on Small Team Notes` | Intake |
 | `Speakers` | Findings header, after `File` | Who makes the claims, each with their role when the source gives it; or `not named`, with what is known | Parsing |
 | `Stake` | Findings header, after `Speakers` | What they sell, make or are sponsored by that the source talks about; or `none stated` | Parsing |
@@ -142,45 +142,30 @@ Speakers and their interests come out in what is said, and only parsing reads th
 | `repeated` | They pass on someone else's result or opinion | Who they credit, and whether that was measured |
 | `asserted` | They give no support, whoever they are. Replaces `none` | Optional: an argument they make, or that they build the thing |
 
-When the text does not settle which word fits, use the weakest one it supports and say what is missing, such as `first-hand; the speaker's own runs; no measurement shown`. A stronger word needs words in the source that show it.
+When it is in doubt whether a word fits, use the weaker one and say what is missing, such as `first-hand; the speaker's own runs; no measurement shown`. A stronger word needs words in the source that show it.
 
 Someone who builds a product and only says it is good gets `asserted; builds it`, not `first-hand`: their position is not evidence.
 
-When several fit, use the first in this order and name the others in the detail. Evidence that the stored text lost is still named, such as `measured; Table 2, missing from the stored text`.
+When the source clearly gives several kinds of support, use the first in this order and name the others in the detail. When the support covers only part of the claim, say which part. Evidence that the stored text lost is still named, such as `measured; Table 2, missing from the stored text`.
 
 ### Claims that can go out of date
 
-Add `Goes stale with` only when a new model, version, price or default could make the claim wrong. A dated measurement that only names a model gets no line. Most claims need none. It never removes a claim: a later stage reads it with `Published` and decides what to check. In a file that has `Basis`, a claim without the line was judged not to need one. In an older file, nobody judged it.
+Add `Goes stale with` only when a new model, version, price or default could make the claim wrong. What a product does today counts as its version. A method that works with any tool gets no line, and neither does a dated measurement that only names a model. It never removes a claim: a later stage reads it with `Published` and decides what to check. In a file that has `Basis`, a claim without the line was judged not to need one. In an older file, nobody judged it.
 
 ### What to take
 
-One rule joins "What to take" in `stages/02-parsing/references/findings.md`:
+The rule and its examples are in "What to take" in `stages/02-parsing/references/findings.md`, which is the text of record. In short:
 
-> Take a claim only when you can finish this sentence: "If this is true, someone would … instead of …". The someone does the work the subject covers, or decides about it. The first gap names a step, setting, tool, limit or design they would choose, change, avoid or check; its exact value can be missing. The second names what they would otherwise do.
->
-> Leave the claim out when the best ending you can write:
->
-> - is empty: "know more about it", "keep it in mind", "be more careful", "look into it";
-> - only says the claim again and adds no specific step;
-> - would fit almost any claim on the topic;
-> - needs a detail that neither the claim nor its quotes give.
->
-> What people think, want or expect is not enough unless it changes a choice in this way. Advice has to pass too, and passes when it names the step itself. A fact, price, limit or measurement passes when it would tip a choice. A measurement also passes when it makes a choice in another claim you took stronger or weaker. One more example of a claim already taken does not.
->
-> If the source says the missing specific part elsewhere, add it to the claim with its quote. Never stretch a claim to make it pass.
+- Take a claim only when it is an initiative: a specific technique, tool, setting or protocol that someone could set up, run, change or stop. The claim and its quotes give a concrete first step, and it tells the reader more than they would do anyway.
+- Leave out general advice, common knowledge, observations, results and benchmarks, what people think or expect, one-case stories, descriptions of a tool or of how someone built theirs with no step to take, and steps whose key detail is missing.
+- An observation or measurement that supports an initiative goes into that initiative's claim, with its own quote.
+- The first draft takes at most 20 claims from any source.
 
-These invented examples go with it:
-
-| Claim | Best ending | Result |
-| --- | --- | --- |
-| QueueCo's free plan stops at 10,000 jobs a day | Someone with more jobs than that would budget for the paid plan or host their own, instead of building on the free one | Take |
-| In the speaker's logs, half the failed jobs had been retried more than ten times | Someone would set a retry limit, instead of leaving retries open | Take |
-| Teams now care more about reliable queues | "Pick a reliable queue": the claim again, and it does not say which or how | Leave out |
-| Good queue design makes a system easier to maintain | "Design the queue well": fits any claim about queues | Leave out |
+This replaced a first rule, "If this is true, someone would … instead of …", which the owner found too loose (Decision log). Trial 1 below describes that first rule.
 
 **The ending is not written down,** which saves a field on every claim.
 
-**The parsing agent applies the rule,** when it rereads each claim before saving and when it answers the fresh reader. `stages/02-parsing/references/reread.md` gains it as a second pass, once every claim has been compared with its quotes, because narrowing can remove the part someone would act on. The first pass reads only a claim and its quotes; this one may also look at the other claims and the source. Judge measurements last, since one can pass by supporting a claim that has just been dropped.
+**The parsing agent applies the rule,** when it rereads each claim before saving and when it answers the fresh reader. `stages/02-parsing/references/reread.md` gains it as a second pass, once every claim has been compared with its quotes, because narrowing can remove the part someone would act on. The first pass reads only a claim and its quotes; this one may also look at the other claims and the source. A measurement is moved into the claim it supports before it is dropped.
 
 | Where a claim fails | What happens |
 | --- | --- |
@@ -265,7 +250,7 @@ How `ayjubbfg` and this plan touch:
 - [x] `stages/02-parsing/references/cases.md`: the rule for older files, in the three sections named above, and the rule for what to take in "When a file cannot be used"
 - [x] `stages/02-parsing/CONTEXT.md`, `## Check`: the owner also looks at `Speakers`, `Stake`, `Basis` and `Goes stale with`, and at whether someone could act on the claim
 - [x] `check_quotes.py`: require the new fields, and add `--older`, with tests
-- [ ] Run trial 1, the rule alone, and settle its wording with the owner's reasons
+- [x] Run trial 1, the rule alone, and settle its wording with the owner's reasons
 - [ ] Run trial 2, whole sources, and correct the wording of the fields where it goes wrong
 - [x] Write the decision record and the other changes under Documentation impact
 
@@ -368,10 +353,7 @@ The owner's real storage folder must be unchanged after both trials.
 
 ## Open questions
 
-**Does the new rule take the right claims?** The owner reads the 32 claims that three new sessions took from the trial sources with the rule in `references/findings.md` at cf323e9, and names any that nobody could put in place. Blocks the end of both trials and the last validation. Recommended with it, both from what the repeat showed:
-
-- Leave out what a tool is or does, and how someone built theirs, when the claim gives no step to take. Three of the 32 are of that kind: how SlopCodeBench's detector was built, building metrics into a compiler, and which model suits checking a spec.
-- Let the first draft take up to 20 claims again. At "at most about 10", one session left out "update Claude Code to get the November 4 fix" partly for the count, though it is a clear step.
+None.
 
 ## Review
 
@@ -416,3 +398,5 @@ The owner's real storage folder must be unchanged after both trials.
 - 2026-12-30, `/plan-execute`: Trial 2's question to each session about what it left out is dropped, because a model safeguard refused it. The owner did not take up the question, and was told of this choice. They see what is missing instead.
 - 2026-12-30, `/plan-execute`: A web page with two dates gets the last-changed one, marked ` (updated)`, because the stored text is that version. The owner was told.
 - 2026-12-30, `/plan-execute`: The repeat shows the owner the claims taken, in the open, instead of 20 more to mark blind. They had already given the principle, and a second form would cost more than it adds. The cost: their answer is no longer independent of the session's.
+- 2026-12-30, user decision: Make both fixes the repeat suggested: leave out a description of a tool, or of how someone built theirs, when it gives no step; and let the first draft take up to 20 claims from any source (7ddec8b). The owner saw all 32 claims in short form, was asked which others to reject, and named none.
+- 2026-12-30, `/plan-execute`: Parse `yt-VLonoD9m4VY` and `yt-H2nWsau3ItE` once more, because those are the two sources the fixes concern.
