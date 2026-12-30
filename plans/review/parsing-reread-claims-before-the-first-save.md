@@ -248,7 +248,7 @@ This is enough for an instruction that is cheap to keep and easy to remove, not 
 ## Post-merge checks
 
 - [x] Count baseline sources 1 to 5, parsed again as "Measuring it" says, add their rows to a table in this plan, and give the owner the recommendation. Expected: 20% or less flagged. Needs the merge: ordinary parsing runs follow the merged procedure. — Verified by agent 2026-12-29 at 965e25b: parsed sources 1 to 5 again with the merged procedure and ran one fresh reader on each → 6 of 100 claims flagged (6%); recommended keeping the instruction.
-- [ ] Record the owner's decision here. If they remove the instruction, open a pull request that deletes `reread.md` and the three places that name it. Expected: the decision is written down, and any removal is merged. Needs the merge: it depends on the count above.
+- [x] Record the owner's decision here. If they remove the instruction, open a pull request that deletes `reread.md` and the three places that name it. Expected: the decision is written down, and any removal is merged. Needs the merge: it depends on the count above. — Confirmed by the user 2026-12-29: "keep it", after reading the count. Nothing is removed.
 
 ## Documentation impact
 
@@ -276,6 +276,7 @@ Neither blocks the start.
 - 2026-12-29: The instruction has its own file, so that the fresh reader's rules stay the same.
 - 2026-12-29: The wording of `reread.md` stays as planned after the cold read. That reader answered every question as intended, and noted that a claim corrected after an "unsupported" suggestion gets no reread. That is the planned scope (first drafts and added claims), and widening it would change what is measured.
 - 2026-12-29: The owner chose to parse baseline sources again instead of waiting for five new ones, because none are waiting. The first five in the table are used, not picked by result.
+- 2026-12-29: The owner keeps the instruction, after 6% of first-draft claims were flagged against 32% before on the same five sources.
 
 ## Not tested
 
@@ -310,8 +311,16 @@ None: the change is instructions only. The cold read and `scripts/check_repo.py`
 - Reviewed implementation commit: 0f0efc70e929a64095d6805a09e4671e1c4b4b98
 - Confirmed by: human
 
+## Completion summary
+
+The parsing agent now rereads each claim against its own quotes before saving it, and does the same for a claim the coverage check adds. On five baseline sources parsed again, the share of first-draft claims that said more than their quotes fell from 32% to 6%, past the goal of about 15%. The owner chose to keep the instruction. The fresh reader's model and rules no longer need to stay fixed for this plan.
+
 ## Verification
 
 - Absorbing commit: 965e25b4cd446b2b2c63226c5350a85e795f02cf
 - CI: the Tests workflow passed on `main` at 965e25b (run 52676107102)
 - `python3 scripts/check_repo.py` passed on `main` at 965e25b during /plan-close on 2026-12-29
+- Approved commit: 0f0efc70e929a64095d6805a09e4671e1c4b4b98; `git diff` between it and the absorbing commit is empty
+- Documents checked against the landed change: `stages/02-parsing/CONTEXT.md`, `stages/02-parsing/references/reread.md` and `CHANGELOG.md` match the wording planned here
+- The count was read from the five new check files by a script; no file in the storage folder changed during it
+- Not verified: whether the drop holds for new sources, since each baseline source was parsed only once each way
