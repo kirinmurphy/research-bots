@@ -1,9 +1,9 @@
 ---
 id: j7bymsx8
-next_action: Wait for "Find out whether a cheaper model can look for missed claims" (6jd0wyp9) to finish, ask the owner whether the 16 sources already parsed may get a tools section, then run /plan-promote on this plan.
+next_action: Wait for "See how old, how independent and how well supported each claim is" (frc50xez), and preferably for the update of stored claims (1e5moj03), because they give the list its dates and channel names for new and stored sources; then run /plan-promote on this plan.
 blocked_by: []
 depends_on: [6jd0wyp9]
-related: [frc50xez, ix8i4hoe, ar2oc5nr]
+related: [frc50xez, 1e5moj03, ix8i4hoe, ar2oc5nr]
 reviewed_commit: e134127d2b908341638b6a33e147365fff20e83c
 worktree:
 ---
@@ -46,7 +46,7 @@ So the tools have to be noted while the source is read. A list made later from c
 - Ranking tools, or checking online whether what a source says is still true.
 - Saying which tools the owner's projects already use.
 - Turning a listed tool into a suggestion. A suggestion still needs a project and at least one claim. If the owner wants a tool considered that no claim mentions, they ask for that claim to be added to the findings, which parsing already allows.
-- Adding publication date, speaker or channel to a source. "See how old, how independent and how well supported each claim is" (`frc50xez`) does that.
+- Adding publication date, speaker or channel to a source. "See how old, how independent and how well supported each claim is" (`frc50xez`) does that for new sources, and "See how old and how well supported every stored claim is, without parsing the sources again" (`1e5moj03`) for the ones already stored.
 
 ## Proposed design
 
@@ -116,7 +116,7 @@ What keeps it easy to skim as sources grow:
 - A source with the view `both` is in both cells. One that only describes the tool is counted in `Recommended by`, as `1 describes it`.
 - `What it does` comes from the newest source that says it.
 
-A name in a cell links to its findings file, and is followed by `(has a stake)` when the notes say so. The name and date come from the `Publisher` and `Published` lines that `frc50xez` adds to a source's record. Where a line is missing, the script uses the source's title, and the day of parsing written as `parsed 2026-12-25`. That day says when the owner took it in, not how old the advice is, which is why it is marked. Mentions with a publication date sort before those without.
+A name in a cell links to its findings file, and is followed by `(has a stake)` when the notes say so. The name and date come from the `Publisher` and `Published` lines on a source's record, which `frc50xez` adds for new sources and `1e5moj03` for stored ones. Where a line is missing, the script uses the source's title, and the day of parsing written as `parsed 2026-12-25`. That day says when the owner took it in, not how old the advice is, which is why it is marked. Mentions with a publication date sort before those without.
 
 ### What ranking does with it
 
@@ -129,7 +129,13 @@ New means that no source naming the tool was read by an earlier run, going by th
 
 ### Sources already parsed
 
-The 16 sources have no `## Tools named` section. The recommendation is to add it to each stored findings file, reading each source once more, about 83,000 words in all, with no fresh reader. No claim changes. Parsing's rules forbid changing a stored findings file unless the owner asks, so this needs their yes. `frc50xez` leaves stored findings as they are, so it will not do this along the way.
+The 16 stored sources have 18 findings files, in two subjects, and none has a `## Tools named` section. The owner agreed on 2026-12-30 to add it to each of them, reading each source whole once more, about 83,000 words in all, with no fresh reader. No claim changes.
+
+This is a reading of its own. `1e5moj03` updates the claims in the same files, but reads only short passages, and claims leave tools out.
+
+- Use that plan's safety steps: build the new files apart, check that only the new section was added, show the owner a preview, back up, then replace.
+- Do not run while that plan is replacing the same files, or during the trial in `ayjubbfg`, which checks that no findings file changed.
+- While reading, list for the owner any `Speakers`, `Stake` or `Basis` that the text contradicts, in files that have them.
 
 Until a source has the section, the top of the list names it. It never looks like a source with no tools.
 
@@ -137,8 +143,9 @@ Until a source has the section, the top of the list names it. It never looks lik
 
 | Plan | How they meet |
 | --- | --- |
-| "Find out whether a cheaper model can look for missed claims, and use it if it can" (`6jd0wyp9`), active | This plan starts when it has finished. Its test readers read the findings rules this plan changes, and it may edit the same parsing contract |
-| "See how old, how independent and how well supported each claim is" (`frc50xez`) | It gives the list its dates and channel names; this plan works without it, less well. Both change the findings format and the quote check, so whichever is built second keeps both changes. The new section is checked the same way with and without that plan's `--older` option |
+| "Find out whether a cheaper model can look for missed claims, and use it if it can" (`6jd0wyp9`), completed 2026-12-30 | This plan waited for its test. It changed no parsing procedure |
+| "See how old, how independent and how well supported each claim is" (`frc50xez`) | It gives the list its dates and channel names for new sources; this plan works without it, less well. Both change the findings format and the quote check, so whichever is built second keeps both changes. While that plan's temporary `--older` option exists, the new section is checked the same way with and without it |
+| "See how old and how well supported every stored claim is, without parsing the sources again" (`1e5moj03`) | It gives the list its dates and channel names for the sources already stored, so it should come first. If the list is built before it, build each `TOOLS.md` again once it has updated the records. It also updates the claims in the same stored files, in a separate run, and removes `--older` when it is done |
 | "See how each recommendation was reached, from source to decision" (`ix8i4hoe`) | It makes the review page cover every stage. Whichever of the two is built second gives the page a view of this list, where the rows can be filtered by job and by view |
 
 ## Implementation plan
@@ -149,7 +156,7 @@ Until a source has the section, the top of the list names it. It never looks lik
 - [ ] Update `stages/02-parsing/CONTEXT.md`: note tools in step 5, read `TOOLS.md` for its names and jobs, run the script after the index in step 8 and after a rejection, and name the file under Outputs. The contract is six words under its 2,000-word guideline, so move at least as many words out as go in
 - [ ] Update `stages/03-ranking/CONTEXT.md` (Inputs, the report) and `stages/03-ranking/references/shortlist.md` (No match says where such tools are)
 - [ ] Add a row to the root map: look through the tools the sources name
-- [ ] With the owner's yes, add the section to the findings already stored, and build the list
+- [ ] Add the section to the findings already stored, as "Sources already parsed" says, once the owner has approved the preview, and build each subject's list
 - [ ] If the review page already covers every stage, add the view of this list
 - [ ] Make the changes under Documentation impact
 
@@ -194,9 +201,7 @@ Until a source has the section, the top of the list names it. It never looks lik
 
 ## Open questions
 
-None block preparation. One needs the owner before the last steps:
-
-- May the section be added to the 16 findings files already stored? Recommended: yes. Without it, the list starts empty and holds only sources parsed from then on.
+None.
 
 ## Decision Log
 
@@ -206,6 +211,7 @@ Settled with the owner on 2026-12-30:
 | --- | --- |
 | What is listed | Every notable tool, protocol or convention, even when no project needs it |
 | Where it shows | Apart from the ranked suggestions |
+| Findings already stored | They get the section too, in a separate full reading of the sources |
 
 Chosen while writing, open to change:
 
