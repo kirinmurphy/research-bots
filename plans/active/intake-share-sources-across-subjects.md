@@ -248,13 +248,18 @@ None.
 - `test_build_index.py` asserted the words `<subject folder>` in the usage text, so those words changed with the usage text. What the test checks is the same.
 - A request to parse a source again counts as a request to parse, so the source's id does not choose the subject. Only a request about findings that are already there does.
 - One sentence was removed from the parsing contract to stay under its word guideline: that the owner still reviews each findings file on its own, which `## Check` already says.
+- "All the new ones" sets apart a new source whose `Notes` line names only another subject, and parses it only when the owner names it. Showing the note alone was the plan's rule, but the run goes on without waiting, so the source would have been parsed for the wrong subject and then no longer counted as new for the right one.
 
 ## Review
 
 ### Findings
 
 - [x] For a playlist to take in and parse, intake left out every stored video, so one that only another subject had parsed was never parsed for the second — fixed (8c572b3)
+- [x] "Parse all the new ones" for two subjects parsed them only for the first — fixed (1eed2cd)
+- [x] "Parse all the new ones" could take a source the owner had taken in for another subject — fixed (1eed2cd)
+- [x] A project, its profile or a shortlist no longer settled which subject a request is about — fixed (1eed2cd)
 
 ### Verification
 
 - Validation pass 1 at 7dcd626 (fresh-context subagent): one actionable finding, above, and four notes, all fixed in 8c572b3
+- Validation pass 2 at 8c572b3 (fresh-context subagent): three actionable findings, above, all fixed in 1eed2cd
