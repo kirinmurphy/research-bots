@@ -1,6 +1,6 @@
 ---
 id: ix8i4hoe
-next_action: Merge the open pull request that lets the owner choose a research subject (number 22), because it edits some of the same files, then run /plan-promote on this plan to prepare it for implementation.
+next_action: Run /plan-promote on this plan to check it against the current repository, including the newly merged way to choose a research subject, and prepare it for implementation.
 blocked_by: []
 depends_on: []
 related: [vk3t8m2z]
@@ -358,12 +358,12 @@ Settled with the owner on 2026-12-29:
 | What a run records | A summary across sources, an outcome for every claim, a comparison in words, and what moved |
 | What the page covers | Every stage, with links both ways |
 | Method | Follow ICM |
+| Delivery | One pull request for both parts, so that the page is tested on real reasoning. Two plans would give smaller reviews, but a second approval and a later page |
 
 Chosen while writing, open to change:
 
 | Decision | Reason | Alternative |
 | --- | --- | --- |
-| One pull request for both parts | A plan has one worktree and one approval, and the trial's reasoning file is what the page is tested on | Two plans: smaller reviews, and the format settles before the page depends on it, but a second approval and a later page |
 | A separate reasoning file | The shortlist is meant to be read in a few minutes, and several hundred claim numbers would bury it | More sections in the shortlist |
 | The summary across sources is written by ranking | Ranking already reads every findings file together | A new stage before ranking: a summary without ranking, at the cost of reading everything twice and renumbering stages |
 | Old shortlists' claim mentions are not turned into links | They are free text, and later runs use a table instead | Read them with a pattern, for three files |
