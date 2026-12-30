@@ -15,6 +15,7 @@ the files must be put right first, and the message says what; 2 the script could
 stages/02-parsing/references/findings.md describes the check file.
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -64,7 +65,8 @@ def main(argv):
         commands.add_parser(name, help=words).add_argument("file", metavar="check_file")
     options = parser.parse_args(argv)
     try:
-        path = Path(options.file).expanduser().resolve()
+        # Not resolve(): a subject folder may be a link, and the reader needs the name it has in storage.
+        path = Path(os.path.abspath(Path(options.file).expanduser()))
         if options.command == "start":
             message = start_check(path, options.again)
         elif options.command == "answer":

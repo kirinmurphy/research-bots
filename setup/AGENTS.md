@@ -21,7 +21,7 @@ All settings are in one file, `~/.config/research-bots/settings.yml`, shaped lik
 A subject is one research domain. Each has its own folder in the storage folder, holding its stored sources, its findings and a subject file, `subject.md`, that says what the subject covers. Every stage starts from that folder and writes only inside it, with one exception: the review page, `viewer.html`, sits at the top of the storage folder because it shows every subject.
 
 1. Find the storage folder as **Read the settings** says. Call it `<storage>`.
-2. List the subjects: the folders directly inside `<storage>` that hold a `subject.md` or a `01-intake/` folder.
+2. Find the subjects: the folders directly inside `<storage>` that hold a `subject.md` or a `01-intake/` folder.
 3. Choose the subject by the first row that fits:
 
    | Situation | Subject |
@@ -39,9 +39,13 @@ A subject is one research domain. Each has its own folder in the storage folder,
 
 A request for several subjects, such as taking one source in for two of them, is done for each in turn. Each keeps its own copy and its own findings, because what a subject covers decides which claims are taken.
 
+## List the subjects
+
+When the owner only asks which subjects there are, do steps 1 and 2 of **Find the subject folder**, give them the names, or say that there are none yet, and stop. Choose none and add none.
+
 ## Add a subject
 
-Follow this when the owner asks for a new subject. It changes nothing in this repository.
+Follow this when the owner asks for a new subject. It changes nothing in this repository. Find the storage folder first, as **Read the settings** says, and call it `<storage>`.
 
 1. Agree on a name: lower case with hyphens, such as `home-energy`, and not the name of anything already in `<storage>`.
 2. Show the owner a copy of `setup/subject.example.md` with the subject's name filled in, and ask them to fill in every section. You may suggest wording from what they have told you, but write nothing they have not agreed to.

@@ -24,7 +24,8 @@ The procedures are the workflow; the content they produce is not kept here. Each
 | Request | Folder | Start with |
 | --- | --- | --- |
 | Set the storage folder, or fix missing settings | `setup/` | `setup/AGENTS.md` |
-| Choose a research subject, or list them | `setup/` | `setup/AGENTS.md` (Find the subject folder) |
+| Choose a research subject | `setup/` | `setup/AGENTS.md` (Find the subject folder) |
+| List the research subjects | `setup/` | `setup/AGENTS.md` (List the subjects) |
 | Add a research subject | `setup/` | `setup/AGENTS.md` (Add a subject) |
 | Take in a source: a YouTube video, a web page, a document or pasted text | `stages/01-intake/` | `stages/01-intake/CONTEXT.md` |
 | Find a stored source, or list what has been taken in | `stages/01-intake/` | `stages/01-intake/CONTEXT.md` (Find a source) |

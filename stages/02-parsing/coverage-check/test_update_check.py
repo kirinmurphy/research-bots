@@ -66,6 +66,13 @@ class StartTest(CheckFileCase):
         self.assertTrue(text.startswith("fail: pass 1 not yet answered\n\n# Coverage check: Queues\n\n- Findings: findings.md\n- Procedure: research-bots@"))
         self.assertTrue(text.endswith("\n- Passes: 1 of at most 3\n"))
 
+    def test_names_a_linked_subject_folder_as_storage_does(self):
+        subject = self.folder.parents[2]
+        link = subject.with_name("garden")
+        link.symlink_to(subject, target_is_directory=True)
+        output = self.run_script("start", link / self.findings.relative_to(subject))
+        self.assertIn("for subject garden, source web-1", output)
+
     def test_refuses_findings_outside_a_subject_folder(self):
         misplaced = self.folder.parents[2] / "findings.md"
         misplaced.write_text(findings(1), encoding="utf-8")
