@@ -218,8 +218,8 @@ This is enough for an instruction that is cheap to keep and easy to remove, not 
 ## Validation
 
 - [x] `python3 scripts/check_repo.py` passes with no word-count warning for `stages/02-parsing/CONTEXT.md`
-- [ ] An agent that has not seen this plan reads the changed contract and says when the reread happens, for a first draft and for an added claim, and what to do in each row of its table
-- [ ] The pull request holds no claim, quote, source id or title from storage, and no stored file changed
+- [x] An agent that has not seen this plan reads the changed contract and says when the reread happens, for a first draft and for an added claim, and what to do in each row of its table
+- [x] The pull request holds no claim, quote, source id or title from storage, and no stored file changed
 
 ## Post-merge checks
 
@@ -250,3 +250,8 @@ Neither blocks the start.
 - 2026-12-29: The reader's model changes only after this count, because the comparison needs the same reader on both sides.
 - 2026-12-29: Only sources parsed for `programming` count, because the baseline has no other subject and a second one is about to be added.
 - 2026-12-29: The instruction has its own file, so that the fresh reader's rules stay the same.
+- 2026-12-29: The wording of `reread.md` stays as planned after the cold read. That reader answered every question as intended, and noted that a claim corrected after an "unsupported" suggestion gets no reread. That is the planned scope (first drafts and added claims), and widening it would change what is measured.
+
+## Not tested
+
+None: the change is instructions only. The cold read and `scripts/check_repo.py` cover it before the merge, and the count under Post-merge checks shows whether it works.
