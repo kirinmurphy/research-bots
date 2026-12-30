@@ -1,6 +1,6 @@
 ---
 id: ix8i4hoe
-next_action: Finish the ranking trial on a copy of the owner's content, fix what it shows, then run the validation loop on pull request 27.
+next_action: Finish the validation loop on pull request 27, then hand it off and submit the plan for the owner's review of the trial's report and page.
 blocked_by: []
 depends_on: []
 related: [frc50xez, 1e5moj03, j7bymsx8, ar2oc5nr, vk3t8m2z, ayjubbfg]
@@ -357,7 +357,7 @@ Part 1, recording:
 - [x] Update `stages/03-ranking/references/shortlist.md`: topics are recorded for each run but still not kept between runs, how a run is named, topic numbers instead of claims on its lines, the two new columns, naming a disagreement and the entry on its other side, and Sources read
 - [x] Update the three places that write a missing recommendation file from a shortlist line's claims, so that they use the reasoning file when the run has one: `recommendations.md` and `choices.md` in `stages/03-ranking/references/`, and `stages/04-research/CONTEXT.md` (Inputs)
 - [x] Update `stages/03-ranking/references/recommendations.md`: the `Type` line, the "Sources disagree" line, and every place that counts five lines, `stages/03-ranking/CONTEXT.md` (The conversation) included
-- [ ] Trial: have a fresh session rank a copy of the owner's subject folder, and fix the instructions where it stumbles. Trial on real content, below, says how to set it up
+- [x] Trial: have a fresh session rank a copy of the owner's subject folder, and fix the instructions where it stumbles. Trial on real content, below, says how to set it up
 
 Part 2, the page:
 
@@ -365,13 +365,12 @@ Part 2, the page:
 - [x] Add the views, the two panels, the addresses and the overview to `template.html`
 - [x] Mark a claim's quotes in the stored text, shown as plain text so that positions match the file
 - [x] Write `stages/_shared/review-page.md`, and point the four contracts, `stages/03-ranking/references/choices.md` and the root map at it, with the exception to each one's rule on what it may write. Parsing's contract is six words under its 2,000-word guideline, so move at least as many words out as go in; research's has about 120 to spare
-- [ ] Build the page from the trial's folder and do the browser check
+- [x] Build the page from the trial's folder and do the browser check
 
 To finish:
 
 - [x] Write the two decision records and the other changes under Documentation impact
-- [ ] Do ICM's walk test on the changed folders, starting cold from `AGENTS.md`
-- [ ] Show the owner the trial's report and page, and adjust what they still cannot follow
+- [x] Do ICM's walk test on the changed folders, starting cold from `AGENTS.md`
 
 ## Validation
 
@@ -430,6 +429,29 @@ What must hold:
 
 The owner opens the page, picks one recommendation, and can say why it ranked where it did, which quotes it rests on and whether any source disagrees, without asking an agent.
 
+## Trial results
+
+Both ran on 2026-12-30 with claude-opus-5-6, in fresh sessions that were not told about disagreements.
+
+| Check | Result |
+| --- | --- |
+| Claims placed on the copy of the real content | 312 of 312, check exits 0, before and after one idea was declined |
+| Report answers the three questions by itself | Yes: agreements and disagreements, why the first idea is first, and what moved and why |
+| "Should a setup keep gaining rules?" | Found, as three narrower questions (D1, D2, D10), each `depends`. The entry that adds checks and the quick check that prunes rules name each other |
+| "Is PR Agent the reviewer to use?" | Found, `superseded`, because the speaker says so; neither video has a date |
+| Hints beforehand | None in `stages/` or in roborepo's open plans, by searching for the words of both |
+| Causes on the invented folder | Five of five as planted |
+| Page from the copy | 364 of 364 addresses open, no link leads nowhere, `consulting` shows 40 claims and Not ranked yet, both shared sources lead to claims in each subject, the declined idea shows its status and leaves the waiting list |
+| Owner's real storage | The same 104 files, sizes and times before and after |
+| Cost | About 13 minutes and 204,000 tokens for the run. The reasoning file is 2,922 words (17 KB). The session judged it a third of the writing; that share was not measured |
+| Three to seven summary lines | Enough: six were used for 16 sources |
+
+The cold walk through `AGENTS.md` found 13 unclear or missing rules, and the two trials a few more. All were settled except these, left as they were: intake writes no `Published` line until the plan for dates adds it, and an unfinished run that stops before its first History line leaves nothing to repair.
+
+## Not tested
+
+- [ ] The owner agrees with the type of each suggestion in the trial, and can follow its report and page. Steps: open `~/.roborepo/scratch/ix8i4hoe/storage/viewer.html`, choose the run 2026-12-30, pick one idea, and say why it ranked where it did, which quotes it rests on and whether a source disagrees. Expected: all three can be answered from the page, without asking an agent, and no type looks wrong. Needs a person: judging whether an explanation is clear, and whether a label fits, is a human judgment.
+
 ## Post-merge checks
 
 - [ ] Rebuild the owner's real page with `python3 -I _tools/viewer/build_viewer.py <storage>`. Expected: it lists all four stages for `programming` and says that the reasoning was not recorded for the three earlier runs, shows `consulting` with findings and nothing in its later stages, unless it has been ranked by then, and prints no unresolved link. Needs the merge: the owner's sessions run the procedures and tools from the main checkout.
@@ -461,7 +483,7 @@ The owner opens the page, picks one recommendation, and can say why it ranked wh
 
 ## Open questions
 
-None block preparation. The trial settles one: is three to seven lines enough for what 16 sources say together?
+None.
 
 ## Decision Log
 
@@ -503,3 +525,5 @@ Decided while building, on 2026-12-30:
 | The check also refuses `Compared with: none` when an earlier shortlist exists, and one idea placed in several groups | Both would hide what moved, and neither was in the list of problems | Leave them to the agent |
 | "Review sources" no longer ends with intake's line about copies not ready to use | The page lists those copies first, under what waits for the owner | Keep the line in the shared file |
 | `docs/adr` numbers are 0030 and 0031 | The next free ones | None |
+| Showing the owner the trial moved from the task list to Not tested | Only a person can do it, and review is where it happens | Keep an open task, which blocks submitting |
+| The page is built in the report step of intake and parsing, not the index step | A request for several sources or stages then builds it once | Build at every index update |
