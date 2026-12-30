@@ -366,10 +366,10 @@ Levels are chosen over the alternatives:
 
 - [x] The limits and the list of sources were not changed after the first reader started
 - [x] Every accepted run used the model, effort and commit it was meant to, and left its findings file unchanged All 12 ran at `965e25b` and medium effort, checked by the script; none was repeated
-- [x] Nothing in a `judging/` folder says which model or run wrote an item The drafts there name the model that parsed them, which wrote none of the items
+- [x] Nothing in a `judging/` folder says which model or run wrote an item The drafts there name Opus 5.6 as their parser. It is also one of the models compared, but nothing says which items its readers wrote
 - [x] Scoring gives the right counts on the worked example, which includes a point raised by two readers, a wrong suggestion, a planted item, and a reader with nothing to add
 - [x] Both checks of the judge passed before each limit was applied (for Haiku's early stop, the planted items alone), or the model was reported as undecided Reported as undecided
-- [x] The storage hashes match, apart from files another session is known to have changed or moved Every moved file has the content it had; the move and the rebuilt review page belong to pull request 24. `consulting/subject.md`, a new subject, appeared at 11:51 on 2026-12-30; this test did not write it
+- [x] The storage hashes match, apart from files another session is known to have changed or moved Every moved file has the content it had; the move and the rebuilt review page belong to pull request 24. The comparison was made after the last judging. A new subject folder, `consulting/`, appeared later that day; this test wrote nothing in storage
 - [x] The pull request holds no claim, quote or stored text
 - [x] `python3 scripts/check_repo.py` passes
 - [x] If a model was adopted, all four cases in part 5 did what the procedure says Not run: no model was adopted
@@ -468,3 +468,5 @@ None blocks starting the work. The owner is asked about them in the first task, 
 - [x] The decision record said five of six differences tilted toward Sonnet; it was three, with one toward Opus and two neutral — fixed, and the owner was asked again
 - [x] The decision record overstated what loading less startup text could save — fixed with the calculated figure, about a quarter of a reader's cost
 - [x] The decision record gave the reason the judge and owner differed as a fact — fixed, marked as likely
+- [x] The decision record gave Sonnet's saving as the most any cheaper reader could save — fixed
+- [x] A ticked check said the parser's model had written none of the judged items, but Opus readers wrote 78 of them — fixed
