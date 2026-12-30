@@ -257,17 +257,17 @@ How `ayjubbfg` and this plan touch:
 
 ## Implementation plan
 
-- [ ] `stages/01-intake/references/records.md`: add the two fields, how to get them and what to write when they are not found
-- [ ] `stages/01-intake/CONTEXT.md`, step 4: allow opening `page.html` for the author and date
-- [ ] `check_source.py`: check the two lines, with tests
-- [ ] `stages/02-parsing/references/findings.md`: add the four parsing fields, replace `Evidence offered`, update the invented example and "What the stored text lost", and add the rule for what to take with its table of examples
-- [ ] `stages/02-parsing/references/reread.md`: apply the rule in a second pass, after every claim has been compared with its quotes
-- [ ] `stages/02-parsing/references/cases.md`: the rule for older files, in the three sections named above, and the rule for what to take in "When a file cannot be used"
-- [ ] `stages/02-parsing/CONTEXT.md`, `## Check`: the owner also looks at `Speakers`, `Stake`, `Basis` and `Goes stale with`, and at whether someone could act on the claim
-- [ ] `check_quotes.py`: require the new fields, and add `--older`, with tests
+- [x] `stages/01-intake/references/records.md`: add the two fields, how to get them and what to write when they are not found
+- [x] `stages/01-intake/CONTEXT.md`, step 4: allow opening `page.html` for the author and date
+- [x] `check_source.py`: check the two lines, with tests
+- [x] `stages/02-parsing/references/findings.md`: add the four parsing fields, replace `Evidence offered`, update the invented example and "What the stored text lost", and add the rule for what to take with its table of examples
+- [x] `stages/02-parsing/references/reread.md`: apply the rule in a second pass, after every claim has been compared with its quotes
+- [x] `stages/02-parsing/references/cases.md`: the rule for older files, in the three sections named above, and the rule for what to take in "When a file cannot be used"
+- [x] `stages/02-parsing/CONTEXT.md`, `## Check`: the owner also looks at `Speakers`, `Stake`, `Basis` and `Goes stale with`, and at whether someone could act on the claim
+- [x] `check_quotes.py`: require the new fields, and add `--older`, with tests
 - [ ] Run trial 1, the rule alone, and settle its wording with the owner's reasons
 - [ ] Run trial 2, whole sources, and correct the wording of the fields where it goes wrong
-- [ ] Write the decision record and the other changes under Documentation impact
+- [x] Write the decision record and the other changes under Documentation impact
 
 Parsing's contract needs only the edit to `## Check`, because it already sends the agent to these references. It is at 1,994 words, and the repository check warns above 2,000, so cut as many words as the edit adds.
 
@@ -383,3 +383,6 @@ None.
 - 2026-12-30, `/plan-promote`: The test for what to take gained "instead of …" and a list of endings that fail. As first worded, the vague claim that started this plan could pass by being repeated as advice: "someone would accept a higher token cost".
 - 2026-12-30, `/plan-promote`: The trial is split in two. The first tests the rule alone on stored claims, with the owner marking 20 of them blind, because comparing two parses cannot tell a strict rule from ordinary variation.
 - 2026-12-30, `/plan-promote`: The ending is still not stored with a claim. The first trial shows the endings, which is where the wording can be corrected.
+- 2026-12-30, `/plan-execute`: Trial 2 was started before the owner's answers to trial 1. Its checks of `Speakers`, `Stake`, `Basis` and `Goes stale with` do not depend on the rule for what to take. If trial 1 changes the rule, trial 2 is repeated with the new wording. The alternative, waiting, would have cost the owner a second round for faults in the fields. The owner gets trial 1's questions before seeing any result of trial 2, because trial 2 shows what the rule left out.
+- 2026-12-30, `/plan-execute`: A claim with `Evidence offered` in new findings gives one message for the file, naming the claims, instead of a missing `Basis` message for each.
+- 2026-12-30, `/plan-execute`: The invented findings example now shows a claim with `Goes stale with` in place of the polling claim, so that every new field appears in it.
