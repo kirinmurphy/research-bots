@@ -1,6 +1,6 @@
 ---
 id: frc50xez
-next_action: The owner answers yes or no for the 20 claims listed under Open questions, then two short questions there; after that, run /plan-execute on this plan to finish both trials.
+next_action: The owner says which of the 32 claims from the repeated trial should not have been taken, and whether to make two small changes to the rule; after that, run /plan-execute on this plan to finish the wording and validate it.
 blocked_by: []
 depends_on: [6jd0wyp9]
 related: [ix8i4hoe, j7bymsx8, ar2oc5nr, 1e5moj03, ayjubbfg]
@@ -368,19 +368,10 @@ The owner's real storage folder must be unchanged after both trials.
 
 ## Open questions
 
-**1. Could someone act on each of these 20 claims, whether or not it is important?** Yes or no, with a few words of reason. Blocks trial 1, and the judgment of trial 2. Only the owner can answer, and before seeing the session's answers, which are in `trial1-answers.json` in this plan's scratch folder (`roborepo scratch frc50xez`). The claims, by source and stored number, in the order they were drawn:
+**Does the new rule take the right claims?** The owner reads the 32 claims that three new sessions took from the trial sources with the rule in `references/findings.md` at cf323e9, and names any that nobody could put in place. Blocks the end of both trials and the last validation. Recommended with it, both from what the repeat showed:
 
-1: yt-pz74r-4dGfQ 12; 2: yt-H2nWsau3ItE 2; 3: yt-H2nWsau3ItE 8; 4: yt-pz74r-4dGfQ 17; 5: yt-VLonoD9m4VY 8; 6: yt-H2nWsau3ItE 9; 7: yt-pz74r-4dGfQ 7; 8: yt-H2nWsau3ItE 17; 9: yt-pz74r-4dGfQ 4; 10: yt-pz74r-4dGfQ 1; 11: yt-H2nWsau3ItE 13; 12: yt-H2nWsau3ItE 3; 13: yt-VLonoD9m4VY 5; 14: yt-VLonoD9m4VY 7; 15: yt-VLonoD9m4VY 16; 16: yt-pz74r-4dGfQ 15; 17: yt-VLonoD9m4VY 1; 18: yt-H2nWsau3ItE 12; 19: yt-VLonoD9m4VY 13; 20: yt-H2nWsau3ItE 10
-
-**2. How should trial 2 learn why a claim was left out?** Step 3 asks each parsing session which claims it left out and why. A model safeguard stopped that question for `yt-pz74r-4dGfQ`, reading it as a request for the model's internal reasoning. It was not reworded, retried or sent to the other two sessions. Blocks trial 2's step 3 and the "rule or something else" mark in its step 4.
-
-- Drop the step (recommended): the owner is shown every stored claim with no match, and says whether it should have been taken. This loses the cause, but still finds a rule that is too strict.
-- The owner asks the question in a session of their own: keeps the cause, takes more of their time, and may be refused as well.
-
-**3. Which date does intake record when a web page shows both a first and a last-changed date?** `references/records.md` says "the date the page shows for this version", and that ` (updated)` is for a source that gives only a last-changed date. Two runs could date one page differently. Blocks one line of that file.
-
-- The last-changed date, with ` (updated)` (recommended): the stored text is that version.
-- The first date: shows when the ideas are from, but can make new text look old.
+- Leave out what a tool is or does, and how someone built theirs, when the claim gives no step to take. Three of the 32 are of that kind: how SlopCodeBench's detector was built, building metrics into a compiler, and which model suits checking a spec.
+- Let the first draft take up to 20 claims again. At "at most about 10", one session left out "update Claude Code to get the November 4 fix" partly for the count, though it is a clear step.
 
 ## Review
 
@@ -390,7 +381,7 @@ The owner's real storage folder must be unchanged after both trials.
 - [x] `reread.md` turned down a suggestion about a claim already in the findings, where it should drop the claim — fixed (f6da9fc)
 - [x] The check file example turned a usable claim down for lacking a figure — fixed (604c06b)
 - [x] The findings example did not say whose word claim 1 is — fixed (604c06b)
-- [ ] Which date to record for a web page that shows two — escalated, see Open questions
+- [x] Which date to record for a web page that shows two — the last-changed one, marked ` (updated)` (cf323e9)
 
 ### Verification
 
@@ -401,6 +392,9 @@ The owner's real storage folder must be unchanged after both trials.
 - Trial 2: three new sessions parsed the sources, 20 claims each, and every quote check passed. Met: no claim like stored claim 13 of `yt-VLonoD9m4VY`, and its `Stake` names the language; the default that changed in `yt-H2nWsau3ItE` has `Goes stale with`; `Speakers` in `yt-pz74r-4dGfQ` names the speaker and `Stake` the employer's product. One cited claim is missing, `yt-H2nWsau3ItE` 3; its session reported leaving it out for the limit of 20, so it does not count. Still to judge by the owner: `Basis` words, claims nobody could act on, and claims wrongly left out.
 - Trial 2's sessions found these unclear: "use the weakest word" against "use the first in the table's order"; `Basis` when support covers only part of a claim; `first-hand` or `asserted` for someone describing their own setup; and whether product behavior counts for `Goes stale with`, which one session put on 15 of 20 claims though most should need none.
 - The owner's storage folder had the same checksums after the parses as before.
+- Trial 1, first rule: too loose. The owner gave reasons for 15 of the 20 claims; the form did not pass on their yes or no. Of the claims the session had taken, their reasons reject at least nine (9, 10, 11, 12, 13, 14, 15, 17 and 18 as drawn), against a limit of two. They also reject both that it left out.
+- Trial 1, repeat with the new rule: a new session judged 89 claims and left out 48, among them claim 13 of `yt-VLonoD9m4VY`. Of the ten cited claims it left out four: `yt-H2nWsau3ItE` 3 and 5, and `yt-pz74r-4dGfQ` 1 and 2. The owner had rejected the first and third.
+- Trial 2, repeat: three new sessions took 9, 12 and 11 claims, against 20 each before, and every quote check passed. `Speakers` and `Stake` were again as required. The owner's storage folder is unchanged.
 
 ## Decision log
 
@@ -418,3 +412,7 @@ The owner's real storage folder must be unchanged after both trials.
 - 2026-12-30, `/plan-execute`: Trial 2 was started before the owner's answers to trial 1. Its checks of `Speakers`, `Stake`, `Basis` and `Goes stale with` do not depend on the rule for what to take. If trial 1 changes the rule, trial 2 is repeated with the new wording. The alternative, waiting, would have cost the owner a second round for faults in the fields. The owner gets trial 1's questions before seeing any result of trial 2, because trial 2 shows what the rule left out.
 - 2026-12-30, `/plan-execute`: A claim with `Evidence offered` in new findings gives one message for the file, naming the claims, instead of a missing `Basis` message for each.
 - 2026-12-30, `/plan-execute`: The invented findings example now shows a claim with `Goes stale with` in place of the polling claim, so that every new field appears in it.
+- 2026-12-30, user decision: A claim must be an initiative: a clear implementation of a technique, tool or protocol with specific details. General advice, common knowledge and anecdotes such as "many people now believe" are not claims. This replaces "someone would … instead of …", and the earlier rule that a fact, price, limit or measurement passes by itself when it would tip a choice. Such a fact now goes into the claim it supports.
+- 2026-12-30, `/plan-execute`: Trial 2's question to each session about what it left out is dropped, because a model safeguard refused it. The owner did not take up the question, and was told of this choice. They see what is missing instead.
+- 2026-12-30, `/plan-execute`: A web page with two dates gets the last-changed one, marked ` (updated)`, because the stored text is that version. The owner was told.
+- 2026-12-30, `/plan-execute`: The repeat shows the owner the claims taken, in the open, instead of 20 more to mark blind. They had already given the principle, and a second form would cost more than it adds. The cost: their answer is no longer independent of the session's.
