@@ -30,7 +30,6 @@ from ranking import (
     SOURCES,
     TOPICS,
     UNPLACED,
-    claims_of,
     is_settled,
     left_positions,
     read_reasoning,

@@ -166,8 +166,8 @@ class ReasoningCheckTest(unittest.TestCase):
         self.assertEqual({path: path.read_bytes() for path in self.subject.rglob("*") if path.is_file()}, before)
 
     def test_two_topics_may_share_an_idea_and_a_claim(self):
-        self.reason(("| T4 |", "| T6 | Group alerts by street | parcel-tracker | Explore: batch-alerts | "
-                               "web-invented-page 6 | none | none |\n| T4 |"),
+        self.reason(("| T4 |", ("| T6 | Group alerts by street | parcel-tracker | Explore: batch-alerts | "
+                               "web-invented-page 6 | none | none |\n| T4 |")),
                     ("Affects: T2 (Yes)", "Affects: T2 (Yes), T6 (Yes)"))
         self.write_shortlist()
         self.assert_complete()
@@ -181,8 +181,8 @@ class ReasoningCheckTest(unittest.TestCase):
         self.assert_complete()
 
     def test_a_run_for_one_project_says_so_for_the_other_projects_ideas(self):
-        self.change("shortlists", "2026-12-28", ("| 2 |", "| 3 | Shorten the guide | Handbook | One page | "
-                                                          "[file](../recommendations/shorten-guide.md) |\n| 2 |"))
+        self.change("shortlists", "2026-12-28", ("| 2 |", ("| 3 | Shorten the guide | Handbook | One page | "
+                                                          "[file](../recommendations/shorten-guide.md) |\n| 2 |")))
         self.assert_problems("shorten-guide is missing from What moved")
         self.reason(("- courier-jobs-table:", "- shorten-guide: Not in this run\n- courier-jobs-table:"))
         self.assert_complete()
@@ -192,8 +192,8 @@ class ReasoningCheckTest(unittest.TestCase):
         self.reason(("| T5 | Choose a font for labels | none | No match |",
                      "| T5 | Choose a font for labels | parcel-tracker | Not listed: candidate: print-smaller-labels |"))
         self.assert_problems("print-smaller-labels is a candidate, but has no row")
-        self.reason(("| cache-courier-replies | Unknown", "| print-smaller-labels | Low | One source | Low |\n"
-                                                          "| cache-courier-replies | Unknown"))
+        self.reason(("| cache-courier-replies | Unknown", ("| print-smaller-labels | Low | One source | Low |\n"
+                                                          "| cache-courier-replies | Unknown")))
         self.assert_complete()
 
     # Fixed lists.
@@ -356,9 +356,9 @@ class ReasoningCheckTest(unittest.TestCase):
         self.assert_complete()
 
     def test_an_entry_in_two_disagreements_names_both(self):
-        self.reason(("## Topics", "### D2. Is a batch worth its delay?\n\n- Worth it: web-invented-two 1\n- Not worth it: web-invented-page 7\n"
+        self.reason(("## Topics", ("### D2. Is a batch worth its delay?\n\n- Worth it: web-invented-two 1\n- Not worth it: web-invented-page 7\n"
                                   "- Label: unresolved. A week of measurements would settle it\n- Based on: the agent's reading\n"
-                                  "- Affects: T2 (Worth it), T5 (Not worth it)\n\n## Topics"))
+                                  "- Affects: T2 (Worth it), T5 (Not worth it)\n\n## Topics")))
         self.change("recommendations", "batch-alerts", (
             ON_YES, ON_YES + "\n- **Sources disagree:** D2 in reasoning/2027-01-10.md, unresolved. Is a batch worth its delay? "
                              "This idea is on Worth it."))
