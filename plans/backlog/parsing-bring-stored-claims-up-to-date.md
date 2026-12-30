@@ -1,6 +1,6 @@
 ---
 id: 1e5moj03
-next_action: Ask the owner to approve the changes this plan lists for the other plans before "See how old, how independent and how well supported each claim is" (frc50xez) is promoted; once that one has merged, run /plan-promote on this plan.
+next_action: Wait for "See how old, how independent and how well supported each claim is" (frc50xez) to merge, because this plan uses the fields it adds, then run /plan-promote on this plan.
 blocked_by: []
 depends_on: [frc50xez]
 related: [j7bymsx8, ar2oc5nr, ix8i4hoe, ayjubbfg]
@@ -39,11 +39,11 @@ This plan does that. Dates and channels go on each source's record, where every 
 | `ar2oc5nr` | Let well-supported, current claims decide what to explore | Makes ranking weigh claims by the new fields |
 | `ix8i4hoe` | See how each recommendation was reached | Records ranking's reasoning and shows claims on the review page |
 | `ayjubbfg` | Find out whether an automatic judge can catch claims that say more than their quotes | A trial that samples stored claims |
-| `6jd0wyp9` | Find out whether a cheaper model can look for missed claims | Measured what a fresh reader costs. Merged on 2026-12-30 |
+| `6jd0wyp9` | Find out whether a cheaper model can look for missed claims | Measured what a fresh reader costs. Completed on 2026-12-30: undecided, and the owner kept Opus 5.6 |
 
 ## Context
 
-On 2026-12-30 the owner said: "we don't need to re-parse the claims necessarily, if we have a connection back to the source, just associate the claim with the source metadata if possible". `frc50xez` had recommended leaving stored claims alone, because parsing again is costly and renumbers claims that recommendations cite. This plan avoids both problems.
+On 2026-12-30 the owner said: "we don't need to re-parse the claims necessarily, if we have a connection back to the source, just associate the claim with the source metadata if possible". `frc50xez` had at first recommended leaving stored claims alone, because parsing again is costly and renumbers claims that recommendations cite. This plan avoids both problems.
 
 ### Current state
 
@@ -137,11 +137,11 @@ The agent reads every claim anyway for the next two parts. Where the script's wo
 
 ### 4. What would make a claim out of date
 
-The claim and its quotes are enough to judge `Goes stale with`, so no more text is read. The line is added when a new model, version, price or default could make the claim wrong. A dated measurement that only names a model gets no line: `ar2oc5nr` already draws that distinction.
+The claim and its quotes are enough to judge `Goes stale with`, so no more text is read. The line is added when a new model, version, price or default could make the claim wrong. A dated measurement that only names a model gets no line: `frc50xez` has the same rule for new claims.
 
 When the agent is not sure, the claim gets no line and goes on a "Not sure" list in the preview, with the line it would have. The owner decides those. This matters because a file with `Basis` and no such line reads as "judged not to need one".
 
-### 5. Vague claims: listed, never dropped by default
+### 5. Vague claims: listed, and dropped only when the owner picks them
 
 While reading each claim, the agent applies the "someone would…" test, with the subject file's `## What it covers` beside it. Each claim that fails goes on a list: its number, the claim, why nothing follows from it, and whether a recommendation, shortlist or research answer cites it. Trial, check and reasoning files do not count: a reasoning file names every claim. `yt-VLonoD9m4VY` claim 13 must be on it.
 
@@ -197,59 +197,23 @@ The update runs in about four sessions, with about four sources in each, on the 
 
 ## How this fits the other plans
 
-None of these plans was edited. The owner approves the changes below, and then `/plan-write` makes them.
+The owner approved the matching edits to these plans on 2026-12-30, and they were made that day.
 
-### `frc50xez`: the new fields
-
-This plan takes over everything it says about stored content, so `frc50xez` changes no stored file. **`--older` is needed until this plan has run, and not afterwards.** It lets the owner correct an old file in between, so `frc50xez` still builds it. This plan removes it, with the rule for older files.
-
-| Where in `frc50xez` | Change |
+| Plan | How they fit |
 | --- | --- |
-| Summary, Non-goals, "What happens to stored content" | Stored records and claims are updated by this plan. Nothing stored changes under that one |
-| Post-merge checks | Remove the step that adds two lines to the 16 records |
-| "What scripts check" and "Older files keep their own shape" | Say that `--older` and its rule are temporary, and that this plan removes them |
-| "Claims that can go out of date" | Add that a dated measurement that only names a model gets no line, so that parsing, this plan and ranking share one test |
-| "Basis replaces Evidence offered" | Add the rule for an unsettled basis: the weakest word the text supports, and what is missing |
-| "What this gives the ranking plan" | Both shapes exist only until this plan has run |
-| Validation, "Stored content" | Check every findings file that an index names, now 18 in two subjects, not 16 |
-| Documentation impact | Its decision record no longer says that stored claims stay as they are |
-| Open questions | The first two are settled: the records get their lines, and the stored claims are updated here |
-| Frontmatter | Add this plan to `related` |
+| `frc50xez`, new fields | It comes first and changes nothing stored. Its `--older` option lets the owner correct an old file until this plan has run. **It is not needed afterwards,** so this plan removes it, with the rule for older files |
+| `ar2oc5nr`, weighing claims | It waits for this plan, and no longer judges older claims itself. Each is judged once here, with the owner looking on, instead of again in every run |
+| `j7bymsx8`, list of tools | It adds its section to the same stored files in a separate full reading, with this plan's safety steps. It should run after this one, which gives its list dates for the stored sources. It then lists for the owner any speaker, stake or basis that the full text contradicts. The two never replace files at the same time |
+| `ix8i4hoe`, how recommendations were reached | Its claim view shows the date, channel, speakers and stake beside each claim |
 
-### `j7bymsx8`: every tool the sources name
+That tools plan has to read all 83,000 words, because claims leave tools out. One reading could have served both plans:
 
-One reading could serve both. Its reading must cover all 83,000 words, because claims leave tools out, and a full reading would also answer everything this plan reads passages for.
-
-| | Separate (recommended) | One shared reading |
+| | Separate (chosen) | One shared reading |
 | --- | --- | --- |
 | Source text read, both plans together | About 131,000 words | About 83,000 words |
 | Saved | Nothing | About 48,000 words, probably under $1, and one owner approval |
 | Waits for | `frc50xez` | `j7bymsx8` as well, and so would `ar2oc5nr` |
 | If one goes wrong | The other is unaffected | Both changes to the same files are undone |
-
-The saving is small, and sharing would hold up the claims behind the list of tools. Changes to `j7bymsx8`:
-
-| Where in `j7bymsx8` | Change |
-| --- | --- |
-| "Sources already parsed" | Replace "`frc50xez` leaves stored findings as they are" with a pointer to this plan. Use the same backup, preview and check that only the intended lines changed |
-| The same section | While reading each source whole, list for the owner any `Speakers`, `Stake` or `Basis` that the text contradicts |
-| "Where this meets the other plans" | Remove the mention of `--older`, if this plan finishes first |
-| `next_action`, Context, "Sources already parsed", Acceptance and Open questions | They say 16 sources. That is right for sources, but there are 18 findings files, in two subjects |
-| Frontmatter | Add this plan to `related` |
-
-### `ar2oc5nr`: weighing claims
-
-**Judging older claims during ranking is no longer needed.** Each claim is judged once here, with the owner looking on, instead of again in every run.
-
-| Where in `ar2oc5nr` | Change |
-| --- | --- |
-| "Claims stored before these fields" | Replace it with one rule: when a findings file has no `Basis`, count its claims as `Only said` and name the file in the report |
-| `judged here`, in the design and the validation cases | Remove. The case for a stored claim with no `Basis` becomes a case for the rule above |
-| Frontmatter | Add this plan to `depends_on`, and name it in `next_action` |
-
-### `ix8i4hoe`: how recommendations were reached
-
-Optional: its claim view shows `Published`, `Publisher`, `Speakers` and `Stake` beside each claim. If it is built after this plan, its page need not show the old shape. Add this plan to its `related`.
 
 ## Implementation plan
 
@@ -257,7 +221,7 @@ Optional: its claim view shows `Published`, `Publisher`, `Speakers` and `Stake` 
 - [ ] Write the script and its tests in the scratch folder
 - [ ] Copy storage to the scratch folder, run the trial below on the copy, and correct the rules where it goes wrong
 - [ ] Fetch `Published` and `Publisher` for every record without them, then show the owner the lines
-- [ ] With their yes, back up and update the records, and rebuild the review page
+- [ ] With their yes, back up and update the records, and rebuild the review page. If `j7bymsx8` has already built a `TOOLS.md`, build it again, so that it shows the dates
 - [ ] Decide the fields for the other sources, build the copies and run every check
 - [ ] Show the owner the findings preview, and settle the "Not sure" list
 - [ ] With their yes, back up and update the findings files, then check storage again
@@ -318,20 +282,14 @@ The short reading is good enough when `Speakers` and `Stake` say the same in bot
 | Risk | What limits it |
 | --- | --- |
 | The old wording was wrong, and the new basis repeats the mistake | The trial compares it with a full reading. The old wording stays visible beside the new word |
-| An interest is mentioned outside the passages | The trial tests this, and the later full reading for `j7bymsx8` lists contradictions |
+| An interest is mentioned outside the passages | The trial tests this, and the full reading for `j7bymsx8` lists contradictions if it runs after this plan |
 | A preview of 352 claims is too long to read | It opens with what needs a decision and what the agent chose or changed, and the full comparison comes last |
 | Too many claims are marked as able to go stale, so ranking sets them aside | The preview lists every one with its line. About 62 of the first 312 name a model, product, benchmark or default |
 | Someone else using this repository has findings in the old shape | The changelog says what changed. They can parse a source again, or keep using the earlier version |
 
 ## Open questions
 
-| Question | Recommendation |
-| --- | --- |
-| What should happen to vague claims? | Drop the ones you pick from the list, and only where nothing cites them. Keeping them all is safe too: ranking can pass over them |
-| Should the 40 `consulting` claims be updated too? They were stored after the request was written | Yes. Both of their sources are being read anyway, and `--older` could not be removed without them |
-| Should this share one reading with the list of tools (`j7bymsx8`)? | No. It would save little, and hold up the claims |
-| Should each source be read whole instead of in passages? | No. It would be simpler and catch more, for about 35,000 more words and probably under $1, but it is closer to the rereading the owner wanted to avoid. The trial shows whether it is needed |
-| May the changes listed for the other plans be made? | Yes, before `frc50xez` is promoted, so that it is not built with steps this plan takes over |
+None. The trial settles whether short passages are enough, or each source should be read whole for about 35,000 more words.
 
 ## Decision log
 
@@ -342,4 +300,8 @@ The short reading is good enough when `Speakers` and `Stake` say the same in bot
 - 2026-12-30: An unsettled basis takes the weakest word the text supports, instead of a fifth word that every later stage would have to handle.
 - 2026-12-30: The records are updated here and not by `frc50xez`, so that every change to stored content has one backup and one set of checks.
 - 2026-12-30: The script is not added to the repository, because it runs once.
-- 2026-12-30: Short passages were chosen over reading every source whole, which is simpler but reads much more of the text. The trial decides whether that holds.
+- 2026-12-30: This plan, not the owner, chose short passages over reading every source whole, which is simpler but reads much more of the text. The trial decides whether that holds.
+- 2026-12-30: The owner decided that vague claims are dropped only when they pick them from the list, and only where no recommendation, shortlist or research answer cites them. Any they do not answer stay.
+- 2026-12-30: The owner decided that the 40 `consulting` claims are updated too.
+- 2026-12-30: The owner decided that the tools section is added to stored findings in a separate full reading, by `j7bymsx8`.
+- 2026-12-30: The owner approved the edits to the four other plans.
