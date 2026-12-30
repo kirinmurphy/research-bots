@@ -255,3 +255,9 @@ Neither blocks the start.
 ## Not tested
 
 None: the change is instructions only. The cold read and `scripts/check_repo.py` cover it before the merge, and the count under Post-merge checks shows whether it works.
+
+## Review
+
+### Findings
+
+- [x] The changelog entry linked the new procedure file, not the pull request, which breaks the project's changelog rule and would leave a broken link if the instruction is removed — fixed (0f0efc7)
