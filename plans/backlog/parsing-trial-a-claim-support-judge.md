@@ -3,7 +3,7 @@ id: ayjubbfg
 next_action: Run /plan-promote on this plan to prepare the trial; its first hands-on step is picking 50 stored claims for the owner to label.
 blocked_by: []
 depends_on: []
-related: [2ipfjk5n]
+related: [2ipfjk5n, jpvg4qad, 6jd0wyp9]
 reviewed_commit:
 worktree:
 ---
@@ -41,8 +41,9 @@ Parsing turns a stored source into numbered claims, each with exact quotes. A sc
 | Is it worth keeping? | The owner |
 
 - The fresh reader is expensive because it rereads the whole source. Three passes took about 147,000 tokens on a long web page and 67,000 on a short transcript (`docs/adr/0019-have-a-fresh-reader-look-for-missed-claims-before-the-owner-s-review.md`).
-- On 2026-12-27 storage held 10 findings files with 145 claims and 224 quotes. None had a check file beside it, so no recorded coverage check covers them.
-- How often a stored claim is really unsupported is unknown. If it is rare, no judge is worth adding.
+- On 2026-12-29 storage held 16 findings files. Nine, with 133 claims and 204 quotes, have no check file. Seven, with 179 claims and 315 quotes, have been through a coverage check, which corrected every claim it found unsupported.
+- In those seven files, the first fresh reader flagged 34 of 112 first-draft claims (30%) as unsupported, from 7% to 50% by source, and the parsing agent agreed with all of them. The owner has labelled none, so how often a stored claim is unsupported by their judgment is still unknown. If it is rare, no judge is worth adding.
+- Two related plans touch the same problem: "Write claims that their quotes already support, before a fresh reader sees them" (`jpvg4qad`) has the parsing agent reread its own claims, and "Find out whether a cheaper model can look for missed claims, and use it if it can" (`6jd0wyp9`) tests cheaper fresh readers.
 
 ### What is known about Jev
 
@@ -241,7 +242,7 @@ Write a separate plan with `/plan-write`, starting from this outline:
 - **What it does:** flags claims. The parsing agent then narrows the claim, adds a quote, drops it, or turns the flag down with a reason, as it already does for the fresh reader. The quote check runs again after any change.
 - **Record:** the model, each flag and its outcome go in the check file, whose format in `stages/02-parsing/references/findings.md` needs a new part.
 - **Optional:** with no judge set up, parsing says so in its report and carries on. The model name goes in the personal settings file; a key stays in an environment variable.
-- **Files affected:** `stages/02-parsing/AGENTS.md`, its `references/`, a tested script if one is needed, `setup/`, a decision record and `CHANGELOG.md`.
+- **Files affected:** `stages/02-parsing/CONTEXT.md`, its `references/`, a tested script if one is needed, `setup/`, a decision record and `CHANGELOG.md`.
 - **Later use:** the same judge could answer "does this primary source support, contradict or not address the claim?" in the research stage. That needs its own labelled set.
 
 ## Risks
@@ -320,7 +321,8 @@ None of these blocks the start. The defaults apply unless the owner changes them
 
 | Question | Default |
 | --- | --- |
-| Would running the existing coverage check on the 10 files be enough instead? It lists unsupported claims with nothing to build, but rereads every source and says nothing about a cheaper judge | No: run the trial |
+| Would running the existing coverage check on the nine unchecked files be enough instead? It lists unsupported claims with nothing to build, but rereads every source and says nothing about a cheaper judge | No: run the trial |
+| Should the as-written claims come only from the nine unchecked files? The seven checked ones are already corrected, so drawing from them would make real mistakes look rarer. The nine hold 133 claims, enough for the 110 needed | Not settled: decide in `/plan-promote`. Suggested: yes |
 | Are the limits right: 3 real mistakes in 50, 90% caught, 20% wrongly flagged? | Yes; change one only before seeing the labels or answers it applies to |
 | Is Jev included? | Decided in part 3, after round 1 shows whether the problem is real |
 | Which low-cost model? | Claude Haiku 5.5, or the current low-cost model when the trial runs |
