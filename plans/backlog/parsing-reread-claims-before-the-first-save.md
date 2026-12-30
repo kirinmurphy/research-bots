@@ -1,11 +1,12 @@
 ---
 id: jpvg4qad
-next_action: Run /plan-promote on this plan to prepare it; the change is one short reference file for parsing and a few words in its contract that say when to follow it.
+next_action: Run /plan-execute on this plan to add one short file telling the parsing agent to reread each claim against its quotes before saving, and the few words in its contract that say when.
 blocked_by: []
 depends_on: []
-related: [ayjubbfg, 6jd0wyp9, 2ipfjk5n]
-reviewed_commit: 501886935a70640c95e985de4db09439dd250897
+related: [ayjubbfg, 6jd0wyp9, 2ipfjk5n, u0qhrwmp]
+reviewed_commit: 0426e82aeaa5309cae9523a22a078e924df34f88
 worktree:
+case_study: skip
 ---
 
 # Write claims that their quotes already support, before a fresh reader sees them
@@ -71,7 +72,7 @@ Sources are in the order of their rows in `<subject folder>/02-parsing/INDEX.md`
 
 Pass 1 is the fairest measure of a first draft: later passes also see corrections made during the check. Counting all three passes, 47 of the 112 (42%) were flagged.
 
-**No extra baseline video is needed.** The rules for taking claims, and the reader's contract, are the same today as at `a6bf019`, which parsed sources 2 to 7. Pull request 21 changed only how the check is recorded and when it passes. Source 1 was parsed under slightly older rules; without it the share is 28 of 100. One more video would add little to seven.
+**No extra baseline video is needed.** The rules for taking claims, and what the reader looks for, are the same at `0426e82` as at `a6bf019`, which parsed sources 2 to 7. Since then, pull request 21 changed only how the check is recorded and when it passes, and pull request 22 only added the subject's name to the reader's prompt. Source 1 was parsed under slightly older rules; without it the share is 28 of 100. One more video would add little to seven.
 
 ### What this will not save
 
@@ -137,7 +138,7 @@ It is a separate file because the fresh reader reads all of `references/findings
 | Opening paragraph | Cut ", so anyone can search the stored file and see where it came from". `references/findings.md` (Quoting) already gives that reason |
 | End of Process, on the owner's corrections | Cut "A run that stops halfway then leaves the file ranking reads as it was." It explains the rule before it, which stays |
 
-Tried on a copy at `5018869`, these leave the contract at 1,998 words, from 1,999; `scripts/check_repo.py` warns above 2,000.
+Tried on a copy at `0426e82`, these leave the contract at 1,998 words, from 1,999, and `scripts/check_repo.py` passes without a warning; it warns above 2,000.
 
 **3. `CHANGELOG.md`:** one line under `### Changed`. No decision record is needed, because one small pull request undoes the change. `scripts/check_repo.py` asks for one whenever a stage gains a file, so the commit message carries the line `ADR: none needed, because this adds one easily removed instruction.`
 
@@ -148,7 +149,7 @@ Use the next five sources the owner parses in the ordinary way. Their first pass
 A source counts when all of these hold:
 
 - its findings file's `Procedure` line names a commit that contains the change, with no note about uncommitted changes;
-- it was not parsed before;
+- it was parsed for the `programming` subject, as every baseline source was, and not parsed for it before;
 - `claude-opus-5-6` both parsed it and read pass 1, as in the baseline.
 
 Count each source from its two files:
@@ -186,7 +187,7 @@ This is enough for an instruction that is cheap to keep and easy to remove, not 
 | --- | --- | --- |
 | The cheaper reader (`6jd0wyp9`) | A reader that notices less makes drafts look better | **Merge this instruction first,** since its count waits on ordinary parsing. The reader trial can run meanwhile: it uses copies of stored drafts made before this change, and both models read the same ones. Do not change the reader used in real checks until this plan's sources are counted |
 | The automatic judge (`ayjubbfg`) | None now: it runs on stored claims and changes no procedure | Either order works. If this plan succeeds, new findings hold fewer unsupported claims, so the judge has less to catch |
-| Pull request 22, choosing or adding a subject | It edits `CHANGELOG.md` too, and other files in `stages/02-parsing/`, but not the lines this plan changes. It adds the subject's name to the reader's prompt and contract, not to what the reader looks for | Whichever merges second merges `main` first |
+| "Store each source once and parse it for any subject" (`u0qhrwmp`), ready to start | It edits `stages/02-parsing/CONTEXT.md` too, on other lines, and changes where the parsing agent and the reader find a source, not what either looks for. It also makes a second subject likely, whose sources may be easier or harder | Either order works. Whichever merges second merges `main` first and counts the contract's words again. Only `programming` sources count |
 
 ## Alternatives considered
 
@@ -247,4 +248,5 @@ Neither blocks the start.
 - 2026-12-29: A new plan, not a revision of `ayjubbfg`, because it changes the procedure and that plan does not.
 - 2026-12-29: The seven existing check files are the baseline, because today's drafting rules are the ones most of them were parsed under.
 - 2026-12-29: The reader's model changes only after this count, because the comparison needs the same reader on both sides.
+- 2026-12-29: Only sources parsed for `programming` count, because the baseline has no other subject and a second one is about to be added.
 - 2026-12-29: The instruction has its own file, so that the fresh reader's rules stay the same.
