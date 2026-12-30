@@ -78,7 +78,7 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 1. You can finish "Someone would put this in place by …" with a concrete first step, using only what the claim and its quotes say.
 2. It tells them more than they would do anyway. Common knowledge fails, however true it is.
 
-Write the claim as that step. When the source advises it, say what to do: "Set the daily cap to 10,000 jobs". When the source only shows someone doing it, say who does it: "Ana's team caps retries at five". When its quotes support neither, it is an observation, so leave it out even if a step could be guessed from it.
+Write the claim as that step. When the source advises it, say what to do: "Set the daily cap to 10,000 jobs". When the source only shows a practice someone already follows in their own work, in enough detail to copy, say who does it: "Ana's team caps retries at five", with the kind `fact`. When its quotes support neither, leave it out, even if a step could be guessed from it. A plan to try something is not a practice, and neither is a habit mentioned beside a result.
 
 Leave the claim out when it is only:
 
@@ -86,7 +86,7 @@ Leave the claim out when it is only:
 - an observation, a result or a benchmark, such as how a model or tool behaves, what something cost, or which model or setting did better;
 - what people think, do or expect: "many people", "most teams", "teams now", or a prediction;
 - a story about one case, unless it gives steps that someone else could repeat;
-- a description of what a tool is or does, or of how someone built theirs, with no step for anyone else to take;
+- a description of what a tool is or does, or of how a tool, study or benchmark was made, unless the source advises doing the same;
 - a step with its key detail missing: which setting, which tool, or what to do with it.
 
 An observation, limit or measurement that supports an initiative belongs in that initiative's claim, with its own quote, and in `Basis`. It is not a claim by itself. If the source says a missing detail elsewhere, add it to the claim with its quote. Never stretch a claim to make it pass, and do not write the ending in the findings file.
@@ -128,7 +128,7 @@ These examples are invented:
 - Someone who builds a product and only says it is good gets `asserted; builds it`, not `first-hand`: their position is not evidence.
 - When the source clearly gives several kinds of support, use the first in the table's order and name the others in the detail.
 - When the support covers only part of the claim, say which part, such as `measured; the cost only, not the quality`.
-- Someone who describes a setup they run themselves gets `first-hand`; say so when they show no result.
+- When someone describes a setup they run and shows no result, say so.
 
 ### What can go out of date
 
@@ -172,7 +172,7 @@ pass
 
 ### Missed
 
-- Retrying a failed job needs a visible attempt count. Quote: "Keep an attempts column, or you will retry a poison job forever." Added as claim 3.
+- Keep an attempts column on each job, so that a poison job is not retried forever. Quote: "Keep an attempts column, or you will retry a poison job forever." Added as claim 3.
 - Teams now care more about reliable queues. Quote: "Everybody wants a queue they can trust now." Turned down: it says what people think and gives nothing to put in place.
 
 ### Unsupported
