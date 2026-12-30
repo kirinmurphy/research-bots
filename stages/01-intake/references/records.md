@@ -16,7 +16,7 @@ One per copy, in its folder.
 - How: <the exact commands, with the tool's version, such as "trafilatura 2.4.0"; or "copied" or "pasted">
 - File: <the stored file's name; for a web page, "page.md (backup: page.html)">
 - Procedure: research-bots@<short commit>
-- Notes: <anything the owner said about why it matters; leave out when none>
+- Notes: <anything the owner said about why it matters or which subject it is for, in their words; leave out when none>
 - Earlier copy: <id of the earlier copy of the same source; leave out for a first copy>
 - Accepted: <YYYY-MM-DD>, <the owner's reason; only when the owner accepted a copy that failed the check>
 ```
@@ -54,7 +54,7 @@ pass
 
 ## `INDEX.md`
 
-One per subject folder's intake stage, in `01-intake/`, with one row per copy in `sources/`, saying what its record says. `stages/01-intake/index/build_index.py` writes it:
+One for all of storage, in `<storage>/01-intake/`, with one row per copy in `sources/`, saying what its record says. `stages/01-intake/index/build_index.py` writes it:
 
 ```markdown
 # Sources

@@ -1,6 +1,6 @@
 # 0027. Choose the subject from the request and the storage folder
 
-- Status: Accepted
+- Status: Accepted; amended by [0028](0028-store-each-source-once-for-every-subject.md)
 - Date: 2026-12-29
 - Amends: [0017](0017-keep-each-research-subject-in-its-own-folder-in-storage.md) (where the current subject is named)
 

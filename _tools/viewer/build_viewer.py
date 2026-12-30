@@ -1,13 +1,15 @@
-"""Build viewer.html in the storage folder: one page for reviewing every subject's sources.
+"""Build viewer.html in the storage folder: one page for reviewing every stored source.
 
 Usage: python3 -I _tools/viewer/build_viewer.py <storage>
 
-<storage> is the folder that holds a folder for each subject, not a subject folder. Reads
-<storage>/<subject>/01-intake/ (sources/ and failed/) for every subject and writes only
-<storage>/viewer.html, which can be deleted and rebuilt at any time. It reads INDEX.md only
-to check that it can be read; stages/01-intake/index/build_index.py keeps it.
-It also prints a line for each file or folder it could not read, which the page names too. The page holds full copies of the sources, so the script refuses a storage
-folder inside a copy of this repository.
+<storage> is the folder that holds 01-intake/ and a folder for each subject, not a subject
+folder. Reads <storage>/01-intake/ (sources/ and failed/) and writes only <storage>/viewer.html,
+which can be deleted and rebuilt at any time. It reads INDEX.md only to check that it can be
+read; stages/01-intake/index/build_index.py keeps it.
+It also prints a line for each file or folder it could not read, which the page names too.
+It refuses, and leaves an earlier page as it is, when sources are still kept inside a subject
+folder, and when the storage folder is inside a copy of this repository, because the page holds
+full copies of the sources.
 """
 import json
 import os
@@ -22,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_tools" / "records
 from records import read_fields, read_if_stored, read_title
 
 TEMPLATE = Path(__file__).with_name("template.html")
-DATA_SLOT = "/*SUBJECTS*/[]"
+DATA_SLOT = "/*STORED*/null"
 TEXT_SUFFIXES = {".md", ".txt", ".html", ".htm"}
 PAGE_SUFFIXES = {".html", ".htm"}
 OWN_FILES = {"source.md", "check.md"}
@@ -46,17 +48,16 @@ def main(argv):
     # A title the terminal cannot show must not stop the build.
     sys.stdout.reconfigure(errors="backslashreplace")
     storage = Path(argv[0]).expanduser().resolve()
-    subjects = [load_subject(folder) for folder in find_subjects(storage)]
+    check_storage(storage)
+    stored = load_stored(storage / "01-intake")
     output = storage / "viewer.html"
-    write_page(output, render(subjects))
-    for subject in subjects:
-        filed = "sources not read" if subject["filed"] is None else f"{subject['filed']} source(s)"
-        failed = "failed/ not read" if subject["failed"] is None else f"{subject['failed']} copy(ies) in failed/"
-        print(f"{subject['name']}: {filed} and {failed}")
+    write_page(output, render(stored))
+    filed = "sources not read" if stored["filed"] is None else f"{stored['filed']} source(s)"
+    failed = "failed/ not read" if stored["failed"] is None else f"{stored['failed']} copy(ies) in failed/"
+    print(f"{filed} and {failed}")
     print(f"Built {output}")
-    for subject in subjects:
-        for file in [file for copy in subject["copies"] for file in copy["unreadable"]] + subject["problems"]:
-            print(f"Could not read {file['path']}: {file['reason']}")
+    for file in [file for copy in stored["copies"] for file in copy["unreadable"]] + stored["problems"]:
+        print(f"Could not read {file['path']}: {file['reason']}")
 
 
 def write_page(path, html):
@@ -79,7 +80,7 @@ def write_page(path, html):
 def page_mode(path):
     """The earlier page's mode, or readable only by the owner for a new page.
 
-    The page copies every subject, including any whose folder the owner made private.
+    The page copies every source, including any whose folder the owner made private.
     """
     try:
         return stat.S_IMODE(path.stat().st_mode)
@@ -87,12 +88,12 @@ def page_mode(path):
         return 0o600
 
 
-def find_subjects(storage):
-    """The subject folders in storage, in name order. Stops the script when there is nothing to build from."""
+def check_storage(storage):
+    """Stop the script when storage is not a storage folder with its sources in one 01-intake/."""
     try:
         entries = sorted(storage.iterdir())
         is_folder(storage)  # raises when it can be listed but not entered
-        is_subject = exists(storage / "subject.md")
+        is_subject = exists(storage / "subject.md") or exists(storage / "02-parsing")
     except OSError as error:
         sys.exit(f"Could not look into {storage}: {error.strerror or error}")
     for folder in (storage, *storage.parents):
@@ -103,27 +104,23 @@ def find_subjects(storage):
                 f"{storage} is inside a copy of the research-bots repository ({folder}). "
                 "Content must stay outside it; use a storage folder elsewhere."
             )
-    # Checked by itself because a locked folder inside a subject folder would pass for a subject.
     if is_subject:
         sys.exit(
-            f"{storage} holds a subject.md, so it is taken for a subject folder. Give the storage folder, which "
-            "holds a folder for each subject. If this is the storage folder, move that file into its subject's folder."
+            f"{storage} holds a subject.md or 02-parsing/, so it is taken for a subject folder. Give the storage "
+            "folder, which holds 01-intake/ and a folder for each subject. If this is the storage folder, move "
+            "those into their subject's folder."
         )
-    subjects = [entry for entry in entries if not entry.name.startswith(".") and may_be_subject(entry)]
-    if not subjects:
+    # isdir() answers False for a folder that cannot be looked into: a private folder must not stop the build.
+    old = [entry for entry in entries if not entry.name.startswith(".") and os.path.isdir(entry / "01-intake")]
+    if old:
         sys.exit(
-            f"No subject folder in {storage}. Give the storage folder, which holds a folder for each subject, "
-            "not a subject folder. If nothing is stored yet, take in a source first."
+            f"{old[0]} holds its own 01-intake/, but stored sources belong in {storage / '01-intake'}. Nothing was "
+            "built. CHANGELOG.md in the research-bots repository gives the move to make."
         )
-    return subjects
-
-
-def may_be_subject(entry):
-    """Whether entry is a subject folder, or a folder that cannot be looked into and so might be one."""
-    try:
-        return is_folder(entry) and (exists(entry / "subject.md") or exists(entry / "01-intake"))
-    except OSError:
-        return True
+    if not os.path.isdir(storage / "01-intake"):
+        sys.exit(
+            f"No 01-intake folder in {storage}. Check the storage folder path, or take in a source first."
+        )
 
 
 def exists(path):
@@ -142,22 +139,20 @@ def is_folder(path):
     return exists(os.path.join(path, "."))
 
 
-def load_subject(folder):
-    """One subject. A count is None when those copies could not be read.
+def load_stored(intake):
+    """What the page shows. A count is None when those copies could not be read.
 
     "problems" names what could not be read outside any one copy, such as INDEX.md.
     """
     problems = []
-    intake = folder / "01-intake"
     filed = failed = None
-    if read_or_note(is_folder, folder, problems) is not None and read_or_note(is_folder, intake, problems) is not None:
+    if read_or_note(is_folder, intake, problems) is not None:
         filed = load_copies(intake / "sources", problems)
         failed = load_copies(intake / "failed", problems)
         read_or_note(read_if_stored, intake / "INDEX.md", problems)
     copies = (filed or []) + (failed or [])
     link_copies(copies)
     return {
-        "name": folder.name,
         "filed": None if filed is None else len(filed),
         "failed": None if failed is None else len(failed),
         "copies": sorted(copies, key=lambda copy: copy["fields"].get("Taken in", ""), reverse=True),
@@ -279,9 +274,9 @@ def read(path):
     return path.read_text(encoding="utf-8", errors="replace")
 
 
-def render(subjects):
+def render(stored):
     # Escaping "<" keeps stored text from closing the script element that holds it.
-    data = json.dumps(subjects).replace("<", "\\u003c")
+    data = json.dumps(stored).replace("<", "\\u003c")
     return TEMPLATE.read_text(encoding="utf-8").replace(DATA_SLOT, data)
 
 

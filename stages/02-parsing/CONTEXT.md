@@ -9,9 +9,10 @@ You read one source that intake stored and write one findings file about it: a s
 | Which source to parse | Working: given by the owner | The request |
 | Subject folder | Setting | `setup/AGENTS.md` (Find the subject folder) |
 | What the subject covers and what to skip | Setting | `<subject folder>/subject.md`: `## What it covers` and `## What to skip` |
-| Sources that may be parsed | Working | `<subject folder>/01-intake/INDEX.md` |
-| The source's record, check result and stored text | Working | `<subject folder>/01-intake/sources/<id>/`: `source.md`, `check.md` and the file on its `File` line |
-| Copies intake has not passed, when the folder exists | Working | `<subject folder>/01-intake/failed/` |
+| Sources that may be parsed | Working | `<storage>/01-intake/INDEX.md` |
+| The source's record, check result and stored text | Working | `<storage>/01-intake/sources/<id>/`: `source.md`, `check.md` and the file on its `File` line |
+| Copies intake has not passed, when the folder exists | Working | `<storage>/01-intake/failed/` |
+| What other subjects have parsed, only for "all the new ones" | Working | `02-parsing/INDEX.md` in every other subject folder |
 | Earlier findings | Working | `<subject folder>/02-parsing/INDEX.md` and `<subject folder>/02-parsing/findings/` |
 | What the findings file, check file and index look like; what to take and how to quote | Reference | `stages/02-parsing/references/findings.md` |
 | How to reread a claim before saving it | Reference, step 5 and Coverage check | `stages/02-parsing/references/reread.md` |
@@ -24,20 +25,20 @@ You read one source that intake stored and write one findings file about it: a s
 
 In every run:
 
-- Only read `<subject folder>/01-intake/` and `<subject folder>/subject.md`.
+- Only read `<storage>/01-intake/` and `<subject folder>/subject.md`.
 - Write only inside `<subject folder>/02-parsing/`, except for the temporary copy a correction uses.
 - Never change or delete a findings file that was there before this run, unless the owner asks you to correct, check or finish it.
 - End every report with the line under "Copies that could not be parsed", even when you stop at an earlier step.
 
-1. **Find the subject folder** by following `setup/AGENTS.md` (Find the subject folder). Call it `<subject folder>`. Read `## What it covers` and `## What to skip` in its `subject.md`; the owner's priorities there are for ranking, a later stage, and do not change what you take.
-2. **Choose the source** from its row in `<subject folder>/01-intake/INDEX.md`. When there is no row, or several, follow "Choosing the source" in `references/cases.md`.
+1. **Find the subject folder** by following `setup/AGENTS.md` (Find the subject folder). Call it `<subject folder>`, and the folder that holds it `<storage>`. Read `## What it covers` and `## What to skip` in its `subject.md`; the owner's priorities there are for ranking, a later stage, and do not change what you take.
+2. **Choose the source** from its row in `<storage>/01-intake/INDEX.md`. When there is no row, or several, follow "Choosing the source" in `references/cases.md`.
 3. **Look for findings already there** in `<subject folder>/02-parsing/findings/<id>/`. If there are any, follow "Findings already there" in `references/cases.md`.
 4. **Read the source.** Open `sources/<id>/source.md`, then `check.md` if there is one, then the whole stored file named on the record's `File` line; for a web page that is `page.md`, never `page.html`. Follow "What the stored text lost" in `references/findings.md`. If the file is missing, is not `.md` or `.txt`, or holds no claim to take, follow "When a file cannot be used" in `references/cases.md`.
 5. **Write the findings file** `<subject folder>/02-parsing/findings/<id>/findings.md`, as `references/findings.md` shows. Before saving, follow `references/reread.md`. When parsing again, name it as "Parsing a source again" in `references/cases.md` says.
 6. **Check the quotes:**
 
    ```bash
-   python3 -I stages/02-parsing/quote-check/check_quotes.py <findings file> <subject folder>/01-intake/sources/<id>/<stored file>
+   python3 -I stages/02-parsing/quote-check/check_quotes.py <findings file> <storage>/01-intake/sources/<id>/<stored file>
    ```
 
    On exit code 1, correct the file as "When a quote fails" in `references/cases.md` says, and run it again until it passes. On exit code 2 the check did not run: correct the command or the file its message names, not the findings.
@@ -60,11 +61,11 @@ When the owner asks for corrections, make them in a temporary copy of the findin
 
 ## Several sources at once
 
-When the owner names several sources in one request, parse only those. "All the new ones" means every row in intake's `INDEX.md` with no row in parsing's: list them for the owner before starting. Before parsing the first, say how many there are and that each can take up to three fresh readers, then go on without waiting.
+When the owner names several sources in one request, parse only those. For "all the new ones", follow that section of `references/cases.md`. Before parsing the first, say how many there are and that each can take up to three fresh readers, then go on without waiting.
 
 Do steps 2 to 8 for one source at a time, its coverage check included, finishing each before the next, so that a run that stops leaves whole results. While a fresh reader works, you may draft the next source's findings outside the storage folder. A source that cannot be parsed or needs the owner's answer waits; go on to the next.
 
-Report once: a table with one row per named source, giving its findings path, number of claims and check verdict, or why it was not parsed. Under it, put the rest of what step 9 asks for, by source, and every question for the owner. The owner still reviews each findings file on its own, as `## Check` says.
+Report once: a table with one row per named source, giving its findings path, number of claims and check verdict, or why it was not parsed. Under it, put the rest of what step 9 asks for, by source, and every question for the owner.
 
 When the owner also asked what to explore, ask nothing now: go on to `stages/03-ranking/CONTEXT.md`, and report once, as its "With intake or parsing in the same request" says. If this stage is the first of that request, that section comes before anything is parsed.
 
@@ -94,7 +95,7 @@ When the owner also asked what to explore, ask nothing now: go on to `stages/03-
 
 ## Copies that could not be parsed
 
-Once everything else is done, list the folders in `<subject folder>/01-intake/failed/` and end the report with one line naming each of them. This example is invented:
+Once everything else is done, list the folders in `<storage>/01-intake/failed/` and end the report with one line naming each of them. This example is invented:
 
 ```text
 2 stored copies could not be parsed because intake has not passed them: web-2026-12-18-example, yt-INVENTEDvid

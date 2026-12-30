@@ -6,12 +6,23 @@ What to do when a request is not the plain case: one indexed source, never parse
 
 | What you find | What to do |
 | --- | --- |
-| The request matches one row of `<subject folder>/01-intake/INDEX.md` | Parse that source |
+| The request matches one row of `<storage>/01-intake/INDEX.md` | Parse that source |
 | It matches several rows, such as a video taken in again under its own id | Parse the newest, by `Taken in` and then by id, unless the owner names another. Tell the owner which copy was read, and whether another copy already has findings. Each id has its own findings |
-| It matches no row, but a folder in `<subject folder>/01-intake/failed/` | If its `check.md` starts with `fail` and its `source.md` has no `Accepted` line, give the reason from `check.md` and say that intake can accept it, try again or delete it. Otherwise say that intake has not finished with it, and to ask intake for that source again. If another copy of the same source has a row, its `Earlier copy` line or the same URL or video id shows it: name it as one that can be parsed. Write nothing |
+| It matches no row, but a folder in `<storage>/01-intake/failed/` | If its `check.md` starts with `fail` and its `source.md` has no `Accepted` line, give the reason from `check.md` and say that intake can accept it, try again or delete it. Otherwise say that intake has not finished with it, and to ask intake for that source again. If another copy of the same source has a row, its `Earlier copy` line or the same URL or video id shows it: name it as one that can be parsed. Write nothing |
 | It matches nothing | Say so and stop |
 
 A row in intake's `INDEX.md` is the only mark that a source is ready. Look for no other, and parse only sources the owner names, one or several. A copy in `failed/` never stops an indexed copy of the same source from being parsed.
+
+## All the new ones
+
+A source is new when it has a row in intake's `INDEX.md` and no subject has a row for it, even one marked ` (rejected)`. Read `02-parsing/INDEX.md` in every subject folder, which step 2 of "Find the subject folder" in `setup/AGENTS.md` finds.
+
+Before starting, give the owner two lists. Show each source's id and title, with the `Notes` line of its `source.md` when it has one, which may name the subject it was taken in for:
+
+- **To parse now:** every new source, except one whose `Notes` line names only a subject you are not parsing for, even one that does not exist yet.
+- **Set apart:** those new sources, and the ones already parsed for some subject but not for every one you are parsing for. Name that subject for each. Parse one of these only when the owner names it.
+
+When the owner names several subjects, make the lists once, before parsing for the first, and parse every source on the first list for each of them. When the first list is empty, say so, give the second and stop.
 
 ## Findings already there
 
