@@ -1,6 +1,6 @@
 ---
 id: frc50xez
-next_action: Run /plan-execute on this plan to add the new fields and the test for what to take; nothing blocks it, and the owner is needed only to mark 20 claims and read the trial's results.
+next_action: The owner answers yes or no for the 20 claims listed under Open questions, then two short questions there; after that, run /plan-execute on this plan to finish both trials.
 blocked_by: []
 depends_on: [6jd0wyp9]
 related: [ix8i4hoe, j7bymsx8, ar2oc5nr, 1e5moj03, ayjubbfg]
@@ -368,7 +368,39 @@ The owner's real storage folder must be unchanged after both trials.
 
 ## Open questions
 
-None.
+**1. Could someone act on each of these 20 claims, whether or not it is important?** Yes or no, with a few words of reason. Blocks trial 1, and the judgment of trial 2. Only the owner can answer, and before seeing the session's answers, which are in `trial1-answers.json` in this plan's scratch folder (`roborepo scratch frc50xez`). The claims, by source and stored number, in the order they were drawn:
+
+1: yt-pz74r-4dGfQ 12; 2: yt-H2nWsau3ItE 2; 3: yt-H2nWsau3ItE 8; 4: yt-pz74r-4dGfQ 17; 5: yt-VLonoD9m4VY 8; 6: yt-H2nWsau3ItE 9; 7: yt-pz74r-4dGfQ 7; 8: yt-H2nWsau3ItE 17; 9: yt-pz74r-4dGfQ 4; 10: yt-pz74r-4dGfQ 1; 11: yt-H2nWsau3ItE 13; 12: yt-H2nWsau3ItE 3; 13: yt-VLonoD9m4VY 5; 14: yt-VLonoD9m4VY 7; 15: yt-VLonoD9m4VY 16; 16: yt-pz74r-4dGfQ 15; 17: yt-VLonoD9m4VY 1; 18: yt-H2nWsau3ItE 12; 19: yt-VLonoD9m4VY 13; 20: yt-H2nWsau3ItE 10
+
+**2. How should trial 2 learn why a claim was left out?** Step 3 asks each parsing session which claims it left out and why. A model safeguard stopped that question for `yt-pz74r-4dGfQ`, reading it as a request for the model's internal reasoning. It was not reworded, retried or sent to the other two sessions. Blocks trial 2's step 3 and the "rule or something else" mark in its step 4.
+
+- Drop the step (recommended): the owner is shown every stored claim with no match, and says whether it should have been taken. This loses the cause, but still finds a rule that is too strict.
+- The owner asks the question in a session of their own: keeps the cause, takes more of their time, and may be refused as well.
+
+**3. Which date does intake record when a web page shows both a first and a last-changed date?** `references/records.md` says "the date the page shows for this version", and that ` (updated)` is for a source that gives only a last-changed date. Two runs could date one page differently. Blocks one line of that file.
+
+- The last-changed date, with ` (updated)` (recommended): the stored text is that version.
+- The first date: shows when the ideas are from, but can make new text look old.
+
+## Review
+
+### Findings
+
+- [x] The changelog's steps for moving older findings ran the quote check without `--older` — fixed (f6da9fc)
+- [x] `reread.md` turned down a suggestion about a claim already in the findings, where it should drop the claim — fixed (f6da9fc)
+- [x] The check file example turned a usable claim down for lacking a figure — fixed (604c06b)
+- [x] The findings example did not say whose word claim 1 is — fixed (604c06b)
+- [ ] Which date to record for a web page that shows two — escalated, see Open questions
+
+### Verification
+
+- Validation: passes 1 (284865f) and 2 (f6da9fc) by fresh-context subagents, nothing blocking. The fixes in 604c06b have not been validated. The loop goes on once the trials have settled the wording.
+- CI passed at f6da9fc.
+- All 18 stored findings files that an index names pass with `--older`.
+- Trial 1: a new session judged the 51 claims, and 20 were drawn. It left out fewer than 10, so all of those are in the 20.
+- Trial 2: three new sessions parsed the sources, 20 claims each, and every quote check passed. Met: no claim like stored claim 13 of `yt-VLonoD9m4VY`, and its `Stake` names the language; the default that changed in `yt-H2nWsau3ItE` has `Goes stale with`; `Speakers` in `yt-pz74r-4dGfQ` names the speaker and `Stake` the employer's product. One cited claim is missing, `yt-H2nWsau3ItE` 3; its session reported leaving it out for the limit of 20, so it does not count. Still to judge by the owner: `Basis` words, claims nobody could act on, and claims wrongly left out.
+- Trial 2's sessions found these unclear: "use the weakest word" against "use the first in the table's order"; `Basis` when support covers only part of a claim; `first-hand` or `asserted` for someone describing their own setup; and whether product behavior counts for `Goes stale with`, which one session put on 15 of 20 claims though most should need none.
+- The owner's storage folder had the same checksums after the parses as before.
 
 ## Decision log
 
