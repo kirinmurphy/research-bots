@@ -1,6 +1,6 @@
 ---
 id: u0qhrwmp
-next_action: Run /plan-execute on this plan to move stored sources into one place that every research subject shares; take in nothing for a second subject until it is done.
+next_action: The code, procedures and documents are written; finish the trial on copied content, then the validation passes, on the draft pull request.
 blocked_by: []
 depends_on: []
 related: [ix8i4hoe, 6jd0wyp9, jpvg4qad]
@@ -147,14 +147,14 @@ A run on the old layout would find no sources and start an empty store. **Read t
 
 ## Implementation plan
 
-- [ ] Write the ADR with `scripts/new-adr.sh`. It amends 0017 (where sources are stored), 0018 (the page shows one list, not a list of subjects) and 0027 (how a subject is recognised and chosen). It gives the reason 0017's objection does not apply and what the trial above found
-- [ ] Update `setup/AGENTS.md`: the old-layout rule; which folders are subjects; the subject-choice table, where a stored source's id no longer decides but findings, recommendations and answers still do; that intake alone needs no subject; List the subjects, which must find them by the new marks; the opening of Find the subject folder, which says a subject folder holds its stored sources and is the only place a stage writes; and the two later passages that say each subject keeps its own copy: the end of Find the subject folder, and step 4 of Add a subject
-- [ ] Update `stages/01-intake/`: `CONTEXT.md` and `references/` use `<storage>/01-intake/` throughout, step 1 finds only storage, a request that also parses settles the subject first, a subject named for intake alone goes on the `Notes` line, the deletion rule is added, and Review sources describes one list. In `references/cases.md`, the row for a source already in `sources/` says to stop: it now goes on to parsing when that was asked for. In `references/records.md`, the meaning of `Notes` gains the subject the owner named, and `INDEX.md` is one for all of storage. `references/source-ids.md` and `references/tools.md` need no change
-- [ ] Update the usage text and the "no 01-intake folder" message in `check_source.py` and `build_index.py`. Their behavior does not change
-- [ ] Update `stages/02-parsing/`: `CONTEXT.md`, `references/cases.md` and `references/coverage-check.md` read sources from `<storage>/01-intake/`, and the choice of source shows `Notes`. Put the meaning of "all the new ones" in `cases.md`, and add other subjects' parsing indexes to the Inputs for that case only. The contract is at 1,999 words against a guideline of 2,000, so move out as many words as go in
-- [ ] Update "With intake or parsing in the same request" in `stages/03-ranking/CONTEXT.md` if its order of questions needs it. Nothing else in ranking or research names intake's folder
-- [ ] Change `_tools/viewer/build_viewer.py` and `template.html` as The review page describes, tests first. Rewrite the comments and messages that describe a page of subjects, and remove the code and styles only the list of subjects used
-- [ ] Update the documents under Documentation impact
+- [x] Write the ADR with `scripts/new-adr.sh`. It amends 0017 (where sources are stored), 0018 (the page shows one list, not a list of subjects) and 0027 (how a subject is recognised and chosen). It gives the reason 0017's objection does not apply and what the trial above found
+- [x] Update `setup/AGENTS.md`: the old-layout rule; which folders are subjects; the subject-choice table, where a stored source's id no longer decides but findings, recommendations and answers still do; that intake alone needs no subject; List the subjects, which must find them by the new marks; the opening of Find the subject folder, which says a subject folder holds its stored sources and is the only place a stage writes; and the two later passages that say each subject keeps its own copy: the end of Find the subject folder, and step 4 of Add a subject
+- [x] Update `stages/01-intake/`: `CONTEXT.md` and `references/` use `<storage>/01-intake/` throughout, step 1 finds only storage, a request that also parses settles the subject first, a subject named for intake alone goes on the `Notes` line, the deletion rule is added, and Review sources describes one list. In `references/cases.md`, the row for a source already in `sources/` says to stop: it now goes on to parsing when that was asked for. In `references/records.md`, the meaning of `Notes` gains the subject the owner named, and `INDEX.md` is one for all of storage. `references/source-ids.md` and `references/tools.md` need no change
+- [x] Update the usage text and the "no 01-intake folder" message in `check_source.py` and `build_index.py`. Their behavior does not change
+- [x] Update `stages/02-parsing/`: `CONTEXT.md`, `references/cases.md` and `references/coverage-check.md` read sources from `<storage>/01-intake/`, and the choice of source shows `Notes`. Put the meaning of "all the new ones" in `cases.md`, and add other subjects' parsing indexes to the Inputs for that case only. The contract is at 1,999 words against a guideline of 2,000, so move out as many words as go in
+- [x] Update "With intake or parsing in the same request" in `stages/03-ranking/CONTEXT.md` if its order of questions needs it. Nothing else in ranking or research names intake's folder
+- [x] Change `_tools/viewer/build_viewer.py` and `template.html` as The review page describes, tests first. Rewrite the comments and messages that describe a page of subjects, and remove the code and styles only the list of subjects used
+- [x] Update the documents under Documentation impact
 - [ ] Run the trial below and fix what it shows
 
 ## Validation
@@ -240,3 +240,11 @@ None.
 - "New" means that no subject has parsed it. Otherwise every programming source would count as new for each subject added later.
 - Case study: write. The plan's centre is a choice about a data model, whether to share the raw material and keep each reading of it separate, that readers outside the project could use.
 - The old-layout rule only stops and gives the move. An agent that did the move for any layout would need rules for merging two stores.
+
+### Chosen while building
+
+- The page builder also refuses a folder that holds `02-parsing/`, not only one that holds `subject.md`. It is the other mark of a subject folder, and without it an old subject folder with no subject file would get a page of its own. The alternative, checking `subject.md` alone, was how it worked before.
+- The old-layout rule has no exception for `<storage>/01-intake/01-intake/`, so it also catches the mistake that `mv` makes when the target already exists.
+- `test_build_index.py` asserted the words `<subject folder>` in the usage text, so those words changed with the usage text. What the test checks is the same.
+- A request to parse a source again counts as a request to parse, so the source's id does not choose the subject. Only a request about findings that are already there does.
+- One sentence was removed from the parsing contract to stay under its word guideline: that the owner still reviews each findings file on its own, which `## Check` already says.
