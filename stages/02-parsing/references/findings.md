@@ -73,7 +73,9 @@ Under `## Claims`, every line is blank, a claim heading or one of these fields, 
 - The summary is two or three sentences on what the source argues, in our words.
 - Keep open questions to about 5, each one something the source raises or leaves unanswered. Write `None.` when there are none.
 
-**Could someone put it in place?** Take a claim only when it is an initiative: a specific technique, tool, setting or protocol that someone who does the work the subject covers could set up, run, change or stop. Both of these must hold:
+#### Could someone put it in place?
+
+Take a claim only when it is an initiative: a specific technique, tool, setting or protocol that someone who does the work the subject covers could set up, run, change or stop. Both of these must hold:
 
 1. You can finish "Someone would put this in place by …" with a concrete first step, using only what the claim and its quotes say.
 2. It tells them more than they would do anyway. Common knowledge fails, however true it is.
