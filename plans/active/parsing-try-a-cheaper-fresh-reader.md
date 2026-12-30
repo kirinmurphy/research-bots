@@ -1,6 +1,6 @@
 ---
 id: 6jd0wyp9
-next_action: Run /plan-execute on this plan to test a cheaper model as the reader that looks for missed claims; it first asks the owner to approve the limits, the number of readers and the judge, and runs no reader before their yes.
+next_action: Get the owner's yes to the limits, the number of readers, the judge and the expected cost of testing a cheaper reader for missed claims, then resume with /plan-execute; the copies and the trial script are ready, and no model has been run.
 blocked_by: []
 depends_on: []
 related: [2ipfjk5n, ayjubbfg, jpvg4qad, u0qhrwmp]
@@ -326,9 +326,9 @@ Levels are chosen over the alternatives:
 
 - [x] Get the owner's yes to copy the three findings files, leaving the originals unchanged (2026-12-29)
 - [ ] Show the owner the limits, the number of readers (12, or 4 after an early stop, and up to 6 more for Haiku), the judge and the expected cost, and get their yes to start the test. Start no reader or judge before it
-- [ ] Hash the owner's storage into `before.json`, then copy the three sources and their findings
-- [ ] Write `reader_trial.py`. It takes this repository's path as an argument and adds `stages/02-parsing/coverage-check/` to its import path, so that it can use `suggestions` from `update_check.py`. That function gives line numbers and text only, so look up the heading above each line to tell missed from unsupported
-- [ ] Check its scoring on a small example worked out by hand
+- [x] Hash the owner's storage into `before.json`, then copy the three sources and their findings
+- [x] Write `reader_trial.py`. It takes this repository's path as an argument and adds `stages/02-parsing/coverage-check/` to its import path, so that it can use `suggestions` from `update_check.py`. That function gives line numbers and text only, so look up the heading above each line to tell missed from unsupported
+- [x] Check its scoring on a small example worked out by hand
 - [ ] Try the reader command once on an invented source, settle where the cost comes from, and record the startup text for Opus and Sonnet
 - [ ] Try the judge command once on an invented list, and check that it writes `verdicts.json`
 
@@ -419,3 +419,7 @@ None blocks starting the work. The owner is asked about them in the first task, 
 - 2026-12-29: Case study: write. The test method and the choice of levels over named models could help readers outside the project.
 - 2026-12-29: The owner does not want Fable used in this test. The judge is Opus 5.5 instead: capable, not compared, and at Opus 5.6's prices. Because the two are close relatives, the owner's check now also looks for verdicts that favor Opus 5.6.
 - 2026-12-30: The owner chose Opus 5.6 as the judge, in place of Opus 5.5. It is also the baseline, so the plan says which way that could tilt the result, and keeps the owner's blind check and its count of which model each disagreement favored.
+- 2026-12-30: Every reader runs on commit `965e25b`, where pull request 23 has merged, with `01-intake/` inside the subject folder as that commit expects.
+- 2026-12-30: A `frozen/` folder in the trial folder holds the one copy that every run folder is made from, so that no run is copied from storage later than another.
+- 2026-12-30: Readers and judges start without the `CLAUDE*` variables of the session that starts them, because one of those sets the effort level. The alternative, leaving them, could have changed what the flags ask for.
+- 2026-12-30: Each session has a spending stop of $5, about five times what a reader should cost, so that a runaway session cannot spend without limit.
