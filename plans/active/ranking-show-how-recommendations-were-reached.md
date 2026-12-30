@@ -1,6 +1,6 @@
 ---
 id: ix8i4hoe
-next_action: The plan is ready to build; run /plan-execute on it to record how each ranking run reached its list, then show all four stages on the review page.
+next_action: Finish the ranking trial on a copy of the owner's content, fix what it shows, then run the validation loop on pull request 27.
 blocked_by: []
 depends_on: []
 related: [frc50xez, 1e5moj03, j7bymsx8, ar2oc5nr, vk3t8m2z, ayjubbfg]
@@ -350,26 +350,26 @@ Two differences are on purpose and go in `docs/icm.md`: ranking gets a script ch
 
 Part 1, recording:
 
-- [ ] Move claim reading and quote matching to `_tools/records/findings.py`, with the quote check's tests still passing unchanged. `frc50xez` adds rules to the same script, and a second shape of claim with `Basis` in place of `Evidence offered`: whichever is built second keeps both. The page shows either shape, unless `1e5moj03` has already brought every stored file to the new one
-- [ ] Write `stages/03-ranking/references/reasoning.md`: the format, its rules, disagreements and the invented example
-- [ ] Write `check_reasoning.py` with tests
-- [ ] Update `stages/03-ranking/CONTEXT.md`, which has about 390 words left under its 2,000-word guideline, and `vk3t8m2z` will need some of them: inputs, step 4, which reads the newest reasoning file, and Sources read from reasoning files or, for runs without one, from shortlists; the steps that look for disagreements, write the file and check it, the report, outputs, what may change in a stored file, and the check. A run picks a name that is free in both `reasoning/` and `shortlists/`, so an unfinished run's file is never overwritten
-- [ ] Update `stages/03-ranking/references/shortlist.md`: topics are recorded for each run but still not kept between runs, how a run is named, topic numbers instead of claims on its lines, the two new columns, naming a disagreement and the entry on its other side, and Sources read
-- [ ] Update the three places that write a missing recommendation file from a shortlist line's claims, so that they use the reasoning file when the run has one: `recommendations.md` and `choices.md` in `stages/03-ranking/references/`, and `stages/04-research/CONTEXT.md` (Inputs)
-- [ ] Update `stages/03-ranking/references/recommendations.md`: the `Type` line, the "Sources disagree" line, and every place that counts five lines, `stages/03-ranking/CONTEXT.md` (The conversation) included
+- [x] Move claim reading and quote matching to `_tools/records/findings.py`, with the quote check's tests still passing unchanged. `frc50xez` adds rules to the same script, and a second shape of claim with `Basis` in place of `Evidence offered`: whichever is built second keeps both. The page shows either shape, unless `1e5moj03` has already brought every stored file to the new one
+- [x] Write `stages/03-ranking/references/reasoning.md`: the format, its rules, disagreements and the invented example
+- [x] Write `check_reasoning.py` with tests
+- [x] Update `stages/03-ranking/CONTEXT.md`, which has about 390 words left under its 2,000-word guideline, and `vk3t8m2z` will need some of them: inputs, step 4, which reads the newest reasoning file, and Sources read from reasoning files or, for runs without one, from shortlists; the steps that look for disagreements, write the file and check it, the report, outputs, what may change in a stored file, and the check. A run picks a name that is free in both `reasoning/` and `shortlists/`, so an unfinished run's file is never overwritten
+- [x] Update `stages/03-ranking/references/shortlist.md`: topics are recorded for each run but still not kept between runs, how a run is named, topic numbers instead of claims on its lines, the two new columns, naming a disagreement and the entry on its other side, and Sources read
+- [x] Update the three places that write a missing recommendation file from a shortlist line's claims, so that they use the reasoning file when the run has one: `recommendations.md` and `choices.md` in `stages/03-ranking/references/`, and `stages/04-research/CONTEXT.md` (Inputs)
+- [x] Update `stages/03-ranking/references/recommendations.md`: the `Type` line, the "Sources disagree" line, and every place that counts five lines, `stages/03-ranking/CONTEXT.md` (The conversation) included
 - [ ] Trial: have a fresh session rank a copy of the owner's subject folder, and fix the instructions where it stumbles. Trial on real content, below, says how to set it up
 
 Part 2, the page:
 
-- [ ] Write `later_stages.py` with tests, and add its result to what the page receives. Bring the docstring of `build_viewer.py` up to date, and the tests in `_tools/viewer/test_build_viewer.py` that expect the page and the build's output to ignore subject folders
-- [ ] Add the views, the two panels, the addresses and the overview to `template.html`
-- [ ] Mark a claim's quotes in the stored text, shown as plain text so that positions match the file
-- [ ] Write `stages/_shared/review-page.md`, and point the four contracts, `stages/03-ranking/references/choices.md` and the root map at it, with the exception to each one's rule on what it may write. Parsing's contract is six words under its 2,000-word guideline, so move at least as many words out as go in; research's has about 120 to spare
+- [x] Write `later_stages.py` with tests, and add its result to what the page receives. Bring the docstring of `build_viewer.py` up to date, and the tests in `_tools/viewer/test_build_viewer.py` that expect the page and the build's output to ignore subject folders
+- [x] Add the views, the two panels, the addresses and the overview to `template.html`
+- [x] Mark a claim's quotes in the stored text, shown as plain text so that positions match the file
+- [x] Write `stages/_shared/review-page.md`, and point the four contracts, `stages/03-ranking/references/choices.md` and the root map at it, with the exception to each one's rule on what it may write. Parsing's contract is six words under its 2,000-word guideline, so move at least as many words out as go in; research's has about 120 to spare
 - [ ] Build the page from the trial's folder and do the browser check
 
 To finish:
 
-- [ ] Write the two decision records and the other changes under Documentation impact
+- [x] Write the two decision records and the other changes under Documentation impact
 - [ ] Do ICM's walk test on the changed folders, starting cold from `AGENTS.md`
 - [ ] Show the owner the trial's report and page, and adjust what they still cannot follow
 
@@ -494,3 +494,12 @@ Chosen while writing, open to change:
 | The page opens on the overview, not on the list of sources | The list answers what was taken in; the owner asked where things stand | Open on the list, as [ADR 0028](https://github.com/kirinmurphy/research-bots/blob/main/docs/adr/0028-store-each-source-once-for-every-subject.md) chose, with a link to the overview |
 | The trial ranks for `roborepo` only | Ranking for `research-bots` would let the session read this plan, and the answers in it | Both projects, with a prompt that tells the session which plan to avoid |
 | Old shortlists' claim mentions are not turned into links | They are free text, and later runs use a table instead | Read them with a pattern, for three files |
+
+Decided while building, on 2026-12-30:
+
+| Decision | Reason | Alternative |
+| --- | --- | --- |
+| One shared reader for ranking's files, `_tools/records/ranking.py`, used by the check and the page | Both read the same tables; two readers would drift apart | Each script reads the files itself |
+| The check also refuses `Compared with: none` when an earlier shortlist exists, and one idea placed in several groups | Both would hide what moved, and neither was in the list of problems | Leave them to the agent |
+| "Review sources" no longer ends with intake's line about copies not ready to use | The page lists those copies first, under what waits for the owner | Keep the line in the shared file |
+| `docs/adr` numbers are 0030 and 0031 | The next free ones | None |
