@@ -527,3 +527,14 @@ Decided while building, on 2026-12-30:
 | `docs/adr` numbers are 0030 and 0031 | The next free ones | None |
 | Showing the owner the trial moved from the task list to Not tested | Only a person can do it, and review is where it happens | Keep an open task, which blocks submitting |
 | The page is built in the report step of intake and parsing, not the index step | A request for several sources or stages then builds it once | Build at every index update |
+
+## Review
+
+### Findings
+
+- [ ] The reasoning check accepts any earlier shortlist, or the run itself, as Compared with
+- [ ] A claim line in a recommendation file that cannot be read is dropped without a word, by the check and the page
+- [ ] A repeated idea under What moved or How the candidates compare hides the first one
+- [ ] The page says a quote is marked in the stored text when it was not found
+- [ ] A run whose reasoning file is damaged is shown as not recorded, and its claims as Not ranked yet
+- [ ] Intake's "Several sources at once" lost its page build when the build moved to step 9
