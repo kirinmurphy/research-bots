@@ -5,7 +5,7 @@
 
 ## Context
 
-The fresh reader of [0019](0019-have-a-fresh-reader-look-for-missed-claims-before-the-owner-s-review.md) rereads a whole source up to three times. Nothing in the procedures says which model it runs on, so an agent tool usually gives it the parsing agent's, and every stored check so far ran on Claude Opus 5.6. A cheaper model could do the same work for about half the price. A wrong suggestion from it costs the parsing agent a judgment, but a claim it misses is seen by nobody.
+The fresh reader of [0019](0019-have-a-fresh-reader-look-for-missed-claims-before-the-owner-s-review.md) rereads a whole source up to three times. Nothing in the procedures says which model it runs on, so an agent tool usually gives it the parsing agent's, and every stored check so far ran on Claude Opus 5.6. A cheaper model could do the same work for about half the price. A wrong suggestion from it costs the parsing agent a judgment, but a claim that every pass misses is seen by nobody.
 
 On 2026-12-30 Claude Opus 5.6 and Claude Sonnet 5.6 were compared on the first pass over three video transcripts, two readers each, at medium effort, from the same first drafts. For each transcript, a new session on Opus 5.6 then judged every suggestion without being told who made it. The limits were fixed before the first reader ran: a pass needed at least 80% of Opus's sound points and of its sound missed claims, at least half of its points on each source, at most 20% wrong suggestions, at most 70% of its cost, and two Opus readers that differed by at most 20%. Two checks had to hold before a result counted: the judge turns down suggestions planted as wrong, and it differs from the owner's blind verdicts on at most two of eight items.
 
@@ -20,7 +20,7 @@ The judge turned down all 16 planted items. It still failed the owner's check tw
 
 ## Options considered
 
-- **Move the reader to Sonnet 5.6**: 58% of the cost, and by the judge's count as good. That count comes from a judge the owner mostly disagreed with. Of its six last differences, three tilted the comparison toward Sonnet, one toward Opus, and two concerned points both models had raised. Putting the owner's six verdicts in place of the judge's moves Sonnet from 104% of Opus's sound points to 101%, but eight answers cannot vouch for the other suggestions.
+- **Move the reader to Sonnet 5.6**: 58% of the cost, and by the judge's count as good. That count comes from a judge the owner mostly disagreed with. Of its six last differences, three tilted the comparison toward Sonnet (two of them the same point, raised by two readers), one toward Opus, and two concerned points both models had raised. Giving the owner's six verdicts to every suggestion that makes the same points moves Sonnet from 104% of Opus's sound points to 101%, but eight answers cannot vouch for the other suggestions.
 - **Loosen the check, or correct the judge again**: the result would then depend on limits chosen after seeing it.
 - **Try Haiku 5.5 as well**: the same judge would have scored it.
 - **Leave the reader's model as it is (chosen)**: the owner's decision, and what the limits recommend when a result is undecided.
