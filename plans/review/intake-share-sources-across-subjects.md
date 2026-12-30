@@ -258,6 +258,8 @@ None.
 - [x] "Parse all the new ones" for two subjects parsed them only for the first — fixed (1eed2cd)
 - [x] "Parse all the new ones" could take a source the owner had taken in for another subject — fixed (1eed2cd)
 - [x] A project, its profile or a shortlist no longer settled which subject a request is about — fixed (1eed2cd)
+- [x] `CHANGELOG.md`: the steps for two sources that share an id did not say to look for them before combining the folders — fixed in review (29c8c4e)
+- [ ] Root `AGENTS.md` still says to stop and report between intake and parsing for one source, while step 1 of `stages/01-intake/CONTEXT.md` now says to go on — the fix is one sentence in `AGENTS.md`; the session's permissions refused the edit, so it waits for the owner's yes
 
 ### Verification
 
@@ -276,3 +278,11 @@ None.
   - Extra, after pass 2: a dry run of "parse all the new ones" for two subjects planned one source for both and set apart one taken in for a third
 - The real storage folder has the same hashes as before the work
 - `python3 scripts/check_repo.py` passes with no warning, and the parsing contract is 1,995 words. Ruff and the tests of the three changed scripts pass
+- Review pass at e479ee1 (fresh-context subagent): clean, with one note, fixed in 29c8c4e. It compared the merged parsing files with both parents and found nothing lost
+- Review, 2026-12-30, at e479ee1, on a new copy of the real storage: the page builder refused the old layout and left the page alone; after the move all 97 files other than `viewer.html` kept their hash, the index had 16 rows, and 16 findings files passed the quote check. The page listed 16 sources, every tab showed content, and the console had no errors. The real storage still has the hashes it had before the work
+- Review trial of the merged parsing instructions, by a fresh Claude Sonnet 5.6 session on invented text, with two subjects: taken in once, 5 claims for the named subject, quote check and coverage check passed, and the other subject unchanged. It raised the open finding above
+
+### Result
+- Status: pending
+- Reviewed implementation commit: 29c8c4e5fa9215f400742bd43d0562f362c8e599
+- Base commit: 965e25b4cd446b2b2c63226c5350a85e795f02cf
