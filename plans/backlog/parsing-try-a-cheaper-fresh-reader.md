@@ -1,6 +1,6 @@
 ---
 id: 6jd0wyp9
-next_action: Run /plan-promote on this plan to prepare the test; its first hands-on step is getting the owner's yes to use copies of three stored sources and their findings.
+next_action: Run /plan-promote on this plan to prepare the test; the owner has allowed copies of the three findings files, so its first hands-on step is confirming the limits and number of readers with them.
 blocked_by: []
 depends_on: []
 related: [2ipfjk5n, ayjubbfg]
@@ -121,7 +121,7 @@ All three were parsed by Opus 5.6 and never checked, so their findings are untou
 | `yt-956DPSPX4wg` | 4,744 | 10 | Middle |
 | `yt-VLonoD9m4VY` | 8,458 | 16 | Long, where a smaller model is more likely to skip something |
 
-Using copies of unchecked files needs the owner's yes, which is the first task. If they say no to the short one, use `yt--K91f75tYjU` (2,910 words); to the long one, `yt-yeigEJPhag0` (13,297). Nothing is close to the middle one. If fewer than three sources can be used, the best result a model can get is "Undecided".
+The owner allowed copies of these three on 2026-12-29. The copies stay outside `02-parsing/`, and the stored files stay unchanged and unchecked. If one turns out to be unusable, ask the owner before using another: `yt--K91f75tYjU` (2,910 words) could replace the short one and `yt-yeigEJPhag0` (13,297) the long one, but nothing is close to the middle one. If fewer than three sources can be used, the best result a model can get is "Undecided".
 
 The copies are frozen before the first reader. A change to how claims are drafted then cannot affect the comparison, whichever lands first.
 
@@ -317,7 +317,8 @@ Levels are chosen over the alternatives:
 
 ### 1. Prepare
 
-- [ ] Show the owner the three sources, the limits and the number of readers (12, or 4 after an early stop, and up to 6 more for Haiku), and get their yes to use the copies
+- [x] Get the owner's yes to copy the three findings files, leaving the originals unchanged (2026-12-29)
+- [ ] Show the owner the limits and the number of readers (12, or 4 after an early stop, and up to 6 more for Haiku), and get their yes to start the test
 - [ ] Hash the owner's storage into `before.json`, then copy the three sources and their findings
 - [ ] Write `reader_trial.py`. It takes this repository's path as an argument and adds `stages/02-parsing/coverage-check/` to its import path, so that it can use `suggestions` from `update_check.py`. That function gives line numbers and text only, so look up the heading above each line to tell missed from unsupported
 - [ ] Check its scoring on a small example worked out by hand
@@ -394,7 +395,6 @@ None blocks preparing the plan. The defaults apply unless the owner changes them
 
 | Question | Default |
 | --- | --- |
-| May the trial use copies of three findings files the owner left unchecked? | No reader starts until the owner says yes |
 | Is finding 80% of what Opus finds good enough to adopt? | Yes. Raise it if a missed claim matters more than the saving |
 | Are two readers per model on three sources worth it? One each would halve the cost, but would not show how much two Opus readers differ | Yes, with the early stop |
 | Is Fable 5.2 acceptable as the judge? It costs twice as much per token as Opus | Yes: three sessions, up to three more for Haiku, and at most three if sources are judged again. It is not being compared |
@@ -406,3 +406,4 @@ None blocks preparing the plan. The defaults apply unless the owner changes them
 - 2026-12-29: The recommendation's limits were tightened from two thirds found and half wrong to 80% found and 20% wrong.
 - 2026-12-29: Startup text is measured here and changed elsewhere.
 - 2026-12-29: The owner chose levels of work, matched to models in personal settings, over one setting for the fresh reader. They want no vendor's models in the procedures, may try open-weight models, and expect stages to need different models. Only the fresh reader uses a level under this plan.
+- 2026-12-29: The owner allowed copying the three unchecked findings files, with the originals left unchanged: "Yes, allow copies". The answer was given in another session and passed on to this one. It does not cover starting the test, adopting a model or promoting this plan.
