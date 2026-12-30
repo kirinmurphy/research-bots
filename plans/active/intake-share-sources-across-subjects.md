@@ -149,7 +149,7 @@ A run on the old layout would find no sources and start an empty store. **Read t
 
 - [x] Write the ADR with `scripts/new-adr.sh`. It amends 0017 (where sources are stored), 0018 (the page shows one list, not a list of subjects) and 0027 (how a subject is recognised and chosen). It gives the reason 0017's objection does not apply and what the trial above found
 - [x] Update `setup/AGENTS.md`: the old-layout rule; which folders are subjects; the subject-choice table, where a stored source's id no longer decides but findings, recommendations and answers still do; that intake alone needs no subject; List the subjects, which must find them by the new marks; the opening of Find the subject folder, which says a subject folder holds its stored sources and is the only place a stage writes; and the two later passages that say each subject keeps its own copy: the end of Find the subject folder, and step 4 of Add a subject
-- [x] Update `stages/01-intake/`: `CONTEXT.md` and `references/` use `<storage>/01-intake/` throughout, step 1 finds only storage, a request that also parses settles the subject first, a subject named for intake alone goes on the `Notes` line, the deletion rule is added, and Review sources describes one list. In `references/cases.md`, the row for a source already in `sources/` says to stop: it now goes on to parsing when that was asked for. In `references/records.md`, the meaning of `Notes` gains the subject the owner named, and `INDEX.md` is one for all of storage. `references/source-ids.md` and `references/tools.md` need no change
+- [x] Update `stages/01-intake/`: `CONTEXT.md` and `references/` use `<storage>/01-intake/` throughout, step 1 finds only storage, a request that also parses settles the subject first, a subject named for intake alone goes on the `Notes` line, the deletion rule is added, and Review sources describes one list. In `references/cases.md`, the row for a source already in `sources/` says to stop: it now goes on to parsing when that was asked for. In `references/records.md`, the meaning of `Notes` gains the subject the owner named, and `INDEX.md` is one for all of storage. `references/source-ids.md` needs no change. In `references/tools.md`, a stored video of a playlist still goes on to parsing when that was asked for
 - [x] Update the usage text and the "no 01-intake folder" message in `check_source.py` and `build_index.py`. Their behavior does not change
 - [x] Update `stages/02-parsing/`: `CONTEXT.md`, `references/cases.md` and `references/coverage-check.md` read sources from `<storage>/01-intake/`, and the choice of source shows `Notes`. Put the meaning of "all the new ones" in `cases.md`, and add other subjects' parsing indexes to the Inputs for that case only. The contract is at 1,999 words against a guideline of 2,000, so move out as many words as go in
 - [x] Update "With intake or parsing in the same request" in `stages/03-ranking/CONTEXT.md` if its order of questions needs it. Nothing else in ranking or research names intake's folder
@@ -248,3 +248,13 @@ None.
 - `test_build_index.py` asserted the words `<subject folder>` in the usage text, so those words changed with the usage text. What the test checks is the same.
 - A request to parse a source again counts as a request to parse, so the source's id does not choose the subject. Only a request about findings that are already there does.
 - One sentence was removed from the parsing contract to stay under its word guideline: that the owner still reviews each findings file on its own, which `## Check` already says.
+
+## Review
+
+### Findings
+
+- [x] For a playlist to take in and parse, intake left out every stored video, so one that only another subject had parsed was never parsed for the second — fixed (8c572b3)
+
+### Verification
+
+- Validation pass 1 at 7dcd626 (fresh-context subagent): one actionable finding, above, and four notes, all fixed in 8c572b3
