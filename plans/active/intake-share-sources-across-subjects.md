@@ -5,7 +5,7 @@ blocked_by: []
 depends_on: []
 related: [ix8i4hoe, 6jd0wyp9, jpvg4qad]
 reviewed_commit: 0426e82aeaa5309cae9523a22a078e924df34f88
-worktree:
+worktree: interesting-zhukovsky-8195ef
 case_study: write
 ---
 
