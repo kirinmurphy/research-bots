@@ -1,6 +1,6 @@
 ---
 id: u0qhrwmp
-next_action: Run /plan-review on this plan and its pull request 24; after the merge, the owner's real sources still have to be moved, as Post-merge checks says.
+next_action: The review is complete and waits for the owner to approve it; then the owner merges pull request 24 and runs /plan-close, which moves the real sources as Post-merge checks says.
 blocked_by: []
 depends_on: []
 related: [ix8i4hoe, 6jd0wyp9, jpvg4qad]
@@ -259,7 +259,8 @@ None.
 - [x] "Parse all the new ones" could take a source the owner had taken in for another subject — fixed (1eed2cd)
 - [x] A project, its profile or a shortlist no longer settled which subject a request is about — fixed (1eed2cd)
 - [x] `CHANGELOG.md`: the steps for two sources that share an id did not say to look for them before combining the folders — fixed in review (29c8c4e)
-- [ ] Root `AGENTS.md` still says to stop and report between intake and parsing for one source, while step 1 of `stages/01-intake/CONTEXT.md` now says to go on — the fix is one sentence in `AGENTS.md`; the session's permissions refused the edit, so it waits for the owner's yes
+- [x] Root `AGENTS.md` said to stop and report between intake and parsing for one source, while step 1 of `stages/01-intake/CONTEXT.md` says to go on — the owner agreed to the edit on 2026-12-30 ("Edit AGENTS.md"); fixed in review (14c23bd)
+- [x] `CHANGELOG.md`: the steps for combining folders did not name shortlists, or say what to do with the rows of the old indexes — fixed in review (e7478d7, corrected in cea4b94)
 
 ### Verification
 
@@ -280,9 +281,12 @@ None.
 - `python3 scripts/check_repo.py` passes with no warning, and the parsing contract is 1,995 words. Ruff and the tests of the three changed scripts pass
 - Review pass at e479ee1 (fresh-context subagent): clean, with one note, fixed in 29c8c4e. It compared the merged parsing files with both parents and found nothing lost
 - Review, 2026-12-30, at e479ee1, on a new copy of the real storage: the page builder refused the old layout and left the page alone; after the move all 97 files other than `viewer.html` kept their hash, the index had 16 rows, and 16 findings files passed the quote check. The page listed 16 sources, every tab showed content, and the console had no errors. The real storage still has the hashes it had before the work
-- Review trial of the merged parsing instructions, by a fresh Claude Sonnet 5.6 session on invented text, with two subjects: taken in once, 5 claims for the named subject, quote check and coverage check passed, and the other subject unchanged. It raised the open finding above
+- Review trial of the merged parsing instructions, by a fresh Claude Sonnet 5.6 session on invented text, with two subjects: taken in once, 5 claims for the named subject, quote check and coverage check passed, and the other subject unchanged. It raised the `AGENTS.md` finding above
+- Review pass at 14c23bd (fresh-context subagent): clean, with two notes on the changelog, both fixed
+- Last review pass at cea4b94 (fresh-context subagent): clean, with one note left as it is: an id that only an `Earlier copy` line still names is not in the search for shared ids. It combined two invented subjects by the changelog's steps and lost no source, row or finding
+- CI at cea4b94: Python 3.9 and 3.13 tests and Ruff passed
 
 ### Result
-- Status: pending
-- Reviewed implementation commit: 29c8c4e5fa9215f400742bd43d0562f362c8e599
+- Status: complete
+- Reviewed implementation commit: cea4b94441f68edccb03383084d263ddeffaa34a
 - Base commit: 965e25b4cd446b2b2c63226c5350a85e795f02cf
