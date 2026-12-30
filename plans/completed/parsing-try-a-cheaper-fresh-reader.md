@@ -1,6 +1,6 @@
 ---
 id: 6jd0wyp9
-next_action: Merge pull request 25, which adds the approved decision record keeping Opus 5.6 as the fresh reader, then run /plan-close.
+next_action:
 blocked_by: []
 depends_on: []
 related: [2ipfjk5n, ayjubbfg, jpvg4qad, u0qhrwmp]
