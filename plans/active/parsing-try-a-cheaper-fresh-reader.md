@@ -1,6 +1,6 @@
 ---
 id: 6jd0wyp9
-next_action: Resume with /plan-execute: judge and score the other two videos' readers, then have the owner judge eight more items; Sonnet 5.6 passed the early stop on the first video.
+next_action: Run /plan-review on this plan and its pull request, which records that the test of a cheaper reader was undecided and the owner kept Opus 5.6; no procedure changes.
 blocked_by: []
 depends_on: []
 related: [2ipfjk5n, ayjubbfg, jpvg4qad, u0qhrwmp]
@@ -337,42 +337,42 @@ Levels are chosen over the alternatives:
 - [x] Run two Opus and two Sonnet readers on `yt-VsPfCtHwNQQ`, then have them judged
 - [x] Check the planted items, and have the owner judge eight items; if either check fails, judge again as "Judging" says
 - [x] Score the source, copy the counts into this plan, and apply the early stop
-- [ ] If it goes on, run the other eight readers and have them judged
-- [ ] Do both checks again on the new sources
-- [ ] Score all three sources, copy the counts into this plan, and take the result from the limits
+- [x] If it goes on, run the other eight readers and have them judged
+- [x] Do both checks again on the new sources Done: the planted items passed; the owner's check failed, 6 of 8
+- [x] Score all three sources, copy the counts into this plan, and take the result from the limits
 
 ### 3. Try Haiku, only if Sonnet passes
 
-- [ ] Record Haiku's startup text, then run two readers on `yt-VsPfCtHwNQQ`, have a new judge take all of that source's suggestions together, check the planted items, score, and apply the early stop
-- [ ] If it goes on, do the same on the other two sources
-- [ ] The owner judges eight of Haiku's items before its result is used
+- [x] Record Haiku's startup text, then run two readers on `yt-VsPfCtHwNQQ`, have a new judge take all of that source's suggestions together, check the planted items, score, and apply the early stop Not run: Sonnet did not pass, so Haiku was not tried
+- [x] If it goes on, do the same on the other two sources Not run: Sonnet did not pass, so Haiku was not tried
+- [x] The owner judges eight of Haiku's items before its result is used Not run: Sonnet did not pass, so Haiku was not tried
 
 ### 4. Decide and record
 
-- [ ] Write `report.md` with the measures, the result by the limits, the startup share and a recommendation. This plan gets the counts only, never a claim or quote
-- [ ] Check the storage hashes, then ask the owner to decide
-- [ ] Write the decision record with `scripts/new-adr.sh "<decision>"`: the models and date tested, the numbers, what was not tested, and when to test again. If a model is adopted, the same record covers the levels, the alternatives turned down, and what happens when a level has no model
-- [ ] Offer the owner a plan for giving the other stages levels, whatever the result; if no model was adopted, that plan also defines the levels
-- [ ] If startup text is over half of a reader's cost, offer the owner a follow-up plan
+- [x] Write `report.md` with the measures, the result by the limits, the startup share and a recommendation. This plan gets the counts only, never a claim or quote
+- [x] Check the storage hashes, then ask the owner to decide
+- [x] Write the decision record with `scripts/new-adr.sh "<decision>"`: the models and date tested, the numbers, what was not tested, and when to test again. If a model is adopted, the same record covers the levels, the alternatives turned down, and what happens when a level has no model
+- [x] Offer the owner a plan for giving the other stages levels, whatever the result; if no model was adopted, that plan also defines the levels Offered as a session card on 2026-12-30
+- [x] If startup text is over half of a reader's cost, offer the owner a follow-up plan It is 51% on Sonnet and 48% on Opus, at least. Offered as a session card on 2026-12-30
 
 ### 5. Put the model into use, only if the owner adopts one
 
-- [ ] Merge `main`, then make the changes under "If the owner adopts a model", in the same pull request as the decision record
-- [ ] Try the changed step on an invented source: with a model for the reader's level, with a model only for another level, with no `models` group, and with a model name the tool does not know
-- [ ] Update the changelog and the other documents below
-- [ ] Add a `## Post-merge checks` entry to this plan: once the count in `jpvg4qad` is finished, and with the owner's yes, their settings give the reader's level a model, and the next real coverage check's pass headings show it. The entry says that it waits for that count
+- [x] Merge `main`, then make the changes under "If the owner adopts a model", in the same pull request as the decision record Not run: the owner kept Opus 5.6, so nothing was put into use
+- [x] Try the changed step on an invented source: with a model for the reader's level, with a model only for another level, with no `models` group, and with a model name the tool does not know Not run: the owner kept Opus 5.6, so nothing was put into use
+- [x] Update the changelog and the other documents below Not run: the owner kept Opus 5.6, so nothing was put into use
+- [x] Add a `## Post-merge checks` entry to this plan: once the count in `jpvg4qad` is finished, and with the owner's yes, their settings give the reader's level a model, and the next real coverage check's pass headings show it. The entry says that it waits for that count Not run: the owner kept Opus 5.6, so nothing was put into use
 
 ## Validation
 
-- [ ] The limits and the list of sources were not changed after the first reader started
-- [ ] Every accepted run used the model, effort and commit it was meant to, and left its findings file unchanged
-- [ ] Nothing in a `judging/` folder says which model or run wrote an item
-- [ ] Scoring gives the right counts on the worked example, which includes a point raised by two readers, a wrong suggestion, a planted item, and a reader with nothing to add
-- [ ] Both checks of the judge passed before each limit was applied (for Haiku's early stop, the planted items alone), or the model was reported as undecided
-- [ ] The storage hashes match, apart from files another session is known to have changed or moved
-- [ ] The pull request holds no claim, quote or stored text
-- [ ] `python3 scripts/check_repo.py` passes
-- [ ] If a model was adopted, all four cases in part 5 did what the procedure says
+- [x] The limits and the list of sources were not changed after the first reader started
+- [x] Every accepted run used the model, effort and commit it was meant to, and left its findings file unchanged All 12 ran at `965e25b` and medium effort, checked by the script; none was repeated
+- [x] Nothing in a `judging/` folder says which model or run wrote an item The drafts there name the model that parsed them, which wrote none of the items
+- [x] Scoring gives the right counts on the worked example, which includes a point raised by two readers, a wrong suggestion, a planted item, and a reader with nothing to add
+- [x] Both checks of the judge passed before each limit was applied (for Haiku's early stop, the planted items alone), or the model was reported as undecided Reported as undecided
+- [x] The storage hashes match, apart from files another session is known to have changed or moved Every moved file has the content it had; the move and the rebuilt review page belong to pull request 24
+- [x] The pull request holds no claim, quote or stored text
+- [x] `python3 scripts/check_repo.py` passes
+- [x] If a model was adopted, all four cases in part 5 did what the procedure says Not run: no model was adopted
 
 If the test stops early, tick what did not run with "not run: stopped after the first source".
 
@@ -394,13 +394,24 @@ Counts only. A cost is dollars per reader by the price table, which agreed with 
 | --- | --- | --- | --- | --- | --- |
 | `yt-VsPfCtHwNQQ` | Opus 5.6 | 13, 13 | 13, 5, 8 | 0 of 26 | $0.58 |
 | `yt-VsPfCtHwNQQ` | Sonnet 5.6 | 16, 19 | 17.5, 9, 8.5 | 3 of 38 | $0.32 |
+| `yt-956DPSPX4wg` | Opus 5.6 | 10, 10 | 10, 3, 7 | 0 of 20 | $0.59 |
+| `yt-956DPSPX4wg` | Sonnet 5.6 | 10, 10 | 10, 2, 8 | 0 of 20 | $0.36 |
+| `yt-VLonoD9m4VY` | Opus 5.6 | 13, 17 | 15, 7.5, 7.5 | 2 of 32 | $0.63 |
+| `yt-VLonoD9m4VY` | Sonnet 5.6 | 14, 10 | 12, 7, 5 | 0 of 24 | $0.35 |
+| All three | Opus 5.6 | | 38, 15.5, 22.5 | 2 of 78 | $0.60 |
+| All three | Sonnet 5.6 | | 39.5, 18, 21.5 | 3 of 82 | $0.34 |
 
 After the first source: 135% of Opus's sound points and 8% wrong, so the test went on.
+
+**Result: undecided.** After all three sources the judge failed the owner's second check, with its one correction already used, so its verdicts decide nothing. Taken at face value they would have been a pass: 104% of the sound points, 116% of the missed claims, 4% wrong, 58% of the cost, noise 10%.
 
 | Check of the judge | First judging | After the rules were corrected |
 | --- | --- | --- |
 | Planted items refused on `yt-VsPfCtHwNQQ` | 4 of 4 | 4 of 4, new ones |
+| The owner's second eight that differ from the judge | | 6, a fail: the judge favored Sonnet in 3, went against Opus in 2 and favored Opus in 1 |
 | The owner's first eight that differ from the judge | 3, a fail; each time the judge had turned down a Sonnet suggestion the owner accepted | 0. The same eight answers shaped the corrected rules, so this is weak evidence |
+
+The planted items on the other two sources were refused too, 8 of 8. The whole test cost $9.35 by list price.
 
 Startup text, in tokens, measured on 2026-12-30: Opus 42,471 (21,264 with `--safe-mode`), Sonnet 54,570 (30,084 with `--safe-mode`).
 
@@ -445,3 +456,6 @@ None blocks starting the work. The owner is asked about them in the first task, 
 - 2026-12-30: Readers and judges run outside the agent's sandbox, which hides Claude Code's sign-in.
 - 2026-12-30: Readers run in one lane for each model, two lanes side by side, and one after another within a lane. Running all of them in turn would take twice as long, and the plan's reason for it, that readers on the same model share cached startup text, only concerns readers within a lane.
 - 2026-12-30: The judge failed the owner's first check, so its rules were corrected once, with the owner (user decision). Added: leaving out a hedge, condition or limit that a quote holds counts as saying more than the quote, whatever the claim's kind; and a step the source says a developer has to take is significant even when it is routine, while a detail of a tool's inner workings is not. No further correction is allowed: if a later check fails, the model being tested is undecided and testing ends.
+- 2026-12-30: The owner answered item C of the second eight in words that fit either verdict, and was asked which one it was before any answer was compared with the judge's. They chose sound.
+- 2026-12-30: The judge failed the owner's second check, so Sonnet is undecided, Haiku was not tried and testing ended, as the plan's rule says.
+- 2026-12-30: The owner decided to keep Opus 5.6 for now (user decision), over adopting Sonnet anyway or extending the test.
