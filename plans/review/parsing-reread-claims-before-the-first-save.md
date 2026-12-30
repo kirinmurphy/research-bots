@@ -1,6 +1,6 @@
 ---
 id: jpvg4qad
-next_action: The review of pull request 23 is finished and found nothing to fix; approve it through /plan-review on this plan, then merge the pull request.
+next_action: Pull request 23 is approved; merge it, then run /plan-close on this plan.
 blocked_by: []
 depends_on: []
 related: [ayjubbfg, 6jd0wyp9, 2ipfjk5n, u0qhrwmp]
@@ -272,6 +272,7 @@ None: the change is instructions only. The cold read and `scripts/check_repo.py`
 - CI: test (3.9), test (3.13) and ruff passed at 0f0efc7, read again in review
 - `python3 scripts/run_tests.py` and `python3 scripts/check_repo.py` passed at 0f0efc7 in review
 - The baseline was recounted in review from the seven stored check files: 34 of 112 first-draft claims flagged, 43 missed claims taken
+- Approval: the user answered "Approve 0f0efc7" on 2026-12-29 in the /plan-review session, after reading the review packet
 
 ### Result
 
