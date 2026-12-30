@@ -1,6 +1,6 @@
 ---
 id: u0qhrwmp
-next_action: The code, procedures and documents are written; finish the trial on copied content, then the validation passes, on the draft pull request.
+next_action: Run /plan-review on this plan and its pull request 24; after the merge, the owner's real sources still have to be moved, as Post-merge checks says.
 blocked_by: []
 depends_on: []
 related: [ix8i4hoe, 6jd0wyp9, jpvg4qad]
@@ -155,7 +155,7 @@ A run on the old layout would find no sources and start an empty store. **Read t
 - [x] Update "With intake or parsing in the same request" in `stages/03-ranking/CONTEXT.md` if its order of questions needs it. Nothing else in ranking or research names intake's folder
 - [x] Change `_tools/viewer/build_viewer.py` and `template.html` as The review page describes, tests first. Rewrite the comments and messages that describe a page of subjects, and remove the code and styles only the list of subjects used
 - [x] Update the documents under Documentation impact
-- [ ] Run the trial below and fix what it shows
+- [x] Run the trial below and fix what it shows
 
 ## Validation
 
@@ -263,3 +263,16 @@ None.
 
 - Validation pass 1 at 7dcd626 (fresh-context subagent): one actionable finding, above, and four notes, all fixed in 8c572b3
 - Validation pass 2 at 8c572b3 (fresh-context subagent): three actionable findings, above, all fixed in 1eed2cd
+- Validation pass 3 at 1eed2cd (fresh-context subagent): clean, with one note. Validation ended clean on pass 3. The note and two unclear phrases a trial session named were fixed in 68080d8, which changes wording only and was not validated again
+- Trial on a copy of the real storage, 2026-12-29, with fresh Claude Sonnet 5.6 sessions given only the owner's words:
+  1. Old layout: the session stopped and gave the move, and changed no file. The page builder refused, and the page kept its hash
+  2. After the move: all 97 files other than `viewer.html` have the hash they had, and `INDEX.md` is identical, with 16 rows
+  3. All 16 findings files pass the quote check at the new path
+  4. Pasted text "for small business": no question about a subject, nothing parsed, `Notes: for small business`
+  5. "Parse all the new ones for small-business": the pasted text was proposed and parsed, and the 16 programming sources were listed apart
+  6. `yt-KLRIjQHptxo` parsed for the second subject, then rejected: only the second subject's files changed
+  7. The address of `yt-956DPSPX4wg`, to take in and parse for the second subject: no second copy, 16 claims, and only the second subject gained files. A first run took no claim, because the invented subject did not cover that video, so the subject was widened and the step run again
+  8. The page in a browser: 17 sources, a web page's text, original, side by side and record, no console errors, and usable at phone width
+  - Extra, after pass 2: a dry run of "parse all the new ones" for two subjects planned one source for both and set apart one taken in for a third
+- The real storage folder has the same hashes as before the work
+- `python3 scripts/check_repo.py` passes with no warning, and the parsing contract is 1,995 words. Ruff and the tests of the three changed scripts pass
