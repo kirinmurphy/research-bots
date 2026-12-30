@@ -1,6 +1,6 @@
 ---
 id: u0qhrwmp
-next_action: Approved; the owner merges pull request 24, then runs /plan-close, which moves the real sources as Post-merge checks says.
+next_action: The merge is confirmed and the owner's sources are moved; run /plan-close to finish closing this plan.
 blocked_by: []
 depends_on: []
 related: [ix8i4hoe, 6jd0wyp9, jpvg4qad]
@@ -194,7 +194,7 @@ The owner's real storage folder is unchanged at the end.
 
 ## Post-merge checks
 
-- [ ] Move the owner's real sources, with their yes. Check that `<storage>/01-intake` does not exist, because `mv` would then put the folder inside it. Record a hash of every file, run `mv <storage>/programming/01-intake <storage>/01-intake`, then `python3 -I stages/01-intake/index/build_index.py <storage>` and `python3 -I _tools/viewer/build_viewer.py <storage>`. Expected: 16 rows and no `Ask the owner` line; all 16 findings files pass `check_quotes.py`; every file except `viewer.html` has the hash it had before; the page lists 16 sources. The counts are higher if sources were added since 2026-12-29. Needs the merge: the owner's sessions run the procedures from the main checkout, which expects the old place until then.
+- [x] Move the owner's real sources, with their yes. Check that `<storage>/01-intake` does not exist, because `mv` would then put the folder inside it. Record a hash of every file, run `mv <storage>/programming/01-intake <storage>/01-intake`, then `python3 -I stages/01-intake/index/build_index.py <storage>` and `python3 -I _tools/viewer/build_viewer.py <storage>`. Expected: 16 rows and no `Ask the owner` line; all 16 findings files pass `check_quotes.py`; every file except `viewer.html` has the hash it had before; the page lists 16 sources. The counts are higher if sources were added since 2026-12-29. Needs the merge: the owner's sessions run the procedures from the main checkout, which expects the old place until then. — Verified by agent 2026-12-30 at e134127d2b908341638b6a33e147365fff20e83c: the owner said yes to the move in the close session; `<storage>/01-intake` did not exist; hashed all 98 files, ran the `mv`, `build_index.py` and `build_viewer.py` from the main checkout, then hashed again and ran `check_quotes.py` on every findings file → 16 rows and no `Ask the owner` line; 16 of 16 findings files pass; all 97 files except `viewer.html` have the hash they had, with none missing or added; the page's data holds 16 sources and none in `failed/`
 
 ## Rollback
 
@@ -296,3 +296,21 @@ None.
 - Decision: approved
 - Reviewed implementation commit: cea4b94441f68edccb03383084d263ddeffaa34a
 - Confirmed by: human
+
+## Completion summary
+
+Stored sources now live in one shared `<storage>/01-intake/`, and each subject keeps its own findings. A source is taken in, checked and accepted once, and any subject can parse it. The review page is one list of every stored source. The owner's 16 sources were moved on 2026-12-30, after the merge, and nothing in them or in what was built on them changed.
+
+Rolling back by moving the folder back works only until a second subject has parsed a source, as Rollback says.
+
+Two other open plans need the follow-up that Risks names: "See how each recommendation was reached" (`ix8i4hoe`) and "Find out whether a cheaper model can look for missed claims" (`6jd0wyp9`).
+
+## Verification
+
+- Absorbing commit: e134127d2b908341638b6a33e147365fff20e83c
+- Approved commit: cea4b94441f68edccb03383084d263ddeffaa34a, by the owner. No commit was authored after it, and the merged files are identical to it
+- CI on the absorbing commit: the Tests workflow passed (https://github.com/kirinmurphy/research-bots/actions/runs/52776852595)
+- `python3 scripts/run_tests.py` and `python3 scripts/check_repo.py` in the main checkout at the absorbing commit: passed
+- Ruff was not run again at the close, because `uvx` is not installed on this machine. CI ran it
+- Review of the landed change against the plan's goals, validation table and Documentation impact, 2026-12-30: no findings. Every document named there was read in the landed change, and no procedure still names `01-intake/` inside a subject folder
+- The page was not opened in a browser again after the real move. Review opened the same code on a copy of the same sources
