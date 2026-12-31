@@ -540,6 +540,7 @@ Decided while building, on 2026-12-30:
 - [x] A run whose reasoning file is damaged is shown as not recorded, and its claims as Not ranked yet — fixed (10efdf3)
 - [x] Intake's "Several sources at once" lost its page build when the build moved to step 9 — fixed (10efdf3)
 - [x] A run does not link to a quick check whose file was written after it — fixed (71c91a9)
+- [x] CodeRabbit's 12 comments on pull request 27, all minor: names, links and numbers the check or the page let through, reopened ideas missing from what waits, and two stages that could report without building the page — fixed (f62944a, dd56596)
 
 ### Verification
 
@@ -547,3 +548,4 @@ Decided while building, on 2026-12-30:
 - The post-merge check's expected output was tried on an unmodified copy of the owner's storage on 2026-12-30: three runs say the reasoning was not recorded, `consulting` shows findings and nothing later, and no link is unresolved. Only the rebuild of the real page is left for after the merge
 - Pass 2 at 10efdf3: 1 actionable finding and 1 note, no blocking. Both fixed in 71c91a9
 - Validation: clean on pass 3 at 71c91a9 (fresh-context subagent), with one note left as it is: the check does not notice a topic that leaves out the short name of a file its shortlist line links
+- After CodeRabbit's review: affected suites, the repository check and CI passed at dd56596, the trial run still places all 312 claims, and its page has no link that leads nowhere. CodeRabbit confirmed every fix; no fresh-context pass was run on them
