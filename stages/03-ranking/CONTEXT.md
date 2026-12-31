@@ -19,7 +19,7 @@ You match the claims parsing took to the owner's projects, check the few facts t
 | How a profile is written and kept current | Reference, step 2 | `stages/03-ranking/references/projects.md` |
 | Which commands may run in a project, and how to use web pages | Reference | `stages/_shared/projects-and-web-pages.md` |
 | Topics, groups, the online check, the order and the shortlist file | Reference, steps 6 to 12 | `stages/03-ranking/references/shortlist.md` |
-| How a run's reasoning is recorded, and disagreements between sources | Reference, steps 6, 7, 11 to 13 | `stages/03-ranking/references/reasoning.md` |
+| How a run's reasoning is recorded, and disagreements between sources | Reference, steps 6, 7, 9, 11 to 13 | `stages/03-ranking/references/reasoning.md` |
 | How the owner's decision is recorded | Reference, once they decide | `stages/03-ranking/references/choices.md` |
 | How the review page is built, and what to say about it | Reference, step 13 | `stages/_shared/review-page.md` |
 | Recommendation files, statuses and what may change | Reference, steps 4 and 10 | `stages/03-ranking/references/recommendations.md` |

@@ -40,7 +40,7 @@ COMPARISON_COLUMNS = ("Candidate", "Effect", "Evidence", "Cost of the first step
 
 # Python refuses to convert a number of thousands of digits, so a longer one is a line that cannot be read.
 NUMBER = r"\d{1,9}"
-RUN_NAME = re.compile(r"(\d{4}-\d{2}-\d{2})(?:-(\d+))?$")
+RUN_NAME = re.compile(rf"(\d{{4}}-\d{{2}}-\d{{2}})(?:-({NUMBER}))?$")
 CLAIMS_OF_SOURCE = re.compile(rf"(\S+) ({NUMBER}(?:, ?{NUMBER})*)$")
 DISAGREEMENT_HEADING = re.compile(r"### (D\d+)\. (\S.*)$")
 LIST_FIELD = re.compile(r"- ([^:]+):(?: (.*))?$")

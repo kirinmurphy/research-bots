@@ -56,7 +56,7 @@ Move one courier to a jobs table on a test copy. Stop if requests do not fall by
 | `## Checked online` | One line for each fact, as "The short online check" in `references/shortlist.md` says |
 | `## Cost and traps` | What the first step takes, what running it costs, and what is easy to get wrong |
 | `## First step` | One step that tests the recommendation itself, and the result that would stop it. It must respect the traps named above it: when another change is still being measured, a step that only reads may go ahead, and one that changes something waits. When the number to stop at is your own judgment, say so |
-| `## History` | One dated line for each time it was suggested, its status changed, the owner decided on research about it, or a first step that research had changed was rewritten, as "What may change" says. It names the shortlist, not the position, or the answer research wrote |
+| `## History` | One dated line for each time it was suggested, its status changed, the owner left it after reopening it, the owner decided on research about it, or a first step that research had changed was rewritten, as "What may change" says. It names the shortlist, not the position, or the answer research wrote |
 
 | Line | Rule |
 | --- | --- |

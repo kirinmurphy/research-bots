@@ -314,6 +314,10 @@ class ReasoningCheckTest(unittest.TestCase):
         self.change("recommendations", "batch-alerts", ("is on Yes", "is on No"))
         self.assert_problems("D1 puts T2 on side No, but its Claims for put it on Yes")
 
+    def test_refuses_a_label_with_nothing_after_it(self):
+        self.reason(("Label: depends. Yes for routine updates; no for a failed delivery, which the customer must act on", "Label: depends."))
+        self.assert_problems('D1: "depends" needs')
+
     # Names that lead nowhere.
 
     def test_refuses_a_summary_that_names_no_topic_or_disagreement_of_the_run(self):
