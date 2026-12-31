@@ -3,6 +3,7 @@ import json
 import os
 import re
 import resource
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -10,6 +11,7 @@ import unicodedata
 import unittest
 from pathlib import Path
 
+NODE = shutil.which("node")
 SCRIPT = Path(__file__).with_name("build_viewer.py")
 RECORD = "# A title\n\n- Kind: web page\n- Source: https://example.com\n- Taken in: 2026-12-15\n"
 ROW = "| web-1 | web page | A title | 2026-12-15 |"
@@ -70,6 +72,19 @@ class BuildViewerTest(unittest.TestCase):
 
     def stored_files(self):
         return {p: p.read_bytes() for p in self.storage.rglob("*") if p.is_file()}
+
+    @unittest.skipUnless(NODE, "needs Node to run the page's script")
+    def test_each_mark_starts_where_its_own_text_does_when_quotes_overlap(self):
+        template = SCRIPT.with_name("template.html").read_text(encoding="utf-8")
+        marked_text = re.search(r"^function markedText.*?^}", template, re.MULTILINE | re.DOTALL).group()
+        script = """
+const el = (tag, props) => ({tag, dataset: {}, kids: [], ...props, append(kid) { this.kids.push(kid); this.lastChild = kid; }});
+""" + marked_text + """
+const box = markedText("Batch them. Retry failures. End.", [{at: [0, 11]}, {at: [0, 27]}, {at: [28, 32]}]);
+console.log(JSON.stringify(box.kids.filter(kid => kid.tag === "mark").map(mark => [mark.dataset.start, mark.textContent])));
+"""
+        result = subprocess.run([NODE, "-e", script], capture_output=True, check=True, text=True)
+        self.assertEqual(json.loads(result.stdout), [[0, "Batch them."], [11, " Retry failures."], [28, "End."]])
 
     def test_pairs_a_page_with_its_text_and_reads_the_record(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "# Hello", "page.html": "<h1>Hello</h1>"})
@@ -249,12 +264,15 @@ class BuildViewerTest(unittest.TestCase):
     def test_lists_every_copy_once_whatever_subjects_there_are(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})
         self.add("web-2", {"source.md": RECORD, "page.md": "x"}, "failed")
+        subjects = []
         for subject in (None, "programming", "cooking"):
             with self.subTest(added_subject=subject):
                 if subject:
-                    self.add_subject(subject, "02-parsing/findings/web-1/findings.md")
+                    self.add_subject(subject)
+                    subjects.append(subject)
                 self.assertEqual(self.output_lines(), [
-                    "1 source(s) and 1 copy(ies) in failed/", f"Built {self.storage / 'viewer.html'}"])
+                    "1 source(s) and 1 copy(ies) in failed/", *(f"{name}: nothing yet" for name in sorted(subjects)),
+                    f"Built {self.storage / 'viewer.html'}"])
                 _, stored = self.build_stored()
                 self.assertEqual([copy["id"] for copy in stored["copies"]], ["web-1", "web-2"])
                 self.assertEqual((stored["filed"], stored["failed"], stored["problems"]), (1, 1, []))
@@ -263,7 +281,8 @@ class BuildViewerTest(unittest.TestCase):
     def test_builds_an_empty_page_when_intake_holds_nothing(self):
         self.intake.mkdir(parents=True)
         _, stored = self.build_stored()
-        self.assertEqual(stored, {"filed": 0, "failed": 0, "copies": [], "problems": []})
+        nothing = {"subjects": [], "items": {}, "sources": {}, "problems": [], "broken": []}
+        self.assertEqual(stored, {"filed": 0, "failed": 0, "copies": [], "problems": [], "later": nothing})
 
     def test_names_an_intake_folder_it_cannot_read_once_and_builds_the_rest(self):
         cases = {
@@ -284,11 +303,32 @@ class BuildViewerTest(unittest.TestCase):
                 self.assertEqual([copy["id"] for copy in stored["copies"]], ids)
                 self.assertEqual(stored["problems"], [{"path": str(path), "reason": "Permission denied"}])
 
-    def test_builds_the_page_when_a_subject_folder_cannot_be_read(self):
+    def test_names_a_subject_folder_it_cannot_read_and_builds_the_rest(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "x"})
-        self.make_unreadable(self.add_subject("programming"))
-        self.assertEqual(self.output_lines(), [
-            "1 source(s) and 0 copy(ies) in failed/", f"Built {self.storage / 'viewer.html'}"])
+        self.add_subject("cooking")
+        for left in (0, 0o444):
+            with self.subTest(oct(left)):
+                path = self.make_unreadable(self.add_subject(f"programming-{left}"), left)
+                self.assertIn(f"Could not read {path}: Permission denied", self.output_lines())
+                _, stored = self.build_stored()
+                self.assertEqual([subject["name"] for subject in stored["later"]["subjects"]], ["cooking"])
+                self.assertIn({"path": str(path), "reason": "Permission denied"}, stored["later"]["problems"])
+
+    def test_says_which_copies_are_ready_to_use(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
+        self.add("web-2", {"source.md": RECORD, "page.md": "x"}, "failed")
+        _, sources = self.build()
+        self.assertEqual({source["id"]: source["ready"] for source in sources}, {"web-1": True, "web-2": False})
+
+    def test_prints_what_each_subject_holds_and_each_link_that_leads_nowhere(self):
+        self.add("web-1", {"source.md": RECORD, "page.md": "x"})
+        subject = self.add_subject("programming")
+        idea = subject / "03-ranking" / "recommendations" / "an-idea.md"
+        idea.parent.mkdir(parents=True)
+        idea.write_text("# An idea\n\n- Status: suggested\n\n## Claims\n\n- web-1, findings.md, claim 9: Gone.\n")
+        lines = self.output_lines()
+        self.assertIn("programming: 0 runs, 1 idea, 1 suggested", lines)
+        self.assertIn(f"Leads nowhere, in {idea}: web-1, findings.md, claim 9", lines)
 
     def test_keeps_the_earlier_page_when_writing_fails(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "text"})

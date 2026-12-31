@@ -10,7 +10,7 @@ You answer one question about one recommendation the owner chose, from primary s
 | Subject folder | Setting | `setup/AGENTS.md` (Find the subject folder) |
 | The recommendation | Working | `<subject folder>/03-ranking/recommendations/<short-name>.md` |
 | The newest shortlist, when the idea has no file of its own or a choice is recorded | Working | `<subject folder>/03-ranking/shortlists/` |
-| The findings files its line there names, only to write that missing file | Working | `<subject folder>/02-parsing/findings/` |
+| The reasoning file of the same name, and the findings files its topic or its line names, only to write that missing file | Working | `<subject folder>/03-ranking/reasoning/`, `<subject folder>/02-parsing/findings/` |
 | The project's profile, named on the recommendation's `Target` line | Working | `<subject folder>/03-ranking/projects/<project>.md` |
 | Earlier answers to the same recommendation | Working | `<subject folder>/04-research/answers/` |
 | The project's own files | Working | The project's folder, where its profile says |
@@ -18,6 +18,7 @@ You answer one question about one recommendation the owner chose, from primary s
 | The question, reading, evidence labels and the answer file | Reference | `stages/04-research/references/answers.md` |
 | How to start the second reader | Reference, step 9 | `stages/_shared/fresh-reader.md` |
 | What the second reader does | Reference, only when you are the second reader | `stages/04-research/references/second-reader.md` |
+| How the review page is built, and what to say about it | Reference, steps 10 and 11 | `stages/_shared/review-page.md` |
 | How a choice is recorded or an idea reopened | Reference | `stages/03-ranking/references/choices.md` |
 | What a recommendation's file holds and what may change in it | Reference | `stages/03-ranking/references/recommendations.md` |
 | Past decisions and the online check, only to write a missing file | Reference | `stages/03-ranking/references/shortlist.md` |
@@ -27,10 +28,10 @@ You answer one question about one recommendation the owner chose, from primary s
 
 **If the prompt names an answer file and a pass, you are the second reader:** follow `references/second-reader.md` and nothing below.
 
-Write only inside `<subject folder>/04-research/`, except where `stages/03-ranking/references/choices.md` says to change ranking's files. Load one recommendation and one profile, not the others. The owner can stop the run at any point, as "The decision" below says.
+Write only inside `<subject folder>/04-research/`, except for the review page and where `stages/03-ranking/references/choices.md` says to change ranking's files. Load one recommendation and one profile, not the others. The owner can stop the run at any point, as "The decision" below says.
 
 1. **Find the recommendation.** Find the subject folder by following `setup/AGENTS.md` (Find the subject folder), then the file for the idea the owner named. Ask which one when several fit. An idea on a shortlist without its own file, such as a quick check, gets one first, as `suggested`, by following "Record a choice" in `stages/03-ranking/references/choices.md`. If the shortlist lists it as already decided, ask before that whether to reopen it; on a no, write nothing and stop. Take its checked facts from the shortlist: open no web page yet. For a question with no recommendation behind it, say that research starts from a recommendation, and stop.
-2. **Finish an earlier decision.** If the recommendation's newest History line names an answer that is not `decided`, a session stopped while recording it. Copy that decision into the answer, set it to `decided`, and say so. Do not ask for it again.
+2. **Finish an earlier decision.** If the recommendation's newest History line names an answer that is not `decided`, a session stopped while recording it. Copy that decision into the answer, set it to `decided`, build the review page again, and say so. Do not ask for it again.
 3. **See that it is chosen,** by the first table in "Where to start".
 4. **Look for an earlier answer,** by the second table there.
 5. **Agree on the question.** Read the recommendation and the profile, and show the question, its parts and the page limit, as "The question and its parts" in `references/answers.md` says. With no web access, say so here: the owner chooses between an answer from the project alone and waiting. Open no web page before a yes. If the owner calls it off, write no answer file, and say that the recommendation is still `chosen`.
@@ -38,8 +39,8 @@ Write only inside `<subject folder>/04-research/`, except where `stages/03-ranki
 7. **Read for one part at a time,** within the page limit. Raise `Pages read` with each page, and save each part before you read for the next. When the limit is reached, go on with what the project's files can answer, then replace each `to do` left under a part as "Evidence" in `references/answers.md` says. With no web access, do the same once the owner has agreed to go without it.
 8. **Write the other sections** from the evidence: what speaks against it, what is still open, the answer and the first step.
 9. **Have it checked** by a second reader, as "The second reader" below says.
-10. **Set `Status: ready` and report,** as "The report" in `references/answers.md` says. It ends by asking the owner to go ahead, change something, drop the idea or leave it for now.
-11. **Record the decision,** as "The decision" says.
+10. **Set `Status: ready`, build the review page and report,** as `stages/_shared/review-page.md` and "The report" in `references/answers.md` say. The report ends by asking the owner to go ahead, change something, drop the idea or leave it for now.
+11. **Record the decision,** as "The decision" says, then build the review page again.
 
 ## Where to start
 
@@ -122,6 +123,7 @@ All in the storage folder, never in this repository:
 ```text
 <subject folder>/04-research/
   answers/<short-name>.md        one for each run, named after its recommendation; -2, -3 for later runs
+<storage>/viewer.html            the review page, for the owner; rebuilt each time
 ```
 
 A run may change its own answer until it is `decided`, then never again. In ranking's folder, following `stages/03-ranking/references/choices.md` may change the recommendation's file, the `Settled` line of the newest shortlist and, for an idea that is reopened, `## Owner's corrections` in the profile.

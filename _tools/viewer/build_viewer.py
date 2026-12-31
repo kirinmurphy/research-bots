@@ -1,15 +1,17 @@
-"""Build viewer.html in the storage folder: one page for reviewing every stored source.
+"""Build viewer.html in the storage folder: one page that shows every stage and how its items lead to each other.
 
 Usage: python3 -I _tools/viewer/build_viewer.py <storage>
 
 <storage> is the folder that holds 01-intake/ and a folder for each subject, not a subject
-folder. Reads <storage>/01-intake/ (sources/ and failed/) and writes only <storage>/viewer.html,
-which can be deleted and rebuilt at any time. It reads INDEX.md only to check that it can be
-read; stages/01-intake/index/build_index.py keeps it.
-It also prints a line for each file or folder it could not read, which the page names too.
+folder. Reads <storage>/01-intake/ (sources/ and failed/) and, in each subject folder, the files
+that parsing, ranking and research store, as later_stages.py says. Writes only
+<storage>/viewer.html, which can be deleted and rebuilt at any time. It reads intake's INDEX.md
+only to check that it can be read; stages/01-intake/index/build_index.py keeps it.
+It also prints a line for each file or folder it could not read, and for each link that leads
+nowhere. The page names both too.
 It refuses, and leaves an earlier page as it is, when sources are still kept inside a subject
 folder, and when the storage folder is inside a copy of this repository, because the page holds
-full copies of the sources.
+full copies of the sources and facts about the owner's projects.
 """
 import json
 import os
@@ -20,7 +22,9 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_tools" / "records"))
+# Python's -I leaves this script's own folder off the import path too.
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "records"), str(Path(__file__).resolve().parent)]
+from later_stages import load_later_stages
 from records import read_fields, read_if_stored, read_title
 
 TEMPLATE = Path(__file__).with_name("template.html")
@@ -50,14 +54,20 @@ def main(argv):
     storage = Path(argv[0]).expanduser().resolve()
     check_storage(storage)
     stored = load_stored(storage / "01-intake")
+    stored["later"] = later = load_later_stages(storage, stored["copies"])
     output = storage / "viewer.html"
     write_page(output, render(stored))
     filed = "sources not read" if stored["filed"] is None else f"{stored['filed']} source(s)"
     failed = "failed/ not read" if stored["failed"] is None else f"{stored['failed']} copy(ies) in failed/"
     print(f"{filed} and {failed}")
+    for subject in later["subjects"]:
+        counts = [count for stage in ("parsing", "ranking", "research") for count in subject[stage]]
+        print(f"{subject['name']}: {', '.join(counts) or 'nothing yet'}")
     print(f"Built {output}")
-    for file in [file for copy in stored["copies"] for file in copy["unreadable"]] + stored["problems"]:
+    for file in [file for copy in stored["copies"] for file in copy["unreadable"]] + stored["problems"] + later["problems"]:
         print(f"Could not read {file['path']}: {file['reason']}")
+    for lost in later["broken"]:
+        print(f"Leads nowhere, in {lost['path']}: {lost['target']}")
 
 
 def write_page(path, html):
@@ -150,6 +160,9 @@ def load_stored(intake):
         filed = load_copies(intake / "sources", problems)
         failed = load_copies(intake / "failed", problems)
         read_or_note(read_if_stored, intake / "INDEX.md", problems)
+    for ready, group in ((True, filed or []), (False, failed or [])):
+        for copy in group:
+            copy["ready"] = ready
     copies = (filed or []) + (failed or [])
     link_copies(copies)
     return {

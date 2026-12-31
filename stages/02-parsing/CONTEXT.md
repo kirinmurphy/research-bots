@@ -19,6 +19,7 @@ You read one source that intake stored and write one findings file about it: a s
 | Earlier check files | Working | `check*.md` and `recheck*.md` beside the findings they check |
 | How to start a fresh reader | Reference, step 7 | `stages/_shared/fresh-reader.md` |
 | What the fresh reader does | Reference, only when you are the fresh reader | `stages/02-parsing/references/coverage-check.md` |
+| The review page | Reference, step 9 | `stages/_shared/review-page.md` |
 | What to do in unusual cases | Reference, when a step sends you there | `stages/02-parsing/references/cases.md` |
 
 ## Process
@@ -26,11 +27,11 @@ You read one source that intake stored and write one findings file about it: a s
 In every run:
 
 - Only read `<storage>/01-intake/` and `<subject folder>/subject.md`.
-- Write only inside `<subject folder>/02-parsing/`, except for the temporary copy a correction uses.
-- Never change or delete a findings file that was there before this run, unless the owner asks you to correct, check or finish it.
+- Write only inside `<subject folder>/02-parsing/`, except for the review page, a draft of the next source and the temporary copy a correction uses.
+- Never change or delete an earlier run's findings file, unless the owner asks you to correct, check or finish it.
 - End every report with the line under "Copies that could not be parsed", even when you stop at an earlier step.
 
-1. **Find the subject folder** by following `setup/AGENTS.md` (Find the subject folder). Call it `<subject folder>`, and the folder that holds it `<storage>`. Read `## What it covers` and `## What to skip` in its `subject.md`; the owner's priorities there are for ranking, a later stage, and do not change what you take.
+1. **Find the subject folder** by following `setup/AGENTS.md` (Find the subject folder). Call it `<subject folder>`, and the folder that holds it `<storage>`. Read `## What it covers` and `## What to skip` in its `subject.md`; the owner's priorities there are for ranking and do not change what you take.
 2. **Choose the source** from its row in `<storage>/01-intake/INDEX.md`. When there is no row, or several, follow "Choosing the source" in `references/cases.md`.
 3. **Look for findings already there** in `<subject folder>/02-parsing/findings/<id>/`. If there are any, follow "Findings already there" in `references/cases.md`.
 4. **Read the source.** Open `sources/<id>/source.md`, then `check.md` if there is one, then the whole stored file named on the record's `File` line; for a web page that is `page.md`, never `page.html`. Follow "What the stored text lost" in `references/findings.md`. If the file is missing, is not `.md` or `.txt`, or holds no claim to take, follow "When a file cannot be used" in `references/cases.md`.
@@ -49,11 +50,12 @@ In every run:
    python3 -I stages/02-parsing/index/update_index.py <findings file>
    ```
 
-   Add `--replace` only when this run wrote or finished a newer file than the one the row names, or when the owner asks to point the row at another file. Never add it for a correction or for the owner's review. On exit code 1 it left the row alone: give the owner its message, and edit `INDEX.md` yourself only to remove a row they tell you to. On exit code 2 it did not run: correct what its message names.
-9. **Report** to the owner:
+   Add `--replace` only when this run wrote or finished a newer file than the one the row names, or the owner asks to point the row elsewhere. Never add it for a correction or for the owner's review. On exit code 1 it left the row alone: give the owner its message, and edit `INDEX.md` yourself only to remove a row they tell you to. On exit code 2 it did not run: correct what its message names.
+9. **Build the review page,** as `stages/_shared/review-page.md` says, then **report**:
    - the findings path, the number of claims and the quote check's last line;
-   - the check file's path and first line, the number of passes, each reader's model and how it was started, and how many claims were added, how many corrected and how many suggestions turned down;
-   - which copy was read when there were several, and anything the stored text seemed to be missing.
+   - the check file's path and first line, the number of passes, each reader's model and how it was started, and how many claims were added, claims corrected and suggestions turned down;
+   - which of several copies was read, and anything the stored text seemed to be missing;
+   - the review page's path.
 
    Ask them to review it as `## Check` says.
 
@@ -61,11 +63,11 @@ When the owner asks for corrections, make them in a temporary copy of the findin
 
 ## Several sources at once
 
-When the owner names several sources in one request, parse only those. For "all the new ones", follow that section of `references/cases.md`. Before parsing the first, say how many there are and that each can take up to three fresh readers, then go on without waiting.
+When the owner names several sources, parse only those. For "all the new ones", follow that section of `references/cases.md`. Before parsing the first, say how many there are and that each can take up to three fresh readers, then go on without waiting.
 
-Do steps 2 to 8 for one source at a time, its coverage check included, finishing each before the next, so that a run that stops leaves whole results. While a fresh reader works, you may draft the next source's findings outside the storage folder. A source that cannot be parsed or needs the owner's answer waits; go on to the next.
+Do steps 2 to 8 for one source at a time, finishing each before the next, so a run that stops leaves whole results. While a fresh reader works, you may draft the next source's findings outside the storage folder. A source that cannot be parsed or needs the owner's answer waits; go on.
 
-Report once: a table with one row per named source, giving its findings path, number of claims and check verdict, or why it was not parsed. Under it, put the rest of what step 9 asks for, by source, and every question for the owner.
+Then build the review page and report, each once: a table row per named source, with its findings path, number of claims and check verdict, or why it was not parsed. Under it, by source, put the rest step 9 asks for, and every question for the owner.
 
 When the owner also asked what to explore, ask nothing now: go on to `stages/03-ranking/CONTEXT.md`, and report once, as its "With intake or parsing in the same request" says. If this stage is the first of that request, that section comes before anything is parsed.
 
@@ -95,13 +97,13 @@ When the owner also asked what to explore, ask nothing now: go on to `stages/03-
 
 ## Copies that could not be parsed
 
-Once everything else is done, list the folders in `<storage>/01-intake/failed/` and end the report with one line naming each of them. This example is invented:
+Once everything else is done, list the folders in `<storage>/01-intake/failed/` and end the report with one line naming each of them. For example:
 
 ```text
 2 stored copies could not be parsed because intake has not passed them: web-2026-12-18-example, yt-INVENTEDvid
 ```
 
-With no folder there, or no `failed/` folder, leave the line out.
+With none there, leave the line out.
 
 ## Outputs
 
@@ -120,15 +122,17 @@ All in the storage folder, never in this repository:
 
 ## Check
 
-The owner reads each claim beside its quote and confirms that the quote supports the claim and the claim is worth keeping. The quote check in step 6 cannot judge either: it shows only that the source says the words. They read the check file beside the claims, starting with the suggestions turned down and why. A first line starting with `fail` does not stop the review: it means the list of claims may be incomplete, and the owner may ask for another coverage check.
+The owner reads each claim beside its quote and confirms that the quote supports it and it is worth keeping. The quote check in step 6 cannot judge either: it shows only that the source says the words. They read the check file beside the claims, starting with the suggestions turned down and why. A first line starting with `fail` does not stop the review: it means the list of claims may be incomplete, and the owner may ask for another coverage check.
 
 Ranking may use a findings file as soon as its index row exists. The owner's review can come before or after, and only a rejection takes the file out of use. When the index script leaves the row alone because it names another file, say so: ranking does not read the file they reviewed.
+
+After recording any of these, build the review page again.
 
 | Result | What it means |
 | --- | --- |
 | The owner accepts the findings | Nothing changes, unless its row is marked ` (rejected)`: then do step 8 with `--accept` |
 | The owner asks for corrections | Make them as Process says; the row stays, since its quotes still pass |
-| The owner rejects the findings | Do step 8 with `--reject`, which marks the row so that ranking skips it. Then ask whether to parse the source again or leave it, and change nothing else until they answer |
+| The owner rejects the findings | Do step 8 with `--reject`, which marks the row so that ranking skips it. Then ask whether to parse the source again, and change nothing else until they answer |
 
 ## Find findings
 

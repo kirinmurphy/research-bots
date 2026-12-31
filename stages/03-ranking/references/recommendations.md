@@ -1,6 +1,6 @@
 # Recommendation files
 
-One file for each recommendation, kept across runs, so that a later run knows what the owner chose or declined. Every Explore entry has one. A quick check gets one only when the owner chooses or declines it, written from its line in the shortlist and the claims that line names.
+One file for each recommendation, kept across runs, so that a later run knows what the owner chose or declined. Every Explore entry has one. A quick check gets one only when the owner chooses or declines it, written from its line in the shortlist and its topic's claims in the reasoning file of the same name. A shortlist with no reasoning file names the claims itself.
 
 ## The file
 
@@ -10,12 +10,14 @@ One file for each recommendation, kept across runs, so that a later run knows wh
 # Move courier polling to a jobs table
 
 - Target: project: parcel-tracker
+- Type: practice to change
 - Status: suggested
 - Procedure: research-bots@<short commit>
 
 ## Where this comes from
 
 - **The sources say:** one video says a Postgres jobs table can take a team that already runs Postgres a long way.
+- **Sources disagree:** none found in reasoning/2026-12-28.md
 - **Your project shows:** polling causes most of the 4,100 daily requests, and Postgres is already there.
 - **The agent added:** start with courier polling. The video names no first use.
 - **What decided its rank:** your request count, more than the video.
@@ -46,9 +48,10 @@ Move one courier to a jobs table on a test copy. Stop if requests do not fall by
 | Part | Rule |
 | --- | --- |
 | `Target` | Its kind, then its name: `project: ` and the project's profile name |
+| `Type` | `tool to try`, `practice to change` or `experiment to run`, as "Types" below says |
 | `Status` | `suggested`, `chosen`, `declined` or `done` |
 | `Procedure` | As in the shortlist, for the last run that changed the file |
-| `## Where this comes from` | Five lines, in the order shown, so that the owner sees at once how much of the idea is research and how much is yours. The next table says what goes in each |
+| `## Where this comes from` | Six lines, in the order shown, so that the owner sees at once how much of the idea is research and how much is yours. The next table says what goes in each |
 | `## Claims` | The claims the recommendation rests on, at least one and about five at most. Each line gives the source id, the findings file's name, the claim number and the claim, with one of its quotes under it, all copied exactly from the findings file |
 | `## Checked online` | One line for each fact, as "The short online check" in `references/shortlist.md` says |
 | `## Cost and traps` | What the first step takes, what running it costs, and what is easy to get wrong |
@@ -58,10 +61,23 @@ Move one courier to a jobs table on a test copy. Stop if requests do not fall by
 | Line | Rule |
 | --- | --- |
 | The sources say | Only what the claims below say, and how many separate sources say it. Name one that argues against the idea, and advice the online check found outdated |
+| Sources disagree | One line for each disagreement in this run that affects the idea: its number, the reasoning file, the label, the question, and the side this idea is on. For example: `D1 in reasoning/2027-01-10.md, depends. Should delivery alerts be sent in batches? This idea is on Yes, for routine updates.` Write `both` for an idea on both sides. With none, `none found in reasoning/<name>.md`. For a run with no reasoning file, `not recorded for shortlists/<name>.md` |
 | Your project shows | The goal, measurement or open work it bears on, with the figure. Write `nothing measured` when no figure supports it |
-| The agent added | Every step from those two to the recommendation that neither one states: a new use, a different number, an assumption that a problem happens here too. When the sources do not recommend the recommendation itself, say so. Write `nothing` only when a source recommends exactly this |
-| What decided its rank | Which of the three above counted most. When it is what you added, say that plainly |
+| The agent added | Every step from what the sources say and your project shows to the recommendation that neither one states: a new use, a different number, an assumption that a problem happens here too. When the sources do not recommend the recommendation itself, say so. Write `nothing` only when a source recommends exactly this |
+| What decided its rank | Which counted most: the sources, your project or what you added. When it is what you added, say that plainly |
 | Past decisions | What "Look for past decisions" in `references/shortlist.md` asks for |
+
+## Types
+
+The type says what the owner would have if the idea works out. Give one to every Explore entry, and to a quick check when its file is written.
+
+| Type | What the owner would have |
+| --- | --- |
+| `tool to try` | A named tool, protocol or convention from outside that the project does not use yet |
+| `practice to change` | A different way of working or building with what is already there |
+| `experiment to run` | An answer that decides something, with nothing adopted yet |
+
+Every first step is a test, so that alone does not make an experiment: ask what a good result leads to. When two fit, take the first in the table. A file without a type gets one when it is next suggested; one the owner has decided on stays without.
 
 ## Statuses
 
@@ -89,7 +105,7 @@ Before using a `suggested` file again, look at each source it cites in the parsi
 - **Parsed again since:** copy its claims afresh from the findings file the row names now, and drop one that is no longer there.
 - **Marked ` (rejected)`:** drop its claims.
 
-If that would leave none, keep them, do not suggest the idea, and add a History line saying why.
+If that would leave none, keep them, do not suggest the idea, and add the History line `<date>: not suggested: <why>`.
 
 ## What may change
 

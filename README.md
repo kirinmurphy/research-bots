@@ -10,7 +10,7 @@ You need an agent tool that can read files and run commands, and [pipx](https://
 
 1. Choose a storage folder for your content, outside this repository: a Git repository, a Google Drive or Dropbox folder synced to your computer, or a plain folder.
 2. Open this repository (not the storage folder) in your agent tool and ask, for example: "Take in https://www.youtube.com/watch?v=VIDEO_ID". The first time, it asks for your storage folder, and remembers it.
-3. Open `viewer.html` in your storage folder to read what was stored.
+3. Open `viewer.html` in your storage folder. It shows what was stored and what waits for you. As you go on, it also links each source to its claims, the ideas they led to, the research and what you decided.
 4. Ask for the next step in your own words:
 
    | Ask | You get |
@@ -41,6 +41,8 @@ Your content stays in your storage folder; this repository holds only the workfl
 | Topic | A decision worth thinking about that claims from one or more sources bear on, such as whether to add a job queue |
 | Recommendation | One idea to explore for one project, with its reason and first step. Stored research answers name it on their `Suggestion` line |
 | Shortlist | The page one ranking run writes: its recommendations in order, quick checks, and what it left out or found already decided |
+| Reasoning file | How one ranking run got to its shortlist: what the sources say together, where every claim went, how the ideas compare and what moved since the last run |
+| Disagreement | Claims in two sources that cannot both be followed, or cannot both be true, as they are stated. Every idea it affects says so |
 | Answer | The page research writes about one question |
 
 ## Find your way around

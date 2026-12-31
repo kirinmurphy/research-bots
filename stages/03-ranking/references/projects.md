@@ -55,7 +55,7 @@ A profile is a short file about one project the owner wants to apply findings to
 
 Do this at the start of every run, without asking the owner:
 
-1. Fetch in the project, as "Commands you may run in a project" in `stages/_shared/projects-and-web-pages.md` says, so that plans on a branch are current. If it fails, carry on with what is there and say in the report how old it is, or whether `git ls-remote` shows that it is current.
+1. In a project kept in Git, fetch, as "Commands you may run in a project" in `stages/_shared/projects-and-web-pages.md` says, so that plans on a branch are current. If it fails, carry on with what is there and say in the report how old it is, or whether `git ls-remote` shows that it is current.
 2. Check that `Open work is in` and `Decisions are in` still name where the project keeps them, and correct a place that moved. If you cannot find the new place, say so in the report. Then read the goals again and correct `## Goals` where they changed.
 3. Run each command under `## Measurements` again and write the new value with today's date. If one fails, keep the old value with its date and say so in the report. If it now covers clearly more or less than before, say that the two values cannot be compared, and do not call the change an improvement.
 4. Set `Updated` to today.

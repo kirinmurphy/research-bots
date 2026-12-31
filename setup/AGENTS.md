@@ -19,7 +19,7 @@ All settings are in one file, `~/.config/research-bots/settings.yml`, shaped lik
 
 ## Find the subject folder
 
-A subject is one research domain. Each has its own folder in the storage folder, holding a subject file, `subject.md`, that says what the subject covers, and its findings, recommendations and answers. Every stage after intake starts from that folder and writes only inside it.
+A subject is one research domain. Each has its own folder in the storage folder, holding a subject file, `subject.md`, that says what the subject covers, and its findings, recommendations and answers. Every stage after intake starts from that folder and writes only inside it, apart from the review page, `<storage>/viewer.html`.
 
 Stored sources belong to no subject: they are in `<storage>/01-intake/`, and any subject can parse any of them. A request that only takes in, finds or shows sources needs no subject, so choose none and ask for none.
 
@@ -61,5 +61,5 @@ Ask the owner one question at a time, and write nothing until they answer.
 
 1. **Storage folder.** Ask where sources and findings should be stored. It must be outside this repository. Any folder works: a Git repository, a Google Drive or Dropbox folder synced to this computer, or a plain local folder; suggest one with a backup or history if the content matters.
 2. Show the owner the file you will write, based on `setup/settings.example.yml`, and write it to `~/.config/research-bots/settings.yml` once they agree. Create the folder they named if it does not exist and they agree.
-3. If the storage folder is a Git repository, add `viewer.html` and `.viewer.html.*.partial` to its `.gitignore`. Intake builds that page from the stored sources, so keeping it in history would save everything twice; the second line covers the file a build writes the page to first, which an interrupted build can leave behind.
+3. If the storage folder is a Git repository, add `viewer.html` and `.viewer.html.*.partial` to its `.gitignore`. Every stage builds that page from what is stored, so keeping it in history would save everything twice; the second line covers the file a build writes the page to first, which an interrupted build can leave behind.
 4. Go back to the action that needed the settings.

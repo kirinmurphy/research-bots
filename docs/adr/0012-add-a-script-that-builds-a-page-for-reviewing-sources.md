@@ -1,6 +1,6 @@
 # 0012. Add a script that builds a page for reviewing sources
 
-- Status: Accepted; amended by [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md), [0014](0014-keep-scripts-that-several-stages-use-in-tools.md) and [0018](0018-build-one-review-page-for-all-subjects.md)
+- Status: Accepted; amended by [0013](0013-check-each-source-with-a-script-before-it-counts-as-stored.md), [0014](0014-keep-scripts-that-several-stages-use-in-tools.md), [0018](0018-build-one-review-page-for-all-subjects.md) and [0031](0031-show-every-stage-on-the-review-page-and-work-out-its-links-when-it-is-built.md)
 - Date: 2026-12-16
 
 ## Context

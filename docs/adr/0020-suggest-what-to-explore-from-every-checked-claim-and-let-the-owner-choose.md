@@ -1,6 +1,6 @@
 # 0020. Suggest what to explore from every checked claim and let the owner choose
 
-- Status: Accepted
+- Status: Accepted; amended by [0030](0030-record-how-each-ranking-run-reached-its-list-and-check-it-with-a-script.md)
 - Date: 2026-12-28
 - Amends: [0009](0009-shape-stages-as-numbered-folders-with-input-process-and-output-contracts.md) (the owner reviews each output before the next stage uses it), [0016](0016-parse-each-source-into-one-findings-file-whose-quotes-are-their-own-pointers.md) (what a later stage may use, and what a rejection does to the index row)
 
