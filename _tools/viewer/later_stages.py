@@ -241,13 +241,17 @@ class Subject:
         return FILE_LINK.sub(replace, text)
 
     def names_stored_file(self, target, stored, where, is_link):
-        """Whether target is the place this subject keeps such a file.
+        """Whether target is the place this subject keeps such a file, and the file is there.
 
         A link starts from the folder of the file it stands in. A path in the text starts from the
         subject folder or its stage's, unless it begins with "../".
         """
         folder, name = stored.groups()
         path = self.path(STAGE_OF_FOLDER[folder], folder, name)
+        # A run has a page when only one of its two files is there, so the page alone does not show that this one is.
+        kept = {"shortlists": self.shortlists, "reasoning": self.reasonings, "recommendations": self.ideas, "answers": self.answers}
+        if name not in kept[folder] and path not in self.unreadable:
+            return False
         if is_link or target.startswith("../"):
             return os.path.normpath(where.parent / target) == os.path.normpath(path)
         return target in (f"{folder}/{name}.md", f"{STAGE_OF_FOLDER[folder]}/{folder}/{name}.md")

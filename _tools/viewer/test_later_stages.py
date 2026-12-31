@@ -320,6 +320,16 @@ class LaterStagesTest(unittest.TestCase):
                 text = self.item("research", "jobs-table", page=page)["blocks"][0]["text"]
                 self.assertEqual((idea_address in text, "leads nowhere" in text, len(page["broken"])), (leads, not leads, int(not leads)))
 
+    def test_a_link_to_the_file_a_run_lacks_leads_nowhere_although_the_run_has_a_page(self):
+        (self.subject / f"03-ranking/shortlists/{RUN}.md").unlink()
+        for folder, run, leads in (("reasoning", EARLIER, False), ("shortlists", EARLIER, True),
+                                   ("reasoning", RUN, True), ("shortlists", RUN, False)):
+            with self.subTest(folder=folder, run=run):
+                self.write("04-research/answers/jobs-table.md", ANSWER.replace("Yes.", f"[x](../../03-ranking/{folder}/{run}.md)"))
+                page = self.load()
+                text = self.item("research", "jobs-table", page=page)["blocks"][0]["text"]
+                self.assertEqual((f"/runs/{run}" in text, len(page["broken"])), (leads, int(not leads)))
+
     # Findings files and subjects
 
     def test_a_claim_number_used_twice_is_named_and_neither_claim_is_shown(self):
