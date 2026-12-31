@@ -541,6 +541,10 @@ Decided while building, on 2026-12-30:
 - [x] Intake's "Several sources at once" lost its page build when the build moved to step 9 — fixed (10efdf3)
 - [x] A run does not link to a quick check whose file was written after it — fixed (71c91a9)
 - [x] CodeRabbit's 12 comments on pull request 27, all minor: names, links and numbers the check or the page let through, reopened ideas missing from what waits, and two stages that could report without building the page — fixed (f62944a, dd56596)
+- [x] An idea reopened and then left on the day its shortlist was settled kept showing as waiting — fixed in review, after the merge (3f2c6a3, follow-up pull request)
+- [x] A History line naming a run with a number too long to convert stopped the whole page build on newer Python — fixed in review, after the merge (3f2c6a3)
+- [x] The reasoning check accepted a disagreement label with no condition, change or next step — fixed in review, after the merge (3f2c6a3)
+- [x] Ranking's contract did not list step 9 as reading the disagreement rules — fixed in review, after the merge (3f2c6a3)
 
 ### Verification
 
@@ -549,3 +553,13 @@ Decided while building, on 2026-12-30:
 - Pass 2 at 10efdf3: 1 actionable finding and 1 note, no blocking. Both fixed in 71c91a9
 - Validation: clean on pass 3 at 71c91a9 (fresh-context subagent), with one note left as it is: the check does not notice a topic that leaves out the short name of a file its shortlist line links
 - After CodeRabbit's review: affected suites, the repository check and CI passed at dd56596, the trial run still places all 312 claims, and its page has no link that leads nowhere. CodeRabbit confirmed every fix; no fresh-context pass was run on them
+- This review started after pull request 27 merged on 2026-12-30 as 6aeda5a, whose content is identical to dd56596. Its fixes are on the branch fix-waiting-list-and-long-run-names, outside this plan's branch
+- CI passed at dd56596: test (3.9), test (3.13) and ruff. The full tests and repository check also passed there locally
+- Review pass at dd56596 (fresh-context subagent): 2 actionable findings and 2 notes, no blocking. All fixed in 3f2c6a3
+- Browser check in that pass, on an invented page: every item address opened, source to decision and back worked by links and by Back, an unknown address showed the overview with a message, and nothing was requested from the network. Phone width and dark mode were looked at. Full keyboard use and light mode were not
+
+### Result
+
+- Status: pending
+- Reviewed implementation commit: dd5659609da8df10d5158f2e5996c357ebb336ba
+- Base commit: 9088a9f99165c4511fd876f5504d1041469f46d9
