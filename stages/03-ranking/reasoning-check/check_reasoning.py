@@ -251,6 +251,8 @@ def disagreement_problems(run):
     for found in run.reasoning.disagreements:
         if found.label not in LABELS:
             problems.append(f'{found.number}: "{found.label}" is not a label. Use {listing(LABELS, "or")}')
+        elif not found.detail:
+            problems.append(f'{found.number}: "{found.label}" needs the text that references/reasoning.md asks for after it')
         problems += [f"{found.number}: side {name} has no claims" for name, claims in found.sides.items() if not claims]
         for number, topic in topics.items():
             holds = {*topic.claims_for, *topic.claims_against}

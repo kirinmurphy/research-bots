@@ -62,6 +62,8 @@ Each entry says what changed for someone using or developing the project, in one
 
 ### Fixed
 
+- The review page stops asking about an idea you reopened and then left, and is still built when a recommendation names a run with an impossibly long number.
+- The reasoning check refuses a disagreement whose label has nothing after it.
 - Intake says how to run the transcript tool, and read its version, in a sandbox that hides certificate files or blocks `pipx`'s log ([PR 21](https://github.com/kirinmurphy/research-bots/pull/21)).
 - When a fresh reader has written nothing after a few minutes, you may be asked to look for a permission request it is waiting on ([PR 21](https://github.com/kirinmurphy/research-bots/pull/21)).
 - The quote check exits with 2 when it could not run, such as for a mistyped path, as intake's checks do. Before, it exited with 1, which tells the agent to correct the findings ([PR 20](https://github.com/kirinmurphy/research-bots/pull/20)).

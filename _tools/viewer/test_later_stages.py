@@ -352,13 +352,15 @@ class LaterStagesTest(unittest.TestCase):
                                (f"03-ranking/shortlists/{RUN}.md", "not yet", f"not yet; left: {long}"),
                                (f"03-ranking/reasoning/{RUN}.md", f"{PAGE} 1 | {VIDEO} 2", f"{PAGE} {long} | {VIDEO} 2"),
                                ("03-ranking/recommendations/batch-alerts.md", "claim 1", f"claim {long}"),
+                               ("03-ranking/recommendations/batch-alerts.md", "## History\n",
+                                f"## History\n\n- {RUN}: suggested in shortlists/{RUN}-{long}.md\n"),
                                (f"02-parsing/findings/{PAGE}/findings.md", "### 2.", f"### {long}.")):
             with self.subTest(path=path, old=old):
                 before = (self.subject / path).read_text(encoding="utf-8")
                 file = self.change(path, old, new)
                 page = self.load()
                 if "left:" not in new:
-                    self.assertIn(str(file), [problem["path"] for problem in page["problems"]])
+                    self.assertIn(str(file), [each["path"] for each in page["problems"] + page["broken"]])
                 self.assertEqual(self.item("claims", PAGE, "findings.md", 1, page=page)["quotes"][0]["text"], "Batch them.")
                 self.assertEqual(len(self.item("claims", PAGE, "findings.md", 1, page=page)["quotes"]), 1)
                 self.write(path, before)
@@ -449,6 +451,7 @@ class LaterStagesTest(unittest.TestCase):
         for history, waits in ((["2027-01-12: reopened: there is time now"], True),
                                (["2027-01-11: reopened: a mistake"], True),
                                (["2027-01-10: reopened: before it was settled"], False),
+                               (["2027-01-11: reopened: a mistake", "2027-01-11: left"], False),
                                (["2027-01-12: reopened: there is time now", "2027-01-13: suggested in shortlists/2027-01-13.md"], False)):
             with self.subTest(history):
                 self.write("03-ranking/recommendations/batch-alerts.md", idea(
