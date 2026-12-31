@@ -27,6 +27,7 @@ from ranking import (
     SECTION_OF,
     SOURCES,
     STATUSES,
+    TOGETHER,
     TYPES,
     UNPLACED,
     UNREAD_ENTRY,
@@ -36,6 +37,7 @@ from ranking import (
     read_reasoning,
     read_recommendation,
     read_shortlist,
+    references,
     repeated,
     run_order,
     side_of,
@@ -69,8 +71,8 @@ def main(argv):
         return 2
     try:
         run, problems = load_run(Path(argv[0]).expanduser(), argv[1])
-        claims = stored_claims(run)
-        problems += check(run, claims)
+        claims, unread = stored_claims(run)
+        problems += unread + check(run, claims)
     except CannotRun as error:
         say(f"The check did not run: {error}", sys.stderr)
         return 2
@@ -94,6 +96,7 @@ def check(run, claims):
         *claim_problems(run, claims),
         *topic_problems(run),
         *disagreement_problems(run),
+        *summary_problems(run),
         *comparison_problems(run),
         *move_problems(run),
     ]
@@ -136,13 +139,18 @@ def read_needed(path):
 
 
 def stored_claims(run):
-    """The claim numbers in each findings file the run read, by source. A source whose file is gone is left out."""
-    claims = {}
+    """The claim numbers in each findings file the run read, by source, and the claims whose number cannot be used.
+
+    A source whose file is gone is left out.
+    """
+    claims, problems = {}, []
     for source, file in run.reasoning.sources.items():
         path = run.folder / "02-parsing" / "findings" / source / file
         if path.is_file():
-            claims[source] = {claim.number for claim in read_whole_claims(read_needed(path))}
-    return claims
+            found, unread = read_whole_claims(read_needed(path))
+            claims[source] = {claim.number for claim in found}
+            problems += [f"{source}, {file}: {problem}" for problem in unread]
+    return claims, problems
 
 
 def recommendation(run, idea):
@@ -261,6 +269,12 @@ def disagreement_problems(run):
     return problems
 
 
+def summary_problems(run):
+    known = {each.number for each in [*run.reasoning.topics, *run.reasoning.disagreements]}
+    return [f"{TOGETHER} names {name}, but there is no such {'topic' if name.startswith('T') else 'disagreement'}"
+            for name in references(run.reasoning.sections.get(TOGETHER, [])) if name not in known]
+
+
 def side_from_claims(topic, disagreement):
     sides = [name for name, claims in disagreement.sides.items() if {*topic.claims_for} & {*claims}]
     return sides[0] if len(sides) == 1 else BOTH
@@ -282,8 +296,10 @@ def comparison_problems(run):
 def move_problems(run):
     moves = run.reasoning.moves
     wanted = dict.fromkeys([*explored(run), *(entry.idea for entry in run.earlier.explore)]) if run.earlier else ()
+    known = {*wanted, *(topic.idea for topic in run.reasoning.topics)}
     return [
         *(f"{idea} is missing from {MOVES}" for idea in wanted if idea not in moves),
+        *(f"{idea} is under {MOVES}, but is no idea of this run or the one before" for idea in moves if idea not in known),
         *(f'{idea}: "{cause}" is not a cause. Use {listing(CAUSES, "or")}' for idea, (cause, _) in moves.items()
           if cause not in CAUSES),
     ]
@@ -326,6 +342,8 @@ def disagreement_line_problems(run, idea, file, topics):
             problems.append(f"{idea}.md: its Sources disagree line does not name reasoning/{run.name}.md: {line}")
         elif one:
             number, _, label, rest = one.groups()
+            if number in named:
+                problems.append(f"{idea}.md has more than one Sources disagree line for {number}")
             named[number] = (label, side_in(rest, run, number))
     if problems:
         return problems
@@ -392,16 +410,19 @@ def read_entries(run):
 
 
 def misplaced_ideas(run, section, line, own):
-    """An idea the line links must be its topics' own. A line with no topic may link one this run put in the same group."""
+    """An idea the line links must be its topics' own. A line without one may link any idea this run put in no other group."""
     linked = dict.fromkeys(re.findall(r"recommendations/([\w.-]+)\.md", line))
     ideas = {topic.idea for topic in own if topic.idea}
     if ideas:
         return [f"Shortlist: a line for {listing(topic.number for topic in own)} links {idea}, which is not its idea"
                 for idea in linked if idea not in ideas]
-    return [f"Shortlist: {idea} is under {section}; the reasoning file puts it under {SECTION_OF[topic.group]}"
-            for idea in linked
-            for topic in topics_of(run.reasoning.topics, idea)[:1]
-            if topic.group and SECTION_OF[topic.group] != section]
+    missing = [f"Shortlist: a line under {section} links {idea}, but there is no recommendation file {idea}.md"
+               for idea in linked if recommendation(run, idea) is None]
+    return missing + [
+        f"Shortlist: {idea} is under {section}; the reasoning file puts it under {SECTION_OF[topic.group]}"
+        for idea in linked
+        for topic in topics_of(run.reasoning.topics, idea)[:1]
+        if topic.group and SECTION_OF[topic.group] != section]
 
 
 def place_problems(run, entries):

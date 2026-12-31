@@ -243,7 +243,7 @@ function markedText(content, quotes) {
     if (end <= at) continue;
     box.append(content.slice(at, Math.max(at, start)));
     box.append(el('mark', {textContent: content.slice(Math.max(at, start), end)}));
-    box.lastChild.dataset.start = start; at = end;
+    box.lastChild.dataset.start = Math.max(at, start); at = end;
   }
   box.append(content.slice(at));
   return box;

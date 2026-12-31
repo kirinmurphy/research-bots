@@ -65,9 +65,9 @@ When the owner asks for corrections, make them in a temporary copy of the findin
 
 When the owner names several sources, parse only those. For "all the new ones", follow that section of `references/cases.md`. Before parsing the first, say how many there are and that each can take up to three fresh readers, then go on without waiting.
 
-Do steps 2 to 8 for one source at a time, finishing each before the next, so a run that stops leaves whole results. While a fresh reader works, you may draft the next source's findings outside the storage folder. A source that cannot be parsed or needs the owner's answer waits; go on to the next.
+Do steps 2 to 8 for one source at a time, finishing each before the next, so a run that stops leaves whole results. While a fresh reader works, you may draft the next source's findings outside the storage folder. A source that cannot be parsed or needs the owner's answer waits; go on.
 
-Report once: a table with one row per named source, giving its findings path, number of claims and check verdict, or why it was not parsed. Under it, put the rest of what step 9 asks for, by source, and every question for the owner.
+Then build the review page and report, each once: a table row per named source, with its findings path, number of claims and check verdict, or why it was not parsed. Under it, by source, put the rest step 9 asks for, and every question for the owner.
 
 When the owner also asked what to explore, ask nothing now: go on to `stages/03-ranking/CONTEXT.md`, and report once, as its "With intake or parsing in the same request" says. If this stage is the first of that request, that section comes before anything is parsed.
 

@@ -69,7 +69,7 @@ Keep every heading, and write a claim as its source's id and number, with `;` be
 | --- | --- |
 | `Procedure` | As in the shortlist |
 | `Compared with` | The name of the newest earlier shortlist, or `none` on a subject's first run |
-| What the sources say together | Three to seven lines, each marked `Agree`, `Disagree` or `Only one source`, and naming its topics or disagreements. Sources by the same speaker or with the same origin count as one |
+| What the sources say together | Three to seven lines, each marked `Agree`, `Disagree` or `Only one source`, and naming its topics or disagreements in brackets. Sources by the same speaker or with the same origin count as one |
 | Where sources disagree | One heading for each disagreement, as "Disagreements" below says. With none, `- None found.` |
 | Topics | One row for each topic and project, so a topic that fits two projects has two rows. The next table lists what `Where it went` can say. `Claims against` argue against the idea. `Claims on method` only say how to do or test it. Several topics may name the same recommendation |
 | Claims in no topic | Claims that suggest no decision to anyone, grouped under a few shared reasons. One that suggests a decision no project needs belongs to a `No match` topic instead. When the owner named only some projects, a claim that bears only on another one goes here, under the reason `For a project not in this run`. With none, `- None.` |

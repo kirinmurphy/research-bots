@@ -4,11 +4,12 @@ A module for other scripts, not a command; records.py says how a script adds thi
 stages/02-parsing/references/findings.md describes the findings file.
 """
 import re
-from collections import namedtuple
+from collections import Counter, namedtuple
 from functools import lru_cache
 
 CLAIMS_HEADING = "## Claims"
-CLAIM_HEADING = re.compile(r"### (\d+)\. \S")
+# Python refuses to convert a number of thousands of digits, so a longer one is a heading that cannot be read.
+CLAIM_HEADING = re.compile(r"### (\d{1,9})\. \S")
 QUOTE_FIELD = "- Quote:"
 CLAIM_FIELDS = (QUOTE_FIELD, "- Section:", "- Kind:", "- Evidence offered:", "- Status:")
 QUOTE_MARKS = "\"\u201c\u201d"
@@ -63,11 +64,12 @@ def read_claims(findings_text):
 
 
 def read_whole_claims(findings_text):
-    """Every claim with its wording and fields, for showing rather than checking.
+    """Every claim with its wording and fields, for showing rather than checking, and what is wrong with their numbers.
 
     It keeps any "- Name: value" line, known or not, so that a newer shape of claim is shown too.
+    A claim without a number of its own is left out, because nothing can refer to it.
     """
-    claims, in_claims = [], False
+    claims, problems, in_claims = [], [], False
     for line in findings_text.splitlines():
         if line.startswith("## "):
             in_claims = line.rstrip() == CLAIMS_HEADING
@@ -75,12 +77,18 @@ def read_whole_claims(findings_text):
         heading = CLAIM_HEADING.match(line) if in_claims else None
         if heading:
             claims.append(Claim(int(heading.group(1)), line[heading.end() - 1:].strip(), [], []))
+        elif in_claims and line.startswith("### "):
+            problems.append(f"Cannot read this claim heading: {line}")
+            claims.append(Claim(None, "", [], []))  # Takes the lines below it, which are not the claim before's.
         elif in_claims and claims and line.startswith(QUOTE_FIELD):
             quote, problem = read_quote(line[len(QUOTE_FIELD):])
             claims[-1].quotes.append(line[len(QUOTE_FIELD):].strip() if problem else quote)
         elif in_claims and claims and (field := ANY_FIELD.match(line)):
             claims[-1].fields.append((field.group(1), field.group(2).strip()))
-    return claims
+    uses = Counter(claim.number for claim in claims if claim.number is not None)
+    problems += [f"Claim {number}: the number is used more than once, so none of them can be shown"
+                 for number, count in uses.items() if count > 1]
+    return [claim for claim in claims if uses[claim.number] == 1], problems
 
 
 def read_quote(value):

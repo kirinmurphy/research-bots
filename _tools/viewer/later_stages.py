@@ -36,6 +36,7 @@ from ranking import (
     read_recommendation,
     read_sections,
     read_shortlist,
+    reopened_since,
     run_order,
     side_of,
     topics_of,
@@ -51,6 +52,7 @@ FILE_LINK = re.compile(
     r"|(?<![\w/(`\[])((?:\.\./)*(?:0\d-[a-z]+/)?(?:shortlists|reasoning|recommendations|answers)/[\w.-]+\.md)")
 STORED_FILE = re.compile(r"(shortlists|reasoning|recommendations|answers)/([\w.-]+)\.md$")
 VIEW_OF_FOLDER = {"shortlists": "runs", "reasoning": "runs", "recommendations": "ideas", "answers": "research"}
+STAGE_OF_FOLDER = {"shortlists": "03-ranking", "reasoning": "03-ranking", "recommendations": "03-ranking", "answers": "04-research"}
 NOT_A_DECISION = ("suggested", "not suggested", "first step rewritten")
 LABEL_WORDS = {
     "depends": "Both hold, under different conditions",
@@ -114,7 +116,7 @@ class Subject:
         self.parsing_index = folder / "02-parsing" / "INDEX.md"
         self.in_use, self.rejected = self.read_parsing_index()
         self.findings = self.read_findings()
-        self.name_findings_without_a_row()
+        self.compare_findings_with_the_index()
         ranking = folder / "03-ranking"
         self.reasonings = self.read_each(ranking / "reasoning", read_reasoning, RUN_NAME)
         self.shortlists = self.read_each(ranking / "shortlists", read_shortlist, RUN_NAME)
@@ -174,17 +176,24 @@ class Subject:
                 text = self.read(path)
                 if text is None:
                     continue
-                claims = {claim.number: claim for claim in read_whole_claims(text)}
-                if not claims:
+                claims, unread = read_whole_claims(text)
+                self.problems += [{"path": str(path), "reason": reason} for reason in unread]
+                if not claims and not unread:
                     self.problems.append({"path": str(path), "reason": "it holds no claims"})
-                findings[folder.name, path.name] = (read_fields(text.partition("\n## ")[0]), claims)
+                findings[folder.name, path.name] = (
+                    read_fields(text.partition("\n## ")[0]), {claim.number: claim for claim in claims})
         return findings
 
-    def name_findings_without_a_row(self):
-        """The overview counts what the index names, so stored findings it leaves out must not go unseen."""
-        if self.parsing_index not in self.unreadable:
-            self.problems += [{"path": str(self.folder / "02-parsing" / "findings" / source), "reason": "parsing's index has no row for it"}
-                              for source in dict.fromkeys(source for source, _ in self.findings) if source not in self.in_use]
+    def compare_findings_with_the_index(self):
+        """The overview counts what is both stored and in the index, so what only one of them has must not go unseen."""
+        if self.parsing_index in self.unreadable:
+            return
+        folder = self.folder / "02-parsing" / "findings"
+        self.problems += [{"path": str(folder / source), "reason": "parsing's index has no row for it"}
+                          for source in dict.fromkeys(source for source, _ in self.findings) if source not in self.in_use]
+        self.problems += [{"path": str(folder / source / file), "reason": "parsing's index names it, but there is no such findings file"}
+                          for source, file in self.in_use.items() if (source, file) not in self.findings
+                          and not {folder, folder / source, folder / source / file} & self.unreadable]
 
     # Links
 
@@ -224,9 +233,24 @@ class Subject:
             stored = STORED_FILE.search(target)
             if not stored:
                 return f"{label} ({target})"
-            found = self.link_to(VIEW_OF_FOLDER[stored.group(1)], stored.group(2), label, where)
+            if self.names_stored_file(target, stored, where, is_link=bool(match.group(2))):
+                found = self.link_to(VIEW_OF_FOLDER[stored.group(1)], stored.group(2), label, where)
+            else:
+                found = self.lost(where, target, label)
             return f"[{label}]({found['to']})" if found["to"] else f"{label} (this link leads nowhere: {target})"
         return FILE_LINK.sub(replace, text)
+
+    def names_stored_file(self, target, stored, where, is_link):
+        """Whether target is the place this subject keeps such a file.
+
+        A link starts from the folder of the file it stands in. A path in the text starts from the
+        subject folder or its stage's, unless it begins with "../".
+        """
+        folder, name = stored.groups()
+        path = self.path(STAGE_OF_FOLDER[folder], folder, name)
+        if is_link or target.startswith("../"):
+            return os.path.normpath(where.parent / target) == os.path.normpath(path)
+        return target in (f"{folder}/{name}.md", f"{STAGE_OF_FOLDER[folder]}/{folder}/{name}.md")
 
     def sections(self, path, sections, leave_out=()):
         return [{"kind": "text", "heading": heading, "text": self.with_links("\n".join(lines).strip(), path)}
@@ -521,9 +545,12 @@ class Subject:
         """What only the owner can settle, worked out from the files each time."""
         waiting, newest = [], self.newest()
         settled = self.shortlists[newest].fields.get("Settled", "") if newest else ""
-        for suggestion in [] if is_settled(settled) or not newest else self.explore(newest):
+        for suggestion in self.explore(newest):
             idea = self.ideas.get(suggestion.idea)
-            if idea and idea.fields.get("Status") == "suggested" and suggestion.position not in left_positions(settled):
+            if not idea or idea.fields.get("Status") != "suggested":
+                continue
+            # Settling a shortlist leaves every idea still suggested, except one the owner reopened since.
+            if reopened_since(idea, settled) if is_settled(settled) else suggestion.position not in left_positions(settled):
                 waiting.append(self.idea_link(suggestion.idea, "", f"Choose, decline or leave it: Explore {suggestion.position} of {newest}"))
         waiting += [{**self.answer_link(name, ""), "note": "Decide on this answer"}
                     for name, answer in self.answers.items() if answer["fields"].get("Status") == "ready"]

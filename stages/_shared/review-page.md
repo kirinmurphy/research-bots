@@ -12,7 +12,7 @@ python3 -I _tools/viewer/build_viewer.py <storage>
 
 | When | How often |
 | --- | --- |
-| A stage has finished its files and is about to report | Once for each report, however many sources or stages the request covers. A stage that hands over to another one leaves it to that stage |
+| A stage has finished its files and is about to report | Once for each report, however many sources or stages the request covers. A stage that hands over to another one leaves it to that stage. If that one stops before it builds the page, build it before you report |
 | A decision, or a correction to something the page shows, has been recorded | Once, after the last file it changes |
 | The owner asks to look at what is stored | Once, before you give them the path |
 

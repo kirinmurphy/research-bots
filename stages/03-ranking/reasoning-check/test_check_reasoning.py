@@ -314,6 +314,42 @@ class ReasoningCheckTest(unittest.TestCase):
         self.change("recommendations", "batch-alerts", ("is on Yes", "is on No"))
         self.assert_problems("D1 puts T2 on side No, but its Claims for put it on Yes")
 
+    # Names that lead nowhere.
+
+    def test_refuses_a_summary_that_names_no_topic_or_disagreement_of_the_run(self):
+        self.reason(("in batches (T2).", "in batches (T2, T999)."), ("annoys customers (D1)", "annoys customers (D9; T2)"))
+        expected = ("What the sources say together names T999, but there is no such topic", "names D9, but there is no such disagreement")
+        self.assert_problems(*expected)
+        self.write_shortlist()
+        self.assert_problems(*expected)
+
+    def test_refuses_a_move_of_an_idea_neither_run_has(self):
+        self.reason(("- batch-alerts: New source", "- phantom: Judged again: no new facts\n- batch-alerts: New source"))
+        self.assert_problems("phantom is under What moved, but is no idea of this run or the one before")
+
+    def test_refuses_two_lines_for_one_disagreement(self):
+        self.change("recommendations", "batch-alerts", (
+            f"- **Sources disagree:** {ON_YES}",
+            f"- **Sources disagree:** {ON_YES.replace('depends', 'unresolved')}\n- **Sources disagree:** {ON_YES}"))
+        self.assert_problems("batch-alerts.md has more than one Sources disagree line for D1")
+
+    def test_a_line_without_a_topic_may_link_only_an_idea_that_has_a_file(self):
+        self.write_shortlist(("No new evidence.", "See [file](../recommendations/hosted-queue.md)."))
+        self.assert_problems("a line under Already decided links hosted-queue, but there is no recommendation file hosted-queue.md")
+        self.write("recommendations", "hosted-queue", idea(("yt-INVENTEDvid", 6), status="declined"))
+        self.assert_complete()
+
+    def test_names_a_number_too_long_to_read_and_a_claim_number_used_twice(self):
+        long = "1" * 5000
+        self.reason(("web-invented-page 7 |", f"web-invented-page {long} |"))
+        self.assert_problems("T5: cannot read its Claims for", "No place for web-invented-page 7")
+        self.reason((f"web-invented-page {long} |", "web-invented-page 7 |"))
+        findings = self.subject / "02-parsing" / "findings" / "web-invented-page" / "findings.md"
+        text = findings.read_text(encoding="utf-8")
+        findings.write_text(text.replace("### 5. ", "### 4. "), encoding="utf-8")
+        self.assert_problems("web-invented-page, findings.md: Claim 4: the number is used more than once",
+                             "T4 names web-invented-page 4", "names web-invented-page 5")
+
     # The Explore entry's own file.
 
     def test_the_file_of_a_suggested_idea_names_this_runs_disagreements(self):

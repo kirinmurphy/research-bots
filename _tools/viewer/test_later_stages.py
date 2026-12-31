@@ -303,7 +303,55 @@ class LaterStagesTest(unittest.TestCase):
         self.assertEqual((lost["to"], lost["note"]), (None, "leads nowhere"))
         self.assertEqual(page["broken"], [{"path": str(path), "target": f"{PAGE}, findings.md, claim 9"}])
 
+    def test_a_link_leads_to_a_stored_file_only_when_it_names_that_files_place(self):
+        idea_address = "#/subjects/programming/ideas/jobs-table"
+        for target, leads in (("[x](../../03-ranking/recommendations/jobs-table.md)", True),
+                              ("[x](../../04-research/recommendations/jobs-table.md)", False),
+                              ("[x](../../../consulting/03-ranking/recommendations/jobs-table.md)", False),
+                              ("[x](recommendations/jobs-table.md)", False),
+                              ("recommendations/jobs-table.md", True),
+                              ("03-ranking/recommendations/jobs-table.md", True),
+                              ("04-research/recommendations/jobs-table.md", False),
+                              ("../../03-ranking/recommendations/jobs-table.md", True),
+                              ("../recommendations/jobs-table.md", False)):
+            with self.subTest(target):
+                self.write("04-research/answers/jobs-table.md", ANSWER.replace("Yes.", target))
+                page = self.load()
+                text = self.item("research", "jobs-table", page=page)["blocks"][0]["text"]
+                self.assertEqual((idea_address in text, "leads nowhere" in text, len(page["broken"])), (leads, not leads, int(not leads)))
+
     # Findings files and subjects
+
+    def test_a_claim_number_used_twice_is_named_and_neither_claim_is_shown(self):
+        file = self.change(f"02-parsing/findings/{PAGE}/findings.md", "### 2.", "### 1.")
+        page = self.load()
+        self.assertIn({"path": str(file), "reason": "Claim 1: the number is used more than once, so none of them can be shown"},
+                      page["problems"])
+        self.assertIn(f"{PAGE}, findings.md, claim 1", [lost["target"] for lost in page["broken"]])
+        self.assertNotIn(f"#/subjects/programming/claims/{PAGE}/findings.md/1", page["items"])
+
+    def test_names_findings_the_index_lists_that_are_not_stored(self):
+        file = self.subject / f"02-parsing/findings/{PAGE}/findings.md"
+        file.unlink()
+        self.assertEqual(self.load()["problems"], [
+            {"path": str(file), "reason": "parsing's index names it, but there is no such findings file"}])
+
+    def test_names_a_number_too_long_to_read_and_builds_the_rest(self):
+        long = "1" * 5000
+        for path, old, new in ((f"03-ranking/shortlists/{RUN}.md", "| 1 | Send", f"| {long} | Send"),
+                               (f"03-ranking/shortlists/{RUN}.md", "not yet", f"not yet; left: {long}"),
+                               (f"03-ranking/reasoning/{RUN}.md", f"{PAGE} 1 | {VIDEO} 2", f"{PAGE} {long} | {VIDEO} 2"),
+                               ("03-ranking/recommendations/batch-alerts.md", "claim 1", f"claim {long}"),
+                               (f"02-parsing/findings/{PAGE}/findings.md", "### 2.", f"### {long}.")):
+            with self.subTest(path=path, old=old):
+                before = (self.subject / path).read_text(encoding="utf-8")
+                file = self.change(path, old, new)
+                page = self.load()
+                if "left:" not in new:
+                    self.assertIn(str(file), [problem["path"] for problem in page["problems"]])
+                self.assertEqual(self.item("claims", PAGE, "findings.md", 1, page=page)["quotes"][0]["text"], "Batch them.")
+                self.assertEqual(len(self.item("claims", PAGE, "findings.md", 1, page=page)["quotes"]), 1)
+                self.write(path, before)
 
     def test_a_claim_number_is_read_with_the_findings_file_that_was_named(self):
         again = "findings-2027-01-05.md"
@@ -384,6 +432,18 @@ class LaterStagesTest(unittest.TestCase):
             with self.subTest(settled):
                 self.write(f"03-ranking/shortlists/{RUN}.md", SHORTLIST.replace("Settled: not yet", f"Settled: {settled}"))
                 self.assertEqual(self.waiting(), [])
+
+    def test_an_idea_reopened_after_its_shortlist_was_settled_waits_until_a_later_choice(self):
+        self.change(f"03-ranking/shortlists/{RUN}.md", "not yet", "2027-01-11")
+        declined = [f"{RUN}: suggested in shortlists/{RUN}.md", "2027-01-11: declined: too early"]
+        for history, waits in ((["2027-01-12: reopened: there is time now"], True),
+                               (["2027-01-11: reopened: a mistake"], True),
+                               (["2027-01-10: reopened: before it was settled"], False),
+                               (["2027-01-12: reopened: there is time now", "2027-01-13: suggested in shortlists/2027-01-13.md"], False)):
+            with self.subTest(history):
+                self.write("03-ranking/recommendations/batch-alerts.md", idea(
+                    "Send alerts in batches", (PAGE, "findings.md", 1), history=declined + history))
+                self.assertEqual([text for text, _ in self.waiting()], ["Send alerts in batches"] if waits else [])
 
     def test_a_ready_answer_and_a_chosen_idea_without_research_wait(self):
         self.change(f"03-ranking/shortlists/{RUN}.md", "not yet", "2027-01-11")

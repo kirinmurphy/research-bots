@@ -3,6 +3,7 @@ import json
 import os
 import re
 import resource
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -70,6 +71,19 @@ class BuildViewerTest(unittest.TestCase):
 
     def stored_files(self):
         return {p: p.read_bytes() for p in self.storage.rglob("*") if p.is_file()}
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node to run the page's script")
+    def test_each_mark_starts_where_its_own_text_does_when_quotes_overlap(self):
+        template = SCRIPT.with_name("template.html").read_text(encoding="utf-8")
+        marked_text = re.search(r"^function markedText.*?^}", template, re.MULTILINE | re.DOTALL).group()
+        script = """
+const el = (tag, props) => ({tag, dataset: {}, kids: [], ...props, append(kid) { this.kids.push(kid); this.lastChild = kid; }});
+""" + marked_text + """
+const box = markedText("Batch them. Retry failures. End.", [{at: [0, 11]}, {at: [0, 27]}, {at: [28, 32]}]);
+console.log(JSON.stringify(box.kids.filter(kid => kid.tag === "mark").map(mark => [mark.dataset.start, mark.textContent])));
+"""
+        result = subprocess.run(["node", "-e", script], capture_output=True, check=True, text=True)
+        self.assertEqual(json.loads(result.stdout), [[0, "Batch them."], [11, " Retry failures."], [28, "End."]])
 
     def test_pairs_a_page_with_its_text_and_reads_the_record(self):
         self.add("web-1", {"source.md": RECORD, "page.md": "# Hello", "page.html": "<h1>Hello</h1>"})

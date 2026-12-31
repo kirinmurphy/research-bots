@@ -38,8 +38,10 @@ REASONING_SECTIONS = (TOGETHER, DISAGREEMENTS, TOPICS, UNPLACED, COMPARISON, MOV
 TOPIC_COLUMNS = ("#", "Topic", "Project", "Where it went", "Claims for", "Claims against", "Claims on method")
 COMPARISON_COLUMNS = ("Candidate", "Effect", "Evidence", "Cost of the first step")
 
+# Python refuses to convert a number of thousands of digits, so a longer one is a line that cannot be read.
+NUMBER = r"\d{1,9}"
 RUN_NAME = re.compile(r"(\d{4}-\d{2}-\d{2})(?:-(\d+))?$")
-CLAIMS_OF_SOURCE = re.compile(r"(\S+) (\d+(?:, ?\d+)*)$")
+CLAIMS_OF_SOURCE = re.compile(rf"(\S+) ({NUMBER}(?:, ?{NUMBER})*)$")
 DISAGREEMENT_HEADING = re.compile(r"### (D\d+)\. (\S.*)$")
 LIST_FIELD = re.compile(r"- ([^:]+):(?: (.*))?$")
 NO_CONFLICT = re.compile(r"- (T\d+): no conflict: \S")
@@ -47,10 +49,12 @@ SIDE_OF_TOPIC = re.compile(r"(T\d+) \(([^()]+)\)$")
 SOURCE_LINE = re.compile(r"- (\S+), (\S+\.md)( \(new\))?$")
 MOVE_LINE = re.compile(r"- ([\w.-]+): ([^:]+?)(?:: (.*))?$")
 IDEA_LINK = re.compile(r"recommendations/([\w.-]+)\.md")
+# Topics and disagreements named in brackets, as in "(T2)" or "(T4; D1)".
+REFERENCES = re.compile(r"\(([TD]\d+\b[^()]*)\)")
 TOPIC_BRACKET = re.compile(r"\((T\d+(?:, ?T\d+)*)(?:; ([^()]*))?\)")
 MENTION = re.compile(r"(D\d+), (\w+)(?:; other side: (.+))?$")
-ENTRY_NAME = re.compile(r"Explore (\d+)$|(T\d+)$")
-IDEA_CLAIM = re.compile(r"- (\S+), (\S+\.md), claim (\d+): ?(.*)$")
+ENTRY_NAME = re.compile(rf"Explore ({NUMBER})$|(T\d+)$")
+IDEA_CLAIM = re.compile(rf"- (\S+), (\S+\.md), claim ({NUMBER}): ?(.*)$")
 IDEA_DISAGREEMENT = re.compile(r"- \*\*Sources disagree:\*\* ?(.*)$")
 HISTORY_LINE = re.compile(r"- (\d{4}-\d{2}-\d{2}): ?(.*)$")
 EMPTY_LINES = ("- None.", "- None found.", "- Nothing.", "- Nothing to compare with.")
@@ -266,7 +270,7 @@ def read_shortlist(text):
     explore = []
     for row in read_table(sections.get(EXPLORE, []))[1]:
         idea = IDEA_LINK.search(row.get("File", ""))
-        if not row.get("#", "").isdecimal() or not idea:
+        if not re.fullmatch(NUMBER, row.get("#", "")) or not idea:
             problems.append(f"{UNREAD_ENTRY}: {' | '.join(row.values())}")
             continue
         explore.append(Suggestion(
@@ -312,11 +316,23 @@ def read_mentions(text):
 
 def left_positions(settled):
     """The positions a Settled line says were left, as in "not yet; left: 2, 4"."""
-    return {int(number) for number in re.findall(r"\d+", settled.partition("left:")[2])}
+    return {int(number) for number in re.findall(rf"\b{NUMBER}\b", settled.partition("left:")[2])}
 
 
 def is_settled(settled):
     return bool(re.match(r"\d{4}-\d{2}-\d{2}", settled))
+
+
+def references(lines):
+    """The topics and disagreements these lines name in brackets, in order and each once."""
+    return list(dict.fromkeys(name for found in REFERENCES.findall("\n".join(lines))
+                              for name in re.findall(r"\b[TD]\d+\b", found)))
+
+
+def reopened_since(recommendation, settled):
+    """Whether the owner reopened the idea on or after the date on a Settled line, and nothing followed."""
+    date, text = recommendation.history[-1] if recommendation.history else ("", "")
+    return text.lower().startswith("reopened") and date >= settled[:10]
 
 
 def read_recommendation(text):

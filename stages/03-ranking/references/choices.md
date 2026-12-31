@@ -22,7 +22,7 @@ Change only what this file names and the review page, and nothing in the owner's
 4. Once the owner has chosen, declined or left every Explore entry of the newest shortlist, put today's date on its `Settled` line. An older shortlist stays as it is, settled or not: only the newest one counts.
 5. Build the review page again, as `stages/_shared/review-page.md` says, once every decision in the request is recorded.
 
-The owner may reopen an idea that is already decided. If it has a recommendation file, set that back to `suggested`. If a closed plan or the profile decided it, add a line under `## Owner's corrections` in the profile, such as `Reopened 2026-12-28: a hosted queue`. That wins over older decisions, not over a later one.
+The owner may reopen an idea that is already decided. If it has a recommendation file, set that back to `suggested`, with the History line `<date>: reopened: <reason>`. While it is under Explore in the newest shortlist, the review page then shows it as waiting again. If a closed plan or the profile decided it, add a line under `## Owner's corrections` in the profile, such as `Reopened 2026-12-28: a hosted queue`. That wins over older decisions, not over a later one.
 
 Choosing starts no work. Tell the owner that the first step is theirs to take in the project, and that they can ask for research first when too much of the idea is still a guess.
 
