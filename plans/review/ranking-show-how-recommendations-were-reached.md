@@ -1,6 +1,6 @@
 ---
 id: ix8i4hoe
-next_action: Run /plan-review on this plan; open the trial's page it names under Not tested, judge whether the explanations and idea types make sense, then approve pull request 27.
+next_action: Pull request 27 merged before its review. Run /plan-review on this plan; open the trial's page it names under Not tested, say whether the explanations and idea types make sense, then approve the merged work. Merge pull request 28, which holds the review's small fixes.
 blocked_by: []
 depends_on: []
 related: [frc50xez, 1e5moj03, j7bymsx8, ar2oc5nr, vk3t8m2z, ayjubbfg]
@@ -545,6 +545,7 @@ Decided while building, on 2026-12-30:
 - [x] A History line naming a run with a number too long to convert stopped the whole page build on newer Python — fixed in review, after the merge (3f2c6a3)
 - [x] The reasoning check accepted a disagreement label with no condition, change or next step — fixed in review, after the merge (3f2c6a3)
 - [x] Ranking's contract did not list step 9 as reading the disagreement rules — fixed in review, after the merge (3f2c6a3)
+- [x] The rules for leaving and reopening an idea disagreed in places: the History row, a settled shortlist's date, and an idea left before it was reopened — fixed in review, after the merge (35417ba, 338fea7)
 
 ### Verification
 
@@ -557,6 +558,8 @@ Decided while building, on 2026-12-30:
 - CI passed at dd56596: test (3.9), test (3.13) and ruff. The full tests and repository check also passed there locally
 - Review pass at dd56596 (fresh-context subagent): 2 actionable findings and 2 notes, no blocking. All fixed in 3f2c6a3
 - Browser check in that pass, on an invented page: every item address opened, source to decision and back worked by links and by Back, an unknown address showed the overview with a message, and nothing was requested from the network. Phone width and dark mode were looked at. Full keyboard use and light mode were not
+- Passes on the follow-up fixes (fresh-context subagents): 1 actionable finding at 3f2c6a3 and 1 at 35417ba, both wording and both fixed; clean at 338fea7
+- CI passed at 338fea7 on pull request 28, which holds the fixes: test (3.9), test (3.13) and ruff
 
 ### Result
 
